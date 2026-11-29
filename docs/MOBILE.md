@@ -171,10 +171,11 @@ and never shift them. The mobile layout mounts the `client-cache` controller so
 
 The header language switch uses the shared `language` controller mounted on the
 mobile layout (`data-controller="… language"`). It writes
-`localStorage.languageCode` — the same key as web — then refreshes the UI; every
-Shell-First screen resolves copy through `translate()` on hydration. The menu
-markup is `Helpers.languageOptionsHTML()` in `ui_helpers.js`, shared with the web
-header.
+`localStorage.languageCode` and the `language_code` cookie — the same stores as
+web — then refreshes the UI; every Shell-First screen resolves copy through
+`translate()` on hydration, and server-rendered copy (flash banners, `<html
+lang>`) follows the cookie. The menu markup is
+`Helpers.languageOptionsHTML()` in `ui_helpers.js`, shared with the web header.
 
 In a browser the controller falls back to `window.location.reload()`. In the
 Android shell, each bottom tab owns a WebView, so the controller calls
@@ -472,10 +473,11 @@ request feature spec sets them through the DOM with `set_native_field`.
   the footfall line says the sensor is not connected.
 - Mobile shell copy lives in `dictionary.js` and renders through `translate()`;
   the signed-in header switches EN/VI with the same `localStorage.languageCode`
-  as web. Missing entries fall back to the English key, so add the entry
-  whenever a string moves or changes. Sign-in, the five shell-mounted operation
-  console top bars, Android tab labels, server flash messages and the suspended
-  banner have no switch and stay English.
+  and `language_code` cookie as web. Missing entries fall back to the English
+  key, so add the entry whenever a string moves or changes. Sign-in, the five
+  shell-mounted operation console top bars, Android tab labels and the suspended
+  banner have no switch; server-rendered copy (including flash banners) follows
+  the cookie when one is present.
 - A language switch refreshes every loaded tab's current destination. Unsaved
   form input in another tab is discarded; tabs not loaded yet pick up the new
   language when first opened.

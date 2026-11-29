@@ -20,6 +20,7 @@ class ApplicationController < ActionController::Base
   # We only sync client_cache when user signed in that require current_user
   before_action :sync_client_cache_version, if: :current_user
   before_action :set_paper_trail_whodunnit
+  around_action :switch_locale_from_cookie
 
   # --------------------------------------------------------------------------
   # SINGLE-SESSION MODE
@@ -41,4 +42,17 @@ class ApplicationController < ActionController::Base
   #
   # This keeps normal pages fully multi-device compatible.
   # --------------------------------------------------------------------------
+
+  private
+
+  # The browser mirrors its explicit language choice into the language_code
+  # cookie (language_helpers.js). Every request resolves its locale from that
+  # cookie so server-rendered copy (flashes, <html lang>) matches the client
+  # dictionary. The homepage opts out: / vs /vi must stay URL-driven for SEO.
+  def switch_locale_from_cookie(&action)
+    locale = cookies[:language_code].to_s.to_sym
+    locale = DEFAULT_LOCALE unless PUBLISHED_LOCALES.include?(locale)
+
+    I18n.with_locale(locale, &action)
+  end
 end

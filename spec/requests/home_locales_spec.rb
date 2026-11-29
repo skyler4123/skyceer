@@ -37,6 +37,17 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.headers["Cache-Control"]).not_to include("public")
       expect(response.headers["Vary"]).to include("Cookie")
     end
+
+    it "ignores the language cookie so the URL stays authoritative" do
+      cookies[:language_code] = "vi"
+
+      get "/"
+
+      document = Nokogiri::HTML(response.body)
+      expect(document.at_css("html")["lang"]).to eq("en")
+      expect(response.headers["Content-Language"]).to eq("en")
+      expect(response.body).to include("One Account. Multiple Businesses.")
+    end
   end
 
   describe "GET /vi" do

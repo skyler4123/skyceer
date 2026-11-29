@@ -69,9 +69,11 @@ Rails.application.configure do
   #   authentication: :plain
   # }
 
-  # Do not fall back to English on a non-English public URL. A published locale
-  # must be complete; the homepage locale spec enforces parity.
-  config.i18n.fallbacks = false
+  # App copy falls back to English when a Vietnamese key is missing (validation
+  # messages, helpers). The homepage stays complete by spec:
+  # spec/i18n/home_locale_completeness_spec.rb enforces home.* parity, so /vi
+  # never silently mixes English content in CI.
+  config.i18n.fallbacks = [ :en ]
 
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false

@@ -11,13 +11,17 @@ module Skyceer
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
 
-    # Public marketing pages are localized server-side. Missing translations must
-    # fail tests instead of silently mixing English into a non-English URL.
+    # Public marketing pages are localized server-side, and app pages resolve
+    # their locale from the language_code cookie. Missing non-homepage copy
+    # (validation messages, helpers) falls back to English instead of rendering
+    # "translation missing". The homepage stays complete by spec:
+    # spec/i18n/home_locale_completeness_spec.rb enforces home.* parity, so /vi
+    # never silently mixes English content in CI.
     # Keep this list in sync with PUBLISHED_LOCALES
     # (spec/i18n/home_locale_completeness_spec.rb guards the duplicate).
     config.i18n.available_locales = %i[en vi]
     config.i18n.default_locale = :en
-    config.i18n.fallbacks = false
+    config.i18n.fallbacks = [ :en ]
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

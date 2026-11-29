@@ -29,3 +29,6 @@
 
 en:
   hello: "Hello world"
+  redirect:
+    companies:
+      no_company: "You don't have a company yet. Create your first company to open your dashboard."

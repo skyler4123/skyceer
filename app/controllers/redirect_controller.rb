@@ -15,10 +15,26 @@ class RedirectController < ApplicationController
     end
   end
 
+  # "Go to Dashboard" from the homepage header (#header-dashboard-link, a plain
+  # anchor — no Stimulus request). An account with no accessible company has no
+  # dashboard to open, so it goes home with an alert explaining the next step
+  # (the homepage reveals New Company for exactly these accounts).
   def companies
-    companies = current_user.accessible_companies
-    redirect_to root_path if companies.empty?
-    redirect_company = companies.first if companies.present?
-    redirect_to company_dashboards_path(redirect_company) if redirect_company
+    redirect_company = current_user.accessible_companies.first
+
+    if redirect_company
+      redirect_to company_dashboards_path(redirect_company)
+    else
+      redirect_to no_company_path, alert: t("redirect.companies.no_company")
+    end
+  end
+
+  private
+
+  # Keep the flash on a page rendered in the same language: this request's
+  # locale comes from the language cookie, while the homepage picks its locale
+  # from the URL.
+  def no_company_path
+    I18n.locale == DEFAULT_LOCALE ? root_path : localized_home_path(locale: I18n.locale)
   end
 end

@@ -2,6 +2,9 @@ class HomeController < ApplicationController
   skip_before_action :authenticate, only: [ :index, :sitemap, :robots ]
   skip_before_action :set_current_session, only: [ :sitemap, :robots ]
   skip_before_action :sync_client_cache_version, only: [ :sitemap, :robots ]
+  # The homepage locale is URL-driven (/ vs /vi) for SEO and caching; the
+  # language cookie must not change the rendered content.
+  skip_around_action :switch_locale_from_cookie, only: [ :index ]
 
   before_action :redirect_trailing_slash, only: [ :index ]
   before_action :redirect_default_locale, only: [ :index ]

@@ -3,6 +3,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { targetTableLabel } from "controllers/helpers/import_helpers"
 import { IMPORTABLE_RESOURCES } from "controllers/helpers/import_tables"
+import { currentLanguageCode } from "controllers/helpers/language_helpers"
 
 export default class Companies_LayoutController extends Controller {
   static targets = ["content", "profileDropdown"]
@@ -336,7 +337,7 @@ export default class Companies_LayoutController extends Controller {
                     html: Helpers.languageOptionsHTML()
                   })}
                 >
-                  <span>${(localStorage.getItem("languageCode") || "en").toUpperCase()}</span>
+                  <span>${currentLanguageCode().toUpperCase()}</span>
                 </button>
                 <a href="${Helpers.company_notifications_path(currentCompany().id)}"
                   class="relative hidden md:flex cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 hover:bg-muted text-muted-foreground">
