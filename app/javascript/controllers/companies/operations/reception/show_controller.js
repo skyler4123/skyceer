@@ -1138,7 +1138,7 @@ export default class Companies_Operations_Reception_ShowController extends Contr
   scrollAndHighlight(id) {
     const element = document.getElementById(id)
     if (!element) return
-    element.scrollIntoView({ behavior: "smooth", block: "center" })
+    element.scrollIntoView({ block: "center" })
     element.classList.add("ring-2", "ring-primary")
     window.setTimeout(() => element.classList.remove("ring-2", "ring-primary"), 1800)
   }
@@ -1167,7 +1167,7 @@ export default class Companies_Operations_Reception_ShowController extends Contr
 
   focusLobby() {
     this.setTab({ params: { tab: "lobby" } })
-    document.getElementById("reception-visitor-list")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    document.getElementById("reception-visitor-list")?.scrollIntoView({ block: "start" })
   }
 
   toggleWalkin() {
@@ -1176,8 +1176,8 @@ export default class Companies_Operations_Reception_ShowController extends Contr
     this.walkinOpen = !this.walkinOpen
     station.classList.toggle("hidden", !this.walkinOpen)
     if (this.walkinOpen) {
-      station.scrollIntoView({ behavior: "smooth", block: "center" })
-      window.setTimeout(() => station.querySelector('input[name="visitor[name]"]')?.focus(), 250)
+      station.scrollIntoView({ block: "center" })
+      station.querySelector('input[name="visitor[name]"]')?.focus()
     }
   }
 
@@ -1187,8 +1187,8 @@ export default class Companies_Operations_Reception_ShowController extends Contr
     this.preRegisterOpen = !this.preRegisterOpen
     station.classList.toggle("hidden", !this.preRegisterOpen)
     if (this.preRegisterOpen) {
-      station.scrollIntoView({ behavior: "smooth", block: "center" })
-      window.setTimeout(() => station.querySelector('input[name="pre_registration[name]"]')?.focus(), 250)
+      station.scrollIntoView({ block: "center" })
+      station.querySelector('input[name="pre_registration[name]"]')?.focus()
     }
   }
 
@@ -1198,8 +1198,8 @@ export default class Companies_Operations_Reception_ShowController extends Contr
     this.deliveryFormOpen = !this.deliveryFormOpen
     panel.classList.toggle("hidden", !this.deliveryFormOpen)
     if (this.deliveryFormOpen) {
-      panel.scrollIntoView({ behavior: "smooth", block: "center" })
-      window.setTimeout(() => panel.querySelector('input[name="parcel[carrier]"]')?.focus(), 250)
+      panel.scrollIntoView({ block: "center" })
+      panel.querySelector('input[name="parcel[carrier]"]')?.focus()
     }
   }
 
@@ -1472,7 +1472,7 @@ export default class Companies_Operations_Reception_ShowController extends Contr
     const element = this.element.querySelector(selector)
     if (element) {
       element.focus()
-      element.scrollIntoView({ behavior: "smooth", block: "center" })
+      element.scrollIntoView({ block: "center" })
     }
   }
 

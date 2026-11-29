@@ -476,3 +476,89 @@ The negative guard is the key: it needs no ticket id, so it can be written befor
 - Order on create flows: `click_button` → `have_no_current_path(<form path>)` → DB lookup → exact `have_current_path` → `have_content` (§8 still applies for stale-DOM safety).
 - If the redirect target cannot be identified without a record id, a negative path assertion is preferable to a UUID-matching regex.
 - Search for the anti-pattern: `grep -rn 'have_current_path(.*\.last' spec/features`.
+
+---
+
+### 11. Day-Scoped Console Assertions Built From the Real Wall Clock
+
+**Problem**: `spec/features/companies/operations/reception_spec.rb` fails only when the suite runs late in the branch day:
+
+```
+expected to find visible css "[data-reception-tab='upcoming']" with text "Expected (1)" ...
+Also found "Expected (0)"
+```
+
+and, in the rooms/appointments scenario:
+
+```
+expected to find text "Show all 7 appointments" in "... Appointments today 0 ... No appointments today ..."
+```
+
+The failure page prints `Updated 11:52 PM` — the giveaway.
+
+**Root cause**: `Reception::ConsoleService` scopes `expected`, `scheduled_today` and `appointments` to `LocalTime.day_range(branch)` (§`app/services/reception/console_service.rb`), but the scenarios build fixtures as `30.minutes.from_now` / `(index + 1).hours.from_now`. When the wall clock is within 30 minutes (or 7 hours) of the branch's midnight, those start times land on **tomorrow**, and the day-scoped counts correctly read 0. At 23:52 UTC both scenarios fail deterministically; at 00:02 they pass — which reads as random flake.
+
+**Fix — pin the branch clock for every scenario that asserts a day-scoped number**:
+
+```ruby
+around do |example|
+  if example.metadata[:fixed_clock]
+    travel_to(Time.now.utc.change(hour: 15, min: 0, sec: 0)) { example.run }
+  else
+    example.run
+  end
+end
+
+scenario "shows every room and appointment ...", :fixed_clock do
+  # 15:00 + 7 hours still lands on the same branch day.
+end
+```
+
+Never hardcode the frozen date: the 1-day session cookie is dated from the frozen clock and a real browser rejects it once the date drifts into the past (see commit `20df544b`).
+
+**Prevention Checklist**:
+- Any assertion on a day-scoped number (`Expected (n)`, `Appointments today`, `scheduled today`, daily sales, "Showing N of M") needs fixtures that are guaranteed to fall on the *same* branch day — pin the clock, don't rely on the real one.
+- Leave headroom: the furthest fixture offset (e.g. `+7.hours`) must still be before the branch midnight when the clock is pinned.
+- Capture `Date.current` once per scenario; re-reading it later can cross midnight between two lines (`today = Date.current; tomorrow = today + 1`).
+- Sweep for the class by running the file with a frozen late-day clock (RSpec `-r` hook with `travel_to(..., hour: 23, min: 52)`), before and after midnight.
+- Search for the anti-pattern: `grep -rn 'from_now\|minutes\.ago\|hours\.from_now' spec/features/companies/operations`.
+
+---
+
+### 12. Click Swallowed by an In-Flight Smooth Scroll or Delayed Focus
+
+**Problem**: `spec/features/companies/operations/reception_spec.rb:280` ("logs, notifies, notifies again and picks up a parcel") fails intermittently with the wrong assertion error each time — sometimes the validation toast never appears:
+
+```
+expected to find text "Carrier is required." in "... Item summary ... Cancel Save delivery ..."
+```
+
+sometimes the cancel click does nothing:
+
+```
+Failure/Error: expect(page).to have_no_content("Item summary")
+```
+
+Both happen right after opening or acting on a panel. Observed rate ≈ 1 in 8 isolated runs.
+
+**Root cause**: panel reveal did `scrollIntoView({ behavior: "smooth" })` followed by `window.setTimeout(focus, 250)`. Selenium computes the click coordinates, then the page keeps moving under the pointer (smooth scroll, then the delayed focus), so the synthesized click lands on a different element. The test never sees an error — the `submit` or `click` handler simply never ran.
+
+**Fix — reveal instantly and focus immediately; never move the page after the handler returns**:
+
+```javascript
+// ❌ two competing scrolls, the second one 250ms later
+panel.scrollIntoView({ behavior: "smooth", block: "center" })
+window.setTimeout(() => panel.querySelector('input[name="parcel[carrier]"]')?.focus(), 250)
+
+// ✅ instant reveal, focus in the same task
+panel.scrollIntoView({ block: "center" })
+panel.querySelector('input[name="parcel[carrier]"]')?.focus()
+```
+
+The same rule applies to `errorToast`'s `scrollIntoView` — a validation error followed immediately by a test click is the same race.
+
+**Prevention Checklist**:
+- Do not pair `behavior: "smooth"` with a clickable reveal. Smooth scrolling is fine for pure reading flows, not for a panel the user (or test) acts on immediately.
+- Never delay `focus()` with `setTimeout` after showing content; focus in the same task.
+- When a click "does nothing" intermittently, suspect page movement between coordinate computation and dispatch before adding waits.
+- Verify with a loop: `for i in $(seq 1 25); do bundle exec rspec <path>:<line>; done` — a 1-in-8 race hides in single full-suite runs.
