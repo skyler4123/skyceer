@@ -8,18 +8,19 @@
 #
 # docker compose up -d
 # RAILS_MASTER_KEY=$(cat config/credentials/development.key) docker compose up -d
+# RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d
 # RAILS_MASTER_KEY=$(cat config/master.key) docker compose up -d --force-recreate
 # RAILS_MASTER_KEY=$(cat config/master1.key) podman compose up -d --force-recreate
 # RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.seed-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
 # RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.rspec-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
 
-name: skycom_development
+name: skycom_production
 services:
   web:
     build: .
-    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -b 0.0.0.0 -p 3000"
+    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails assets:precompile && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
-      RAILS_ENV: development
+      RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
     volumes:
       - .:/rails:z
@@ -40,7 +41,7 @@ services:
     build: .
     command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
     environment:
-      RAILS_ENV: development
+      RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
     volumes:
       - .:/rails:z
@@ -50,6 +51,22 @@ services:
       - websocket
       - meilisearch
 
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   restart: unless-stopped
+  #   command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+  #   environment:
+  #     TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+  #   depends_on:
+  #     - web
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token eyJhIjoiYzZkZWEwYWNjOWE2NDlhMzMzMzlkNDNhMGFiMzBlNDAiLCJ0IjoiZWM3YTM4MjktZjc1Yy00MzQ5LTg2N2YtZDdiOTE3YzIzYTEzIiwicyI6IllXVTRaV1psTm1NdFptTm1NUzAwT0RJMUxXSmtPV1l0TUROa09UZGtNVFppTWpSaU16Wm1aalppT1RFdFpHRTRPQzAwTlRGbExXRTVaVFl0WldFeFpUZzFPVEV5TWpKayJ9
+    # environment:
+    #   TUNNEL_TOKEN: eyJhIjoiYzZkZWEwYWNjOWE2NDlhMzMzMzlkNDNhMGFiMzBlNDAiLCJ0IjoiZWM3YTM4MjktZjc1Yy00MzQ5LTg2N2YtZDdiOTE3YzIzYTEzIiwicyI6IllXVTRaV1psTm1NdFptTm1NUzAwT0RJMUxXSmtPV1l0TUROa09UZGtNVFppTWpSaU16Wm1aalppT1RFdFpHRTRPQzAwTlRGbExXRTVaVFl0WldFeFpUZzFPVEV5TWpKayJ9
+    depends_on:
+      - web
   postgres:
     image: postgres:18.3
     environment:
