@@ -113,7 +113,7 @@ Cross-cutting mobile behavior:
 | Safe area | ✅ | HTML emits `env(safe-area-inset-top)` |
 | Flash/notice toasts | ✅ | Server flash rendered as dismissible banners |
 | Copy email | ✅ | Clipboard controller with toast fallback |
-| Language switch | ✅ | EN/VI in the signed-in mobile header, same `localStorage.languageCode` as web; all Shell-First screen copy translates. The `SkyceerMobile.reloadTabs` bridge refreshes every loaded tab after a switch. Sign-in, operation-console top bars, Android tab labels and server flash remain English. |
+| Language switch | ✅ | EN/VI in the signed-in mobile header, same `localStorage.languageCode` + `language_code` cookie as web; all Shell-First screen copy translates. The `SkyceerMobile.reloadTabs` bridge refreshes every loaded tab after a switch. Sign-in, operation-console top bars and Android tab labels have no switch; server-rendered copy follows the cookie. |
 | Offline | ⛔ | No service worker or native cache |
 | Push | ⛔ | No FCM or notification permission |
 
@@ -392,8 +392,9 @@ status.
 
 > **M-17 shipped:** every Shell-First mobile screen renders copy through
 > `translate()`, and the signed-in header now has the same EN/VI switch as web.
-> Sign-in, operation-console top bars, Android tab labels and server flash
-> remain outside the switch.
+> The switch writes the shared `language_code` cookie, so server-rendered copy
+> (flash banners, `<html lang>`) follows it. Sign-in, operation-console top bars
+> and Android tab labels remain outside the switch.
 
 ### Future candidates
 

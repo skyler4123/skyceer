@@ -39,6 +39,8 @@ RSpec.feature "Mobile language switch", type: :feature, js: true do
     expect(page).to have_content("Thao tác nhanh")
     expect(page).to have_content("Hoạt động hôm nay")
     expect(page.evaluate_script("localStorage.getItem('languageCode')")).to eq("vi")
+    expect(page.evaluate_script("document.cookie")).to include("language_code=vi")
+    expect(page.find("html")["lang"]).to eq("vi")
     expect(find("[data-language-switch]").text).to eq("VI")
     expect(find("button[aria-label='Đổi ngôn ngữ']")).to be_present
   end

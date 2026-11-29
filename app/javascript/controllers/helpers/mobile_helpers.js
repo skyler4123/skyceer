@@ -9,6 +9,7 @@
 //             controllers/helpers/money_helpers.js (formatMoney)
 // Docs: docs/MOBILE.md §2, docs/TIME_DISPLAY.md, docs/LANGUAGE.md
 import { translate, timeFormat, escapeHtml, popover, languageOptionsHTML } from "controllers/helpers/ui_helpers"
+import { currentLanguageCode } from "controllers/helpers/language_helpers"
 import { companyOffsetHours, dateOnly } from "controllers/helpers/time_helpers"
 import { formatMoney } from "controllers/helpers/money_helpers"
 
@@ -44,13 +45,7 @@ export const currentUserAvatarUrl = () => document.body?.dataset?.userAvatar || 
  */
 export const mobileHeader = ({ title, backPath = null, avatarName = null, avatarPath = null, avatarUrl = currentUserAvatarUrl(), replaceNavigation = false }) => {
   const navigationAttribute = replaceNavigation ? `data-turbo-action="replace"` : ""
-  const languageCode = (() => {
-    try {
-      return (localStorage.getItem("languageCode") || "en").toUpperCase()
-    } catch (e) {
-      return "EN"
-    }
-  })()
+  const languageCode = currentLanguageCode().toUpperCase()
   const left = backPath
     ? `
         <div class="flex min-w-0 items-center gap-1">

@@ -5,6 +5,7 @@ import timezone from 'dayjs/plugin/timezone';
 import Toastify from 'toastify-js';
 import { capitalize, isDefined } from "controllers/helpers/data_helpers" 
 import { new_company_category_path } from "controllers/helpers/url_helpers"
+import { currentLanguageCode } from "controllers/helpers/language_helpers"
 import qrcode from "qrcode"
 
 dayjs.extend(utc)
@@ -306,9 +307,9 @@ export const darkmodeTrigger = () => `data-darkmode-target="trigger"`
 export const openByPathname = () => `data-open-target="openByPathname"`
 
 export const translate = (key) => {
-  // Get current lang from local storage, default to 'en'
-  const lang = localStorage.getItem("languageCode") || "en";
-  
+  // The language cookie is shared with the server; localStorage is the legacy fallback.
+  const lang = currentLanguageCode();
+
   // Return translation if found, otherwise return the key itself
   return dictionary()[key]?.[lang] || key;
 }

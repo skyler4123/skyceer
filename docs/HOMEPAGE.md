@@ -44,8 +44,9 @@ Browser
 Locale routing is constrained to `PUBLISHED_LOCALES` (`en`, `vi`). `/en` and
 `/vi/` 301 to their canonical forms; any other locale segment is a 404. There is
 no IP or `Accept-Language` redirect. Auth pages remain English in this scope;
-the homepage switcher writes `localStorage.languageCode` so the signed-in app UI
-follows an explicit language choice.
+the homepage switcher writes `localStorage.languageCode` and the shared
+`language_code` cookie so the signed-in app UI and server-rendered copy follow an
+explicit language choice.
 
 Rules:
 
@@ -163,6 +164,7 @@ end
 | `expires_now` on flash | Post-auth landings carry one-time notices — never cache a response carrying one |
 | Locale in the URL | `/` and `/vi` are separate browser cache entries; do not add `Vary: Accept-Language` |
 | `Content-Language` | Set by `HomeController#set_content_language` after the locale is resolved |
+| Language cookie does not change content | Homepage copy stays URL-only (`/` en, `/vi` vi). The `language_code` cookie only drives app requests and the no-company redirect destination; it must never pick the homepage copy. |
 
 Do **not** switch this page to `public` or a shared CDN cache without a separate
 CSRF-free layout. The layout embeds a per-session CSRF token and the controller
@@ -229,7 +231,13 @@ or any account that belongs to no company yet (`currentCompanies()` empty,
 e.g. fresh signups) — reveals New Company (shipped `hidden` in the ERB, like
 the admin link); members of existing companies (`company_employee` /
 `company_customer`) keep only Go to Dashboard. The endpoint enforces the
-same rule via `User#can_create_company?` (§6).
+same rule via `User#can_create_company?` (§6). An account with no accessible
+company that clicks Go to Dashboard (`/redirect/companies`) is redirected to the
+homepage in the language chosen by the `language_code` cookie — `/vi` with a
+Vietnamese alert, or `/` with an English alert. It has no dashboard yet and must
+create its first company; New Company is already revealed for that account. The
+homepage locale itself stays URL-driven; the cookie only chooses which homepage
+the redirect targets.
 
 The layout's shared flash bar (`#notice` / `#alert`) renders in normal flow
 at the top of `<body>`, so it pushes the page down instead of overlaying it.
@@ -244,8 +252,9 @@ container and break `position: sticky`).
 
 | Spec | Coverage |
 |------|----------|
-| `spec/features/homepage_spec.rb` | Static header links + `href`s, swap to signed-in header, avatar, sign-out, dashboard nav, company page flows (owner reveal + manager-employee gating; flash pushes the header down, header stays pinned on scroll), live-tick (Capybara-waited, never `sleep`), tenant switch, visible demo label |
-| `spec/features/homepage_locales_spec.rb` | English↔Vietnamese switcher, `/vi` HTML lang, localized hero, logo locale, `languageCode` sync, localized demo labels |
+| `spec/features/homepage_spec.rb` | Static header links + `href`s, swap to signed-in header, avatar, sign-out, dashboard nav (with a company, and the no-company alert in English and Vietnamese), company page flows (owner reveal + manager-employee gating; flash pushes the header down, header stays pinned on scroll), live-tick (Capybara-waited, never `sleep`), tenant switch, visible demo label |
+| `spec/requests/redirect_controller_spec.rb` | Go to Dashboard redirect: company → `company_dashboards_path`; no company → `/` + English alert; vi cookie → `/vi` + Vietnamese alert; unsupported cookie → English fallback |
+| `spec/features/homepage_locales_spec.rb` | English↔Vietnamese switcher, `/vi` HTML lang, localized hero, logo locale, `languageCode` + `language_code` cookie sync, localized demo labels |
 | `spec/features/authentication_spec.rb` | Signup/signin submit via pages, email prefill, signed-in redirects away |
 | `spec/features/sign_in_flash_spec.rb` / `sign_up_flash_spec.rb` | Success flashes, failure stays on auth page with alert, session persists across reload |
 | `spec/features/global_session_cache_spec.rb` / `omniauth_spec.rb` | Session lifecycle + Google OAuth, starting at `/sign_in` |
@@ -272,7 +281,7 @@ controller deletion (§6).
 | `config/locales/home.en.yml` / `home.vi.yml` | Server-rendered homepage copy |
 | `config/initializers/constants.rb` | `CANONICAL_BASE_URL`, `PUBLISHED_LOCALES`, `LANGUAGE_NAMES`, `OG_LOCALES` |
 | `app/javascript/controllers/home/index_controller.js` | Header swap, role-gated links, ApexCharts, ticker, tenant switch, localized demo labels |
-| `app/javascript/controllers/home/language_controller.js` | Syncs `localStorage.languageCode` on explicit switcher click |
+| `app/javascript/controllers/home/language_controller.js` | Syncs `localStorage.languageCode` + `language_code` cookie on explicit switcher click |
 | `app/javascript/controllers/home/header/authentication_controller.js` | Avatar-only slot inside `#header-signedin` |
 | `app/javascript/controllers/sessions/new_controller.js` | Sign-in page form |
 | `app/javascript/controllers/registrations/new_controller.js` | Sign-up page form (+ `?email=` prefill) |

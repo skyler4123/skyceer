@@ -38,6 +38,7 @@ RSpec.feature "Homepage locales", type: :feature do
 
     expect(page).to have_current_path("/vi")
     expect(page.evaluate_script("localStorage.getItem('languageCode')")).to eq("vi")
+    expect(page.evaluate_script("document.cookie")).to include("language_code=vi")
     expect(find('[data-live="txns"]').text).to include("giao dịch")
     expect(find('[data-live="sales"]').text).to match(/[\d.,]+\s*\$/)
   end

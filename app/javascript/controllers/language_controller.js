@@ -9,6 +9,7 @@
  */
 
 import { Controller } from "@hotwired/stimulus";
+import { setLanguageCode, syncLanguageCode } from "controllers/helpers/language_helpers";
 
 export default class extends Controller {
   static values = {
@@ -16,16 +17,16 @@ export default class extends Controller {
   };
 
   connect() {
-    // Sync internal value with localStorage on load
-    this.languageCodeValue = localStorage.getItem("languageCode") || "en";
+    // Keep the cookie and localStorage on the same code on every page load.
+    this.languageCodeValue = syncLanguageCode();
   }
 
   changeLanguage(event) {
     const newLang = event.params.code;
 
     if (newLang && newLang !== this.languageCodeValue) {
-      // 1. Save new language to local storage
-      localStorage.setItem("languageCode", newLang);
+      // 1. Save the choice for the server (cookie) and the client (localStorage)
+      setLanguageCode(newLang);
 
       // 2. Refresh every mobile tab through the native bridge when present.
       //    Browser fallback: hard reload to reset the current page state.

@@ -117,6 +117,35 @@ RSpec.feature "Homepage", type: :feature, js: true do
       expect(page).to have_current_path(%r{/companies/[^/]+/dashboards})
     end
 
+    it "clicking Go to Dashboard without a company returns to the homepage with a flash" do
+      visit root_path
+
+      click_link "Go to Dashboard"
+
+      expect(page).to have_selector(
+        "p#alert",
+        text: "You don't have a company yet. Create your first company to open your dashboard.",
+        wait: 10
+      )
+      expect(page).to have_current_path(root_path)
+    end
+
+    it "shows the no-company flash in Vietnamese after switching language" do
+      visit root_path
+
+      click_link "Tiếng Việt", match: :first
+      expect(page).to have_current_path("/vi")
+
+      click_link "Đến bảng điều khiển"
+
+      expect(page).to have_selector(
+        "p#alert",
+        text: "Bạn chưa có công ty nào. Hãy tạo công ty đầu tiên để mở bảng điều khiển.",
+        wait: 10
+      )
+      expect(page).to have_current_path("/vi")
+    end
+
     it "Profile in the avatar menu goes to the owner's employee show page" do
       company = create(:company, user: user)
       employee = company.employees.find_by(user: user)

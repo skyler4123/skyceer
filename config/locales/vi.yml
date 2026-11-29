@@ -1,0 +1,4 @@
+vi:
+  redirect:
+    companies:
+      no_company: "Bạn chưa có công ty nào. Hãy tạo công ty đầu tiên để mở bảng điều khiển."
