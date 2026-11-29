@@ -65,7 +65,7 @@ RSpec.feature "Companies::PropertyMappings Management", type: :feature, js: true
     visit company_property_mapping_path(company, property_mapping)
     expect(page).to have_content(/computed columns/i, wait: 10)
     expect(page).to have_content("Quantity")
-    expect(page).to have_content("Calculated by Skycom from related data.")
+    expect(page).to have_content("Calculated by Skyceer from related data.")
 
     visit edit_company_property_mapping_path(company, property_mapping)
     expect(page).to have_content(/computed columns/i, wait: 10)

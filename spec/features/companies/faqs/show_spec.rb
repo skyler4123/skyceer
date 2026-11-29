@@ -37,20 +37,20 @@ RSpec.feature "Companies::Faqs Show", type: :feature, js: true do
   scenario "renders the first group and a question" do
     visit company_faq_path(company)
 
-    expect(page).to have_content("Answers to common questions about using Skycom.", wait: 10)
+    expect(page).to have_content("Answers to common questions about using Skyceer.", wait: 10)
     expect(page).to have_selector("[data-faq-group='getting_started']", wait: 10)
     expect(page).to have_content("Getting started & company setup")
-    expect(page).to have_content("What is Skycom, and what can one company workspace manage?")
+    expect(page).to have_content("What is Skyceer, and what can one company workspace manage?")
   end
 
   scenario "searches English questions and answers" do
     visit company_faq_path(company)
-    expect(page).to have_content("What is Skycom, and what can one company workspace manage?", wait: 10)
+    expect(page).to have_content("What is Skyceer, and what can one company workspace manage?", wait: 10)
 
     fill_in "faq-search", with: "ownership"
 
     expect(page).to have_content("What is the Owner role, and can ownership be transferred?", wait: 10)
-    expect(page).to have_no_content("What is Skycom, and what can one company workspace manage?")
+    expect(page).to have_no_content("What is Skyceer, and what can one company workspace manage?")
   end
 
   scenario "searches Vietnamese without diacritics" do
@@ -65,9 +65,9 @@ RSpec.feature "Companies::Faqs Show", type: :feature, js: true do
   end
 
   scenario "opens a question from a deep link" do
-    visit "#{company_faq_path(company)}#faq-what-is-skycom"
+    visit "#{company_faq_path(company)}#faq-what-is-skyceer"
 
-    expect(page).to have_selector("[data-faq-question='what-is-skycom'][open]", wait: 10)
+    expect(page).to have_selector("[data-faq-question='what-is-skyceer'][open]", wait: 10)
     expect(page).to have_content("a multi-tenant business management platform", wait: 10)
   end
 
@@ -122,13 +122,13 @@ RSpec.feature "Companies::Faqs Show", type: :feature, js: true do
 
   scenario "expands and collapses all questions" do
     visit company_faq_path(company)
-    expect(page).to have_content("What is Skycom, and what can one company workspace manage?", wait: 10)
+    expect(page).to have_content("What is Skyceer, and what can one company workspace manage?", wait: 10)
 
     click_button "Expand all"
-    expect(page).to have_selector("[data-faq-question='what-is-skycom'][open]")
+    expect(page).to have_selector("[data-faq-question='what-is-skyceer'][open]")
 
     click_button "Collapse all"
-    expect(page).to have_no_selector("[data-faq-question='what-is-skycom'][open]")
+    expect(page).to have_no_selector("[data-faq-question='what-is-skyceer'][open]")
   end
 
   scenario "shows an empty search state and clears it" do

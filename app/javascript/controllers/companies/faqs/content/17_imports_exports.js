@@ -48,8 +48,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Upload the file, choose the target table and category, and run the dry run; Skycom validates the whole file at once and stores the header snapshot, file fingerprints, and row errors. Approval is allowed only when the last dry run passed and still matches the current category fields and the uploaded file. The import then writes the rows in batches, and rollback replays its log to remove what that run created. A failed run is terminal: roll it back and create a new import rather than retrying the same one.",
-            vi: "Tải tệp lên, chọn bảng đích và danh mục, rồi chạy thử; Skycom kiểm tra toàn bộ tệp một lần và lưu ảnh chụp header, dấu nhận diện tệp và lỗi từng dòng. Chỉ được duyệt khi lần chạy thử cuối đã đạt và vẫn khớp trường của danh mục hiện tại cùng tệp đã tải. Việc nhập sau đó ghi từng lô, và hoàn tác phát lại nhật ký để xóa những gì lần đó tạo. Lần chạy lỗi là trạng thái cuối: hãy hoàn tác rồi tạo lần nhập mới thay vì thử lại cùng lần."
+            en: "Upload the file, choose the target table and category, and run the dry run; Skyceer validates the whole file at once and stores the header snapshot, file fingerprints, and row errors. Approval is allowed only when the last dry run passed and still matches the current category fields and the uploaded file. The import then writes the rows in batches, and rollback replays its log to remove what that run created. A failed run is terminal: roll it back and create a new import rather than retrying the same one.",
+            vi: "Tải tệp lên, chọn bảng đích và danh mục, rồi chạy thử; Skyceer kiểm tra toàn bộ tệp một lần và lưu ảnh chụp header, dấu nhận diện tệp và lỗi từng dòng. Chỉ được duyệt khi lần chạy thử cuối đã đạt và vẫn khớp trường của danh mục hiện tại cùng tệp đã tải. Việc nhập sau đó ghi từng lô, và hoàn tác phát lại nhật ký để xóa những gì lần đó tạo. Lần chạy lỗi là trạng thái cuối: hãy hoàn tác rồi tạo lần nhập mới thay vì thử lại cùng lần."
           }
         }
       ]
@@ -64,8 +64,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "On an enabled index page, use Export in the header; Skycom downloads the full filtered set as CSV, not only the visible page. The button is controlled by a Skycom-level allowlist, so it appears only on pages the platform has enabled, and a disabled page rejects an export request with an error. The Inventory console has its own export of the current ledger search and filter. Exports are capped by a maximum record count, and a larger request is rejected rather than truncated.",
-            vi: "Trên trang danh sách được bật, dùng Xuất ở đầu trang; Skycom tải toàn bộ tập đã lọc dưới dạng CSV, không chỉ trang đang thấy. Nút này do danh sách cho phép cấp nền tảng quyết định, nên chỉ hiện ở trang được bật, và trang bị tắt sẽ từ chối yêu cầu xuất kèm lỗi. Màn hình Inventory có bản xuất riêng của tìm kiếm và bộ lọc sổ kho hiện tại. Việc xuất bị giới hạn số bản ghi tối đa; yêu cầu lớn hơn sẽ bị từ chối thay vì cắt bớt."
+            en: "On an enabled index page, use Export in the header; Skyceer downloads the full filtered set as CSV, not only the visible page. The button is controlled by a Skyceer-level allowlist, so it appears only on pages the platform has enabled, and a disabled page rejects an export request with an error. The Inventory console has its own export of the current ledger search and filter. Exports are capped by a maximum record count, and a larger request is rejected rather than truncated.",
+            vi: "Trên trang danh sách được bật, dùng Xuất ở đầu trang; Skyceer tải toàn bộ tập đã lọc dưới dạng CSV, không chỉ trang đang thấy. Nút này do danh sách cho phép cấp nền tảng quyết định, nên chỉ hiện ở trang được bật, và trang bị tắt sẽ từ chối yêu cầu xuất kèm lỗi. Màn hình Inventory có bản xuất riêng của tìm kiếm và bộ lọc sổ kho hiện tại. Việc xuất bị giới hạn số bản ghi tối đa; yêu cầu lớn hơn sẽ bị từ chối thay vì cắt bớt."
           }
         }
       ]

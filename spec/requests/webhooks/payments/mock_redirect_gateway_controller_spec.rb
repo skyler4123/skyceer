@@ -29,7 +29,7 @@ RSpec.describe "Webhooks::Payments::MockRedirectGatewayController", type: :reque
 
   def post_webhook(payload, signature: WEBHOOK_REDIRECT_PAYMENT_SECRET)
     post "/webhooks/payments/mock_redirect_gateway", params: payload.to_json,
-      headers: { "Content-Type" => "application/json", "X-Skycom-RedirectBank-Signature" => signature }
+      headers: { "Content-Type" => "application/json", "X-Skyceer-RedirectBank-Signature" => signature }
   end
 
   describe "signature validation" do

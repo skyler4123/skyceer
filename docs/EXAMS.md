@@ -1,4 +1,4 @@
-# Skycom Exams (Question Bank & Assessments)
+# Skyceer Exams (Question Bank & Assessments)
 
 > **Status**: Web-only, company-scoped. Exams are built from a reusable question
 > bank, assigned to employees, taken as timed attempts, and summarized by a

@@ -1,7 +1,7 @@
 # app/controllers/companies/company_tickets_controller.rb
 #
 # Help Center B2B API (Shell-First). Company employees raise support tickets
-# to Skycom; Skycom staff handle them from the Admin pool.
+# to Skyceer; Skyceer staff handle them from the Admin pool.
 # Index supports enum filters (?status= / ?priority= / ?ticket_category=) + ?mine=1
 # and is scoped by CompanyTicket.visible_to (company-wide + own; owner sees all).
 # NOTE: ticket taxonomy is the inline `ticket_category` enum — NOT the

@@ -74,10 +74,10 @@ RSpec.feature "Companies::Operations::Reception", type: :feature, js: true do
 
     visit reception_path
 
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
     expect(page).to have_content(company.name)
     expect(page).to have_content("Downtown · Reception")
-    expect(page).to have_content("Skycom · Reception · #{company.name}")
+    expect(page).to have_content("Skyceer · Reception · #{company.name}")
 
     expect(kpi_value("inside")).to eq("1")
     expect(kpi_value("lobby")).to eq("2")

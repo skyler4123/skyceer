@@ -9,15 +9,15 @@ export default {
     {
       slug: "payroll-calculator-or-record",
       question: {
-        en: "Is Skycom a payroll calculator or a payroll record?",
-        vi: "Skycom là công cụ tính lương hay nơi lưu bảng lương?"
+        en: "Is Skyceer a payroll calculator or a payroll record?",
+        vi: "Skyceer là công cụ tính lương hay nơi lưu bảng lương?"
       },
       answer: [
         {
           type: "p",
           text: {
-            en: "The intended design is a payroll record: Skycom exposes attendance and salary inputs, stores the finished figures, and lets you review, approve, and pay them. Today a draft generator also derives amounts from salary, allowance, overtime, and configured rates, which is a temporary convenience rather than a full payroll engine. Skycom does not file taxes or maintain jurisdiction-specific payroll law. The documented direction is client-calculated results stored back into Skycom.",
-            vi: "Thiết kế dự kiến là nơi lưu bảng lương: Skycom cung cấp dữ liệu chấm công và lương đầu vào, lưu kết quả cuối cùng, và cho phép xem, duyệt và chi trả. Hiện một bộ tạo bản nháp cũng tính số tiền từ lương, phụ cấp, tăng ca và mức cấu hình, đây là tiện ích tạm thời chứ không phải công cụ tính lương đầy đủ. Skycom không khai thuế hay duy trì luật lương riêng từng khu vực. Hướng đã ghi là khách hàng tự tính rồi lưu kết quả vào Skycom."
+            en: "The intended design is a payroll record: Skyceer exposes attendance and salary inputs, stores the finished figures, and lets you review, approve, and pay them. Today a draft generator also derives amounts from salary, allowance, overtime, and configured rates, which is a temporary convenience rather than a full payroll engine. Skyceer does not file taxes or maintain jurisdiction-specific payroll law. The documented direction is client-calculated results stored back into Skyceer.",
+            vi: "Thiết kế dự kiến là nơi lưu bảng lương: Skyceer cung cấp dữ liệu chấm công và lương đầu vào, lưu kết quả cuối cùng, và cho phép xem, duyệt và chi trả. Hiện một bộ tạo bản nháp cũng tính số tiền từ lương, phụ cấp, tăng ca và mức cấu hình, đây là tiện ích tạm thời chứ không phải công cụ tính lương đầy đủ. Skyceer không khai thuế hay duy trì luật lương riêng từng khu vực. Hướng đã ghi là khách hàng tự tính rồi lưu kết quả vào Skyceer."
           }
         }
       ]
@@ -32,8 +32,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Open Payroll Data, choose the month, and select Generate. Skycom reads the month's attendance summaries, the employees selected in Payroll Config, and each employee's salary and allowance, then creates or updates one draft payroll per employee and month. Existing rows are updated rather than duplicated. Review the drafts before changing their status; a month with no attendance summary produces no rows.",
-            vi: "Mở Dữ liệu bảng lương, chọn tháng và bấm Tạo. Skycom đọc bản tổng hợp chấm công của tháng, nhân viên được chọn trong Cấu hình bảng lương, cùng lương và phụ cấp của từng người, rồi tạo hoặc cập nhật một bản nháp cho mỗi nhân viên và tháng. Dòng đã có sẽ được cập nhật chứ không nhân bản. Hãy xem bản nháp trước khi đổi trạng thái; tháng không có bản tổng hợp chấm công sẽ không tạo dòng nào."
+            en: "Open Payroll Data, choose the month, and select Generate. Skyceer reads the month's attendance summaries, the employees selected in Payroll Config, and each employee's salary and allowance, then creates or updates one draft payroll per employee and month. Existing rows are updated rather than duplicated. Review the drafts before changing their status; a month with no attendance summary produces no rows.",
+            vi: "Mở Dữ liệu bảng lương, chọn tháng và bấm Tạo. Skyceer đọc bản tổng hợp chấm công của tháng, nhân viên được chọn trong Cấu hình bảng lương, cùng lương và phụ cấp của từng người, rồi tạo hoặc cập nhật một bản nháp cho mỗi nhân viên và tháng. Dòng đã có sẽ được cập nhật chứ không nhân bản. Hãy xem bản nháp trước khi đổi trạng thái; tháng không có bản tổng hợp chấm công sẽ không tạo dòng nào."
           }
         },
         {
@@ -71,8 +71,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Not from the web editor today. The payroll row exposes status and notes; the money fields are produced by the generator and the editor does not accept them. That is a gap for teams that calculate payroll outside Skycom and need to post the finished figures back. The intake path for client-calculated amounts, draft-only editing, and an audit trail is tracked in the Payroll backlog section.",
-            vi: "Hiện chưa sửa được từ trình sửa trên web. Dòng bảng lương chỉ mở trạng thái và ghi chú; các trường tiền do bộ tạo sinh ra và trình sửa không nhận. Đây là khoảng trống cho nhóm tính lương ngoài Skycom và cần nhập kết quả cuối vào. Đường nhập số tiền do khách tính, chỉ sửa khi còn nháp và nhật ký thay đổi đang được ghi trong mục Bảng lương của backlog."
+            en: "Not from the web editor today. The payroll row exposes status and notes; the money fields are produced by the generator and the editor does not accept them. That is a gap for teams that calculate payroll outside Skyceer and need to post the finished figures back. The intake path for client-calculated amounts, draft-only editing, and an audit trail is tracked in the Payroll backlog section.",
+            vi: "Hiện chưa sửa được từ trình sửa trên web. Dòng bảng lương chỉ mở trạng thái và ghi chú; các trường tiền do bộ tạo sinh ra và trình sửa không nhận. Đây là khoảng trống cho nhóm tính lương ngoài Skyceer và cần nhập kết quả cuối vào. Đường nhập số tiền do khách tính, chỉ sửa khi còn nháp và nhật ký thay đổi đang được ghi trong mục Bảng lương của backlog."
           }
         }
       ]

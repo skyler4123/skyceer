@@ -282,7 +282,7 @@ export default class Companies_Operations_StoreManager_ShowController extends Co
                 <span class="w-9 h-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
                   <span class="material-symbols-outlined text-[20px]">hub</span>
                 </span>
-                <span class="font-display text-lg font-extrabold tracking-tight text-primary">SKYCOM</span>
+                <span class="font-display text-lg font-extrabold tracking-tight text-primary">SKYCEER</span>
               </a>
               <div class="hidden md:flex items-center gap-2 rounded-lg border border-line bg-muted px-3 py-1.5 min-w-0">
                 <span class="material-symbols-outlined text-[18px] text-muted-foreground">corporate_fare</span>

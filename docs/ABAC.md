@@ -1,7 +1,7 @@
-# Skycom ABAC Permission System
+# Skyceer ABAC Permission System
 
 ## 1. Overview
-Skycom utilizes an **Attribute-Based Access Control (ABAC)** strategy inspired by AWS IAM. This system decouples permissions from static roles, allowing for granular, dynamic access control based on resource metadata.
+Skyceer utilizes an **Attribute-Based Access Control (ABAC)** strategy inspired by AWS IAM. This system decouples permissions from static roles, allowing for granular, dynamic access control based on resource metadata.
 
 ## 2. Core Components
 
@@ -435,7 +435,7 @@ Is there an HTML element triggering the action?
 
 ## 13. Owner Role & Immutable Records
 
-When a company is created, Skycom automatically sets up an owner role with full permissions. This section documents how owner records are protected.
+When a company is created, Skyceer automatically sets up an owner role with full permissions. This section documents how owner records are protected.
 
 ### A. Automatic Owner Setup
 
@@ -581,7 +581,7 @@ end
 
 ## 14. Owner Uniqueness Validation
 
-Skycom enforces that only ONE employee can be the "owner" in both the Employee table and RoleAppointment table. This ensures proper permission hierarchy and prevents conflicting ownership.
+Skyceer enforces that only ONE employee can be the "owner" in both the Employee table and RoleAppointment table. This ensures proper permission hierarchy and prevents conflicting ownership.
 
 ### A. Employee Owner Uniqueness
 
@@ -755,7 +755,7 @@ employee_business_type { ["full_time", "part_time", "contractor", "intern"].samp
 
 ## 15. Authorization with Pundit
 
-Skycom integrates **Pundit** with the ABAC system to provide controller-level authorization. This keeps the frontend simple - the BE handles all permission checks and redirects or returns errors appropriately.
+Skyceer integrates **Pundit** with the ABAC system to provide controller-level authorization. This keeps the frontend simple - the BE handles all permission checks and redirects or returns errors appropriately.
 
 ### Core Concept
 

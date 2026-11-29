@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # CompanyTicketComment — Atomic purpose: one message on a CompanyTicket, authored
-# by an Employee (tenant) or User (Skycom staff), with at most one image or file.
+# by an Employee (tenant) or User (Skyceer staff), with at most one image or file.
 #
 # Why it exists: keeps the support conversation and attachments separate from the
 # ticket and records the first staff response for SLA.

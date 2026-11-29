@@ -15,10 +15,10 @@ RSpec.describe User, type: :model do
   describe "validations" do
     it { should validate_presence_of(:email) }
 describe "name uniqueness" do
-      let!(:user) { create(:user, name: "Skycom User") }
+      let!(:user) { create(:user, name: "Skyceer User") }
 
       it "validates uniqueness when present" do
-        new_user = build(:user, name: "Skycom User")
+        new_user = build(:user, name: "Skyceer User")
         expect(new_user).not_to be_valid
         expect(new_user.errors[:name]).to include("has already been taken")
       end

@@ -11,7 +11,7 @@ module Webhooks
       before_action :ensure_not_production
 
       def create
-        received_sig = request.headers["X-Skycom-RedirectBank-Signature"]
+        received_sig = request.headers["X-Skyceer-RedirectBank-Signature"]
         unless received_sig == WEBHOOK_REDIRECT_PAYMENT_SECRET
           return render json: { errors: [ "Invalid signature" ] }, status: :unauthorized
         end

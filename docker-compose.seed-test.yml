@@ -1,6 +1,6 @@
 # docker-compose.seed-test.yml
 
-name: skycom_seed_test
+name: skyceer_seed_test
 services:
   web:
     build: .
@@ -31,4 +31,4 @@ services:
     ports:
       - "7700:7700"
     environment:
-      MEILI_MASTER_KEY: "skycom_master_key_password_2026"
+      MEILI_MASTER_KEY: "skyceer_master_key_password_2026"

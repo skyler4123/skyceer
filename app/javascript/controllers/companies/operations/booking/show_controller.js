@@ -328,7 +328,7 @@ export default class Companies_Operations_Booking_ShowController extends Control
                 <span class="material-symbols-outlined text-[20px]">hub</span>
               </div>
               <div class="flex flex-col leading-none">
-                <span class="text-[16px] font-bold tracking-tight truncate">${translate("Skycom")}</span>
+                <span class="text-[16px] font-bold tracking-tight truncate">${translate("Skyceer")}</span>
                 <span class="text-[10px] uppercase tracking-wider text-muted-foreground mt-1">${translate("ERP Platform")}</span>
               </div>
             </div>
@@ -1030,7 +1030,7 @@ export default class Companies_Operations_Booking_ShowController extends Control
     return `
       <footer class="w-full bg-muted border-t border-line mt-4">
         <div class="w-full px-4 lg:px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-3">
-          <span class="text-muted-foreground text-[13px] font-semibold">${translate("Skycom ERP · Booking")}</span>
+          <span class="text-muted-foreground text-[13px] font-semibold">${translate("Skyceer ERP · Booking")}</span>
           ${this.companyName ? `<span class="text-muted-foreground text-[12px] font-semibold">${this.escape(this.companyName)}</span>` : ""}
         </div>
       </footer>

@@ -25,7 +25,7 @@ RSpec.feature "Homepage locales", type: :feature do
     visit "/vi"
 
     within("header") do
-      first("a", text: "Skycom").click
+      first("a", text: "Skyceer").click
     end
 
     expect(page).to have_current_path("/vi")

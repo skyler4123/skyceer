@@ -40,8 +40,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "You can map five types: text, whole number, decimal (up to four decimal places), yes/no, and date and time. Skycom assigns the field automatically; you choose the label and type, not a column name. The available fields per type are finite and shared by the resource, so a category can only use the fields that exist. Blank values are allowed, and the type rule is enforced on save; custom validation rules are not supported.",
-            vi: "Bạn có thể ánh xạ năm loại: văn bản, số nguyên, số thập phân (tối đa bốn chữ số thập phân), có/không, và ngày giờ. Skycom tự gán trường; bạn chọn nhãn và kiểu, không chọn tên cột. Số trường khả dụng theo từng kiểu có giới hạn và dùng chung cho tài nguyên, nên một danh mục chỉ dùng được các trường đang có. Giá trị trống được phép, quy tắc kiểu được kiểm tra khi lưu; không hỗ trợ quy tắc kiểm tra tùy chỉnh."
+            en: "You can map five types: text, whole number, decimal (up to four decimal places), yes/no, and date and time. Skyceer assigns the field automatically; you choose the label and type, not a column name. The available fields per type are finite and shared by the resource, so a category can only use the fields that exist. Blank values are allowed, and the type rule is enforced on save; custom validation rules are not supported.",
+            vi: "Bạn có thể ánh xạ năm loại: văn bản, số nguyên, số thập phân (tối đa bốn chữ số thập phân), có/không, và ngày giờ. Skyceer tự gán trường; bạn chọn nhãn và kiểu, không chọn tên cột. Số trường khả dụng theo từng kiểu có giới hạn và dùng chung cho tài nguyên, nên một danh mục chỉ dùng được các trường đang có. Giá trị trống được phép, quy tắc kiểu được kiểm tra khi lưu; không hỗ trợ quy tắc kiểm tra tùy chỉnh."
           }
         }
       ]

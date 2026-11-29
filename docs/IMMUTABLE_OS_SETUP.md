@@ -1,4 +1,4 @@
-# Skycom on Immutable OS (Distrobox + Docker + VS Code)
+# Skyceer on Immutable OS (Distrobox + Docker + VS Code)
 
 > **Scope**: generic Immutable OS (Bazzite, Silverblue, Bluefin, Aurora) with Bazzite callouts.
 > Distrobox container: Ubuntu 22.04. Ruby 4.0.7 via **rbenv**. Follows `COMMANDS.md` + `docker-compose.yml`.
@@ -6,7 +6,7 @@
 ## 0. Why Distrobox
 
 Immutable OS keeps `/usr` read-only — you cannot `dnf install ruby postgres` on the host.
-All Skycom development happens **inside a Distrobox container**:
+All Skyceer development happens **inside a Distrobox container**:
 
 - Host stays clean (only Distrobox + exported VS Code launcher).
 - Container holds Ruby, Docker, system libs, gems.
@@ -121,7 +121,7 @@ distrobox-export --app code
 - Docker starts automatically when the container starts (`systemctl enable docker` + `--init`).
 - VS Code appears in the host application menu shortly after export.
 
-## 3. Part B — Skycom inside the box
+## 3. Part B — Skyceer inside the box
 
 All commands below run **inside** `distrobox enter --root dev`.
 
@@ -130,15 +130,15 @@ All commands below run **inside** `distrobox enter --root dev`.
 Distrobox shares `$HOME`, so a host clone is already visible in-box at the same path:
 
 ```bash
-ls ~/Documents/skycom/docker-compose.yml
-cd ~/Documents/skycom
+ls ~/Documents/skyceer/docker-compose.yml
+cd ~/Documents/skyceer
 ```
 
 If the repo is not there yet, clone it once (host or box — same filesystem):
 
 ```bash
-git clone <skycom-remote-url> ~/Documents/skycom
-cd ~/Documents/skycom
+git clone <skyceer-remote-url> ~/Documents/skyceer
+cd ~/Documents/skyceer
 ```
 
 ### 3.2 System dependencies
@@ -198,7 +198,7 @@ mkdir -p "$BOX_RBENV/versions"
 "$HOME/.rbenv/plugins/ruby-build/bin/ruby-build" 4.0.7 "$BOX_RBENV/versions/4.0.7"
 export PATH="$BOX_RBENV/versions/4.0.7/bin:$PATH"
 gem install bundler --no-document
-cd ~/Documents/skycom && bundle install
+cd ~/Documents/skyceer && bundle install
 ```
 
 Notes:
@@ -216,7 +216,7 @@ bundle exec parallel_rspec -n 14 spec/models/stock_spec.rb
 ### 3.4 Bundle install
 
 ```bash
-cd ~/Documents/skycom
+cd ~/Documents/skyceer
 bundle install
 ```
 
@@ -279,7 +279,7 @@ Browser checks: Rails `http://localhost:3000`, MinIO console `http://localhost:9
 
 ## 4. VS Code workflow
 
-- Launch the exported **VS Code** from the host app menu, then File → Open Folder → `/var/home/<you>/Documents/skycom` (same path as `~/Documents/skycom` in-box).
+- Launch the exported **VS Code** from the host app menu, then File → Open Folder → `/var/home/<you>/Documents/skyceer` (same path as `~/Documents/skyceer` in-box).
 - Recommended extensions (install inside VS Code): Ruby LSP, Tailwind CSS IntelliSense, EditorConfig.
 - Editing credentials from the box (per `COMMANDS.md`):
 
@@ -293,7 +293,7 @@ If `code` is not on PATH in-box, run `distrobox-export --app code` again or use 
 
 ```bash
 distrobox enter --root dev
-cd ~/Documents/skycom
+cd ~/Documents/skyceer
 RAILS_MASTER_KEY=$(cat config/master.key) docker compose up -d
 bin/dev
 ```

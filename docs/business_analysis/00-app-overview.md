@@ -1,4 +1,4 @@
-# Skycom — application overview
+# Skyceer — application overview
 
 > **Last audited:** 2026-11-20 · **Audit scope:** sidebar navigation, routes,
 > module docs, operation consoles (audited separately), TODO roadmap, mobile
@@ -11,9 +11,9 @@
 
 ---
 
-## 1. What Skycom is
+## 1. What Skyceer is
 
-Skycom is a multi-tenant business management platform. A company signs up, gets
+Skyceer is a multi-tenant business management platform. A company signs up, gets
 its own isolated workspace, and manages selling, stock, people, money, and
 operations from one system. Every record belongs to exactly one company; branches
 and warehouses are locations inside it.
@@ -98,7 +98,7 @@ payroll results, audit counts, production BOM).
 
 ---
 
-## 4. How Skycom charges
+## 4. How Skyceer charges
 
 There is **no subscription tier UI**. The commercial model is prepaid credits:
 
@@ -188,7 +188,7 @@ Never demo a control or panel marked 🔴, 🗑️, ⛔, or 🔢 in the page doc
 
 **APP-D4 — Payroll: calculate or store?**
 - A. Store client-calculated results (the documented direction). Effort M.
-- B. Calculate in Skycom with configurable rates. Effort L and ongoing compliance.
+- B. Calculate in Skyceer with configurable rates. Effort L and ongoing compliance.
 - *Recommendation:* A. It matches the current data model and avoids tax-law
   maintenance.
 

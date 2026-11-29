@@ -1,8 +1,8 @@
-# Skycom Payment Methods
+# Skyceer Payment Methods
 
 ## 1. Overview
 
-Skycom has two distinct concepts around payments:
+Skyceer has two distinct concepts around payments:
 
 | Concept | Model | Scope | What It Is |
 |---------|-------|-------|------------|

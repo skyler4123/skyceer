@@ -218,7 +218,7 @@ export default class Companies_Operations_Inventory_ShowController extends Contr
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <span class="material-symbols-outlined text-[20px]">hub</span>
                 </span>
-                <span class="font-display text-lg font-extrabold tracking-tight text-primary">SKYCOM</span>
+                <span class="font-display text-lg font-extrabold tracking-tight text-primary">SKYCEER</span>
               </a>
               <div class="hidden min-w-0 items-center gap-2 rounded-lg border border-line bg-muted px-3 py-1.5 md:flex">
                 <span class="material-symbols-outlined text-[18px] text-muted-foreground">corporate_fare</span>

@@ -1,4 +1,4 @@
-# Skycom Discount Engine
+# Skyceer Discount Engine
 
 > **Status**: Live (2026-09-22) — backend + FE dashboards. Single-use discount codes generated in
 > bulk under campaign groups, reserved at POS pay, consumed only when the Invoice
@@ -32,7 +32,7 @@ Key business rules:
 
 ## 2. The Money-Flow Decision (why invoice price is reduced at creation)
 
-Skycom's commerce chain derives `Invoice.payment_status` from
+Skyceer's commerce chain derives `Invoice.payment_status` from
 `SUM(completed transactions.price_cents) >= invoice.price_cents`
 (`Transaction#sync_invoice_payment_status`, `docs/MONEY_FLOW.md` §4). That tenet is
 **never modified**. Instead, the discount reduces the invoice **at creation**:

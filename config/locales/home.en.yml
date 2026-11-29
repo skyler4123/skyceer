@@ -1,15 +1,15 @@
 en:
   home:
     meta:
-      title: "Skycom - One Account for Every Business You Run"
-      description: "Run retail, clinic, hotel, and restaurant operations from one account. Skycom gives each business its own isolated workspace, POS, booking, inventory, and invoicing — with free starter credits and no monthly base fee."
-      og_title: "Skycom - One Account for Every Business You Run"
+      title: "Skyceer - One Account for Every Business You Run"
+      description: "Run retail, clinic, hotel, and restaurant operations from one account. Skyceer gives each business its own isolated workspace, POS, booking, inventory, and invoicing — with free starter credits and no monthly base fee."
+      og_title: "Skyceer - One Account for Every Business You Run"
       og_description: "One account. Multiple businesses. Run every venture on one platform."
     language:
       label: "Language"
       switch_to: "Switch to %{language}"
     header:
-      logo_alt: "Skycom Logo"
+      logo_alt: "Skyceer Logo"
       solutions: "Solutions"
       pricing: "Pricing"
       platform: "Platform"
@@ -83,7 +83,7 @@ en:
     solutions:
       eyebrow: "One universal platform core • Multiple industry adaptations"
       title: "Any Domain, Any Workflow. One Universal Platform Core."
-      intro: "Why pay for four platforms with four logins? One Skycom account lets you run distinct businesses — retail, clinic, hotel, and restaurant — on the same POS, booking, reception, inventory, and invoicing core, with one set of credentials and a separate workspace for each business."
+      intro: "Why pay for four platforms with four logins? One Skyceer account lets you run distinct businesses — retail, clinic, hotel, and restaurant — on the same POS, booking, reception, inventory, and invoicing core, with one set of credentials and a separate workspace for each business."
       shared_core: "Shared POS, Booking, Reception, Inventory & Invoicing Core"
       retail:
         badge: "Retail & Multi-Store"
@@ -282,7 +282,7 @@ en:
       monthly_fee: "Monthly Base Fee"
       android: "Android"
       companion_app: "Companion App"
-      how_teams: "How teams use Skycom"
+      how_teams: "How teams use Skyceer"
       shipped: "Shipped platform capabilities"
       multi_store_title: "Multi-Store Retail"
       multi_store_body: "POS, stock transfers, and purchasing across stores — without a separate login per store."
@@ -300,7 +300,7 @@ en:
       button: "Claim Free Starter Credits"
       privacy: "Your data stays in its own isolated workspace, with role-based access for your team."
     footer:
-      logo_alt: "Skycom Logo"
+      logo_alt: "Skyceer Logo"
       tagline: "One account for retail, clinic, hotel, and restaurant operations — each in its own isolated workspace."
       isolated: "Isolated Workspaces"
       solutions: "Solutions"
@@ -326,4 +326,4 @@ en:
       pricing_link: "Pricing"
       sign_in: "Sign In"
       create_account: "Create Account"
-      copyright: "© %{year} Skycom Technologies Inc. All rights reserved."
+      copyright: "© %{year} Skyceer Technologies Inc. All rights reserved."

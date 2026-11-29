@@ -1,6 +1,6 @@
 # Adding an Operation Page
 
-> **Audience:** AI coding agents and engineers adding a new full-screen Operation page to Skycom.
+> **Audience:** AI coding agents and engineers adding a new full-screen Operation page to Skyceer.
 >
 > **This guide is the executable version of `docs/OPERATIONS.md` §8.** It covers design intake, real-data rules, backend, web, mobile, translations, tests, documentation, and verification.
 >
@@ -560,7 +560,7 @@ Use the house pattern:
 
 ### 7.5 Semantic class conversion
 
-| Design HTML | Skycom class |
+| Design HTML | Skyceer class |
 |---|---|
 | `bg-white` | `bg-card` |
 | `bg-slate-50` | `bg-background` or `bg-muted` |

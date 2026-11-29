@@ -1,8 +1,8 @@
-# Skycom Authentication System
+# Skyceer Authentication System
 
 ## 1. Architecture
 
-Skycom's authentication session caching uses the **`sync_cache` pattern**: local SQLite reads for all requests, with Redis pub/sub only for write/delete invalidation across instances.
+Skyceer's authentication session caching uses the **`sync_cache` pattern**: local SQLite reads for all requests, with Redis pub/sub only for write/delete invalidation across instances.
 
 ### Cache Tiers
 

@@ -16,8 +16,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Notifications are in-app messages: an operational alert, a system event, or a direct message to one employee. In v1 they are created by Skycom services and background jobs, not composed by a person in a form. Each notification can target a tag audience or one direct recipient, and the bell shows the unread count in real time. The inbox only shows what the employee is subscribed to or directly addressed.",
-            vi: "Thông báo là tin nhắn trong ứng dụng: cảnh báo vận hành, sự kiện hệ thống hoặc tin nhắn trực tiếp cho một nhân viên. Trong v1, chúng do các dịch vụ và tiến trình nền của Skycom tạo, không do người dùng soạn trong biểu mẫu. Mỗi thông báo có thể nhắm theo thẻ hoặc một người nhận trực tiếp, và chuông hiện số chưa đọc theo thời gian thực. Hộp thư chỉ hiện thông báo mà nhân viên đã đăng ký hoặc được gửi trực tiếp."
+            en: "Notifications are in-app messages: an operational alert, a system event, or a direct message to one employee. In v1 they are created by Skyceer services and background jobs, not composed by a person in a form. Each notification can target a tag audience or one direct recipient, and the bell shows the unread count in real time. The inbox only shows what the employee is subscribed to or directly addressed.",
+            vi: "Thông báo là tin nhắn trong ứng dụng: cảnh báo vận hành, sự kiện hệ thống hoặc tin nhắn trực tiếp cho một nhân viên. Trong v1, chúng do các dịch vụ và tiến trình nền của Skyceer tạo, không do người dùng soạn trong biểu mẫu. Mỗi thông báo có thể nhắm theo thẻ hoặc một người nhận trực tiếp, và chuông hiện số chưa đọc theo thời gian thực. Hộp thư chỉ hiện thông báo mà nhân viên đã đăng ký hoặc được gửi trực tiếp."
           }
         }
       ]

@@ -95,8 +95,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Use Adjust on a stock row, enter the new on-hand number, and choose a reason: Count correction, Damage, Found, or Other. Add a note when the reason needs context. Skycom sets on hand to the new number, leaves reserved untouched, and blocks a value below the reserved quantity with a named error. The adjustment is stored as a document, so the correction has an audit trail instead of silently changing a number.",
-            vi: "Dùng Adjust trên một dòng tồn, nhập số tồn thực mới và chọn lý do: Điều chỉnh kiểm kê, Hư hỏng, Tìm thấy hoặc Khác. Thêm ghi chú khi lý do cần ngữ cảnh. Skycom đặt tồn thực thành số mới, giữ nguyên phần đã giữ, và chặn giá trị thấp hơn số đã giữ bằng lỗi nêu rõ. Điều chỉnh được lưu thành chứng từ, nên lần sửa có nhật ký thay vì âm thầm đổi số."
+            en: "Use Adjust on a stock row, enter the new on-hand number, and choose a reason: Count correction, Damage, Found, or Other. Add a note when the reason needs context. Skyceer sets on hand to the new number, leaves reserved untouched, and blocks a value below the reserved quantity with a named error. The adjustment is stored as a document, so the correction has an audit trail instead of silently changing a number.",
+            vi: "Dùng Adjust trên một dòng tồn, nhập số tồn thực mới và chọn lý do: Điều chỉnh kiểm kê, Hư hỏng, Tìm thấy hoặc Khác. Thêm ghi chú khi lý do cần ngữ cảnh. Skyceer đặt tồn thực thành số mới, giữ nguyên phần đã giữ, và chặn giá trị thấp hơn số đã giữ bằng lỗi nêu rõ. Điều chỉnh được lưu thành chứng từ, nên lần sửa có nhật ký thay vì âm thầm đổi số."
           }
         }
       ]
@@ -159,8 +159,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "A stock row with pending reservations is referenced by an unpaid order or an active event hold; deleting it would leave that commitment without a source. Skycom therefore blocks the delete while pendings exist. Release or complete the related orders/events, or adjust the row only after the reservations clear. If the row is simply no longer used, set it inactive or archive it instead of deleting it.",
-            vi: "Dòng tồn đang có lượng giữ được tham chiếu bởi một đơn chưa thanh toán hoặc một lượt giữ chỗ đang hoạt động; xóa đi sẽ để cam kết đó không còn nguồn. Vì vậy Skycom chặn xóa khi còn lượng giữ. Hãy giải phóng hoặc hoàn tất đơn/sự kiện liên quan, hoặc chỉ điều chỉnh dòng sau khi hết lượng giữ. Nếu dòng không còn dùng, hãy đặt ngừng hoạt động hoặc lưu trữ thay vì xóa."
+            en: "A stock row with pending reservations is referenced by an unpaid order or an active event hold; deleting it would leave that commitment without a source. Skyceer therefore blocks the delete while pendings exist. Release or complete the related orders/events, or adjust the row only after the reservations clear. If the row is simply no longer used, set it inactive or archive it instead of deleting it.",
+            vi: "Dòng tồn đang có lượng giữ được tham chiếu bởi một đơn chưa thanh toán hoặc một lượt giữ chỗ đang hoạt động; xóa đi sẽ để cam kết đó không còn nguồn. Vì vậy Skyceer chặn xóa khi còn lượng giữ. Hãy giải phóng hoặc hoàn tất đơn/sự kiện liên quan, hoặc chỉ điều chỉnh dòng sau khi hết lượng giữ. Nếu dòng không còn dùng, hãy đặt ngừng hoạt động hoặc lưu trữ thay vì xóa."
           }
         }
       ]
@@ -176,8 +176,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Skycom deliberately models stock as quantity per product per warehouse, with a ledger-driven movement path. Bills of material, zone utilization, pallets, cartons, dock doors, and RFID would each add a different capacity or tracking model that the current inventory domain does not have. Rather than show invented percentages or fake rack numbers, the Inventory console shows only real rows, locations, and documents. These capabilities are tracked in the backlog and would be a separate inventory expansion, not a cosmetic toggle.",
-            vi: "Skycom cố ý mô hình hóa tồn kho là số lượng theo sản phẩm và kho, với đường biến động dựa trên sổ kho. Định mức nguyên vật liệu (BOM), tỷ lệ sử dụng khu vực, pallet, thùng, cửa bốc xếp và RFID đều cần một mô hình công suất hoặc theo dõi khác mà miền tồn kho hiện tại chưa có. Thay vì hiện phần trăm bịa hoặc số kệ giả, màn hình Inventory chỉ hiện dòng, vị trí và chứng từ thật. Các khả năng này đang được ghi trong backlog và sẽ là một mở rộng tồn kho riêng, không phải một nút bật/tắt."
+            en: "Skyceer deliberately models stock as quantity per product per warehouse, with a ledger-driven movement path. Bills of material, zone utilization, pallets, cartons, dock doors, and RFID would each add a different capacity or tracking model that the current inventory domain does not have. Rather than show invented percentages or fake rack numbers, the Inventory console shows only real rows, locations, and documents. These capabilities are tracked in the backlog and would be a separate inventory expansion, not a cosmetic toggle.",
+            vi: "Skyceer cố ý mô hình hóa tồn kho là số lượng theo sản phẩm và kho, với đường biến động dựa trên sổ kho. Định mức nguyên vật liệu (BOM), tỷ lệ sử dụng khu vực, pallet, thùng, cửa bốc xếp và RFID đều cần một mô hình công suất hoặc theo dõi khác mà miền tồn kho hiện tại chưa có. Thay vì hiện phần trăm bịa hoặc số kệ giả, màn hình Inventory chỉ hiện dòng, vị trí và chứng từ thật. Các khả năng này đang được ghi trong backlog và sẽ là một mở rộng tồn kho riêng, không phải một nút bật/tắt."
           }
         }
       ]

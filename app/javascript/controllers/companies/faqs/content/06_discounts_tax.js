@@ -32,8 +32,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Open Discounts, create a campaign with its type, value, prefix, validity window, and optional budget, then choose how many codes to generate. Skycom creates unique prefix-based codes in bulk and shows them in the campaign detail, where you can copy or export them. A code is single-use per company and cannot be reused after it is consumed. Keep the campaign active only while you want codes to be redeemable.",
-            vi: "Mở Giảm giá, tạo chiến dịch với loại, giá trị, tiền tố, thời gian hiệu lực và ngân sách tùy chọn, sau đó chọn số lượng mã cần tạo. Skycom tạo hàng loạt mã duy nhất theo tiền tố và hiển thị trong chi tiết chiến dịch, nơi bạn có thể sao chép hoặc xuất. Mã dùng một lần cho mỗi công ty và không thể dùng lại sau khi đã tiêu thụ. Chỉ để chiến dịch hoạt động khi bạn muốn mã còn dùng được."
+            en: "Open Discounts, create a campaign with its type, value, prefix, validity window, and optional budget, then choose how many codes to generate. Skyceer creates unique prefix-based codes in bulk and shows them in the campaign detail, where you can copy or export them. A code is single-use per company and cannot be reused after it is consumed. Keep the campaign active only while you want codes to be redeemable.",
+            vi: "Mở Giảm giá, tạo chiến dịch với loại, giá trị, tiền tố, thời gian hiệu lực và ngân sách tùy chọn, sau đó chọn số lượng mã cần tạo. Skyceer tạo hàng loạt mã duy nhất theo tiền tố và hiển thị trong chi tiết chiến dịch, nơi bạn có thể sao chép hoặc xuất. Mã dùng một lần cho mỗi công ty và không thể dùng lại sau khi đã tiêu thụ. Chỉ để chiến dịch hoạt động khi bạn muốn mã còn dùng được."
           }
         },
         {

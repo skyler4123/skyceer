@@ -1,4 +1,4 @@
-# Skycom — Business Analysis
+# Skyceer — Business Analysis
 
 > **Purpose:** a plain-language record of what each Operation page and dashboard
 > actually does today, written so a business analyst can decide what to finish,
@@ -108,7 +108,7 @@ first. If a term is missing, add it here before using it elsewhere.
 
 | Term | Meaning |
 |---|---|
-| **Company** | The tenant. Every record in Skycom belongs to exactly one company. |
+| **Company** | The tenant. Every record in Skyceer belongs to exactly one company. |
 | **Branch** | A selling or service location — shop, hotel front desk, clinic, office. |
 | **Warehouse** | A stock-holding location. Physical stock belongs to a warehouse, not to a branch. |
 | **Employee** | A person who signs in to the company; carries a role and a category. |
@@ -134,11 +134,11 @@ first. If a term is missing, add it here before using it elsewhere.
 | **Purchase** | Buying stock from a supplier; progresses through the workflow engine. |
 | **Discount** | A single-use code generated in bulk under a campaign group, reserved at payment and consumed when the invoice is paid. |
 | **Company credit** | The prepaid usage balance that pays for metered actions. |
-| **Ticket** | A support conversation between the company and Skycom. |
+| **Ticket** | A support conversation between the company and Skyceer. |
 | **KPI** | Employee performance score. Today it measures paid orders per employee. |
 | **Exam** | A timed assessment built from the question bank and assigned to employees. |
 | **Attendance month / day** | The monthly attendance summary and its per-day rows, derived from check-in logs. |
-| **Payroll** | The per-employee monthly pay record. Skycom stores the figures; it does not calculate payroll formulas. |
+| **Payroll** | The per-employee monthly pay record. Skyceer stores the figures; it does not calculate payroll formulas. |
 | **Shift template** | A reusable definition of a working shift. |
 | **Scheduled shift** | A shift template applied to an employee on a date. |
 | **Import** | Owner-prepared CSV loaded into one allowlisted table, with a dry run and a rollback. |

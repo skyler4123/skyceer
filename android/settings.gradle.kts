@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Skycom Android"
+rootProject.name = "Skyceer Android"
 include(":app")
  

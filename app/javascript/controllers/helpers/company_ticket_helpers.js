@@ -6,15 +6,15 @@ import { translate, tooltip } from "controllers/helpers/ui_helpers"
 const VISIBILITY_META = {
   only_me: {
     labelKey: "Only me",
-    descriptionKey: "Only you, the company owner, and Skycom Support can see this ticket.",
-    badgeDescriptionKey: "Only the creator, the company owner, and Skycom Support can see this ticket.",
+    descriptionKey: "Only you, the company owner, and Skyceer Support can see this ticket.",
+    badgeDescriptionKey: "Only the creator, the company owner, and Skyceer Support can see this ticket.",
     icon: "lock",
     classes: "bg-muted text-muted-foreground border border-line"
   },
   company_wide: {
     labelKey: "Everyone",
-    descriptionKey: "All employees in your company can see this ticket. Skycom Support can always see it.",
-    badgeDescriptionKey: "All employees in your company can see this ticket. Skycom Support can always see it.",
+    descriptionKey: "All employees in your company can see this ticket. Skyceer Support can always see it.",
+    badgeDescriptionKey: "All employees in your company can see this ticket. Skyceer Support can always see it.",
     icon: "groups",
     classes: "bg-primary/10 text-primary border border-primary/20"
   }
@@ -68,7 +68,7 @@ export const companyTicketVisibilityOptions = () => [
   {
     value: "only_me",
     label: translate("Only me"),
-    description: translate("Only you, the company owner, and Skycom Support can see this ticket.")
+    description: translate("Only you, the company owner, and Skyceer Support can see this ticket.")
   },
   {
     value: "company_wide",

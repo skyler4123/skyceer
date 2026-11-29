@@ -3,7 +3,7 @@
 # System — Atomic purpose: the platform's singleton system record that provisions
 # and owns the dedicated system company.
 #
-# Why it exists: Skycom itself needs a tenant for platform-level data (a
+# Why it exists: Skyceer itself needs a tenant for platform-level data (a
 # super-admin user and company); the System row's identity is immutable and it can
 # never be destroyed (see docs/SYSTEM_COMPANY.md).
 # How it works: before_create ensure_company! creates or heals the system User and
@@ -62,7 +62,7 @@ class System < ApplicationRecord
     company = Company.new(
       user: user,
       name: name,
-      description: "Skycom platform system company",
+      description: "Skyceer platform system company",
       business_type: :system,
       lifecycle_status: :active,
       workflow_status: :active,

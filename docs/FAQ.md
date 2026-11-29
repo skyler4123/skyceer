@@ -6,9 +6,9 @@
 
 ## 1. What it is
 
-A searchable, bilingual answer book for how Skycom behaves: definitions, rules,
+A searchable, bilingual answer book for how Skyceer behaves: definitions, rules,
 procedures, and honest current limits. It does not replace the Help Center. The
-FAQ explains the product; Help Center tickets reach Skycom support.
+FAQ explains the product; Help Center tickets reach Skyceer support.
 
 ## 2. Files
 

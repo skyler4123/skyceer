@@ -1,11 +1,11 @@
 ---
-name: Skycom Project Guidelines - Part 1
+name: Skyceer Project Guidelines - Part 1
 description: Ruby on Rails Project Guidelines & Backend Standards
 ---
 
 # 0. AI Discovery Protocol (CRITICAL)
 
-Before suggesting any JavaScript code, helpers, or UI components, the AI Agent **MUST** read the following files to understand the custom Skycom DSL. This prevents the hallucination of native APIs where global helpers already exist.
+Before suggesting any JavaScript code, helpers, or UI components, the AI Agent **MUST** read the following files to understand the custom Skyceer DSL. This prevents the hallucination of native APIs where global helpers already exist.
 
 ### Core Logic & Global Helpers
 - `app/javascript/application.js`: Entry point and global `window.*` exposure.
@@ -51,13 +51,13 @@ Rails controllers must follow the URL nesting structure exactly:
 - **Path**: `app/controllers/companies/employees_controller.rb`
 
 ---
-name: Skycom Project Guidelines - Part 2
+name: Skyceer Project Guidelines - Part 2
 description: Hybrid SPA Architecture & Stimulus Naming Conventions
 ---
 
-# 2. Skycom Architecture Manifesto (Hybrid SPA)
+# 2. Skyceer Architecture Manifesto (Hybrid SPA)
 
-Skycom uses a **Shell-First Rendering** approach. The server returns a layout shell, and Stimulus controllers hydrate the page using JSON data.
+Skyceer uses a **Shell-First Rendering** approach. The server returns a layout shell, and Stimulus controllers hydrate the page using JSON data.
 
 ### Tech Stack
 - **Backend**: Rails (JSON API)
@@ -86,7 +86,7 @@ We maintain a strict mapping between Rails routes and Stimulus controllers to en
 - Child controllers inherit all `static targets` from parents. **Do not redefine them.**
 
 ---
-name: Skycom Project Guidelines - Part 3
+name: Skyceer Project Guidelines - Part 3
 description: Global JS Helpers and AI Prioritization Rules
 ---
 
@@ -124,7 +124,7 @@ The following are available globally via the `Helpers` object:
 
 # 4. JavaScript Type Definitions (JSDoc)
 
-To maintain a "Desktop-App" feel with high reliability, Skycom uses **JSDoc** for static type checking and IDE autocompletion. All core business entities and shared structures are defined in a central location.
+To maintain a "Desktop-App" feel with high reliability, Skyceer uses **JSDoc** for static type checking and IDE autocompletion. All core business entities and shared structures are defined in a central location.
 
 ### Central Type Registry
 - **Path**: `app/javascript/types.js`
@@ -150,7 +150,7 @@ To maintain a "Desktop-App" feel with high reliability, Skycom uses **JSDoc** fo
 
 # 5. Tooltip System (Zero-Dependency)
 
-Skycom uses a custom, lightweight Stimulus controller for tooltips to avoid the overhead and dependency issues of external libraries like Tippy.js. It supports smart positioning, collision detection (auto-flipping), and rich HTML content.
+Skyceer uses a custom, lightweight Stimulus controller for tooltips to avoid the overhead and dependency issues of external libraries like Tippy.js. It supports smart positioning, collision detection (auto-flipping), and rich HTML content.
 
 ### 5.1 The `tooltip` Helper
 The `tooltip` helper is a **Polymorphic Attribute Generator**. It does not wrap HTML; instead, it returns a string of `data-` attributes to be spread directly onto an existing element.
@@ -198,7 +198,7 @@ Always inject the helper directly inside the opening tag of the trigger element.
 
 # 6. Global Form Engine
 
-Skycom uses a centralized Form Engine to handle AJAX submissions for all business modules. This system replicates the behavior of Rails `form_with` while allowing for fully dynamic, JSON-based SPA interactions.
+Skyceer uses a centralized Form Engine to handle AJAX submissions for all business modules. This system replicates the behavior of Rails `form_with` while allowing for fully dynamic, JSON-based SPA interactions.
 
 ### 6.1 The `form` Helper
 Instead of writing raw `<form>` tags, always use the `form()` helper. This ensures that security headers, Rails method spoofing (PATCH/DELETE), and Stimulus hooks are applied consistently.
@@ -253,4 +253,4 @@ Since standard HTML forms only support `GET` and `POST`, the `form()` helper aut
 - **CSRF**: Injects the authenticity token required by Rails to prevent `InvalidAuthenticityToken` errors.
 
 ---
-*Note: This system is designed to keep the Skycom "Shell-First" architecture fast by moving form logic into the background, allowing for a seamless, SPA-like user experience.*
+*Note: This system is designed to keep the Skyceer "Shell-First" architecture fast by moving form logic into the background, allowing for a seamless, SPA-like user experience.*

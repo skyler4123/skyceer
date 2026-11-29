@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# ApplicationRecord — Atomic purpose: abstract base class for every Skycom Active
+# ApplicationRecord — Atomic purpose: abstract base class for every Skyceer Active
 # Record model; it is not a database table.
 #
 # Why it exists: gives the schema-backed models one shared base and one place to

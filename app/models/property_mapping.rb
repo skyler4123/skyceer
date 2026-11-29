@@ -3,7 +3,7 @@
 # PropertyMapping — Atomic purpose: per-category schema definition for dynamic
 # property slots (property_string_1, property_integer_1, ...).
 #
-# Why it exists: Skycom stores category-specific fields in a fixed set of typed
+# Why it exists: Skyceer stores category-specific fields in a fixed set of typed
 # property columns instead of adding database columns; this record defines which
 # slots exist and their display names/types.
 # How it works: belongs to company/category; the metadata shape documented below

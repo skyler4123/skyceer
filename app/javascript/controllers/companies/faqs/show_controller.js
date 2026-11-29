@@ -81,7 +81,7 @@ export default class Companies_Faqs_ShowController extends Companies_LayoutContr
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wider text-primary">${translate("System")}</p>
             <h1 class="mt-1 text-2xl font-bold text-foreground md:text-3xl">${translate("Frequently asked questions")}</h1>
-            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">${translate("Answers to common questions about using Skycom.")}</p>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">${translate("Answers to common questions about using Skyceer.")}</p>
             <p class="mt-3 text-xs text-muted-foreground">
               ${totalGroups} ${translate("groups")} · ${totalQuestions} ${translate("questions")}
             </p>

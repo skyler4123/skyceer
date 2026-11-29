@@ -6,7 +6,7 @@ require "rails/all"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-module Skycom
+module Skyceer
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
@@ -40,7 +40,7 @@ end
 
 
 # Custom configuration
-module Skycom
+module Skyceer
   class Application < Rails::Application
     config.generators.orm :active_record, primary_key_type: :uuid
 

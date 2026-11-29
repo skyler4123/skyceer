@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* =============================================================================
-   Skycom typography
+   Skyceer typography
    -----------------------------------------------------------------------------
    Inter is the app-wide body/label font; Plus Jakarta Sans is reserved for
    headings (display type). Both are loaded in app/views/layouts/*.html.erb.
@@ -21,7 +21,7 @@
 }
 
 /* =============================================================================
-   Skycom semantic color tokens
+   Skyceer semantic color tokens
    -----------------------------------------------------------------------------
    This is the ONLY place colors are defined. Components use the semantic
    utilities (bg-card, text-muted-foreground, border-line, bg-primary, ...) and

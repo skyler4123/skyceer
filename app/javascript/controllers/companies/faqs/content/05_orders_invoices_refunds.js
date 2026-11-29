@@ -88,8 +88,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Not through a guided payment screen today. POS is the only place where Skycom creates the invoice, transactions, stock movement, discount consumption, and receipt in one flow. The Orders and Invoices pages let you review and correct records, but they do not offer a “take payment” button. If money was collected outside the system, record it through the supported payment flow or ask an administrator before editing transaction rows directly. A dedicated payment screen for non-POS orders is tracked in the backlog.",
-            vi: "Hiện chưa có màn hình thu tiền có hướng dẫn ngoài POS. POS là nơi duy nhất Skycom tạo hóa đơn, giao dịch, biến động tồn, sử dụng giảm giá và biên lai trong một luồng. Trang Đơn hàng và Hóa đơn cho phép xem và sửa bản ghi, nhưng không có nút “thu tiền”. Nếu tiền đã được thu ngoài hệ thống, hãy ghi nhận qua luồng thanh toán được hỗ trợ hoặc hỏi quản trị viên trước khi sửa trực tiếp các dòng giao dịch. Màn hình thanh toán riêng cho đơn ngoài POS đang được ghi trong backlog."
+            en: "Not through a guided payment screen today. POS is the only place where Skyceer creates the invoice, transactions, stock movement, discount consumption, and receipt in one flow. The Orders and Invoices pages let you review and correct records, but they do not offer a “take payment” button. If money was collected outside the system, record it through the supported payment flow or ask an administrator before editing transaction rows directly. A dedicated payment screen for non-POS orders is tracked in the backlog.",
+            vi: "Hiện chưa có màn hình thu tiền có hướng dẫn ngoài POS. POS là nơi duy nhất Skyceer tạo hóa đơn, giao dịch, biến động tồn, sử dụng giảm giá và biên lai trong một luồng. Trang Đơn hàng và Hóa đơn cho phép xem và sửa bản ghi, nhưng không có nút “thu tiền”. Nếu tiền đã được thu ngoài hệ thống, hãy ghi nhận qua luồng thanh toán được hỗ trợ hoặc hỏi quản trị viên trước khi sửa trực tiếp các dòng giao dịch. Màn hình thanh toán riêng cho đơn ngoài POS đang được ghi trong backlog."
           }
         }
       ]
@@ -97,8 +97,8 @@ export default {
     {
       slug: "how-refunds-work",
       question: {
-        en: "How do refunds work in Skycom?",
-        vi: "Hoàn tiền trong Skycom hoạt động thế nào?"
+        en: "How do refunds work in Skyceer?",
+        vi: "Hoàn tiền trong Skyceer hoạt động thế nào?"
       },
       answer: [
         {
@@ -127,8 +127,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Skycom treats the refund request and the money/stock reversal as different responsibilities. The request captures the reason, approval, and links to the original sale, while the actual reversal depends on how the money was collected and whether the goods can be resold. Automating it would require a gateway refund, a stock receipt, and a re-pricing decision in one transaction. Today the approval is recorded in Skycom and a person completes the reversal; automatic reversal is tracked in the backlog.",
-            vi: "Skycom tách yêu cầu hoàn tiền khỏi việc hoàn tiền và hoàn tồn thực tế. Yêu cầu ghi lại lý do, phê duyệt và liên kết đến đơn gốc, còn việc hoàn thực tế phụ thuộc vào cách đã thu tiền và hàng có thể bán lại hay không. Tự động hóa sẽ cần hoàn tiền qua cổng thanh toán, nhập lại tồn và quyết định giá lại trong cùng một giao dịch. Hiện tại phê duyệt được ghi trong Skycom và một người thực hiện hoàn tiền; tự động hoàn tiền đang được ghi trong backlog."
+            en: "Skyceer treats the refund request and the money/stock reversal as different responsibilities. The request captures the reason, approval, and links to the original sale, while the actual reversal depends on how the money was collected and whether the goods can be resold. Automating it would require a gateway refund, a stock receipt, and a re-pricing decision in one transaction. Today the approval is recorded in Skyceer and a person completes the reversal; automatic reversal is tracked in the backlog.",
+            vi: "Skyceer tách yêu cầu hoàn tiền khỏi việc hoàn tiền và hoàn tồn thực tế. Yêu cầu ghi lại lý do, phê duyệt và liên kết đến đơn gốc, còn việc hoàn thực tế phụ thuộc vào cách đã thu tiền và hàng có thể bán lại hay không. Tự động hóa sẽ cần hoàn tiền qua cổng thanh toán, nhập lại tồn và quyết định giá lại trong cùng một giao dịch. Hiện tại phê duyệt được ghi trong Skyceer và một người thực hiện hoàn tiền; tự động hoàn tiền đang được ghi trong backlog."
           }
         }
       ]

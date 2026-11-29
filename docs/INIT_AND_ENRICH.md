@@ -1,8 +1,8 @@
-# Skycom Company Initialization & Enrichment
+# Skyceer Company Initialization & Enrichment
 
 ## Overview
 
-Skycom has a two-phase company setup:
+Skyceer has a two-phase company setup:
 
 | Phase | Service | What It Creates | When It Runs |
 |-------|---------|-----------------|-------------|
@@ -206,7 +206,7 @@ hospital invoice categories) alongside appointments.
 
 ## Company#business_type
 
-`Company#business_type` does not change runtime business logic. Skycom is a
+`Company#business_type` does not change runtime business logic. Skyceer is a
 dynamic system built from atomic resources: categories, dynamic properties,
 pairwise appointments, and ABAC policies. Two companies with different
 `business_type` values run the same code paths.

@@ -25,7 +25,7 @@ RSpec.describe "Webhooks::Payments::MockQrGatewayController", type: :request do
 
   def post_webhook(payload, signature: WEBHOOK_BANK_PAYMENT_SECRET)
     post "/webhooks/payments/mock_qr_gateway", params: payload.to_json,
-      headers: { "Content-Type" => "application/json", "X-Skycom-Bank-Signature" => signature }
+      headers: { "Content-Type" => "application/json", "X-Skyceer-Bank-Signature" => signature }
   end
 
   describe "signature validation" do

@@ -219,7 +219,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
           </div>
           <div class="min-w-0 flex-1">
             <h3 class="text-sm font-bold text-foreground">${translate("Computed columns")}</h3>
-            <p class="mt-1 text-sm text-muted-foreground">${translate("Calculated by Skycom from related data. Add or hide them in Table Config.")}</p>
+            <p class="mt-1 text-sm text-muted-foreground">${translate("Calculated by Skyceer from related data. Add or hide them in Table Config.")}</p>
             <div class="mt-3 flex flex-wrap gap-2">
               ${columns.map(column => `
                 <span class="inline-flex items-center gap-1 rounded-md border border-line bg-card px-2 py-1 text-xs font-medium text-foreground">

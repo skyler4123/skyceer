@@ -1,4 +1,4 @@
-# Skycom Dynamic Table System
+# Skyceer Dynamic Table System
 
 > **Prerequisites**: Read `CATEGORY_DYNAMIC_SCHEMA.md` for the PropertyMapping/TableConfig data model. Read `DASHBOARD_PATTERN.md` for the base dashboard architecture. For model-calculated index columns, read `COMPUTED_COLUMNS.md`.
 >

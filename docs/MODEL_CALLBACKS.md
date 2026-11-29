@@ -1,4 +1,4 @@
-# Skycom Model Callback Reference
+# Skyceer Model Callback Reference
 
 > **⚠️ MANDATORY**: This document must be updated whenever a model or concern callback is added, removed, or modified. Keeping this in sync ensures the entire team (and AI agents) understand the system's behavior.
 
@@ -258,7 +258,7 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
-| `after_create :stamp_first_response_and_log` | — | `stamp_first_response_and_log` | When the author is a `User` (Skycom staff) and the ticket has no `first_responded_at`, stamps it; employee comments never stamp. Always writes the audit `CompanyTicketLog` (`action: :commented`, actor = comment author). |
+| `after_create :stamp_first_response_and_log` | — | `stamp_first_response_and_log` | When the author is a `User` (Skyceer staff) and the ticket has no `first_responded_at`, stamps it; employee comments never stamp. Always writes the audit `CompanyTicketLog` (`action: :commented`, actor = comment author). |
 
 ---
 

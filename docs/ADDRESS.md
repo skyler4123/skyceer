@@ -1,8 +1,8 @@
-# Skycom Address System
+# Skyceer Address System
 
 ## 1. Overview
 
-Skycom implements a **shared, immutable reference pattern** for Addresses. Instead of storing address fields directly in each business entity, we use a single `Address` model that can be reused across thousands of records (companies, branches, employees, customers, etc.).
+Skyceer implements a **shared, immutable reference pattern** for Addresses. Instead of storing address fields directly in each business entity, we use a single `Address` model that can be reused across thousands of records (companies, branches, employees, customers, etc.).
 
 ### The Problem
 

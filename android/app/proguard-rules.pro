@@ -6,7 +6,7 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # The WebView calls this method by name from JavaScript.
--keepclassmembers class com.example.skycomandroid.SkycomMobileBridge {
+-keepclassmembers class com.example.skyceerandroid.SkyceerMobileBridge {
     @android.webkit.JavascriptInterface <methods>;
 }
 

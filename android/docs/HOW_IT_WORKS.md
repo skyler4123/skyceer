@@ -1,4 +1,4 @@
-# How the Skycom Android app works
+# How the Skyceer Android app works
 
 > **Audience:** a developer who knows Rails but has never used Hotwire Native
 > or Android. Read this before changing anything under `android/`.
@@ -79,8 +79,8 @@ Native adds:
 │   ├─ NavigatorHost "operations"  → /mobile/companies/<id>/operations │
 │   └─ BottomNavigationView (Hidden until a company page loads)        │
 │                                                                      │
-│ SkycomApplication                                                    │
-│   ├─ SkycomWebFragment (reports final WebView URL/errors)            │
+│ SkyceerApplication                                                    │
+│   ├─ SkyceerWebFragment (reports final WebView URL/errors)            │
 │   └─ Hotwire.loadPathConfiguration(asset + remote JSON)              │
 └──────────────────────────────────────────────────────────────────────┘
                                    │ HTTP
@@ -155,23 +155,23 @@ version as the library.
 
 | File | Purpose |
 |---|---|
-| `android/app/src/main/java/com/example/skycomandroid/SkycomApplication.kt` | Runs before any Activity. Enables WebView debugging in debug, sets Hotwire log level, and loads the path configuration from the bundled asset + remote URL. |
-| `android/app/src/main/java/com/example/skycomandroid/SignInActivity.kt` | Unauthenticated gate. Loads `/mobile/sign_in`, has no bottom tabs, stores the company id from the post-login redirect, and starts `MainActivity`. |
-| `android/app/src/main/java/com/example/skycomandroid/MainActivity.kt` | Authenticated shell. Builds five `HotwireBottomTab`s (Home, Notifications, Profile, Attendance, Operations) from the stored company id, wires the `HotwireBottomNavigationController`, clears the Profile stack when leaving the tab or backgrounding, and returns to sign-in on auth loss. |
-| `android/app/src/main/java/com/example/skycomandroid/SkycomWebFragment.kt` | Custom `HotwireWebFragment` that reports the final WebView URL and HTTP errors to the active activity. |
-| `android/app/src/main/java/com/example/skycomandroid/CompanyStore.kt` | `SharedPreferences` wrapper for the last company id. |
-| `android/app/src/main/java/com/example/skycomandroid/CompanyUrl.kt` | Parses `/mobile/companies/<uuid>/...`, `/mobile/sign_in`, and `/mobile/home`. |
-| `android/app/src/main/java/com/example/skycomandroid/MobileWebListener.kt` | URL/error callback contract shared by both activities. |
-| `android/app/src/main/java/com/example/skycomandroid/MainActivityViewModel.kt` | Keeps `selectedTabIndex` across Activity recreation/process recreation. |
+| `android/app/src/main/java/com/example/skyceerandroid/SkyceerApplication.kt` | Runs before any Activity. Enables WebView debugging in debug, sets Hotwire log level, and loads the path configuration from the bundled asset + remote URL. |
+| `android/app/src/main/java/com/example/skyceerandroid/SignInActivity.kt` | Unauthenticated gate. Loads `/mobile/sign_in`, has no bottom tabs, stores the company id from the post-login redirect, and starts `MainActivity`. |
+| `android/app/src/main/java/com/example/skyceerandroid/MainActivity.kt` | Authenticated shell. Builds five `HotwireBottomTab`s (Home, Notifications, Profile, Attendance, Operations) from the stored company id, wires the `HotwireBottomNavigationController`, clears the Profile stack when leaving the tab or backgrounding, and returns to sign-in on auth loss. |
+| `android/app/src/main/java/com/example/skyceerandroid/SkyceerWebFragment.kt` | Custom `HotwireWebFragment` that reports the final WebView URL and HTTP errors to the active activity. |
+| `android/app/src/main/java/com/example/skyceerandroid/CompanyStore.kt` | `SharedPreferences` wrapper for the last company id. |
+| `android/app/src/main/java/com/example/skyceerandroid/CompanyUrl.kt` | Parses `/mobile/companies/<uuid>/...`, `/mobile/sign_in`, and `/mobile/home`. |
+| `android/app/src/main/java/com/example/skyceerandroid/MobileWebListener.kt` | URL/error callback contract shared by both activities. |
+| `android/app/src/main/java/com/example/skyceerandroid/MainActivityViewModel.kt` | Keeps `selectedTabIndex` across Activity recreation/process recreation. |
 
 ### 3.4 Layout and resources
 
 | File | Purpose |
 |---|---|
 | `android/app/src/main/res/layout/activity_main.xml` | `ConstraintLayout` root (`@id/root`), five `FragmentContainerView`s with `android:name="dev.hotwire.navigation.navigator.NavigatorHost"`, and a `BottomNavigationView` (`@id/bottom_nav`). |
-| `android/app/src/main/res/values/strings.xml` | App name (`Skycom`) and tab titles. |
-| `android/app/src/main/res/values/themes.xml` | `Theme.SkycomAndroid`, parent `Theme.MaterialComponents.DayNight.NoActionBar`. Transparent system bars. |
-| `android/app/src/main/res/values/colors.xml` | Skycom green (`#16A34A`), dark green, white. |
+| `android/app/src/main/res/values/strings.xml` | App name (`Skyceer`) and tab titles. |
+| `android/app/src/main/res/values/themes.xml` | `Theme.SkyceerAndroid`, parent `Theme.MaterialComponents.DayNight.NoActionBar`. Transparent system bars. |
+| `android/app/src/main/res/values/colors.xml` | Skyceer green (`#16A34A`), dark green, white. |
 | `android/app/src/main/res/drawable/ic_tab_home.xml` | House icon. |
 | `android/app/src/main/res/drawable/ic_tab_employee.xml` | Person icon. |
 | `android/app/src/main/res/drawable/ic_tab_attendance.xml` | Calendar icon. |
@@ -213,10 +213,10 @@ color.
 
 ## 4. Startup sequence
 
-This is what happens from tapping the **Skycom** icon to seeing the sign-in
+This is what happens from tapping the **Skyceer** icon to seeing the sign-in
 page or the home dashboard.
 
-### 4.1 `SkycomApplication.onCreate()`
+### 4.1 `SkyceerApplication.onCreate()`
 
 Runs before any Activity.
 
@@ -258,7 +258,7 @@ and has no `BottomNavigationView`.
    the company home; if Rails redirects to sign-in, it returns here.
 4. Otherwise it inflates `activity_sign_in.xml` and the WebView loads
    `/mobile/sign_in`.
-5. `SkycomWebFragment` reports the final WebView URL. When it becomes
+5. `SkyceerWebFragment` reports the final WebView URL. When it becomes
    `/mobile/companies/<uuid>/...`, `SignInActivity`:
    - writes the company id to `SharedPreferences`;
    - starts `MainActivity` with that id;
@@ -294,7 +294,7 @@ What happens under the hood:
 2. The delegate's initializer calls `navigatorConfigurations().first()`. The
    list is built from the stored company id.
 3. `setContentView(...)` inflates the five `NavigatorHost` fragments.
-4. The bottom navigation starts hidden. `SkycomWebFragment` reports a
+4. The bottom navigation starts hidden. `SkyceerWebFragment` reports a
    company-scoped URL after the first page loads, and the bar becomes visible.
 5. `HotwireBottomNavigationController.load(...)` marks the hosts lazy, builds
    the menu, selects Home, and applies insets.
@@ -311,7 +311,7 @@ What happens under the hood:
 3. On success it creates a `Session`, stores the token in a signed HttpOnly
    cookie, sets `is_signed_in` + `client_cache_version`, and redirects to the
    employee's company home, e.g. `/mobile/companies/<uuid>/home`.
-4. `SkycomWebFragment` reads the final WebView URL, `SignInActivity` stores the
+4. `SkyceerWebFragment` reads the final WebView URL, `SignInActivity` stores the
    company id, and `MainActivity` starts with company-scoped tabs.
 5. The WebView keeps the session cookies (Android `CookieManager`); every later
    request is authenticated.
@@ -514,7 +514,7 @@ is not presented as a bottom sheet in this pass.
 2. Rebuild/reinstall the app for the bundled asset change.
 3. The remote copy is cached by Hotwire Native and by Rails' static-file
    cache headers. To force a refresh, clear the app's storage
-   (`adb shell pm clear com.example.skycomandroid`) and relaunch.
+   (`adb shell pm clear com.example.skyceerandroid`) and relaunch.
 4. Verify the remote file is reachable:
    `curl http://10.88.0.2:3000/configurations/android_v1.json`.
 
@@ -539,13 +539,13 @@ static-file middleware handles development).
 `android/app/build.gradle.kts`:
 
 ```kotlin
-val skycomBaseUrl = providers.gradleProperty("skycomBaseUrl")
+val skyceerBaseUrl = providers.gradleProperty("skyceerBaseUrl")
     .getOrElse("http://10.88.0.2:3000")
     .trimEnd('/')
 
 android {
     defaultConfig {
-        buildConfigField("String", "BASE_URL", "\"$skycomBaseUrl\"")
+        buildConfigField("String", "BASE_URL", "\"$skyceerBaseUrl\"")
     }
 }
 ```
@@ -554,7 +554,7 @@ android {
 Kotlin:
 
 ```bash
-./gradlew :app:assembleDebug -PskycomBaseUrl=http://10.0.2.2:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://10.0.2.2:3000
 ```
 
 The value is used for:
@@ -580,7 +580,7 @@ Standard Android emulators map the host loopback to `10.0.2.2`. If
 
 ```bash
 adb reverse tcp:3000 tcp:3000
-./gradlew :app:assembleDebug -PskycomBaseUrl=http://127.0.0.1:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://127.0.0.1:3000
 ```
 
 For a physical device, use the host's LAN IP (for example
@@ -709,10 +709,10 @@ Chrome 120+.
 To reset the app's cookies and cached path configuration:
 
 ```bash
-adb shell pm clear com.example.skycomandroid
+adb shell pm clear com.example.skyceerandroid
 ```
 
-Or Android Settings → Apps → Skycom → Storage → Clear storage.
+Or Android Settings → Apps → Skyceer → Storage → Clear storage.
 
 ---
 
@@ -729,7 +729,7 @@ SignInActivity.onCreate
   → WebView loads /mobile/sign_in
   → user signs in
   → Rails redirects to /mobile/companies/<uuid>/home
-  → SkycomWebFragment reports the URL
+  → SkyceerWebFragment reports the URL
   → CompanyStore.write(company_id)
   → start MainActivity, finish SignInActivity
 MainActivity.onCreate
@@ -799,7 +799,7 @@ the WebView content above the keyboard.
 
 ### 10.1 Inspect the WebView (Chrome DevTools)
 
-`SkycomApplication` sets `Hotwire.config.webViewDebuggingEnabled =
+`SkyceerApplication` sets `Hotwire.config.webViewDebuggingEnabled =
 BuildConfig.DEBUG`. In a debug build:
 
 1. Connect the device/emulator.
@@ -826,7 +826,7 @@ fragment destinations).
 ```bash
 adb logcat -s AndroidRuntime:E
 # or
-adb logcat | grep -E "FATAL EXCEPTION|com.example.skycomandroid"
+adb logcat | grep -E "FATAL EXCEPTION|com.example.skyceerandroid"
 ```
 
 ### 10.4 Rails logs
@@ -839,7 +839,7 @@ redirects happen.
 ### 10.5 Screenshots
 
 ```bash
-adb exec-out screencap -p > /tmp/skycom.png
+adb exec-out screencap -p > /tmp/skyceer.png
 ```
 
 Useful for confirming the tab bar, sign-in page, and native error screens.
@@ -853,7 +853,7 @@ Useful for confirming the tab bar, sign-in page, and native error screens.
 ### 10.7 Clear app state
 
 ```bash
-adb shell pm clear com.example.skycomandroid
+adb shell pm clear com.example.skyceerandroid
 ```
 
 This removes cookies, cached path configuration, and the WebView's state. Use
@@ -879,9 +879,9 @@ device. That is why the app can be "missing" after a successful build.
 
 ### 11.2 The launcher icon
 
-The app label is **Skycom** (`strings.xml`). On Android 13+ new installs go to
+The app label is **Skyceer** (`strings.xml`). On Android 13+ new installs go to
 the **app drawer** (swipe up), not automatically to the home screen. Search for
-"Skycom" there. Long-press → drag to add a home-screen shortcut.
+"Skyceer" there. Long-press → drag to add a home-screen shortcut.
 
 ### 11.3 Command line
 
@@ -895,7 +895,7 @@ JAVA_HOME=/path/to/android-studio/jbr ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 # Launch
-adb shell am start -n com.example.skycomandroid/.SignInActivity
+adb shell am start -n com.example.skyceerandroid/.SignInActivity
 
 # Build + install in one Gradle task
 JAVA_HOME=/path/to/android-studio/jbr ./gradlew :app:installDebug
@@ -927,7 +927,7 @@ If multiple devices are attached, target one with `adb -s <serial> ...`.
 ### 11.5 Host override
 
 ```bash
-./gradlew :app:assembleDebug -PskycomBaseUrl=http://10.0.2.2:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://10.0.2.2:3000
 ```
 
 Or, from Android Studio, add the property to the Gradle command line in the
@@ -942,7 +942,7 @@ run configuration, or edit the default in `app/build.gradle.kts`.
 **Cause:** `assembleDebug` only builds. It does not install.
 
 **Fix:** use Android Studio **Run**, or `adb install -r ...`, then
-`adb shell am start ...`. The app is called **Skycom** and lives in the app
+`adb shell am start ...`. The app is called **Skyceer** and lives in the app
 drawer, not necessarily on the home screen.
 
 ### 12.2 Run does nothing / "No target device"
@@ -1022,7 +1022,7 @@ Fixes:
 ```bash
 curl http://10.88.0.2:3000/up          # from the machine running Rails
 adb reverse tcp:3000 tcp:3000          # emulator fallback
-./gradlew :app:assembleDebug -PskycomBaseUrl=http://127.0.0.1:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://127.0.0.1:3000
 ```
 
 Check `adb logcat` / Rails logs for the request.
@@ -1043,7 +1043,7 @@ rebuilt.
 
 - edit both JSON files,
 - rebuild/reinstall for the bundled copy,
-- `adb shell pm clear com.example.skycomandroid` to drop the cached remote copy,
+- `adb shell pm clear com.example.skyceerandroid` to drop the cached remote copy,
 - relaunch.
 
 ### 12.9 Duplicate `META-INF/versions/9/OSGI-INF/MANIFEST.MF`
@@ -1086,7 +1086,7 @@ Android SDK.
 ### 12.12 Theme crash at launch
 
 `HotwireActivity` extends `AppCompatActivity`, so the Activity theme must be an
-AppCompat/Material theme. `Theme.SkycomAndroid` inherits
+AppCompat/Material theme. `Theme.SkyceerAndroid` inherits
 `Theme.MaterialComponents.DayNight.NoActionBar`. Do not switch it to a plain
 `android:Theme.*` theme.
 
@@ -1097,7 +1097,7 @@ AppCompat/Material theme. `Theme.SkycomAndroid` inherits
 **Fix:**
 
 ```bash
-adb uninstall com.example.skycomandroid
+adb uninstall com.example.skyceerandroid
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -1150,7 +1150,7 @@ Bottom navigation supports 3–5 items comfortably; stay within that range.
 
 ### 13.2 Present a page as a modal
 
-1. Register a fragment destination in `SkycomApplication` (a custom web
+1. Register a fragment destination in `SkyceerApplication` (a custom web
    fragment that uses the modal/sheet presentation).
 2. Add a path-configuration rule with `"context": "modal"` and the matching
    `"uri"`.
@@ -1163,7 +1163,7 @@ used.
 
 1. Create a Fragment.
 2. Register it with `Hotwire.registerFragmentDestinations(MyFragment::class)`
-   in `SkycomApplication`.
+   in `SkyceerApplication`.
 3. Add a path rule whose `uri` points at the new destination
    (`hotwire://fragment/my-screen`).
 4. Add the page/URL on the Rails side if the screen is reachable from a web
@@ -1201,7 +1201,7 @@ Not implemented today; the only intent filter is MAIN/LAUNCHER.
 
 `BASE_URL` is compile-time. A future settings screen could store a host in
 SharedPreferences and pass it to `NavigatorConfiguration`/path configuration at
-runtime. Not implemented today; use `-PskycomBaseUrl` and rebuild.
+runtime. Not implemented today; use `-PskyceerBaseUrl` and rebuild.
 
 ### 13.7 Localization
 
@@ -1214,7 +1214,7 @@ the translated tab titles. This is not set up yet.
 
 ## 14. Limitations and next steps
 
-- **Package name:** `com.example.skycomandroid` is an Android Studio
+- **Package name:** `com.example.skyceerandroid` is an Android Studio
   placeholder. Rename `namespace` + `applicationId` (and the Kotlin package)
   before publishing. The adb launch command changes too.
 - **No signing/release config:** release builds are not ready for distribution;
@@ -1255,7 +1255,7 @@ the translated tab titles. This is not set up yet.
 | Auth gate with no tabs | `SignInActivity` loads `/mobile/sign_in`; `MainActivity` is created only after Rails redirects to a company page. |
 | Company-scoped URLs | Tenant pages live at `/mobile/companies/:company_id/*`; the server enforces membership on every request. |
 | Store the company id in `SharedPreferences` | Lets the authenticated shell build company-scoped tab roots without a `current` redirect; cleared on sign-out/auth loss. |
-| Custom `SkycomWebFragment` | Reports final WebView URLs and HTTP errors to the activities so tabs hide on sign-in and auth loss returns to the gate. |
+| Custom `SkyceerWebFragment` | Reports final WebView URLs and HTTP errors to the activities so tabs hide on sign-in and auth loss returns to the gate. |
 | Static path configuration | No auth/database needed; works offline with the bundled copy. |
 | Kotlin 2.3.0 / compileSdk 35 / Java 17 | Required by Hotwire Native 1.3.2 and modern AndroidX. |
 | Remove Compose | The generated project was a Compose "Hello Android" sample; Hotwire navigation is Fragment/View-based. Compose can be added later for native screens. |
@@ -1279,7 +1279,7 @@ the translated tab titles. This is not set up yet.
 | **WebView** | Android's embedded browser; renders the Rails HTML. |
 | **AVD** | Android Virtual Device (emulator). |
 | **BuildConfig** | Generated Java class holding build-time constants such as `BASE_URL` and `DEBUG`. |
-| **Gradle property** | A build-time key/value passed with `-Pname=value` (e.g. `-PskycomBaseUrl=...`). |
+| **Gradle property** | A build-time key/value passed with `-Pname=value` (e.g. `-PskyceerBaseUrl=...`). |
 | **`bin/dev`** | Foreman process that starts Rails, Tailwind, and the job worker. |
 
 ---
@@ -1334,7 +1334,7 @@ Expected: `0 errors` (warnings about newer dependency versions are fine).
 1. Start Rails (`bin/dev`) and the emulator/device.
 2. Confirm `adb devices` shows `device`, not `offline`/`unauthorized`.
 3. Run the `app` configuration in Android Studio (or install the APK).
-4. Open **Skycom** from the app drawer.
+4. Open **Skyceer** from the app drawer.
 5. Confirm the sign-in page has **no bottom tabs**.
 6. Sign in; confirm the bottom tabs appear and the URL is
    `/mobile/companies/<company_id>/home` (not a `current` alias).

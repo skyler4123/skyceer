@@ -7,17 +7,17 @@ export default {
   },
   questions: [
     {
-      slug: "what-is-skycom",
+      slug: "what-is-skyceer",
       question: {
-        en: "What is Skycom, and what can one company workspace manage?",
-        vi: "Skycom là gì và một không gian công ty quản lý được những gì?"
+        en: "What is Skyceer, and what can one company workspace manage?",
+        vi: "Skyceer là gì và một không gian công ty quản lý được những gì?"
       },
       answer: [
         {
           type: "p",
           text: {
-            en: "Skycom is a multi-tenant business management platform. One company workspace holds selling, stock, people, operations, money, and settings, while branches and warehouses are locations inside that company. Every record belongs to exactly one company, so another company never sees your products, customers, orders, or employees. The same platform serves retail, hospitality, clinics, schools, and offices; what changes is your categories, custom fields, locations, and permissions — not the core screens.",
-            vi: "Skycom là nền tảng quản trị doanh nghiệp đa công ty (multi-tenant). Mỗi không gian công ty quản lý bán hàng, tồn kho, nhân sự, vận hành, tiền và cấu hình; chi nhánh và kho chỉ là các địa điểm bên trong công ty. Mọi bản ghi thuộc đúng một công ty, nên công ty khác không thể thấy sản phẩm, khách hàng, đơn hàng hay nhân viên của bạn. Cùng một nền tảng phục vụ bán lẻ, khách sạn, phòng khám, trường học và văn phòng; điều khác nhau là danh mục, trường tùy chỉnh, địa điểm và phân quyền — không phải các màn hình cốt lõi."
+            en: "Skyceer is a multi-tenant business management platform. One company workspace holds selling, stock, people, operations, money, and settings, while branches and warehouses are locations inside that company. Every record belongs to exactly one company, so another company never sees your products, customers, orders, or employees. The same platform serves retail, hospitality, clinics, schools, and offices; what changes is your categories, custom fields, locations, and permissions — not the core screens.",
+            vi: "Skyceer là nền tảng quản trị doanh nghiệp đa công ty (multi-tenant). Mỗi không gian công ty quản lý bán hàng, tồn kho, nhân sự, vận hành, tiền và cấu hình; chi nhánh và kho chỉ là các địa điểm bên trong công ty. Mọi bản ghi thuộc đúng một công ty, nên công ty khác không thể thấy sản phẩm, khách hàng, đơn hàng hay nhân viên của bạn. Cùng một nền tảng phục vụ bán lẻ, khách sạn, phòng khám, trường học và văn phòng; điều khác nhau là danh mục, trường tùy chỉnh, địa điểm và phân quyền — không phải các màn hình cốt lõi."
           }
         },
         {
@@ -39,8 +39,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were invited to. When the company is created, Skycom creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.",
-            vi: "Tạo tài khoản người dùng từ trang đăng ký bằng email và mật khẩu. Tài khoản là thông tin đăng nhập, không phải công ty: sau khi đăng nhập, hãy tạo công ty nếu tài khoản của bạn được phép, hoặc mở công ty mà bạn được mời. Khi công ty được tạo, Skycom tự tạo nhân viên Owner, vai trò, danh mục, chính sách, vận hành và số dư tín dụng khuyến mãi để không gian làm việc dùng được ngay."
+            en: "Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were invited to. When the company is created, Skyceer creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.",
+            vi: "Tạo tài khoản người dùng từ trang đăng ký bằng email và mật khẩu. Tài khoản là thông tin đăng nhập, không phải công ty: sau khi đăng nhập, hãy tạo công ty nếu tài khoản của bạn được phép, hoặc mở công ty mà bạn được mời. Khi công ty được tạo, Skyceer tự tạo nhân viên Owner, vai trò, danh mục, chính sách, vận hành và số dư tín dụng khuyến mãi để không gian làm việc dùng được ngay."
           }
         },
         {
@@ -57,8 +57,8 @@ export default {
     {
       slug: "what-is-created-automatically",
       question: {
-        en: "What does Skycom create automatically when a company is created?",
-        vi: "Skycom tự tạo những gì khi một công ty được tạo?"
+        en: "What does Skyceer create automatically when a company is created?",
+        vi: "Skyceer tự tạo những gì khi một công ty được tạo?"
       },
       answer: [
         {
@@ -118,8 +118,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "The Owner role is the company's protected top-level role. The owner bypasses permission checks, cannot be renamed or deleted through the UI, and is the only role that can manage certain company settings. Ownership transfer is not available yet: there is no screen to move the Owner role to another employee, and the owner record is created with the company. Until that changes, contact Skycom support if the owner must change; this answer will be updated when transfer ships.",
-            vi: "Vai trò Owner là vai trò cấp cao nhất được bảo vệ của công ty. Owner bỏ qua kiểm tra quyền, không thể đổi tên hoặc xóa qua giao diện, và là vai trò duy nhất quản lý được một số cài đặt công ty. Hiện chưa hỗ trợ chuyển quyền sở hữu: không có màn hình chuyển vai trò Owner sang nhân viên khác, và bản ghi owner được tạo cùng công ty. Trong thời gian đó, hãy liên hệ hỗ trợ Skycom nếu cần đổi owner; câu trả lời này sẽ được cập nhật khi tính năng chuyển quyền ra mắt."
+            en: "The Owner role is the company's protected top-level role. The owner bypasses permission checks, cannot be renamed or deleted through the UI, and is the only role that can manage certain company settings. Ownership transfer is not available yet: there is no screen to move the Owner role to another employee, and the owner record is created with the company. Until that changes, contact Skyceer support if the owner must change; this answer will be updated when transfer ships.",
+            vi: "Vai trò Owner là vai trò cấp cao nhất được bảo vệ của công ty. Owner bỏ qua kiểm tra quyền, không thể đổi tên hoặc xóa qua giao diện, và là vai trò duy nhất quản lý được một số cài đặt công ty. Hiện chưa hỗ trợ chuyển quyền sở hữu: không có màn hình chuyển vai trò Owner sang nhân viên khác, và bản ghi owner được tạo cùng công ty. Trong thời gian đó, hãy liên hệ hỗ trợ Skyceer nếu cần đổi owner; câu trả lời này sẽ được cập nhật khi tính năng chuyển quyền ra mắt."
           }
         }
       ]

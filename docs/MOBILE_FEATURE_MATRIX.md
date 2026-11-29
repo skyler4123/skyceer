@@ -1,4 +1,4 @@
-# Skycom Mobile Feature Matrix
+# Skyceer Mobile Feature Matrix
 
 > **Last verified:** 2026-11-26
 > **Scope:** Android Hotwire Native app + the Shell-First
@@ -36,7 +36,7 @@ Source files for the inventory:
 - Web routes: `config/routes.rb`
 - Mobile routes/controllers: `config/routes.rb` (`namespace :mobile`) + `app/controllers/mobile/`
 - Mobile views: `app/views/mobile/`
-- Android shell: `android/app/src/main/java/com/example/skycomandroid/{SignInActivity,MainActivity}.kt`
+- Android shell: `android/app/src/main/java/com/example/skyceerandroid/{SignInActivity,MainActivity}.kt`
 - Mobile implementation contract: `docs/MOBILE.md`
 
 ---
@@ -113,7 +113,7 @@ Cross-cutting mobile behavior:
 | Safe area | ✅ | HTML emits `env(safe-area-inset-top)` |
 | Flash/notice toasts | ✅ | Server flash rendered as dismissible banners |
 | Copy email | ✅ | Clipboard controller with toast fallback |
-| Language switch | ✅ | EN/VI in the signed-in mobile header, same `localStorage.languageCode` as web; all Shell-First screen copy translates. The `SkycomMobile.reloadTabs` bridge refreshes every loaded tab after a switch. Sign-in, operation-console top bars, Android tab labels and server flash remain English. |
+| Language switch | ✅ | EN/VI in the signed-in mobile header, same `localStorage.languageCode` as web; all Shell-First screen copy translates. The `SkyceerMobile.reloadTabs` bridge refreshes every loaded tab after a switch. Sign-in, operation-console top bars, Android tab labels and server flash remain English. |
 | Offline | ⛔ | No service worker or native cache |
 | Push | ⛔ | No FCM or notification permission |
 
@@ -411,7 +411,7 @@ preferences, and dynamic employee profiles.
 | Hotwire Native | 1.3.2, fragments, lazy tabs | Keep version current |
 | Path configuration | Asset `json/path-configuration.json`; pull-to-refresh on; off for sign-in/new | Remote `configurations/android_v1.json` URL has no server route; add it or drop it |
 | Tabs/back | Native bottom nav; HTML sticky header | No native toolbar; HTML back link on stack pages |
-| Language switch | `SkycomMobile.reloadTabs` JS bridge; `MainActivity` refreshes every loaded tab's current destination | Native tab labels remain Android resources (English) |
+| Language switch | `SkyceerMobile.reloadTabs` JS bridge; `MainActivity` refreshes every loaded tab's current destination | Native tab labels remain Android resources (English) |
 | Edge-to-edge | `enableEdgeToEdge`, IME insets; HTML safe-area | Keep `env(safe-area-inset-*)` in the HTML |
 | Permissions | `INTERNET` + `ACCESS_FINE_LOCATION` + `ACCESS_COARSE_LOCATION` | Camera, biometrics, and notification permissions are still missing |
 | Push | None | Firebase + `POST_NOTIFICATIONS` |
@@ -444,7 +444,7 @@ preferences, and dynamic employee profiles.
 | `configurations/android_v1.json` | Remote path-config URL has no server route | Android logs a failed fetch and falls back to the asset | Add the endpoint or remove the remote URL |
 | `docs/HR.md` §9 | Lists several already-built items as future | Misleading planning | Refresh the doc or link to this matrix |
 | Native theme | Green native accent vs blue HTML primary | Visual mismatch in the tab bar/status bar | Align the palette |
-| Android package/version | `com.example.skycomandroid`, version 1.0 | Not a production identity | Rename before release |
+| Android package/version | `com.example.skyceerandroid`, version 1.0 | Not a production identity | Rename before release |
 | Android tests | Placeholder `2 + 2` and package-name tests | No mobile regression coverage | Add tab/sign-in smoke tests |
 
 ---
@@ -479,7 +479,7 @@ preferences, and dynamic employee profiles.
 | Mobile inventory | `app/controllers/mobile/companies/operations/inventory_controller.rb` |
 | Mobile formatting helpers | `app/helpers/mobile_helper.rb` |
 | Mobile implementation contract | `docs/MOBILE.md` |
-| Android shell | `android/app/src/main/java/com/example/skycomandroid/MainActivity.kt` |
+| Android shell | `android/app/src/main/java/com/example/skyceerandroid/MainActivity.kt` |
 | Android path config | `android/app/src/main/assets/json/path-configuration.json` |
 | Android manifest | `android/app/src/main/AndroidManifest.xml` |
 | Android theme | `android/app/src/main/res/values/themes.xml` |

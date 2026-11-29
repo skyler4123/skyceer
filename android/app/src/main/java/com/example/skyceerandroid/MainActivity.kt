@@ -1,4 +1,4 @@
-package com.example.skycomandroid
+package com.example.skyceerandroid
 
 import android.content.Intent
 import android.os.Bundle
@@ -75,7 +75,7 @@ class MainActivity : HotwireActivity(), MobileWebListener {
 
     override fun onNavigatorReady(navigator: Navigator) {
         val webView = navigator.session.webView
-        webView.addJavascriptInterface(SkycomMobileBridge(this, webView), "SkycomMobile")
+        webView.addJavascriptInterface(SkyceerMobileBridge(this, webView), "SkyceerMobile")
 
         if (::bottomNavigationController.isInitialized) {
             updateTabsVisibility(webView.url)

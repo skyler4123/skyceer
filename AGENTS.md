@@ -1,4 +1,4 @@
-# Skycom Agent Guidelines
+# Skyceer Agent Guidelines
 
 ## Working Mode (mandatory — overrides conflicting skill/workflow guidance)
 
@@ -31,6 +31,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | When your task involves… | Read first |
 |---|---|
 | Planning a multi-step feature or refactor | `docs/PLAN_TEMPLATE.md` — copy the skeleton; keep the plan self-contained and executable by a fresh session |
+| Renaming the project, brand, or infrastructure identifiers | `docs/MIGRATION_SKYCOM_TO_SKYCEER.md` — old→new mapping, fresh-start runbook, production checklist |
 | Deciding what an Operation page still needs | `docs/business_analysis/README.md` — per-page control inventory, numbers, gaps, and BA decisions |
 | Any multi-step UI refactor, complex settings page, or UX rethink | `docs/AGENT_PLAYBOOK.md` — understanding, planning, UI/UX rules, frontend/backend mechanics, definition of done |
 
@@ -187,7 +188,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 - Headers are the source of truth for which Stimulus controller calls which BE action. Keep them accurate; delete entries when an endpoint/pair is removed. See `V1Controller`, `OrdersController`, `PagesController`, `MockQrGatewayController`, `RetailCashierController` for the template.
 
 ## Full Guidelines
-`README.md` is auto-loaded into every session alongside this file (via `.opencode/plugins/skycom-context.js`, since OpenCode V2 ignores the `instructions` field in `opencode.json`). It covers:
+`README.md` is auto-loaded into every session alongside this file (via `.opencode/plugins/skyceer-context.js`, since OpenCode V2 ignores the `instructions` field in `opencode.json`). It covers:
 - Stimulus naming conventions & inheritance
 - Global Helpers (fetchJson, form, openModal, toast, tooltip)
 - Type definitions (JSDoc patterns)

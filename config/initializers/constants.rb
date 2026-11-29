@@ -50,16 +50,16 @@ OG_LOCALES = {
 # --- Meilisearch ---
 MEILISEARCH_HOST = resolve_env.("MEILISEARCH_HOST", "http://localhost:7700")
 
-MEILISEARCH_API_KEY = resolve_env.("MEILISEARCH_API_KEY", "skycom_master_key_password_2026")
+MEILISEARCH_API_KEY = resolve_env.("MEILISEARCH_API_KEY", "skyceer_master_key_password_2026")
 
 # --- Centrifugo (websocket) ---
-CENTRIFUGO_API_KEY = resolve_env.("CENTRIFUGO_API_KEY", "skycom_super_secret_api_key_2026")
+CENTRIFUGO_API_KEY = resolve_env.("CENTRIFUGO_API_KEY", "skyceer_super_secret_api_key_2026")
 
 CENTRIFUGO_ENDPOINT = resolve_env.("CENTRIFUGO_ENDPOINT", "http://localhost:8000/api")
 
 CENTRIFUGO_WS_URL = resolve_env.("CENTRIFUGO_WS_URL", "ws://localhost:8000/connection/websocket")
 
-CENTRIFUGO_TOKEN_HMAC_SECRET_KEY = resolve_env.("CENTRIFUGO_TOKEN_HMAC_SECRET_KEY", "skycom_jwt_hmac_secret_token_key_2026")
+CENTRIFUGO_TOKEN_HMAC_SECRET_KEY = resolve_env.("CENTRIFUGO_TOKEN_HMAC_SECRET_KEY", "skyceer_jwt_hmac_secret_token_key_2026")
 
 # --- Google OAuth ---
 GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", nil)
@@ -140,7 +140,7 @@ if Rails.env.production?
   end
 end
 
-# Dynamic property string slots are unbounded varchar in PostgreSQL. Skycom
+# Dynamic property string slots are unbounded varchar in PostgreSQL. Skyceer
 # applies the conventional varchar(255) maximum in the model layer.
 PROPERTY_STRING_MAX_LENGTH = 255
 
@@ -206,12 +206,12 @@ EXAM_SUBMIT_GRACE_SECONDS = 30
 
 # Company-only workflow statuses (companies.workflow_status).
 #
-# These answer "can this tenant use Skycom and should background jobs process it?"
+# These answer "can this tenant use Skyceer and should background jobs process it?"
 # They are deliberately separate from the order/payment WORKFLOW_STATUS above.
 #
 # active   — normal company with usable credit. Full web access and processed by
 #            company-wide background jobs.
-# disabled — owner no longer uses Skycom. Excluded from company-wide background
+# disabled — owner no longer uses Skyceer. Excluded from company-wide background
 #            jobs. Not derived automatically; a later credit movement returns it
 #            to active.
 # suspend  — no usable credit (main + promo <= 0). Web, JSON, and mobile requests
@@ -389,7 +389,7 @@ LOW_STOCK_THRESHOLD = 10
 STOCK_ADJUSTMENT_REASONS = [ "Count correction", "Damage", "Found", "Other" ].freeze
 
 # =============================================================================
-# Company Support Tickets (B2B — company → Skycom)
+# Company Support Tickets (B2B — company → Skyceer)
 # Ticket-level: used by CompanyTicket::FileAttachmentConcern (CompanyTicket).
 # Comment-level: used by CompanyTicketComment (one image XOR one file).
 # =============================================================================
@@ -538,7 +538,7 @@ IMPORTABLE_RESOURCES = {
 # =============================================================================
 
 # =============================================================================
-# Export (index pages → CSV). Skycom-level toggle: applies to every company.
+# Export (index pages → CSV). Skyceer-level toggle: applies to every company.
 # =============================================================================
 # Operation catalog
 #
@@ -588,11 +588,11 @@ EXPORT_MAX_RECORDS = 10_000
 # Country → welcome name/description. Fallback is :us when the country is unknown.
 WELCOME_NOTIFICATION_CONTENT = {
   us: {
-    name: "Welcome to Skycom!",
+    name: "Welcome to Skyceer!",
     description: "Your company is ready. Explore your dashboard, invite your team, and start selling — we're here if you need help."
   },
   vn: {
-    name: "Chào mừng bạn đến với Skycom!",
+    name: "Chào mừng bạn đến với Skyceer!",
     description: "Công ty của bạn đã sẵn sàng. Hãy khám phá bảng điều khiển, mời đội ngũ của bạn và bắt đầu bán hàng — chúng tôi luôn sẵn sàng hỗ trợ."
   }
 }.freeze
@@ -605,11 +605,11 @@ WELCOME_NOTIFICATION_CONTENT = {
 # Interpolation keys: %{amount}, %{name}, %{max_cap}.
 # =============================================================================
 
-# Default notification title. Example: "Skycom gave you 300 credits!"
-PROMO_DEFAULT_TITLE = "Skycom gave you %{amount} credits!".freeze
+# Default notification title. Example: "Skyceer gave you 300 credits!"
+PROMO_DEFAULT_TITLE = "Skyceer gave you %{amount} credits!".freeze
 
 # Default notification body. Example: "Promo 'Holiday Bonus' added 300 promo credits (cap 1000). ..."
-PROMO_DEFAULT_BODY = "Promo '%{name}' added %{amount} promo credits (cap %{max_cap}). Thank you for using Skycom! Here is our help to grow your business.".freeze
+PROMO_DEFAULT_BODY = "Promo '%{name}' added %{amount} promo credits (cap %{max_cap}). Thank you for using Skyceer! Here is our help to grow your business.".freeze
 
 # =============================================================================
 # Workflow Step Colors (semantic Tailwind classes — must be listed literally so

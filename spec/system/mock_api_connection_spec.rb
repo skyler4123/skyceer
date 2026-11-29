@@ -21,7 +21,7 @@ RSpec.describe "Mock API Server Connection", type: :request do
     response = connection.get
     expect(response.body).to include(
       "status" => "online",
-      "message" => "🚀 Skycom Auto-Redirect Multi-Bank Sandbox is active!"
+      "message" => "🚀 Skyceer Auto-Redirect Multi-Bank Sandbox is active!"
     )
   end
 end

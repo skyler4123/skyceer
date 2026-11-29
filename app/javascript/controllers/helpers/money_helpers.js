@@ -1,5 +1,5 @@
 // Currency formatting shared by dashboard/reporting pages.
-// Skycom stores USD in cents and VND in whole dong (VND has no subunits), so the
+// Skyceer stores USD in cents and VND in whole dong (VND has no subunits), so the
 // divisor is currency-aware. All UI money values must go through this helper.
 
 const normalizeCurrency = (currency) => (currency || "usd").toString().toLowerCase()

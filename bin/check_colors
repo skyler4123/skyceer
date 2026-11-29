@@ -3,7 +3,7 @@
 
 # Raw-color guard.
 #
-# Skycom themes everything through the semantic tokens in
+# Skyceer themes everything through the semantic tokens in
 # app/assets/tailwind/application.css (bg-card, text-muted-foreground,
 # border-line, bg-primary, text-danger, ...). Raw Tailwind palette classes
 # (bg-white, text-slate-500, border-slate-200, text-white, ...) bypass the

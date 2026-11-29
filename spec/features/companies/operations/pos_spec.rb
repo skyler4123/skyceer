@@ -341,7 +341,7 @@ property_mapping: cat.default_property_mapping).tap { |s| s.send(:sync_available
 
     page.execute_script(
       "return fetch('/webhooks/payments/mock_qr_gateway', { method: 'POST'," \
-      " headers: { 'Content-Type': 'application/json', 'X-Skycom-Bank-Signature': 'local_secure_dev_secret' }," \
+      " headers: { 'Content-Type': 'application/json', 'X-Skyceer-Bank-Signature': 'local_secure_dev_secret' }," \
       " body: JSON.stringify({ event: 'transaction.completed', data: { transaction_token: arguments[0], amount: arguments[1] } }) })" \
       ".then(r => r.status)",
       token, Transaction.last.reload.price_cents

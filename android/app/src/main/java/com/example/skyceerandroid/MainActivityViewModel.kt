@@ -1,4 +1,4 @@
-package com.example.skycomandroid
+package com.example.skyceerandroid
 
 import androidx.lifecycle.ViewModel
 

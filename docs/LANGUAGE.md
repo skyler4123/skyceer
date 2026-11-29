@@ -1,8 +1,8 @@
-# Skycom Language/Translate System
+# Skyceer Language/Translate System
 
 ## 1. Overview
 
-Skycom has **two separate localization layers**:
+Skyceer has **two separate localization layers**:
 
 1. **Public homepage (SEO): server-side Rails `I18n`.** The URL is the source
    of truth: `/` is English (`en`), `/vi` is Vietnamese (`vi`). Every crawled
@@ -198,7 +198,7 @@ This ensures the fallback works correctly: when Vietnamese translation is missin
 
 ## 7. Translation Policy
 
-Skycom supports multi-language, so every new "word" added to the UI should use `translate()`. This ensures the platform is accessible to Vietnamese-speaking users.
+Skyceer supports multi-language, so every new "word" added to the UI should use `translate()`. This ensures the platform is accessible to Vietnamese-speaking users.
 
 However, this is a practical rule, not an absolute one. Some words are globally understood and translating them can make the interface more confusing than helpful:
 
@@ -232,7 +232,7 @@ and the signed-in mobile header (see `helpers/mobile_helpers.js`). Both render
 the shared `languageOptionsHTML()` menu from `helpers/ui_helpers.js`. Click
 triggers `data-language-code-param` → `LanguageController#changeLanguage` →
 saves to localStorage → refreshes. A browser calls `window.location.reload()`.
-The Android shell calls `SkycomMobile.reloadTabs()` instead, because each bottom
+The Android shell calls `SkyceerMobile.reloadTabs()` instead, because each bottom
 tab owns a WebView; `MainActivity` refreshes every loaded tab's current
 destination so no cached tab keeps the old language. Sign-in and the mobile
 operation-console top bars do not render the switch.
@@ -277,7 +277,7 @@ app UI copy belongs in `dictionary.js`.
 | `app/javascript/controllers/helpers/ui_helpers.js` | translate() function (line 272), `languageOptionsHTML()` shared menu |
 | `app/javascript/controllers/helpers/mobile_helpers.js` | Signed-in mobile header language switch |
 | `app/javascript/controllers/language_controller.js` | App UI language switch controller; native tab refresh with browser fallback |
-| `android/.../SkycomMobileBridge.kt` | Refreshes every loaded bottom tab after a mobile language change |
+| `android/.../SkyceerMobileBridge.kt` | Refreshes every loaded bottom tab after a mobile language change |
 | `app/javascript/application.js` | window.translate exposure |
 | `app/javascript/controllers/companies/layout_controller.js` | App UI language dropdown |
 

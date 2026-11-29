@@ -1,4 +1,4 @@
-# Skycom Constants Convention
+# Skyceer Constants Convention
 
 ## Rule
 All app-wide constant values **MUST** be defined in `config/initializers/constants.rb`.

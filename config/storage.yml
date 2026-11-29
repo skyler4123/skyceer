@@ -38,7 +38,7 @@ amazon:
   access_key_id: <%= AWS_ACCESS_KEY_ID %>
   secret_access_key: <%= AWS_SECRET_ACCESS_KEY %>
   region: us-east-1
-  bucket: skycom-<%= Rails.env %>
+  bucket: skyceer-<%= Rails.env %>
   # Internal endpoint for Rails to connect to Storage.
   # Set AWS_ENDPOINT_URL (or credentials aws_endpoint) to your host:
   # http://localhost:9000 for host-native dev, http://10.88.0.2:9000 inside

@@ -5,17 +5,17 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
-// Override with: ./gradlew :app:assembleDebug -PskycomBaseUrl=http://10.0.2.2:3000
-val skycomBaseUrl = providers.gradleProperty("skycomBaseUrl")
+// Override with: ./gradlew :app:assembleDebug -PskyceerBaseUrl=http://10.0.2.2:3000
+val skyceerBaseUrl = providers.gradleProperty("skyceerBaseUrl")
     .getOrElse("http://10.88.0.2:3000")
     .trimEnd('/')
 
 android {
-    namespace = "com.example.skycomandroid"
+    namespace = "com.example.skyceerandroid"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.skycomandroid"
+        applicationId = "com.example.skyceerandroid"
         minSdk = 28
         targetSdk = 35
         versionCode = 1
@@ -23,7 +23,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "BASE_URL", "\"$skycomBaseUrl\"")
+        buildConfigField("String", "BASE_URL", "\"$skyceerBaseUrl\"")
     }
 
     buildTypes {

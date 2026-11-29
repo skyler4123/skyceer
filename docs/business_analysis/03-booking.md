@@ -63,7 +63,7 @@ dashboard permission needed).
 
 ## 3. The screen, in words
 
-**Header:** Skycom mark, real branch name, real date, one **Bookings** link, and
+**Header:** Skyceer mark, real branch name, real date, one **Bookings** link, and
 the signed-in user. No dead Resource Directory/Room Management/Analytics links,
 no "live engine" pill.
 
@@ -95,7 +95,7 @@ Spaces in use (`busy / all` + percent), then one card per real facility category
   start/end, Confirm & Lock Booking.
 - **Upcoming check-ins**: next five not-started bookings, each with Cancel.
 
-**Footer:** `Skycom ERP · Booking` and the real company name. No version, no
+**Footer:** `Skyceer ERP · Booking` and the real company name. No version, no
 fallback tenant.
 
 **States**

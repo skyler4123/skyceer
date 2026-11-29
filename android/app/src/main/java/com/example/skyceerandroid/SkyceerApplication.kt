@@ -1,4 +1,4 @@
-package com.example.skycomandroid
+package com.example.skyceerandroid
 
 import android.app.Application
 import dev.hotwire.core.config.Hotwire
@@ -8,7 +8,7 @@ import dev.hotwire.navigation.config.defaultFragmentDestination
 import dev.hotwire.navigation.config.registerFragmentDestinations
 import dev.hotwire.navigation.fragments.HotwireWebBottomSheetFragment
 
-class SkycomApplication : Application() {
+class SkyceerApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
@@ -21,9 +21,9 @@ class SkycomApplication : Application() {
 
         // The custom fragment reports final WebView URLs so the activities can
         // keep tabs off the sign-in screen and return to sign-in when auth ends.
-        Hotwire.defaultFragmentDestination = SkycomWebFragment::class
+        Hotwire.defaultFragmentDestination = SkyceerWebFragment::class
         Hotwire.registerFragmentDestinations(
-            SkycomWebFragment::class,
+            SkyceerWebFragment::class,
             HotwireWebBottomSheetFragment::class
         )
 

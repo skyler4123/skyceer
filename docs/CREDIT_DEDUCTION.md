@@ -1,4 +1,4 @@
-# Skycom Credit Deduction System
+# Skyceer Credit Deduction System
 
 > **Status**: Live. Credit deduction is controlled at the **controller action level** via an `after_action` filter, and the deduction logic lives in a dedicated service class hierarchy (`CompanyCreditDeduction::*`).
 >
@@ -196,7 +196,7 @@ wallet.deduct_from!(balance: :main, amount:, source:, description:)   # deduct (
 | Value | Meaning | Web/API/mobile | Background jobs | Set when |
 |-------|---------|----------------|-----------------|----------|
 | `active` | Normal company with usable credit | Allowed | Processed | `total > 0` |
-| `disabled` | Owner no longer uses Skycom | Not suspension-blocked (manual state) | Skipped | Manual/back-office |
+| `disabled` | Owner no longer uses Skyceer | Not suspension-blocked (manual state) | Skipped | Manual/back-office |
 | `suspend` | No usable credit (`total <= 0`) | Web redirects to top-up; JSON/mobile return 403 | Processed (free-credit) | `total <= 0` |
 
 - `companies.lifecycle_status` is legacy and is not used for access control.

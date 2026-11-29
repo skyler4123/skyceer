@@ -37,7 +37,7 @@ export default class Admin_LayoutController extends Controller {
         <!-- Sidebar -->
         <aside class="w-64 bg-card border-r border-line flex flex-col shrink-0">
           <div class="h-16 flex items-center px-6 border-b border-line">
-            <span class="text-lg font-bold text-foreground">Skycom Admin</span>
+            <span class="text-lg font-bold text-foreground">Skyceer Admin</span>
           </div>
           <nav class="flex-1 overflow-y-auto p-4 space-y-1">
             <a href="/admin/companies"

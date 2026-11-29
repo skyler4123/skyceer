@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Skycom Reception — one front-desk page for the branch-scoped Reception
+// Skyceer Reception — one front-desk page for the branch-scoped Reception
 // operation. The page renders only guest-linked visit Events, held parcels,
 // room-like Facilities, today's non-visit facility appointments, the signed-in
 // employee's scheduled shift, and the write actions the desk performs.
@@ -256,7 +256,7 @@ export default class Companies_Operations_Reception_ShowController extends Contr
               <span class="material-symbols-outlined text-[20px]">concierge</span>
             </div>
             <div class="flex flex-col leading-none min-w-0">
-              <span class="font-bold tracking-tight truncate">${translate("Skycom Reception")}</span>
+              <span class="font-bold tracking-tight truncate">${translate("Skyceer Reception")}</span>
               <span class="text-[11px] text-muted-foreground truncate">${this.escape(this.companyLabel)}</span>
             </div>
             <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted ml-2">
@@ -319,7 +319,7 @@ export default class Companies_Operations_Reception_ShowController extends Contr
     return `
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 py-2 mb-3">
         <div class="flex flex-col">
-          <span class="text-[11px] uppercase tracking-wider text-muted-foreground">${translate("Skycom Reception")}</span>
+          <span class="text-[11px] uppercase tracking-wider text-muted-foreground">${translate("Skyceer Reception")}</span>
           <h1 class="text-2xl font-bold text-foreground tracking-tight mt-1">${this.escape(this.branchName)} · ${translate("Reception")}</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -1043,7 +1043,7 @@ export default class Companies_Operations_Reception_ShowController extends Contr
     return `
       <footer class="w-full bg-muted border-t border-line py-2 px-4 lg:px-6">
         <div class="flex items-center justify-center text-[11px] text-muted-foreground">
-          Skycom · ${translate("Reception")} · ${this.escape(this.companyLabel)}
+          Skyceer · ${translate("Reception")} · ${this.escape(this.companyLabel)}
         </div>
       </footer>
     `
