@@ -20,10 +20,14 @@ RSpec.feature "Companies::Operations::Reception", type: :feature, js: true do
     page.driver.browser.manage.window.resize_to(1400, 900)
   end
 
-  # Anchor to today's midday (UTC) so the scenario's "2 hours ago" and
-  # "30 minutes ago" fixtures stay on the same branch day. Never hardcode the
-  # date: the 1-day session cookie is dated from the frozen clock, and the
-  # browser rejects it once a hardcoded date drifts into the past.
+  # Pin the branch clock to today's 15:00 UTC for every scenario whose
+  # assertions are scoped to the branch calendar day (Expected / Appointments
+  # today). Without it, fixtures built from the real wall clock ("30 minutes
+  # from now", "+7 hours") land on tomorrow when the suite runs late in the UTC
+  # day, and the day-scoped counts correctly read 0. 15:00 leaves room for the
+  # furthest fixture (+7 hours) to stay on the same branch day.
+  # Never hardcode the date: the 1-day session cookie is dated from the frozen
+  # clock, and the browser rejects it once a hardcoded date drifts into the past.
   around do |example|
     if example.metadata[:fixed_clock]
       travel_to(Time.now.utc.change(hour: 15, min: 0, sec: 0)) { example.run }
@@ -153,7 +157,10 @@ RSpec.feature "Companies::Operations::Reception", type: :feature, js: true do
   end
 
   scenario "pre-registers tomorrow's guest and arrives them into the lobby tomorrow" do
-    tomorrow = (Date.current + 1).iso8601
+    # Capture today once: re-reading Date.current later can cross midnight and
+    # put the pre-registration on a day the frozen clock no longer calls today.
+    today = Date.current
+    tomorrow = (today + 1).iso8601
     visit reception_path
     expect(page).to have_content("Downtown · Reception", wait: 10)
 
@@ -175,9 +182,9 @@ RSpec.feature "Companies::Operations::Reception", type: :feature, js: true do
     expect(page).not_to have_css("[data-reception-visitor]", text: "Tomorrow Guest")
     expect(kpi_value("expected")).to eq("0")
     pre_registration = Event.where(company: company).where("name LIKE ?", "Pre-registration · Tomorrow Guest%").first
-    expect(pre_registration.start_at.to_date).to eq(Date.current + 1)
+    expect(pre_registration.start_at.to_date).to eq(today + 1)
 
-    travel_to((Date.current + 1).in_time_zone.change(hour: 8)) do
+    travel_to((today + 1).in_time_zone.change(hour: 8)) do
       sign_in(owner)
       visit reception_path
       expect(page).to have_css("[data-reception-tab='upcoming']", text: "Expected (1)", wait: 10)
@@ -195,7 +202,7 @@ RSpec.feature "Companies::Operations::Reception", type: :feature, js: true do
     end
   end
 
-  scenario "moves one visit through every queue state and button" do
+  scenario "moves one visit through every queue state and button", :fixed_clock do
     event = create_visit(customer_name: "Sarah Miller", status: :pending, start_at: 30.minutes.from_now)
 
     visit reception_path
@@ -316,7 +323,7 @@ RSpec.feature "Companies::Operations::Reception", type: :feature, js: true do
     expect(parcel.reload.workflow_status).to eq("completed")
   end
 
-  scenario "shows every room and appointment with working Show all controls" do
+  scenario "shows every room and appointment with working Show all controls", :fixed_clock do
     company.facilities.destroy_all
     room_category = Category.create!(company: company, resource_name: "facilities", name: "Meeting Room")
     10.times do |index|
