@@ -1,4 +1,4 @@
-# Skycom TODO / Backlog
+# Skyceer TODO / Backlog
 
 > **Status**: Backlog — not scheduled work. A performance item leaves this doc
 > only when its trigger is hit and the switch is implemented. A feature item
@@ -28,10 +28,10 @@ This doc holds two kinds of list:
 
 ## Payroll — client-calculated results (feature backlog)
 
-**Idea**: Skycom exposes raw payroll input (`AttendanceMonth` / `AttendanceDay`,
+**Idea**: Skyceer exposes raw payroll input (`AttendanceMonth` / `AttendanceDay`,
 employee salary/allowance, `PayrollConfig`). The client calculates payroll
-outside Skycom with its own formula, then posts the finished figures back.
-Skycom only stores and displays the result; it never applies rates or formulas.
+outside Skyceer with its own formula, then posts the finished figures back.
+Skyceer only stores and displays the result; it never applies rates or formulas.
 
 - [ ] **Raw-data export** — expose attendance months/days + employee
   compensation for download (today the payroll CSV exports only
@@ -147,7 +147,7 @@ Existing roadmap references:
 
 ## Company#business_type is seed-only
 
-`Company#business_type` does not change runtime business logic. Skycom is a
+`Company#business_type` does not change runtime business logic. Skyceer is a
 dynamic, atomic system; use categories, properties, appointments, and ABAC
 policies for per-company differences.
 
@@ -455,7 +455,7 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
 - [ ] **66 · Field service dispatch & route optimization** ❌ — nothing.
 - [ ] **67 · Preventive equipment maintenance** ❌ — nothing.
 - [ ] **68 · Customer support helpdesk & SLA** 🟡 — internal `Ticket`
-      helpdesk (workflow, comments, logs) and `CompanyTicket` (tenant → Skycom
+      helpdesk (workflow, comments, logs) and `CompanyTicket` (tenant → Skyceer
       support with admin reply/resolve/rating). No external-customer helpdesk
       and no SLA timers.
 

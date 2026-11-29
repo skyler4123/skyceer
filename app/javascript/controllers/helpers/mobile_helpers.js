@@ -66,7 +66,7 @@ export const mobileHeader = ({ title, backPath = null, avatarName = null, avatar
             <span class="material-symbols-outlined text-xl">hub</span>
           </div>
           <div class="flex min-w-0 flex-col">
-            <span class="text-xs font-semibold uppercase tracking-wider text-primary">${translate("Skycom ERP")}</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-primary">${translate("Skyceer ERP")}</span>
             <h1 class="truncate text-base font-semibold leading-tight text-foreground">${escapeHtml(translate(title))}</h1>
           </div>
         </div>`

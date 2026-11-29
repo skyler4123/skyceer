@@ -36,7 +36,7 @@ RSpec.feature "Mobile Reception", type: :feature, js: true do
 
     visit reception_path
 
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
     expect(page).to have_content("Arthur Pendelton")
     expect(page).to have_content("Vanguard Global Capital")
     expect(page).to have_button("Walk-in check-in")
@@ -50,7 +50,7 @@ RSpec.feature "Mobile Reception", type: :feature, js: true do
     click_link "Open Reception"
 
     expect(page).to have_current_path(reception_path, wait: 10)
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
   end
 
   scenario "stacks the coordination panels under the queue in portrait" do
@@ -60,7 +60,7 @@ RSpec.feature "Mobile Reception", type: :feature, js: true do
     page.driver.browser.manage.window.resize_to(768, 1024)
     visit reception_path
 
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
     queue = find("section[aria-label='Reception queue']")
     panels = find("aside")
 
@@ -76,7 +76,7 @@ RSpec.feature "Mobile Reception", type: :feature, js: true do
     page.driver.browser.manage.window.resize_to(1280, 800)
     visit reception_path
 
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
     queue = find("section[aria-label='Reception queue']")
     panels = find("aside")
 
@@ -92,7 +92,7 @@ RSpec.feature "Mobile Reception", type: :feature, js: true do
     page.driver.browser.manage.window.resize_to(390, 844)
     visit reception_path
 
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
     expect(page).to have_content("Arthur Pendelton")
     expect(page).to have_button("Walk-in check-in")
   ensure
@@ -102,7 +102,7 @@ RSpec.feature "Mobile Reception", type: :feature, js: true do
   scenario "checks in a walk-in guest from the mobile console" do
     host
     visit reception_path
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
 
     click_button "Walk-in check-in"
     find('input[name="visitor[name]"]').set("Jessica Tan")
@@ -123,7 +123,7 @@ RSpec.feature "Mobile Reception", type: :feature, js: true do
   scenario "pre-registers a visitor from the mobile console" do
     host
     visit reception_path
-    expect(page).to have_content("Skycom Reception", wait: 10)
+    expect(page).to have_content("Skyceer Reception", wait: 10)
 
     click_button "Pre-register"
     find('input[name="pre_registration[name]"]').set("Tomorrow Guest")

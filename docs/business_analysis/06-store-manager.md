@@ -69,7 +69,7 @@ employee's role must be allowed by the operation's role configuration.
 
 ## 3. The screen, in words
 
-**Top bar:** the Skycom mark (links back to the Operations list), the company
+**Top bar:** the Skyceer mark (links back to the Operations list), the company
 name, the branch name and code, a dark-mode toggle, and the signed-in user's name
 and role. No cloud-sync pill.
 
@@ -127,7 +127,7 @@ time) and the operation code. Nothing else.
 
 | ID | Area | Control | What it does | Status |
 |---|---|---|---|---|
-| SM-01 | Top bar | Skycom logo | Returns to the Operations list | ✅ |
+| SM-01 | Top bar | Skyceer logo | Returns to the Operations list | ✅ |
 | SM-02 | Top bar | Dark-mode toggle | Switches theme | ✅ |
 | SM-03 | Context | Date control | Re-scopes the page; past dates read-only | ✅ |
 | SM-04 | Context | New Store Order | Opens the new-order screen | ✅ |

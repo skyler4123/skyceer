@@ -64,8 +64,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Handover means goods leave the branch, so Skycom requires the invoice to be paid first. An unpaid order stays in the queue and can be marked ready, but the hand-over action will not complete until payment is recorded. Take the payment in POS, then return to the queue and hand it over. This prevents stock leaving without a matching payment and keeps gross sales and handed-over orders consistent.",
-            vi: "Bàn giao nghĩa là hàng rời chi nhánh, nên Skycom yêu cầu hóa đơn được thanh toán trước. Đơn chưa thanh toán vẫn ở hàng đợi và có thể đánh dấu sẵn sàng, nhưng thao tác bàn giao sẽ không hoàn tất cho đến khi có thanh toán. Hãy thu tiền ở POS, rồi quay lại hàng đợi để bàn giao. Điều này ngăn hàng rời đi mà không có khoản thanh toán tương ứng và giữ doanh thu gộp khớp với đơn đã bàn giao."
+            en: "Handover means goods leave the branch, so Skyceer requires the invoice to be paid first. An unpaid order stays in the queue and can be marked ready, but the hand-over action will not complete until payment is recorded. Take the payment in POS, then return to the queue and hand it over. This prevents stock leaving without a matching payment and keeps gross sales and handed-over orders consistent.",
+            vi: "Bàn giao nghĩa là hàng rời chi nhánh, nên Skyceer yêu cầu hóa đơn được thanh toán trước. Đơn chưa thanh toán vẫn ở hàng đợi và có thể đánh dấu sẵn sàng, nhưng thao tác bàn giao sẽ không hoàn tất cho đến khi có thanh toán. Hãy thu tiền ở POS, rồi quay lại hàng đợi để bàn giao. Điều này ngăn hàng rời đi mà không có khoản thanh toán tương ứng và giữ doanh thu gộp khớp với đơn đã bàn giao."
           }
         }
       ]
@@ -80,8 +80,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "The Shelf replenishment table lists branch stock rows at or below their reorder point, with the warehouse availability beside each one. The floor action opens a sheet where you enter a quantity and choose a source warehouse for a transfer or a supplier for a purchase, then confirm explicitly. Skycom creates the document once and shows its code in the Stage column; pressing the action again opens that same document instead of creating a duplicate.",
-            vi: "Bảng Bổ sung kệ liệt kê các dòng tồn của chi nhánh ở hoặc dưới điểm đặt hàng lại, kèm lượng khả dụng ở kho bên cạnh. Thao tác trên kệ mở một bảng để nhập số lượng và chọn kho nguồn cho phiếu chuyển hoặc nhà cung cấp cho đơn mua, rồi xác nhận rõ ràng. Skycom tạo chứng từ một lần và hiện mã ở cột Giai đoạn; bấm lại sẽ mở đúng chứng từ đó thay vì tạo trùng."
+            en: "The Shelf replenishment table lists branch stock rows at or below their reorder point, with the warehouse availability beside each one. The floor action opens a sheet where you enter a quantity and choose a source warehouse for a transfer or a supplier for a purchase, then confirm explicitly. Skyceer creates the document once and shows its code in the Stage column; pressing the action again opens that same document instead of creating a duplicate.",
+            vi: "Bảng Bổ sung kệ liệt kê các dòng tồn của chi nhánh ở hoặc dưới điểm đặt hàng lại, kèm lượng khả dụng ở kho bên cạnh. Thao tác trên kệ mở một bảng để nhập số lượng và chọn kho nguồn cho phiếu chuyển hoặc nhà cung cấp cho đơn mua, rồi xác nhận rõ ràng. Skyceer tạo chứng từ một lần và hiện mã ở cột Giai đoạn; bấm lại sẽ mở đúng chứng từ đó thay vì tạo trùng."
           }
         }
       ]
@@ -129,8 +129,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Skycom has no door-sensor integration, so it does not invent visitors, conversion, or dwell time. Store Manager shows one honest line: No door sensor, followed by the real count of distinct customers with a paid order that day. That buyer count is useful, but it is not the same as everyone who walked in. A sensor integration would be a hardware and data-ingestion project, tracked in the backlog.",
-            vi: "Skycom không tích hợp cảm biến cửa, nên không bịa số khách vào, tỷ lệ chuyển đổi hay thời gian dừng. Quản lý cửa hàng hiện một dòng trung thực: Không có cảm biến cửa, kèm số khách hàng khác nhau đã có đơn thanh toán trong ngày. Số người mua này hữu ích nhưng không giống số người đã bước vào. Tích hợp cảm biến sẽ là một dự án phần cứng và nhập dữ liệu, đang được ghi trong backlog."
+            en: "Skyceer has no door-sensor integration, so it does not invent visitors, conversion, or dwell time. Store Manager shows one honest line: No door sensor, followed by the real count of distinct customers with a paid order that day. That buyer count is useful, but it is not the same as everyone who walked in. A sensor integration would be a hardware and data-ingestion project, tracked in the backlog.",
+            vi: "Skyceer không tích hợp cảm biến cửa, nên không bịa số khách vào, tỷ lệ chuyển đổi hay thời gian dừng. Quản lý cửa hàng hiện một dòng trung thực: Không có cảm biến cửa, kèm số khách hàng khác nhau đã có đơn thanh toán trong ngày. Số người mua này hữu ích nhưng không giống số người đã bước vào. Tích hợp cảm biến sẽ là một dự án phần cứng và nhập dữ liệu, đang được ghi trong backlog."
           }
         }
       ]

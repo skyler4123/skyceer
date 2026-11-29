@@ -1,4 +1,4 @@
-# Skycom HR Module
+# Skyceer HR Module
 
 ## 1. Overview
 
@@ -38,7 +38,7 @@ All tables include the standard System Fields Block (lifecycle_status, workflow_
 - **Teams are managed in the web UI**: Organization → Employee Groups provides index/new/show/edit pages. The selected manager is always enrolled as a member; employees can be assigned/unassigned from the edit page. The pages use the standard TableConfig/category/property-mapping stack (`docs/DYNAMIC_TABLE.md`).
 
 - **No `period` association**: Direct time fields (start_time, end_time, check_in_at) instead of linking to shared Period records
-- **Employee-linked**: All tables reference `employee_id` (not `user_id`), matching Skycom's HR model
+- **Employee-linked**: All tables reference `employee_id` (not `user_id`), matching Skyceer's HR model
 - **Metrics pre-computed**: Attendance records store computed values (late_minutes, overtime_minutes) for fast payroll queries without runtime calculation
 - **Statuses accepted for `computed_status`**: `pending`, `present`, `half_day`, `late`, `missing_checkout`
 

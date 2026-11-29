@@ -1,7 +1,7 @@
 # Observability (Lograge + OpenTelemetry)
 
 > **Status: removed on 2026-11-28** in `refactor: remove lograge and opentelemetry`.
-> Skycom does not ship Lograge or OpenTelemetry today. This file is the restore
+> Skyceer does not ship Lograge or OpenTelemetry today. This file is the restore
 > recipe: it holds verbatim copies of everything that was deleted and the order
 > to put it back.
 >
@@ -209,7 +209,7 @@ class OpentelemetryTenantMiddleware
 end
 ```
 
-Then in `config/application.rb`, above `module Skycom`:
+Then in `config/application.rb`, above `module Skyceer`:
 
 ```ruby
 require_relative "../app/middleware/opentelemetry_tenant_middleware"
@@ -379,5 +379,5 @@ logs still flow to OpenObserve; Rails keeps its default development logging.
   They are harmless while unused; leave them for an easy restore or remove them
   with `bin/rails credentials:edit`.
 - **OpenObserve volume** — removing the service does not delete
-  `openobserve_data`. `docker volume rm skycom_development_openobserve_data`
+  `openobserve_data`. `docker volume rm skyceer_development_openobserve_data`
   only if you want to discard old traces.

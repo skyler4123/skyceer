@@ -1,10 +1,10 @@
-# Skycom Ticket Feature
+# Skyceer Ticket Feature
 
 ## Overview
 
 **Scope note:** A `Ticket` is an **internal service of a Company** — employees use it to track
 internal work (issues, requests, procurement) *inside* the company. It is **not** an external
-support ticket to Skycom; that is `CompanyTicket` (Help Center). `CompanyTicket` and `Ticket`
+support ticket to Skyceer; that is `CompanyTicket` (Help Center). `CompanyTicket` and `Ticket`
 share workflow machinery but serve different audiences.
 
 A `Ticket` is an internal issue tracker for employees. It combines:
@@ -14,7 +14,7 @@ A `Ticket` is an internal issue tracker for employees. It combines:
 > **CompanyTicket visibility (Help Center):** `CompanyTicket` has a
 > `visibility` enum — `only_me` (default) or `company_wide`. The company index
 > shows company-wide tickets plus the viewer's own; the company owner sees all,
-> and Skycom staff see all in the admin pool. Only the creator can change
+> and Skyceer staff see all in the admin pool. Only the creator can change
 > visibility. See `docs/superpowers/plans/2026-11-26-company-ticket-visibility.md`.
 
 ## Permission model

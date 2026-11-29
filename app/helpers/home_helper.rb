@@ -35,14 +35,14 @@ module HomeHelper
         {
           "@type" => "Organization",
           "@id" => organization_id,
-          "name" => "Skycom",
+          "name" => "Skyceer",
           "url" => CANONICAL_BASE_URL,
           "logo" => "#{CANONICAL_BASE_URL}/icon.png"
         },
         {
           "@type" => "WebSite",
           "@id" => website_id,
-          "name" => "Skycom",
+          "name" => "Skyceer",
           "url" => CANONICAL_BASE_URL,
           "inLanguage" => I18n.locale.to_s,
           "publisher" => { "@id" => organization_id }
@@ -50,7 +50,7 @@ module HomeHelper
         {
           "@type" => "SoftwareApplication",
           "@id" => "#{CANONICAL_BASE_URL}/#software",
-          "name" => "Skycom",
+          "name" => "Skyceer",
           "applicationCategory" => "BusinessApplication",
           "operatingSystem" => "Web, Android",
           "url" => canonical_home_url,

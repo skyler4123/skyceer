@@ -9,15 +9,15 @@ export default {
     {
       slug: "contact-support",
       question: {
-        en: "How do I contact Skycom support?",
-        vi: "Làm sao liên hệ hỗ trợ Skycom?"
+        en: "How do I contact Skyceer support?",
+        vi: "Làm sao liên hệ hỗ trợ Skyceer?"
       },
       answer: [
         {
           type: "p",
           text: {
-            en: "Open Help Center from the System group and create a ticket. Include the page or operation, what you expected, what actually happened, and the approximate time; add a screenshot or file if it helps. The ticket goes to the Skycom support pool, and replies and status changes stay on the ticket. Use this FAQ first for how-to questions; use Help Center for a problem with your company's data or access.",
-            vi: "Mở Trung tâm hỗ trợ trong nhóm Hệ thống và tạo phiếu. Ghi rõ trang hoặc vận hành, điều bạn mong đợi, điều thực tế xảy ra và thời gian gần đúng; thêm ảnh chụp hoặc tệp nếu hữu ích. Phiếu vào hàng đợi hỗ trợ Skycom, và phản hồi cùng thay đổi trạng thái nằm trên phiếu. Dùng FAQ này trước cho câu hỏi cách làm; dùng Trung tâm hỗ trợ khi có sự cố với dữ liệu hoặc quyền truy cập của công ty."
+            en: "Open Help Center from the System group and create a ticket. Include the page or operation, what you expected, what actually happened, and the approximate time; add a screenshot or file if it helps. The ticket goes to the Skyceer support pool, and replies and status changes stay on the ticket. Use this FAQ first for how-to questions; use Help Center for a problem with your company's data or access.",
+            vi: "Mở Trung tâm hỗ trợ trong nhóm Hệ thống và tạo phiếu. Ghi rõ trang hoặc vận hành, điều bạn mong đợi, điều thực tế xảy ra và thời gian gần đúng; thêm ảnh chụp hoặc tệp nếu hữu ích. Phiếu vào hàng đợi hỗ trợ Skyceer, và phản hồi cùng thay đổi trạng thái nằm trên phiếu. Dùng FAQ này trước cho câu hỏi cách làm; dùng Trung tâm hỗ trợ khi có sự cố với dữ liệu hoặc quyền truy cập của công ty."
           }
         },
         {
@@ -38,8 +38,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "A support ticket moves through open, in progress, waiting for customer, resolved, closed, or cancelled; only Skycom support changes the status, while you can reply and rate the resolution. Priority is low, medium, high, or urgent. Category is billing, technical, account, feature request, or other. Those fields help route the ticket; they do not change your company's plan or guarantee a response time.",
-            vi: "Phiếu hỗ trợ đi qua các trạng thái mở, đang xử lý, chờ khách hàng, đã giải quyết, đã đóng hoặc đã hủy; chỉ hỗ trợ Skycom đổi trạng thái, còn bạn có thể trả lời và đánh giá kết quả. Mức ưu tiên là thấp, trung bình, cao hoặc khẩn cấp. Danh mục là thanh toán, kỹ thuật, tài khoản, yêu cầu tính năng hoặc khác. Các trường này giúp định tuyến phiếu; chúng không đổi gói công ty hay bảo đảm thời gian phản hồi."
+            en: "A support ticket moves through open, in progress, waiting for customer, resolved, closed, or cancelled; only Skyceer support changes the status, while you can reply and rate the resolution. Priority is low, medium, high, or urgent. Category is billing, technical, account, feature request, or other. Those fields help route the ticket; they do not change your company's plan or guarantee a response time.",
+            vi: "Phiếu hỗ trợ đi qua các trạng thái mở, đang xử lý, chờ khách hàng, đã giải quyết, đã đóng hoặc đã hủy; chỉ hỗ trợ Skyceer đổi trạng thái, còn bạn có thể trả lời và đánh giá kết quả. Mức ưu tiên là thấp, trung bình, cao hoặc khẩn cấp. Danh mục là thanh toán, kỹ thuật, tài khoản, yêu cầu tính năng hoặc khác. Các trường này giúp định tuyến phiếu; chúng không đổi gói công ty hay bảo đảm thời gian phản hồi."
           }
         }
       ]
@@ -54,8 +54,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "A Company Ticket is a support conversation between your company and Skycom, created from Help Center. An internal Ticket is an issue tracker for your own employees, created from the Sales group's Tickets page and following a category workflow. They share some workflow machinery but have different audiences, permissions, and status vocabularies. If you need Skycom to fix an account or data problem, use Help Center; if your team needs to track a task, use Tickets.",
-            vi: "Phiếu công ty là cuộc trao đổi hỗ trợ giữa công ty bạn và Skycom, tạo từ Trung tâm hỗ trợ. Phiếu nội bộ là công cụ theo dõi vấn đề cho nhân viên của bạn, tạo từ trang Tickets trong nhóm Bán hàng và theo quy trình của danh mục. Hai loại dùng chung một phần máy quy trình nhưng khác đối tượng, quyền và bộ trạng thái. Nếu cần Skycom sửa tài khoản hoặc dữ liệu, dùng Trung tâm hỗ trợ; nếu nhóm cần theo dõi công việc, dùng Tickets."
+            en: "A Company Ticket is a support conversation between your company and Skyceer, created from Help Center. An internal Ticket is an issue tracker for your own employees, created from the Sales group's Tickets page and following a category workflow. They share some workflow machinery but have different audiences, permissions, and status vocabularies. If you need Skyceer to fix an account or data problem, use Help Center; if your team needs to track a task, use Tickets.",
+            vi: "Phiếu công ty là cuộc trao đổi hỗ trợ giữa công ty bạn và Skyceer, tạo từ Trung tâm hỗ trợ. Phiếu nội bộ là công cụ theo dõi vấn đề cho nhân viên của bạn, tạo từ trang Tickets trong nhóm Bán hàng và theo quy trình của danh mục. Hai loại dùng chung một phần máy quy trình nhưng khác đối tượng, quyền và bộ trạng thái. Nếu cần Skyceer sửa tài khoản hoặc dữ liệu, dùng Trung tâm hỗ trợ; nếu nhóm cần theo dõi công việc, dùng Tickets."
           }
         }
       ]

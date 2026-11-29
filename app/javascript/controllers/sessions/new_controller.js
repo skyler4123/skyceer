@@ -17,13 +17,13 @@ export default class Sessions_NewController extends Controller {
             class="mb-8 flex items-center justify-center gap-2 cursor-pointer"
             href="/"
           >
-            <img alt="Skycom Logo" class="h-8 w-auto object-contain" src="/icon.svg">
-            <span class="text-lg font-bold tracking-tight text-foreground">Skycom</span>
+            <img alt="Skyceer Logo" class="h-8 w-auto object-contain" src="/icon.svg">
+            <span class="text-lg font-bold tracking-tight text-foreground">Skyceer</span>
           </a>
           <div class="rounded-xl bg-card p-6 shadow-2xl md:p-8 ">
             <div class="mb-8 text-center">
               <h1 class="mb-2 text-2xl font-bold text-foreground">Sign In</h1>
-              <p class="text-sm text-muted-foreground">Welcome back to Skycom</p>
+              <p class="text-sm text-muted-foreground">Welcome back to Skyceer</p>
             </div>
             <div class="flex flex-col gap-4">
               ${form({
@@ -97,7 +97,7 @@ export default class Sessions_NewController extends Controller {
       <footer class="w-full border-t border-line bg-background/80">
         <div class="mx-auto max-w-7xl px-4 py-6">
           <div class="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <p class="text-sm text-muted-foreground">© 2025 Skycom Technologies Inc. All rights reserved.</p>
+            <p class="text-sm text-muted-foreground">© 2025 Skyceer Technologies Inc. All rights reserved.</p>
             <div class="flex items-center gap-4">
               <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Privacy Policy</a>
               <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Security Center</a>

@@ -1219,7 +1219,7 @@ export default class Companies_Operations_Pos_ShowController extends Controller 
           <div class="flex items-center gap-3 min-w-0">
             <div class="flex items-center gap-2 shrink-0" title="${this.escape(operationName)}">
               <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-sm">S</div>
-              <span class="font-bold text-foreground tracking-tight truncate">${translate("Skycom POS")}</span>
+              <span class="font-bold text-foreground tracking-tight truncate">${translate("Skyceer POS")}</span>
             </div>
             <div class="h-6 w-px bg-line hidden md:block"></div>
             <div class="hidden sm:flex items-center gap-1.5 bg-muted px-3 py-1.5 rounded-lg text-muted-foreground text-[13px]">

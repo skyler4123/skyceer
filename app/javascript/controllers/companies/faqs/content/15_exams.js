@@ -119,8 +119,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "The summary is per employee, not per attempt: an employee who failed then passed counts once as passed and zero as failed, and the best graded score feeds the average. It also shows pending review, expired attempts, and per-question statistics from graded answers only. Skycom keeps one summary per exam, refreshed by a background process after assignment, start, submit, grade, or expiry, and by the manual Refresh Summary action.",
-            vi: "Tóm tắt tính theo nhân viên, không theo lượt: người từng trượt rồi đạt được tính một lần là đạt và 0 lần trượt, và điểm đã chấm cao nhất dùng cho trung bình. Tóm tắt cũng hiện số đang chờ chấm, lượt hết hạn và thống kê từng câu chỉ từ các câu đã chấm. Skycom giữ một bản tóm tắt cho mỗi bài, làm mới bởi tiến trình nền sau khi giao, bắt đầu, gửi, chấm hoặc hết hạn, và bởi thao tác làm mới tay."
+            en: "The summary is per employee, not per attempt: an employee who failed then passed counts once as passed and zero as failed, and the best graded score feeds the average. It also shows pending review, expired attempts, and per-question statistics from graded answers only. Skyceer keeps one summary per exam, refreshed by a background process after assignment, start, submit, grade, or expiry, and by the manual Refresh Summary action.",
+            vi: "Tóm tắt tính theo nhân viên, không theo lượt: người từng trượt rồi đạt được tính một lần là đạt và 0 lần trượt, và điểm đã chấm cao nhất dùng cho trung bình. Tóm tắt cũng hiện số đang chờ chấm, lượt hết hạn và thống kê từng câu chỉ từ các câu đã chấm. Skyceer giữ một bản tóm tắt cho mỗi bài, làm mới bởi tiến trình nền sau khi giao, bắt đầu, gửi, chấm hoặc hết hạn, và bởi thao tác làm mới tay."
           }
         }
       ]
@@ -135,8 +135,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "No. At attempt start, Skycom snapshots each question and its options into the answer row and stores the displayed option order. Later edits to the question bank never rewrite a running or completed attempt, which is why a result can look different from the current question text. Choice order may be shuffled per attempt for single choice; true/false is never shuffled.",
-            vi: "Không. Khi lượt làm bắt đầu, Skycom sao lưu từng câu và các phương án vào dòng trả lời, đồng thời lưu thứ tự phương án đã hiển thị. Sửa ngân hàng câu hỏi sau đó không viết lại lượt đang làm hoặc đã hoàn tất, nên kết quả có thể khác văn bản câu hỏi hiện tại. Thứ tự phương án có thể được xáo cho câu một lựa chọn; đúng/sai không bao giờ xáo."
+            en: "No. At attempt start, Skyceer snapshots each question and its options into the answer row and stores the displayed option order. Later edits to the question bank never rewrite a running or completed attempt, which is why a result can look different from the current question text. Choice order may be shuffled per attempt for single choice; true/false is never shuffled.",
+            vi: "Không. Khi lượt làm bắt đầu, Skyceer sao lưu từng câu và các phương án vào dòng trả lời, đồng thời lưu thứ tự phương án đã hiển thị. Sửa ngân hàng câu hỏi sau đó không viết lại lượt đang làm hoặc đã hoàn tất, nên kết quả có thể khác văn bản câu hỏi hiện tại. Thứ tự phương án có thể được xáo cho câu một lựa chọn; đúng/sai không bao giờ xáo."
           }
         }
       ]

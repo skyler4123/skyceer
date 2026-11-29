@@ -60,7 +60,7 @@ must be allowed by the operation.
 
 ## 3. The screen, in words
 
-**Header:** Skycom Reception, company, branch, search, bell with the lobby count,
+**Header:** Skyceer Reception, company, branch, search, bell with the lobby count,
 the signed-in person, and a dark-mode toggle. The shift pill appears only when
 this employee has a real scheduled shift covering now.
 
@@ -85,7 +85,7 @@ cards.
 today (non-visit facility events, first 5, **Show all N appointments**), and
 Parcels held (list + inline Log delivery form). Nothing below that.
 
-**Footer:** `Skycom · Reception · {company}`.
+**Footer:** `Skyceer · Reception · {company}`.
 
 **States**
 
@@ -191,7 +191,7 @@ All gaps named in the previous audit are closed:
 | Scan the waybill | Form with a scan label | Renamed Log delivery |
 | Access level and zone | Facility pretending to be access | Renamed Room; it is a facility |
 | Auto-refresh | Static "15s" label | Real 20-second poll |
-| Hospitality branding | FrontDesk/Valet/Concierge | Neutral Skycom Reception copy |
+| Hospitality branding | FrontDesk/Valet/Concierge | Neutral Skyceer Reception copy |
 | Terminal identity | Hardcoded station/health | Removed |
 | Current shift | Clock-derived label | Real scheduled shift or hidden |
 | Internal bookings in the lobby | All Events counted | Only guest-linked visit Events |
@@ -220,7 +220,7 @@ All decisions are closed for this finish.
 | Queue | Reception visits with a guest only. A booking with no guest is an appointment. |
 | Room field | A facility. Not an access level, key, or zone. |
 | Shift pill | Today's scheduled shift, or hidden. Never invented from the clock. |
-| Copy | Skycom Reception + company + branch. No FrontDesk, Hospitality, Valet, Concierge, Turnstile, or PA language. |
+| Copy | Skyceer Reception + company + branch. No FrontDesk, Hospitality, Valet, Concierge, Turnstile, or PA language. |
 
 ---
 

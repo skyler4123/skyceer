@@ -1,7 +1,7 @@
-# Skycom Homepage System
+# Skyceer Homepage System
 
 > **Status**: Live (2026-11-24). Static SEO marketing page + live multi-tenant
-> demo console. Brand is **"Skycom"** (not "Skycom ERP"). English at `/`,
+> demo console. Brand is **"Skyceer"** (not "Skyceer ERP"). English at `/`,
 > Vietnamese at `/vi`; both are server-rendered.
 
 ---
@@ -9,7 +9,7 @@
 ## 1. Overview
 
 The homepage (`/` for English, `/vi` for Vietnamese, `HomeController#index`) is
-Skycom's public marketing face: a full landing page (hero, vertical solutions,
+Skyceer's public marketing face: a full landing page (hero, vertical solutions,
 pricing, social proof, footer) with a **live demo console** mockup (tenant
 switcher, metric cards, ApexCharts chart, action ledger). It is intentionally the
 only page built this way:
@@ -75,7 +75,7 @@ Rules:
 | 8 | Enterprise scaling | — | 6 cards (workspaces, dynamic fields, one login, ABAC, imports, Android) |
 | 9 | Stats + operator scenarios | — | 4 platform facts, 4 anonymous operator scenarios (no named quotes) |
 | 10 | Final CTA | — | GET form → `/sign_up?email=` |
-| 11 | Footer | — | 5 columns + bottom bar, localized `© <current year> Skycom Technologies Inc.` |
+| 11 | Footer | — | 5 columns + bottom bar, localized `© <current year> Skyceer Technologies Inc.` |
 
 Header nav links: Solutions → `#solutions`, Pricing → `#pricing`,
 Platform → `#platform` (labels localized). Sections carrying anchors use

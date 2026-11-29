@@ -1,4 +1,4 @@
-package com.example.skycomandroid
+package com.example.skyceerandroid
 
 import java.net.URI
 import java.net.URISyntaxException

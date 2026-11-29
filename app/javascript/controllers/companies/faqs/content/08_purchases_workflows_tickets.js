@@ -80,8 +80,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "The final workflow approval triggers the stock bridge: Skycom creates a received Stock Import and add rows in the destination warehouse ledger, so on hand increases through the normal stock services rather than a direct write. The purchase must have a destination warehouse and at least one line with a product for the bridge to land goods. The purchase then shows as completed, and the stock import is visible in the warehouse's inbound history.",
-            vi: "Lần duyệt cuối của quy trình kích hoạt cầu nối tồn kho: Skycom tạo một phiếu nhập đã nhận và các dòng add trong sổ kho đích, nên tồn thực tăng qua các dịch vụ tồn kho chuẩn thay vì ghi trực tiếp. Đơn mua phải có kho đích và ít nhất một dòng có sản phẩm thì hàng mới vào được. Sau đó đơn mua hiện là đã hoàn tất, và phiếu nhập xuất hiện trong lịch sử nhập của kho."
+            en: "The final workflow approval triggers the stock bridge: Skyceer creates a received Stock Import and add rows in the destination warehouse ledger, so on hand increases through the normal stock services rather than a direct write. The purchase must have a destination warehouse and at least one line with a product for the bridge to land goods. The purchase then shows as completed, and the stock import is visible in the warehouse's inbound history.",
+            vi: "Lần duyệt cuối của quy trình kích hoạt cầu nối tồn kho: Skyceer tạo một phiếu nhập đã nhận và các dòng add trong sổ kho đích, nên tồn thực tăng qua các dịch vụ tồn kho chuẩn thay vì ghi trực tiếp. Đơn mua phải có kho đích và ít nhất một dòng có sản phẩm thì hàng mới vào được. Sau đó đơn mua hiện là đã hoàn tất, và phiếu nhập xuất hiện trong lịch sử nhập của kho."
           }
         }
       ]
@@ -134,8 +134,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "An internal Ticket is an employee issue tracker inside your company: an IT request, a maintenance problem, an internal approval, or a task that needs an owner. It belongs to a category, follows that category's ticket workflow, and supports an assignee, comments, and a lifecycle log. It is not a support ticket to Skycom; for that, use the Help Center. The two share workflow machinery but serve different audiences.",
-            vi: "Phiếu nội bộ là công cụ theo dõi vấn đề của nhân viên trong công ty: yêu cầu IT, sự cố bảo trì, phê duyệt nội bộ hoặc công việc cần người phụ trách. Phiếu thuộc một danh mục, theo quy trình phiếu của danh mục đó, và hỗ trợ người được gán, bình luận và nhật ký vòng đời. Đây không phải phiếu hỗ trợ gửi Skycom; muốn gửi Skycom, dùng Trung tâm hỗ trợ. Hai loại dùng chung máy quy trình nhưng phục vụ đối tượng khác nhau."
+            en: "An internal Ticket is an employee issue tracker inside your company: an IT request, a maintenance problem, an internal approval, or a task that needs an owner. It belongs to a category, follows that category's ticket workflow, and supports an assignee, comments, and a lifecycle log. It is not a support ticket to Skyceer; for that, use the Help Center. The two share workflow machinery but serve different audiences.",
+            vi: "Phiếu nội bộ là công cụ theo dõi vấn đề của nhân viên trong công ty: yêu cầu IT, sự cố bảo trì, phê duyệt nội bộ hoặc công việc cần người phụ trách. Phiếu thuộc một danh mục, theo quy trình phiếu của danh mục đó, và hỗ trợ người được gán, bình luận và nhật ký vòng đời. Đây không phải phiếu hỗ trợ gửi Skyceer; muốn gửi Skyceer, dùng Trung tâm hỗ trợ. Hai loại dùng chung máy quy trình nhưng phục vụ đối tượng khác nhau."
           }
         }
       ]
@@ -150,8 +150,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "A supplier is a company-scoped record you can attach to a purchase, set as a product's default supplier, and use when the Inventory console creates a reorder. It keeps purchasing history tied to a real party instead of a free-text name. Suppliers do not log in and do not receive a portal in this version; they are reference data for your team. If a supplier is missing at reorder time, Skycom falls back to the product default or asks you to pick one.",
-            vi: "Nhà cung cấp là bản ghi trong công ty mà bạn có thể gắn vào đơn mua, đặt làm nhà cung cấp mặc định của sản phẩm, và dùng khi màn hình Inventory tạo đơn đặt lại. Nó giữ lịch sử mua hàng gắn với một bên thật thay vì tên nhập tay. Nhà cung cấp không đăng nhập và không có cổng riêng trong phiên bản này; đây là dữ liệu tham chiếu cho nhóm của bạn. Nếu thiếu nhà cung cấp khi đặt lại, Skycom dùng mặc định của sản phẩm hoặc yêu cầu bạn chọn."
+            en: "A supplier is a company-scoped record you can attach to a purchase, set as a product's default supplier, and use when the Inventory console creates a reorder. It keeps purchasing history tied to a real party instead of a free-text name. Suppliers do not log in and do not receive a portal in this version; they are reference data for your team. If a supplier is missing at reorder time, Skyceer falls back to the product default or asks you to pick one.",
+            vi: "Nhà cung cấp là bản ghi trong công ty mà bạn có thể gắn vào đơn mua, đặt làm nhà cung cấp mặc định của sản phẩm, và dùng khi màn hình Inventory tạo đơn đặt lại. Nó giữ lịch sử mua hàng gắn với một bên thật thay vì tên nhập tay. Nhà cung cấp không đăng nhập và không có cổng riêng trong phiên bản này; đây là dữ liệu tham chiếu cho nhóm của bạn. Nếu thiếu nhà cung cấp khi đặt lại, Skyceer dùng mặc định của sản phẩm hoặc yêu cầu bạn chọn."
           }
         },
         {

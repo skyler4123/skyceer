@@ -48,8 +48,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "A category is a node that classifies records of one resource: products, services, customers, employees, branches, and others. It owns two things that make the record usable: the dynamic property mapping (which extra fields mean what) and the table configuration (which columns and filters the list shows). A record without a category would have no defined extra fields and no list layout, so Skycom requires one. The same category cannot be reused across different resources.",
-            vi: "Danh mục phân loại là một nút phân loại bản ghi của một tài nguyên: sản phẩm, dịch vụ, khách hàng, nhân viên, chi nhánh và các tài nguyên khác. Danh mục sở hữu hai thứ giúp bản ghi dùng được: ánh xạ thuộc tính động (trường phụ nào có ý nghĩa gì) và cấu hình bảng (cột và bộ lọc nào hiển thị). Bản ghi không có danh mục sẽ không có trường phụ được định nghĩa và không có bố cục danh sách, nên Skycom bắt buộc phải có. Không thể dùng lại cùng một danh mục cho tài nguyên khác."
+            en: "A category is a node that classifies records of one resource: products, services, customers, employees, branches, and others. It owns two things that make the record usable: the dynamic property mapping (which extra fields mean what) and the table configuration (which columns and filters the list shows). A record without a category would have no defined extra fields and no list layout, so Skyceer requires one. The same category cannot be reused across different resources.",
+            vi: "Danh mục phân loại là một nút phân loại bản ghi của một tài nguyên: sản phẩm, dịch vụ, khách hàng, nhân viên, chi nhánh và các tài nguyên khác. Danh mục sở hữu hai thứ giúp bản ghi dùng được: ánh xạ thuộc tính động (trường phụ nào có ý nghĩa gì) và cấu hình bảng (cột và bộ lọc nào hiển thị). Bản ghi không có danh mục sẽ không có trường phụ được định nghĩa và không có bố cục danh sách, nên Skyceer bắt buộc phải có. Không thể dùng lại cùng một danh mục cho tài nguyên khác."
           }
         }
       ]
@@ -64,8 +64,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Each category has a property mapping: a list of typed extra fields. You choose the meaning and the type — text, whole number, decimal, yes/no, or date and time — and Skycom assigns the field automatically. Two categories of the same resource can therefore show different fields without a database change. The available fields are finite, and blank values are allowed; the type rule is enforced on save.",
-            vi: "Mỗi danh mục có một ánh xạ thuộc tính: danh sách các trường phụ có kiểu dữ liệu. Bạn chọn ý nghĩa và kiểu — văn bản, số nguyên, số thập phân, có/không, hoặc ngày giờ — và Skycom tự gán trường. Vì vậy hai danh mục của cùng một tài nguyên có thể hiển thị trường khác nhau mà không cần đổi cơ sở dữ liệu. Số trường khả dụng có giới hạn, giá trị trống được phép, và quy tắc kiểu dữ liệu được kiểm tra khi lưu."
+            en: "Each category has a property mapping: a list of typed extra fields. You choose the meaning and the type — text, whole number, decimal, yes/no, or date and time — and Skyceer assigns the field automatically. Two categories of the same resource can therefore show different fields without a database change. The available fields are finite, and blank values are allowed; the type rule is enforced on save.",
+            vi: "Mỗi danh mục có một ánh xạ thuộc tính: danh sách các trường phụ có kiểu dữ liệu. Bạn chọn ý nghĩa và kiểu — văn bản, số nguyên, số thập phân, có/không, hoặc ngày giờ — và Skyceer tự gán trường. Vì vậy hai danh mục của cùng một tài nguyên có thể hiển thị trường khác nhau mà không cần đổi cơ sở dữ liệu. Số trường khả dụng có giới hạn, giá trị trống được phép, và quy tắc kiểu dữ liệu được kiểm tra khi lưu."
           }
         },
         {

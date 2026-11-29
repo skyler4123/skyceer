@@ -54,7 +54,7 @@ Operation-read gate (`Companies::Operations::InventoryPolicy`).
 
 ## 3. The screen, in words
 
-**Header:** Skycom mark, company, warehouse name and code, the signed-in person
+**Header:** Skyceer mark, company, warehouse name and code, the signed-in person
 and role, and the platform dark-mode toggle. No cloud pill, no tabs.
 
 **Context row:** `{Warehouse name} · {code} · Last refreshed {warehouse-local
@@ -147,7 +147,7 @@ page/filter reload, and one server message states what changed.
 
 | ID | Area | Control | What it does | Status |
 |---|---|---|---|---|
-| INV-01 | Header | Skycom logo | Returns to the Operations list | ✅ |
+| INV-01 | Header | Skyceer logo | Returns to the Operations list | ✅ |
 | INV-02 | Header | Dark-mode toggle | Switches theme | ✅ |
 | INV-03 | Context | Receive | Opens the Receive drawer | ✅ |
 | INV-04 | Context | Transfer out | Opens the Transfer/Export drawer | ✅ |

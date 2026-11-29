@@ -7,17 +7,17 @@ export default {
   },
   questions: [
     {
-      slug: "how-skycom-charges",
+      slug: "how-skyceer-charges",
       question: {
-        en: "How does Skycom charge for usage?",
-        vi: "Skycom tính phí sử dụng như thế nào?"
+        en: "How does Skyceer charge for usage?",
+        vi: "Skyceer tính phí sử dụng như thế nào?"
       },
       answer: [
         {
           type: "p",
           text: {
-            en: "Skycom uses prepaid credits, not subscription tiers. A company wallet holds a main balance of purchased credits and a promo balance of granted credits, and metered actions deduct from it after a successful request. There is no invoice-per-action; the wallet is the billing boundary, and Billing shows the purchase history behind the balance. A new company receives a promotional balance so it can start working immediately.",
-            vi: "Skycom dùng tín dụng trả trước, không dùng gói thuê bao. Ví công ty giữ số dư chính từ tín dụng đã mua và số dư khuyến mãi từ tín dụng được tặng; các thao tác tính phí sẽ trừ sau một yêu cầu thành công. Không có hóa đơn cho từng thao tác; ví là ranh giới thanh toán, và trang Thanh toán hiện lịch sử mua tạo nên số dư. Công ty mới nhận số dư khuyến mãi để dùng được ngay."
+            en: "Skyceer uses prepaid credits, not subscription tiers. A company wallet holds a main balance of purchased credits and a promo balance of granted credits, and metered actions deduct from it after a successful request. There is no invoice-per-action; the wallet is the billing boundary, and Billing shows the purchase history behind the balance. A new company receives a promotional balance so it can start working immediately.",
+            vi: "Skyceer dùng tín dụng trả trước, không dùng gói thuê bao. Ví công ty giữ số dư chính từ tín dụng đã mua và số dư khuyến mãi từ tín dụng được tặng; các thao tác tính phí sẽ trừ sau một yêu cầu thành công. Không có hóa đơn cho từng thao tác; ví là ranh giới thanh toán, và trang Thanh toán hiện lịch sử mua tạo nên số dư. Công ty mới nhận số dư khuyến mãi để dùng được ngay."
           }
         }
       ]
@@ -32,8 +32,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Main credits are purchased through a top-up and land in the main balance. Promo credits are granted by Skycom, a signup bonus, or a promotional campaign and land in the promo balance. Deductions spend the promo balance first, then the main balance, so granted credits are used before purchased ones. Both balances can go negative in total, and the sum decides whether the company is active or suspended.",
-            vi: "Tín dụng chính được mua qua lần nạp và vào số dư chính. Tín dụng khuyến mãi do Skycom tặng, thưởng đăng ký hoặc chiến dịch khuyến mãi và vào số dư khuyến mãi. Việc trừ dùng số dư khuyến mãi trước, rồi đến số dư chính, nên tín dụng được tặng được dùng trước tín dụng đã mua. Cả hai số dư có thể âm khi cộng lại, và tổng quyết định công ty đang hoạt động hay bị tạm ngưng."
+            en: "Main credits are purchased through a top-up and land in the main balance. Promo credits are granted by Skyceer, a signup bonus, or a promotional campaign and land in the promo balance. Deductions spend the promo balance first, then the main balance, so granted credits are used before purchased ones. Both balances can go negative in total, and the sum decides whether the company is active or suspended.",
+            vi: "Tín dụng chính được mua qua lần nạp và vào số dư chính. Tín dụng khuyến mãi do Skyceer tặng, thưởng đăng ký hoặc chiến dịch khuyến mãi và vào số dư khuyến mãi. Việc trừ dùng số dư khuyến mãi trước, rồi đến số dư chính, nên tín dụng được tặng được dùng trước tín dụng đã mua. Cả hai số dư có thể âm khi cộng lại, và tổng quyết định công ty đang hoạt động hay bị tạm ngưng."
           }
         }
       ]
@@ -48,8 +48,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Skycom enables metering only for specific actions, and Skycom's rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from Skycom's short-lived data cache still counts as an access. The charge never blocks the page response.",
-            vi: "Skycom chỉ bật tính phí cho một số thao tác cụ thể, và bảng giá của Skycom đặt chi phí. Thao tác đang được tính hôm nay là truy cập Bảng điều khiển với hai tín dụng mỗi lần tải dữ liệu thành công; bảng giá cũng định nghĩa chi phí tạo đơn hàng và tạo khách hàng, nhưng các khoản đó chưa hoạt động. Yêu cầu chỉ bị trừ sau khi thành công, không trừ khi thất bại, và phản hồi lấy từ bộ đệm dữ liệu ngắn hạn của Skycom vẫn tính là một lần truy cập. Việc trừ không bao giờ chặn phản hồi trang."
+            en: "Skyceer enables metering only for specific actions, and Skyceer's rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from Skyceer's short-lived data cache still counts as an access. The charge never blocks the page response.",
+            vi: "Skyceer chỉ bật tính phí cho một số thao tác cụ thể, và bảng giá của Skyceer đặt chi phí. Thao tác đang được tính hôm nay là truy cập Bảng điều khiển với hai tín dụng mỗi lần tải dữ liệu thành công; bảng giá cũng định nghĩa chi phí tạo đơn hàng và tạo khách hàng, nhưng các khoản đó chưa hoạt động. Yêu cầu chỉ bị trừ sau khi thành công, không trừ khi thất bại, và phản hồi lấy từ bộ đệm dữ liệu ngắn hạn của Skyceer vẫn tính là một lần truy cập. Việc trừ không bao giờ chặn phản hồi trang."
           }
         }
       ]

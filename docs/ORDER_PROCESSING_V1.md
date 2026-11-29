@@ -1,4 +1,4 @@
-# Skycom Order Processing V1
+# Skyceer Order Processing V1
 
 > **2026-11-25 per-resource tax update.** The till uses server-owned prices,
 > sells services through `OrderServiceAppointment`, snapshots each line's tax

@@ -215,7 +215,7 @@ export default class Mobile_Companies_Home_IndexController extends Controller {
 
       if (permission === "denied") {
         if (this.geofenceRequired) {
-          toast({ type: "error", message: translate("Location permission is required to check in. Allow precise location for Skycom in your device settings.") })
+          toast({ type: "error", message: translate("Location permission is required to check in. Allow precise location for Skyceer in your device settings.") })
           return
         }
         formElement.submit()
@@ -289,7 +289,7 @@ export default class Mobile_Companies_Home_IndexController extends Controller {
 
   geolocationErrorMessage(error) {
     if (error?.code === 1) {
-      return translate("Location permission is required to check in. Allow precise location for Skycom in your device settings.")
+      return translate("Location permission is required to check in. Allow precise location for Skyceer in your device settings.")
     }
     if (error?.code === 2) {
       return translate("Your location is unavailable. Turn on location services and try again.")
@@ -342,7 +342,7 @@ export default class Mobile_Companies_Home_IndexController extends Controller {
       <section class="flex flex-col gap-2">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-sm font-bold text-foreground">${translate("Quick Operations")}</h2>
-          <span class="text-xs font-semibold text-primary">${translate("Skycom ERP")}</span>
+          <span class="text-xs font-semibold text-primary">${translate("Skyceer ERP")}</span>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
           ${this.actionCardHTML({

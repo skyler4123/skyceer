@@ -11,7 +11,7 @@
 module PromoCampaigns
   class ExecuteService
     # Single-file constant: tag auto-created per granted company for owner notify.
-    PROMO_NOTIFICATION_TAG_NAME = "Skycom Promotions".freeze
+    PROMO_NOTIFICATION_TAG_NAME = "Skyceer Promotions".freeze
 
     def self.call(campaign:)
       new(campaign: campaign).call

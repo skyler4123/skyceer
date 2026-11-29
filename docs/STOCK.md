@@ -1,6 +1,6 @@
-# Skycom Stock System — The Source of Truth
+# Skyceer Stock System — The Source of Truth
 
-> **Status**: Live. Stock is the heart of Skycom ERP: every unit on every shelf
+> **Status**: Live. Stock is the heart of Skyceer ERP: every unit on every shelf
 > is tracked here, and every movement in the platform lands here. One tenet
 > governs it all: **`Stock.quantity` AND `Stock.pending` are mutated ONLY by
 > `StockTransaction`'s hardened callback** — no direct writes, no background

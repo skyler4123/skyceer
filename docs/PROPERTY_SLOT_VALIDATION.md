@@ -1,8 +1,8 @@
-# Skycom Property Slot Validation
+# Skyceer Property Slot Validation
 
 ## 1. Overview
 
-Skycom no longer supports user-defined dynamic validations. A category's
+Skyceer no longer supports user-defined dynamic validations. A category's
 `property_metadata` describes which `property_*` slots exist and what they mean;
 the real database column is the source of truth for what each slot can hold.
 

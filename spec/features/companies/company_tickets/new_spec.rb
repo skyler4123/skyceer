@@ -51,8 +51,8 @@ RSpec.feature "Companies::CompanyTickets New", type: :feature, js: true do
 
     expect(page).to have_checked_field("Only me")
     expect(page).to have_unchecked_field("Everyone in company")
-    expect(page).to have_content("Only you, the company owner, and Skycom Support can see this ticket.")
-    expect(page).to have_content("Skycom Support can always see every ticket.")
+    expect(page).to have_content("Only you, the company owner, and Skyceer Support can see this ticket.")
+    expect(page).to have_content("Skyceer Support can always see every ticket.")
   end
 
   scenario "creates a company-wide ticket when everyone is selected" do

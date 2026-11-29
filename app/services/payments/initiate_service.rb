@@ -21,7 +21,7 @@ module Payments
       gateway = gateway_class_name.constantize.new(
         amount_cents: @transaction.money_amount_cents,
         invoice_id: @transaction.company_invoice.id,
-        memo: "SKYCOM #{@transaction.company_invoice.id}",
+        memo: "SKYCEER #{@transaction.company_invoice.id}",
         transaction_token: @transaction.gateway_reference,
         redirect_url: @redirect_url
       )

@@ -1,6 +1,6 @@
-# Skycom Styling Guidelines
+# Skyceer Styling Guidelines
 
-This document is the contract for colors, grouping, and Tailwind usage in Skycom.
+This document is the contract for colors, grouping, and Tailwind usage in Skyceer.
 
 ---
 

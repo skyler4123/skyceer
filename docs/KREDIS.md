@@ -1,4 +1,4 @@
-# Skycom Kredis Usage Rule
+# Skyceer Kredis Usage Rule
 
 > **Status**: Active project convention. Enforced by review and the mechanical
 > grep check below.

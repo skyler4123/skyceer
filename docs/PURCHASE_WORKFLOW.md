@@ -1,7 +1,7 @@
-# Skycom Purchase Process & Workflow Engine
+# Skyceer Purchase Process & Workflow Engine
 
 > **Status**: Live (2026-09-18). Backend-first: models, migrations, seed, specs. Dashboards + advance API come next.
-> **One permission rule to remember**: a workflow transition requires **update permission on the subject** — `employee.can?(:update, subject)`. ABAC is Skycom's **only** permission system; there is no per-step role mechanism.
+> **One permission rule to remember**: a workflow transition requires **update permission on the subject** — `employee.can?(:update, subject)`. ABAC is Skyceer's **only** permission system; there is no per-step role mechanism.
 
 ---
 

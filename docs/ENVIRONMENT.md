@@ -1,6 +1,6 @@
 # Environment & Credentials Convention
 
-Every environment-backed value in Skycom has **one declaration** and **one precedence rule**.
+Every environment-backed value in Skyceer has **one declaration** and **one precedence rule**.
 
 ## 1. The rule
 
@@ -102,11 +102,11 @@ development:
 | `IS_LOCAL` | `IS_LOCAL` | — (bootstrap, ENV only) | `false` | `constants.rb` itself |
 | `CANONICAL_BASE_URL` | `CANONICAL_BASE_URL` | `canonical_base_url` | `https://skyceer.com` | `app/helpers/home_helper.rb`, homepage SEO |
 | `MEILISEARCH_HOST` | `MEILISEARCH_HOST` | `meilisearch_host` | `http://localhost:7700` | `meilisearch.rb` |
-| `MEILISEARCH_API_KEY` | `MEILISEARCH_API_KEY` | `meilisearch_api_key` | `skycom_master_key_password_2026` | `meilisearch.rb` |
-| `CENTRIFUGO_API_KEY` | `CENTRIFUGO_API_KEY` | `centrifugo_api_key` | `skycom_super_secret_api_key_2026` | `websocket.rb` |
+| `MEILISEARCH_API_KEY` | `MEILISEARCH_API_KEY` | `meilisearch_api_key` | `skyceer_master_key_password_2026` | `meilisearch.rb` |
+| `CENTRIFUGO_API_KEY` | `CENTRIFUGO_API_KEY` | `centrifugo_api_key` | `skyceer_super_secret_api_key_2026` | `websocket.rb` |
 | `CENTRIFUGO_ENDPOINT` | `CENTRIFUGO_ENDPOINT` | `centrifugo_endpoint` | `http://localhost:8000/api` | `websocket.rb` |
 | `CENTRIFUGO_WS_URL` | `CENTRIFUGO_WS_URL` | `centrifugo_ws_url` | `ws://localhost:8000/connection/websocket` | `application/admin/mobile` layouts |
-| `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `centrifugo_token_hmac_secret_key` | `skycom_jwt_hmac_secret_token_key_2026` | `websocket.rb` |
+| `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `centrifugo_token_hmac_secret_key` | `skyceer_jwt_hmac_secret_token_key_2026` | `websocket.rb` |
 | `GOOGLE_CLIENT_ID` | `GOOGLE_CLIENT_ID` | `google_client_id` | `nil` | `omniauth.rb` |
 | `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | `nil` | `omniauth.rb` |
 | `MOCK_QR_GATEWAY_URL` | `MOCK_QR_GATEWAY_URL` | `mock_qr_gateway_url` | `http://localhost:4000/api/v1/bank/qr-generate` | `mock_qr_gateway.rb` |
@@ -166,7 +166,7 @@ Framework/gem-owned variables are configured with their standard names and are n
 ### 3.3 Out of scope
 
 - `mock_api/main.go` — Go dev server with its own port.
-- `android/` — `BuildConfig.BASE_URL` comes from the Gradle property `-PskycomBaseUrl`.
+- `android/` — `BuildConfig.BASE_URL` comes from the Gradle property `-PskyceerBaseUrl`.
 - `docker-compose*.yml`, `Dockerfile`, `Procfile.dev`, `config/deploy.yml`, `.kamal/secrets`,
   `.github/workflows/*` — these **set** ENV for containers/jobs; they are not readers.
 

@@ -1,4 +1,4 @@
-# Skycom API Error Response Format
+# Skyceer API Error Response Format
 
 ## Rule
 

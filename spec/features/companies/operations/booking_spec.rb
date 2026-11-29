@@ -78,7 +78,7 @@ RSpec.feature "Companies::Operations::Booking", type: :feature, js: true do
 
       expect(page).to have_content("Booking Operations Console", wait: 10)
       expect(page).to have_link("Bookings", href: booking_path)
-      expect(page).to have_content("Skycom ERP · Booking")
+      expect(page).to have_content("Skyceer ERP · Booking")
       expect(page).to have_content(company.name)
       expect(page).to have_content("Day window 08:00–18:00")
       expect(page).to have_content("Spaces by type")
@@ -88,7 +88,7 @@ RSpec.feature "Companies::Operations::Booking", type: :feature, js: true do
          Synced\ with\ live\ Event\ reservations Reception\ Console Floor\ 4 Zone\ A
          Claim\ Seat 10-Min\ No-Show\ Release Room\ List Desk\ Zones Release\ Unused
          Equipment\ Deployed Hot\ Desk\ Occupancy Check-In\ Room Ring\ Organizer
-         v4.8 Skycom\ Enterprise\ Corp Zone\ B Micro-Pods].each do |copy|
+         v4.8 Skyceer\ Enterprise\ Corp Zone\ B Micro-Pods].each do |copy|
         expect(page).to have_no_content(copy)
       end
       within("[data-booking-inspector]") do

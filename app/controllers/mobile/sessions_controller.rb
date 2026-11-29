@@ -15,7 +15,7 @@ class Mobile::SessionsController < Mobile::BaseController
 
     respond_to do |format|
       format.html do
-        @page_title = "Sign in · Skycom"
+        @page_title = "Sign in · Skyceer"
         render_mobile_shell(json_url: mobile_sign_in_path(format: :json))
       end
       format.json { render json: { email: nil } }
@@ -49,7 +49,7 @@ class Mobile::SessionsController < Mobile::BaseController
   def render_invalid_credentials
     respond_to do |format|
       format.html do
-        @page_title = "Sign in · Skycom"
+        @page_title = "Sign in · Skyceer"
         render_mobile_shell(
           json_url: mobile_sign_in_path(format: :json),
           action: "new",

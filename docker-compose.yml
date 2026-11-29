@@ -13,7 +13,7 @@
 # RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.seed-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
 # RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.rspec-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
 
-name: skycom_development
+name: skyceer_development
 services:
   web:
     build: .
@@ -108,9 +108,9 @@ services:
       # run `ip addr` inside the box and update this line if yours differs.
       CENTRIFUGO_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 null"
       # Administrative Backend API Token (Matches Rails CENTRIFUGO_API_KEY)
-      CENTRIFUGO_API_KEY: "skycom_super_secret_api_key_2026"
+      CENTRIFUGO_API_KEY: "skyceer_super_secret_api_key_2026"
       # Secure Verification Engine Token (Matches Rails CENTRIFUGO_TOKEN_HMAC_SECRET_KEY)
-      CENTRIFUGO_TOKEN_HMAC_SECRET_KEY: "skycom_jwt_hmac_secret_token_key_2026"
+      CENTRIFUGO_TOKEN_HMAC_SECRET_KEY: "skyceer_jwt_hmac_secret_token_key_2026"
       # Enable Centrifugo Administrative Dashboard Interface
       CENTRIFUGO_ADMIN: "true"
       CENTRIFUGO_ADMIN_PASSWORD: "Password@123"
@@ -129,7 +129,7 @@ services:
     volumes:
       - meilisearch_data:/meili_data
     environment:
-      MEILI_MASTER_KEY: "skycom_master_key_password_2026"
+      MEILI_MASTER_KEY: "skyceer_master_key_password_2026"
     deploy:
       resources:
         limits:

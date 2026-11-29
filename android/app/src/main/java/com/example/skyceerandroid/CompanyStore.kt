@@ -1,4 +1,4 @@
-package com.example.skycomandroid
+package com.example.skyceerandroid
 
 import android.content.Context
 
@@ -7,7 +7,7 @@ import android.content.Context
  * routing hint: every server request is still authorized against the session.
  */
 object CompanyStore {
-    private const val PREFS = "skycom_mobile"
+    private const val PREFS = "skyceer_mobile"
     private const val KEY_COMPANY_ID = "company_id"
 
     fun read(context: Context): String? =

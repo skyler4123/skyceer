@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:name=".SkycomApplication"
+        android:name=".SkyceerApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
@@ -16,7 +16,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SkycomAndroid"
+        android:theme="@style/Theme.SkyceerAndroid"
         tools:targetApi="33">
 
         <activity
@@ -24,7 +24,7 @@
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.SkycomAndroid"
+            android:theme="@style/Theme.SkyceerAndroid"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -38,7 +38,7 @@
             android:configChanges="orientation|screenSize"
             android:exported="false"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.SkycomAndroid"
+            android:theme="@style/Theme.SkyceerAndroid"
             android:windowSoftInputMode="adjustResize" />
     </application>
 

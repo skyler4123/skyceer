@@ -9,7 +9,7 @@ import { renderMobileError } from "controllers/helpers/mobile_helpers"
 // Docs: docs/MOBILE.md §2-§4
 export default class Mobile_Sessions_NewController extends Controller {
   async connect() {
-    document.title = "Sign in · Skycom"
+    document.title = "Sign in · Skyceer"
 
     try {
       const data = await fetchJson(this.element.dataset.jsonUrl)
@@ -52,7 +52,7 @@ export default class Mobile_Sessions_NewController extends Controller {
               <span class="material-symbols-outlined text-4xl">hub</span>
             </div>
             <div class="mb-1 flex items-center gap-2">
-              <span class="text-2xl font-extrabold tracking-tight text-foreground">${translate("Skycom")}</span>
+              <span class="text-2xl font-extrabold tracking-tight text-foreground">${translate("Skyceer")}</span>
               <span class="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">${translate("ERP")}</span>
             </div>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">${translate("Welcome back")}</h1>
@@ -111,7 +111,7 @@ export default class Mobile_Sessions_NewController extends Controller {
             })}
           </div>
 
-          <p class="mt-8 text-center text-xs text-muted-foreground">${translate("Protected by Skycom")}</p>
+          <p class="mt-8 text-center text-xs text-muted-foreground">${translate("Protected by Skyceer")}</p>
         </div>
       </main>
     `

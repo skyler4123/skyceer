@@ -63,9 +63,9 @@ After certain actions (e.g., processing a payment), the mock server fires an asy
 
 ```
 mock_api
-  └─ goroutine: POST http://skycom-web:3000/webhooks/bank_payment
+  └─ goroutine: POST http://web:3000/webhooks/bank_payment
        headers:
-         X-Skycom-Bank-Signature: local_secure_dev_secret
+         X-Skyceer-Bank-Signature: local_secure_dev_secret
          Content-Type: application/json
        body:
          { "event": "transaction.completed",

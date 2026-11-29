@@ -87,8 +87,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "POS sells from one selling pile: the available quantity in the warehouse Skycom chooses for selling, usually the main warehouse and oldest stock first. The cart cannot exceed that available number, and the server rejects an over-stock checkout even if the browser is out of date. The number is available (on hand minus reserved), not on hand, so an unpaid order or event hold can make a product look short. The warehouse name beside the number tells you which pile it is.",
-            vi: "POS bán từ một nguồn tồn: số lượng khả dụng trong kho Skycom chọn để bán, thường là kho chính và lô cũ nhất trước. Giỏ hàng không thể vượt số khả dụng đó, và máy chủ sẽ từ chối thanh toán vượt tồn kể cả khi trình duyệt đã cũ. Con số là khả dụng (tồn thực trừ đã giữ), không phải tồn thực, nên một đơn chưa thanh toán hoặc lượt giữ chỗ có thể làm sản phẩm trông thiếu. Tên kho cạnh con số cho biết đang lấy từ nguồn nào."
+            en: "POS sells from one selling pile: the available quantity in the warehouse Skyceer chooses for selling, usually the main warehouse and oldest stock first. The cart cannot exceed that available number, and the server rejects an over-stock checkout even if the browser is out of date. The number is available (on hand minus reserved), not on hand, so an unpaid order or event hold can make a product look short. The warehouse name beside the number tells you which pile it is.",
+            vi: "POS bán từ một nguồn tồn: số lượng khả dụng trong kho Skyceer chọn để bán, thường là kho chính và lô cũ nhất trước. Giỏ hàng không thể vượt số khả dụng đó, và máy chủ sẽ từ chối thanh toán vượt tồn kể cả khi trình duyệt đã cũ. Con số là khả dụng (tồn thực trừ đã giữ), không phải tồn thực, nên một đơn chưa thanh toán hoặc lượt giữ chỗ có thể làm sản phẩm trông thiếu. Tên kho cạnh con số cho biết đang lấy từ nguồn nào."
           }
         }
       ]
@@ -174,8 +174,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "After ORDER, use Cancel on the sale panel and confirm the void. Skycom cancels the order in the database, releases its stock reservation, and releases any discount code reserved on it. The tab returns to an editable state or a new sale, depending on where you were. This is a pre-payment void only; a paid sale must go through the refund process, where money and stock reversal are handled separately.",
-            vi: "Sau khi bấm ORDER, dùng Cancel trên bảng bán và xác nhận hủy. Skycom hủy đơn trong cơ sở dữ liệu, giải phóng lượng tồn đã giữ và trả lại mã giảm giá đã giữ trên đơn. Thẻ quay về trạng thái sửa được hoặc đơn mới, tùy vị trí. Đây chỉ là hủy trước thanh toán; đơn đã thanh toán phải đi theo quy trình hoàn tiền, nơi việc hoàn tiền và hoàn tồn được xử lý riêng."
+            en: "After ORDER, use Cancel on the sale panel and confirm the void. Skyceer cancels the order in the database, releases its stock reservation, and releases any discount code reserved on it. The tab returns to an editable state or a new sale, depending on where you were. This is a pre-payment void only; a paid sale must go through the refund process, where money and stock reversal are handled separately.",
+            vi: "Sau khi bấm ORDER, dùng Cancel trên bảng bán và xác nhận hủy. Skyceer hủy đơn trong cơ sở dữ liệu, giải phóng lượng tồn đã giữ và trả lại mã giảm giá đã giữ trên đơn. Thẻ quay về trạng thái sửa được hoặc đơn mới, tùy vị trí. Đây chỉ là hủy trước thanh toán; đơn đã thanh toán phải đi theo quy trình hoàn tiền, nơi việc hoàn tiền và hoàn tồn được xử lý riêng."
           }
         }
       ]
@@ -190,8 +190,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "After payment, choose Print Receipt; Skycom opens the browser print dialog with an 80 mm slip layout containing the branch, time, cashier, lines, subtotal, discount, tax, total, tender, and change. Only the slip is printed, not the whole application. This uses the browser and the operating system's printer, so a thermal receipt printer needs its own driver. There is no direct thermal-printer integration yet.",
-            vi: "Sau khi thanh toán, chọn Print Receipt; Skycom mở hộp thoại in của trình duyệt với bố cục phiếu 80 mm gồm chi nhánh, thời gian, thu ngân, các dòng hàng, tạm tính, giảm giá, thuế, tổng, tiền nhận và tiền thừa. Chỉ phiếu được in, không in toàn bộ ứng dụng. Cách này dùng trình duyệt và máy in của hệ điều hành, nên máy in nhiệt cần driver riêng. Hiện chưa có tích hợp trực tiếp với máy in nhiệt."
+            en: "After payment, choose Print Receipt; Skyceer opens the browser print dialog with an 80 mm slip layout containing the branch, time, cashier, lines, subtotal, discount, tax, total, tender, and change. Only the slip is printed, not the whole application. This uses the browser and the operating system's printer, so a thermal receipt printer needs its own driver. There is no direct thermal-printer integration yet.",
+            vi: "Sau khi thanh toán, chọn Print Receipt; Skyceer mở hộp thoại in của trình duyệt với bố cục phiếu 80 mm gồm chi nhánh, thời gian, thu ngân, các dòng hàng, tạm tính, giảm giá, thuế, tổng, tiền nhận và tiền thừa. Chỉ phiếu được in, không in toàn bộ ứng dụng. Cách này dùng trình duyệt và máy in của hệ điều hành, nên máy in nhiệt cần driver riêng. Hiện chưa có tích hợp trực tiếp với máy in nhiệt."
           }
         }
       ]

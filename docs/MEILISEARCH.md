@@ -1,4 +1,4 @@
-# Skycom Meilisearch Integration
+# Skyceer Meilisearch Integration
 
 > **Status**: Live (2026-08-29). Meilisearch powers backend search for every dynamic-property model. Live consumers since 2026-09-06/07/08: ALL dynamic-table index pages (Products, Customers, Branches, Brands, Departments, Employees, Facilities, Invoices, Orders, Services, Warehouses) run dynamic search/filter (`DynamicSearch::BaseQueryService` subclasses); Stocks, StockTransfers, StockImports, StockExports joined 2026-09-09, Suppliers joined 2026-09-17; the Store Manager fulfilment queue joined 2026-11-20 (Orders + Customers search, exact codes in the DB) — per-page rollout recipe: `docs/DYNAMIC_TABLE.md` §8.
 
@@ -10,7 +10,7 @@ All user-facing text search goes through Meilisearch. Never add SQL `LIKE` / `IL
 
 ## 1. Overview
 
-Skycom uses **Meilisearch** (open-source typo-tolerant search engine) to index business records so a future "search" feature can query and filter them. Every **dynamic-property model** — a model that includes `PropertyMappingConcern` (products, branches, employees, customers, ...) — is made searchable by a single shared concern.
+Skyceer uses **Meilisearch** (open-source typo-tolerant search engine) to index business records so a future "search" feature can query and filter them. Every **dynamic-property model** — a model that includes `PropertyMappingConcern` (products, branches, employees, customers, ...) — is made searchable by a single shared concern.
 
 ### What Gets Indexed
 
@@ -326,7 +326,7 @@ To opt a model **out** of searchable: do not include the concern (or add `meilis
 | Gem | `meilisearch-rails` 0.16.0 (`Gemfile`) |
 | Server | Meilisearch v1.53.1 (`docker-compose.yml`, port 7700) |
 | URL | Constant `MEILISEARCH_HOST` — ENV > credentials `meilisearch_host` > `http://localhost:7700` (`docs/ENVIRONMENT.md`) |
-| API key | Constant `MEILISEARCH_API_KEY` — ENV > credentials `meilisearch_api_key` > `skycom_master_key_password_2026` |
+| API key | Constant `MEILISEARCH_API_KEY` — ENV > credentials `meilisearch_api_key` > `skyceer_master_key_password_2026` |
 | Index UID | `ClassName_<env>` (e.g. `Product_development`) — `per_environment: true` |
 | Queue | `meilisearch` (Solid Queue, `queues: "*"`) |
 | `raise_on_failure` | not set (default false — failures log, don't raise) |

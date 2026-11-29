@@ -31,7 +31,7 @@ export default class extends Controller {
       //    Browser fallback: hard reload to reset the current page state.
       let handledByNative = false;
       try {
-        handledByNative = window.SkycomMobile?.reloadTabs?.() === true;
+        handledByNative = window.SkyceerMobile?.reloadTabs?.() === true;
       } catch (e) {
         handledByNative = false;
       }

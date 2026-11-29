@@ -176,7 +176,7 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
       <div class="flex flex-col gap-1 py-4 border-b border-line last:border-0">
         <div class="flex items-center gap-2">
           <span class="text-sm font-bold text-foreground">${escapeHtml(c.author_name) || this.humanize(c.author_type)}</span>
-          ${c.author_type === "User" ? `<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">Skycom Support</span>` : ""}
+          ${c.author_type === "User" ? `<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">Skyceer Support</span>` : ""}
           <span class="text-xs text-muted-foreground">${c.created_at ? Helpers.utcTime(c.created_at) : ""}</span>
         </div>
         <p class="text-sm text-foreground whitespace-pre-line">${escapeHtml(c.message)}</p>
@@ -235,7 +235,7 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
           </div>
 
           <form data-action="submit->${this.identifier}#handleCommentSubmit" class="mt-4 space-y-3">
-            <textarea name="company_ticket_comment[message]" rows="3" required placeholder="Reply as Skycom support"
+            <textarea name="company_ticket_comment[message]" rows="3" required placeholder="Reply as Skyceer support"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none placeholder:text-muted-foreground"></textarea>
             <div class="flex items-center justify-between gap-3">
               <div class="flex flex-col gap-1">

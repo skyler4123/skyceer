@@ -8,7 +8,7 @@ RSpec.feature "Mobile Sign In", type: :feature, js: true do
   scenario "renders the mobile sign-in form" do
     visit mobile_sign_in_path
 
-    expect(page).to have_content("Skycom")
+    expect(page).to have_content("Skyceer")
     expect(page).to have_content("Welcome back")
     expect(page).to have_field("Email")
     expect(page).to have_field("Password")

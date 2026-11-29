@@ -1,4 +1,4 @@
-package com.example.skycomandroid
+package com.example.skyceerandroid
 
 import dev.hotwire.core.turbo.errors.VisitError
 import dev.hotwire.navigation.destinations.HotwireDestinationDeepLink
@@ -10,7 +10,7 @@ import dev.hotwire.navigation.fragments.HotwireWebFragment
  * observed after Turbo follows them.
  */
 @HotwireDestinationDeepLink(uri = "hotwire://fragment/web")
-class SkycomWebFragment : HotwireWebFragment() {
+class SkyceerWebFragment : HotwireWebFragment() {
     override fun onColdBootPageCompleted(location: String) {
         super.onColdBootPageCompleted(location)
         notifyLocation(location)

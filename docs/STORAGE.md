@@ -1,4 +1,4 @@
-# Skycom Storage (Folder + StoredFile)
+# Skyceer Storage (Folder + StoredFile)
 
 > **Status**: Live v1. Company-scoped S3-like storage with metering-ready audit.
 > Roots act as buckets; files live only inside folders. Direct Rails

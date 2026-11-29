@@ -249,7 +249,7 @@ export const openModal = ({ html = "Model!", customClass = {}, ...rest }) => {
     // 2. Spread the rest of the arguments (This makes backdrop: false work!)
     ...rest,
 
-    // 3. Forced/Hardcoded Settings (Static for Skycom UI)
+    // 3. Forced/Hardcoded Settings (Static for Skyceer UI)
     html: html,
     customClass: {
       container: '!bg-transparent',
@@ -685,7 +685,7 @@ export const checkbox = ({
 //   src: "/images/hero-mobile.jpg",
 //   tablet: "/images/hero-tablet.jpg",
 //   desktop: "/images/hero-desktop.jpg",
-//   alt: "Skycom Office",
+//   alt: "Skyceer Office",
 //   className: "w-full h-64 md:h-96 rounded-2xl object-cover shadow-inner",
 //   loading: "eager" // Load quickly since it's at the top
 // })}
@@ -1025,7 +1025,7 @@ export const dynamicFiltersHTML = ({ filterCols = [], urlParams, mappingLookup =
  * * @param {HTMLElement} element - The parent layout placeholder box (e.g., a Tailwind <div>)
  * @param {string} text - The raw data string payload to serialize (Defaults to fallback root)
  */
-export const renderQrCode = (element, text = "https://skycom.vn") => {
+export const renderQrCode = (element, text = "https://skyceer.com") => {
   if (!element) {
     console.error("❌ Target placeholder container is missing.");
     return;

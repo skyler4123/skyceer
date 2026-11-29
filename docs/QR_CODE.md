@@ -1,8 +1,8 @@
-# Skycom QR Code System
+# Skyceer QR Code System
 
 ## 1. Overview
 
-Skycom uses the `qrcode` npm package (importmap pinned) to generate QR code images entirely client-side. The `renderQrCode()` helper accepts a container element and payload text, then auto-sizes the QR image to fill the container.
+Skyceer uses the `qrcode` npm package (importmap pinned) to generate QR code images entirely client-side. The `renderQrCode()` helper accepts a container element and payload text, then auto-sizes the QR image to fill the container.
 
 ## 2. The renderQrCode Helper
 
@@ -17,7 +17,7 @@ renderQrCode(element, text)
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `element` | `HTMLElement` | Yes | — | Container element (e.g., a `<div>` with explicit width) |
-| `text` | `string` | No | `"https://skycom.vn"` | The payload to encode in the QR code |
+| `text` | `string` | No | `"https://skyceer.com"` | The payload to encode in the QR code |
 
 ### Technical Details
 
@@ -57,7 +57,7 @@ export default class Companies_Invoices_ShowController extends Controller {
   static targets = ["qrContainer"]
 
   connect() {
-    renderQrCode(this.qrContainerTarget, "https://skycom.vn/receipts/INV-1025")
+    renderQrCode(this.qrContainerTarget, "https://skyceer.com/receipts/INV-1025")
   }
 }
 ```

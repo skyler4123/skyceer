@@ -100,7 +100,7 @@ export default class Companies_CompanyTickets_NewController extends Companies_La
                   </span>
                 </label>`).join("")}
             </div>
-            <p class="text-xs text-muted-foreground">${translate("Skycom Support can always see every ticket.")}</p>
+            <p class="text-xs text-muted-foreground">${translate("Skyceer Support can always see every ticket.")}</p>
           </div>
 
           <div class="col-span-2 space-y-1">

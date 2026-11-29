@@ -1,4 +1,4 @@
-# Skycom Parallel Test Execution
+# Skyceer Parallel Test Execution
 
 > **Status**: Active. `parallel_tests` is a local execution optimization only.
 > `bundle exec rspec ...` remains the source of truth for spec identity —
@@ -47,7 +47,7 @@ Meilisearch index, and retry state.
 
 ### 3.1 First-time setup (once — already done, do not repeat)
 
-Only when worker DBs are missing (e.g. `skycom_test2` does not exist):
+Only when worker DBs are missing (e.g. `skyceer_test2` does not exist):
 
 ```bash
 IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:drop"
@@ -56,7 +56,7 @@ IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:load_schema"
 IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:migrate"
 ```
 
-These create/load `skycom_test`, `skycom_test2` … `skycom_test14` (+ `queue_test*`,
+These create/load `skyceer_test`, `skyceer_test2` … `skyceer_test14` (+ `queue_test*`,
 per-worker SQLite cable/cache). If the DBs already exist, skip these lines.
 
 ### 3.2 Migration recovery (parallel_rspec fails on migration)
@@ -80,7 +80,7 @@ IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:migrate"
 ```
 
 Always keep the `RAILS_ENV=test` prefix and `[14]` (14 workers, matches
-`-n 14`). All four commands fan out to `skycom_test*` + `queue_test*` plus
+`-n 14`). All four commands fan out to `skyceer_test*` + `queue_test*` plus
 the per-worker SQLite cable/cache files.
 
 ### 3.3 Secondary schemas are off-limits
@@ -116,7 +116,7 @@ CI is out of scope: CI stays single-process (`bundle exec rspec` in
 
 | Layer | Mechanism | File |
 |-------|-----------|------|
-| Postgres | DB name suffixed with `TEST_ENV_NUMBER` (`skycom_test`, `skycom_test2`…) | `config/database.yml` |
+| Postgres | DB name suffixed with `TEST_ENV_NUMBER` (`skyceer_test`, `skyceer_test2`…) | `config/database.yml` |
 | SQLite cable/cache | Per-worker file (`test_cable2.sqlite3`, `test_cache2.sqlite3`…) | `config/database.yml` |
 | Redis | Per-worker DB number from `TEST_ENV_NUMBER` (`/0`, `/2`…) | `config/redis/shared.yml` |
 | Meilisearch | Per-worker index suffix (`Product_test`, `Product_test2`…) | `config/initializers/meilisearch.rb` |

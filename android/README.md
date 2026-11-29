@@ -1,6 +1,6 @@
-# Skycom Android
+# Skyceer Android
 
-Hybrid Android app for Skycom, built with [Hotwire Native Android](https://native.hotwired.dev/android/getting-started).
+Hybrid Android app for Skyceer, built with [Hotwire Native Android](https://native.hotwired.dev/android/getting-started).
 
 ## What it is
 
@@ -17,9 +17,9 @@ activities:
   company id.
 
 - **Deep architecture and onboarding doc:** [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md)
-- Native entry point: `app/src/main/java/com/example/skycomandroid/SignInActivity.kt`
-- Authenticated shell: `app/src/main/java/com/example/skycomandroid/MainActivity.kt`
-- Startup and path configuration: `app/src/main/java/com/example/skycomandroid/SkycomApplication.kt`
+- Native entry point: `app/src/main/java/com/example/skyceerandroid/SignInActivity.kt`
+- Authenticated shell: `app/src/main/java/com/example/skyceerandroid/MainActivity.kt`
+- Startup and path configuration: `app/src/main/java/com/example/skyceerandroid/SkyceerApplication.kt`
 - Tabs: five `HotwireBottomTab`s in `MainActivity.buildTabs()`
 
 ## Requirements
@@ -32,10 +32,10 @@ activities:
 
 | Setting | Default | Override |
 |---|---|---|
-| Base URL | `http://10.88.0.2:3000` | `-PskycomBaseUrl=http://10.0.2.2:3000` |
+| Base URL | `http://10.88.0.2:3000` | `-PskyceerBaseUrl=http://10.0.2.2:3000` |
 | Sign-in location | `${BASE_URL}/mobile/sign_in` | `SignInActivity.navigatorConfigurations()` |
 | Stored company id | `SharedPreferences` key `company_id` | cleared on sign-out / auth loss |
-| Path configuration | bundled `assets/json/path-configuration.json` + `${BASE_URL}/configurations/android_v1.json` | see `SkycomApplication.kt` |
+| Path configuration | bundled `assets/json/path-configuration.json` + `${BASE_URL}/configurations/android_v1.json` | see `SkyceerApplication.kt` |
 
 Plain HTTP is allowed in **debug builds only** (`app/src/debug/AndroidManifest.xml`). Release builds require HTTPS.
 
@@ -45,7 +45,7 @@ From Android Studio, open the `android/` directory and run the `app` configurati
 
 > **Build ≠ install.** `assembleDebug` only compiles the APK; it does not install
 > or launch it. Use Android Studio's **Run** button (or `adb install`) to put it
-> on a device. After installing, find **Skycom** in the app drawer (new apps are
+> on a device. After installing, find **Skyceer** in the app drawer (new apps are
 > not automatically added to the home screen).
 
 Or from the command line:
@@ -56,13 +56,13 @@ JAVA_HOME=/path/to/android-studio/jbr ./gradlew :app:assembleDebug
 
 # Install (emulator/device must be running)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.example.skycomandroid/.SignInActivity
+adb shell am start -n com.example.skyceerandroid/.SignInActivity
 ```
 
 To point the app at a different host without editing Kotlin:
 
 ```bash
-./gradlew :app:assembleDebug -PskycomBaseUrl=http://10.0.2.2:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://10.0.2.2:3000
 ```
 
 ## Emulator networking
@@ -73,7 +73,7 @@ If the emulator cannot reach that address, forward the Rails port and rebuild ag
 
 ```bash
 adb reverse tcp:3000 tcp:3000
-./gradlew :app:assembleDebug -PskycomBaseUrl=http://127.0.0.1:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://127.0.0.1:3000
 ```
 
 ## Location permission (GPS check-in)
@@ -87,7 +87,7 @@ Browser geolocation requires a secure origin:
 
 - **Production:** HTTPS (release builds do not allow cleartext).
 - **Development:** `adb reverse tcp:3000 tcp:3000` with
-  `-PskycomBaseUrl=http://127.0.0.1:3000`, or an HTTPS dev host.
+  `-PskyceerBaseUrl=http://127.0.0.1:3000`, or an HTTPS dev host.
 - The default `http://10.88.0.2:3000` is **not** a secure origin, so Chrome
   refuses geolocation there and the check-in shows the "location unavailable"
   message instead of submitting.

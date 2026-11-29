@@ -1,8 +1,8 @@
-# Skycom Agent Playbook — How We Build
+# Skyceer Agent Playbook — How We Build
 
 > Read this before planning or implementing a multi-step UI feature, settings page, or refactor.
 >
-> It captures the working method, UI/UX philosophy, frontend mechanics, backend discipline, and definition of done behind Skycom's strongest configuration-page refactors.
+> It captures the working method, UI/UX philosophy, frontend mechanics, backend discipline, and definition of done behind Skyceer's strongest configuration-page refactors.
 >
 > Pair this with `docs/PLAN_TEMPLATE.md`. The plan is part of the deliverable, not a chat artifact.
 

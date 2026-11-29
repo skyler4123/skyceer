@@ -94,7 +94,7 @@ export default class Companies_PropertyMappings_ShowController extends Companies
       <div class="border-t border-line pt-6 mt-6">
         <div class="flex flex-col gap-1 mb-4">
           <h3 class="text-sm font-bold text-muted-foreground uppercase tracking-wider">${translate("Computed columns")}</h3>
-          <p class="text-xs text-muted-foreground">${translate("Calculated by Skycom from related data. Add or hide them in Table Config.")}</p>
+          <p class="text-xs text-muted-foreground">${translate("Calculated by Skyceer from related data. Add or hide them in Table Config.")}</p>
         </div>
         <div class="overflow-x-auto rounded-lg border border-line">
           <table class="w-full text-left border-collapse">

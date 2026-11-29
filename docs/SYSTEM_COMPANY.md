@@ -1,4 +1,4 @@
-# Skycom System Company
+# Skyceer System Company
 
 > **Status**: Live (2026-09-17). Every `System` record automatically owns a dedicated
 > `Company` ("system company") — created by the `System#ensure_company!` callback
@@ -31,21 +31,21 @@ System.create! (before_create :ensure_company!)
 
 ## 2. Why System Companies Exist
 
-Some external services work at **one level**, but Skycom must apply them to
+Some external services work at **one level**, but Skyceer must apply them to
 **two flows**:
 
 | Flow | Direction | Example |
 |------|-----------|---------|
 | **B2C** | End-user ↔ Company | A customer chatting with a store's support account |
-| **B2B** | Company ↔ Skycom | A store chatting with Skycom's help-desk when they need help |
+| **B2B** | Company ↔ Skyceer | A store chatting with Skyceer's help-desk when they need help |
 
 Chat & Help Desk is the first such service (sidebar group `chat_help_desk`), and
 the pattern is open to any other single-level service (notifications, system
 demo data, platform-owned catalogs).
 
-If the "Skycom side" of these flows were a special construct, every query, UI
+If the "Skyceer side" of these flows were a special construct, every query, UI
 screen, permission check, and association would need a parallel system-flavored
-path. Instead, Skycom's own side is modeled as a **regular `Company`** — a
+path. Instead, Skyceer's own side is modeled as a **regular `Company`** — a
 system company. That makes the platform a peer at the same level as every other
 company:
 

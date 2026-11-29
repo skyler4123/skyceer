@@ -25,7 +25,7 @@ payment by cash or QR, and hands over a receipt. Multiple customers can be
 served in parallel through tabs.
 
 "Done" means the payment is confirmed and the receipt is on screen. The page is
-the only place in Skycom where money changes hands face to face.
+the only place in Skyceer where money changes hands face to face.
 
 The console is deliberately a full-screen surface with no sidebar: a cashier
 should not be able to wander into payroll mid-sale.
@@ -65,7 +65,7 @@ must be appointed to the branch, and the employee's role must be allowed.
 
 ## 3. The screen, in words
 
-**Header:** Skycom POS mark, branch name, a Register/Orders switch, the signed-in
+**Header:** Skyceer POS mark, branch name, a Register/Orders switch, the signed-in
 user, a dark-mode toggle, and a lock button.
 
 **Left column (catalog):**

@@ -1,4 +1,4 @@
-# SKYCOM Technical Standards
+# SKYCEER Technical Standards
 
 ## URL & Controller Structure
 - **Admin**: `/companies/:company_id/{resource}`

@@ -33,13 +33,13 @@ export default class Admin_PromoCampaigns_NewController extends Admin_LayoutCont
 
           <div class="col-span-2 space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Notification Title")}</label>
-            <input type="text" name="promo_campaign[title]" required placeholder="e.g. Skycom gave you 300 credits!"
+            <input type="text" name="promo_campaign[title]" required placeholder="e.g. Skyceer gave you 300 credits!"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-foreground text-sm">
           </div>
 
           <div class="col-span-2 space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Notification Body")}</label>
-            <textarea name="promo_campaign[body]" rows="2" required placeholder="e.g. Promo 'Holiday Bonus' added 300 promo credits (cap 1000). Thank you for using Skycom! Here is our help to grow your business."
+            <textarea name="promo_campaign[body]" rows="2" required placeholder="e.g. Promo 'Holiday Bonus' added 300 promo credits (cap 1000). Thank you for using Skyceer! Here is our help to grow your business."
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-foreground text-sm"></textarea>
           </div>
 

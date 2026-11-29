@@ -1,4 +1,4 @@
-# Skycom Mobile (Hotwire Native)
+# Skyceer Mobile (Hotwire Native)
 
 Shell-First mobile pages inside the Android Hotwire Native shell. Every page
 response is only a mount `<div>`; a mobile Stimulus controller hydrates it from
@@ -178,12 +178,12 @@ header.
 
 In a browser the controller falls back to `window.location.reload()`. In the
 Android shell, each bottom tab owns a WebView, so the controller calls
-`SkycomMobile.reloadTabs()` instead. `MainActivity#onNavigatorReady` injects that
+`SkyceerMobile.reloadTabs()` instead. `MainActivity#onNavigatorReady` injects that
 bridge into each tab WebView, and `MainActivity#reloadTabsForLanguageChange`
 refreshes every loaded tab's current destination
 (`Navigator#currentDestination.refresh`).
 The current page stays on its route, and tabs that have not loaded yet pick up
-the new language when first opened. See `android/.../SkycomMobileBridge.kt`.
+the new language when first opened. See `android/.../SkyceerMobileBridge.kt`.
 
 Small Stimulus controllers live in `app/javascript/controllers/mobile/`:
 `theme`, `flash`, `password_visibility`, `clock`, `copy`,
@@ -283,7 +283,7 @@ The form warns when location is required and shows a red toast if permission is
 denied, location services are off, the fix times out, or the origin is not
 secure. Browser geolocation requires a secure origin, so dev over
 `http://10.88.0.2:3000` is refused; use `adb reverse tcp:3000 tcp:3000` with
-`-PskycomBaseUrl=http://127.0.0.1:3000` or HTTPS. There is still no checkout or
+`-PskyceerBaseUrl=http://127.0.0.1:3000` or HTTPS. There is still no checkout or
 break action in this namespace.
 
 **Attendance request** — the form posts `attendance_date`, `business_type`,
@@ -507,8 +507,8 @@ app/javascript/controllers/mobile/sessions/new_controller.js
 app/javascript/controllers/mobile/{theme,flash,password_visibility,clock,copy,character_counter,select_nav}_controller.js
 android/.../SignInActivity.kt
 android/.../MainActivity.kt
-android/.../SkycomWebFragment.kt
-android/.../SkycomMobileBridge.kt
+android/.../SkyceerWebFragment.kt
+android/.../SkyceerMobileBridge.kt
 android/.../CompanyStore.kt
 android/.../CompanyUrl.kt
 spec/features/mobile/

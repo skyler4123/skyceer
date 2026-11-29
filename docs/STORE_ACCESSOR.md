@@ -1,11 +1,11 @@
-# Skycom `store_accessor` Convention
+# Skyceer `store_accessor` Convention
 
 ## Rule
 When a JSONB column stores multiple distinct values, use `store_accessor` to expose each value as a standard model attribute. Never dig into `metadata["key"]` manually in service or controller code.
 
 ## Why
 
-Skycom consolidates all JSONB data into a single `metadata` column per table instead of spreading it across many separate JSONB columns. This keeps the schema lean — one JSONB column instead of three or more.
+Skyceer consolidates all JSONB data into a single `metadata` column per table instead of spreading it across many separate JSONB columns. This keeps the schema lean — one JSONB column instead of three or more.
 
 `store_accessor` is Rails' built-in bridge between Ruby attributes and JSONB keys. It generates standard getter, setter, and predicate methods so the rest of the codebase never needs to know it's backed by JSONB.
 
@@ -71,7 +71,7 @@ txn.gateway_payload?  # => true if metadata["gateway_payload"] is present
 
 ### 3. The JSONB Column Name
 
-The first argument is always the JSONB column name (`:metadata` in Skycom). The remaining arguments are the keys within that JSONB document:
+The first argument is always the JSONB column name (`:metadata` in Skyceer). The remaining arguments are the keys within that JSONB document:
 
 ```ruby
 store_accessor :metadata, :gateway_payload, :callback_data

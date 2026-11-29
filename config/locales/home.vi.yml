@@ -11,15 +11,15 @@ vi:
         format: "%n %u"
   home:
     meta:
-      title: "Skycom - Một tài khoản cho mọi doanh nghiệp bạn vận hành"
-      description: "Vận hành bán lẻ, phòng khám, khách sạn và nhà hàng từ một tài khoản. Skycom cung cấp cho mỗi doanh nghiệp không gian làm việc riêng, POS, đặt chỗ, tồn kho và hóa đơn — cùng tín dụng khởi đầu miễn phí và không phí cơ bản hàng tháng."
-      og_title: "Skycom - Một tài khoản cho mọi doanh nghiệp bạn vận hành"
+      title: "Skyceer - Một tài khoản cho mọi doanh nghiệp bạn vận hành"
+      description: "Vận hành bán lẻ, phòng khám, khách sạn và nhà hàng từ một tài khoản. Skyceer cung cấp cho mỗi doanh nghiệp không gian làm việc riêng, POS, đặt chỗ, tồn kho và hóa đơn — cùng tín dụng khởi đầu miễn phí và không phí cơ bản hàng tháng."
+      og_title: "Skyceer - Một tài khoản cho mọi doanh nghiệp bạn vận hành"
       og_description: "Một tài khoản. Nhiều doanh nghiệp. Vận hành mọi dự án trên một nền tảng."
     language:
       label: "Ngôn ngữ"
       switch_to: "Chuyển sang %{language}"
     header:
-      logo_alt: "Logo Skycom"
+      logo_alt: "Logo Skyceer"
       solutions: "Giải pháp"
       pricing: "Bảng giá"
       platform: "Nền tảng"
@@ -93,7 +93,7 @@ vi:
     solutions:
       eyebrow: "Một lõi nền tảng chung • Nhiều ngành khác nhau"
       title: "Mọi lĩnh vực, mọi quy trình. Một lõi nền tảng thống nhất."
-      intro: "Vì sao phải trả tiền cho bốn nền tảng với bốn lần đăng nhập? Một tài khoản Skycom cho phép bạn vận hành các doanh nghiệp riêng biệt — bán lẻ, phòng khám, khách sạn và nhà hàng — trên cùng lõi POS, đặt chỗ, lễ tân, tồn kho và hóa đơn, với một bộ thông tin đăng nhập và không gian làm việc riêng cho từng doanh nghiệp."
+      intro: "Vì sao phải trả tiền cho bốn nền tảng với bốn lần đăng nhập? Một tài khoản Skyceer cho phép bạn vận hành các doanh nghiệp riêng biệt — bán lẻ, phòng khám, khách sạn và nhà hàng — trên cùng lõi POS, đặt chỗ, lễ tân, tồn kho và hóa đơn, với một bộ thông tin đăng nhập và không gian làm việc riêng cho từng doanh nghiệp."
       shared_core: "Lõi chung POS, đặt chỗ, lễ tân, tồn kho & hóa đơn"
       retail:
         badge: "Bán lẻ & nhiều cửa hàng"
@@ -292,7 +292,7 @@ vi:
       monthly_fee: "Phí cơ bản hàng tháng"
       android: "Android"
       companion_app: "Ứng dụng đồng hành"
-      how_teams: "Cách các đội ngũ dùng Skycom"
+      how_teams: "Cách các đội ngũ dùng Skyceer"
       shipped: "Năng lực nền tảng đã ra mắt"
       multi_store_title: "Bán lẻ nhiều cửa hàng"
       multi_store_body: "POS, chuyển kho và mua hàng trên nhiều cửa hàng — không cần đăng nhập riêng cho từng cửa hàng."
@@ -310,7 +310,7 @@ vi:
       button: "Nhận tín dụng khởi đầu miễn phí"
       privacy: "Dữ liệu của bạn nằm trong không gian làm việc độc lập, với phân quyền theo vai trò cho đội ngũ."
     footer:
-      logo_alt: "Logo Skycom"
+      logo_alt: "Logo Skyceer"
       tagline: "Một tài khoản cho bán lẻ, phòng khám, khách sạn và nhà hàng — mỗi doanh nghiệp trong không gian làm việc riêng."
       isolated: "Không gian làm việc độc lập"
       solutions: "Giải pháp"
@@ -336,4 +336,4 @@ vi:
       pricing_link: "Bảng giá"
       sign_in: "Đăng nhập"
       create_account: "Tạo tài khoản"
-      copyright: "© %{year} Skycom Technologies Inc. Bảo lưu mọi quyền."
+      copyright: "© %{year} Skyceer Technologies Inc. Bảo lưu mọi quyền."

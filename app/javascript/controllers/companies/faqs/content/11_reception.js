@@ -80,8 +80,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "On a lobby or inside visitor card, choose Notify host. Skycom creates one direct in-app notification for that host and records the time; choosing Notify again creates another notification. If the visit has no host, the action is inert and says there is nobody to notify. Print visitor badge opens the browser print dialog with only that visit's badge, containing company, visitor name and company, host, room, branch, time, and reference. There is no label-printer integration.",
-            vi: "Trên thẻ khách đang ở sảnh hoặc bên trong, chọn Báo người chủ trì. Skycom tạo một thông báo trực tiếp trong ứng dụng cho người đó và ghi lại thời gian; chọn Báo lại sẽ tạo thêm một thông báo. Nếu lượt không có người chủ trì, thao tác không hoạt động và báo không có ai để báo. In thẻ khách mở hộp thoại in của trình duyệt chỉ với thẻ của lượt đó, gồm công ty, tên và công ty của khách, người chủ trì, phòng, chi nhánh, thời gian và mã tham chiếu. Không có tích hợp máy in nhãn."
+            en: "On a lobby or inside visitor card, choose Notify host. Skyceer creates one direct in-app notification for that host and records the time; choosing Notify again creates another notification. If the visit has no host, the action is inert and says there is nobody to notify. Print visitor badge opens the browser print dialog with only that visit's badge, containing company, visitor name and company, host, room, branch, time, and reference. There is no label-printer integration.",
+            vi: "Trên thẻ khách đang ở sảnh hoặc bên trong, chọn Báo người chủ trì. Skyceer tạo một thông báo trực tiếp trong ứng dụng cho người đó và ghi lại thời gian; chọn Báo lại sẽ tạo thêm một thông báo. Nếu lượt không có người chủ trì, thao tác không hoạt động và báo không có ai để báo. In thẻ khách mở hộp thoại in của trình duyệt chỉ với thẻ của lượt đó, gồm công ty, tên và công ty của khách, người chủ trì, phòng, chi nhánh, thời gian và mã tham chiếu. Không có tích hợp máy in nhãn."
           }
         }
       ]
@@ -129,8 +129,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Reception notifications are in-app only: one direct notification to the host or parcel recipient, visible in their Skycom inbox. Skycom does not send SMS, email, or mobile push, and it does not call or broadcast to a PA system. This keeps the feature honest: the bell and the inbox are the delivery channel, and the card records when the notification was sent. External delivery channels are tracked in the backlog.",
-            vi: "Thông báo Lễ tân chỉ ở trong ứng dụng: một thông báo trực tiếp cho người chủ trì hoặc người nhận bưu phẩm, hiển thị trong hộp thư Skycom của họ. Skycom không gửi SMS, email hay push di động, và không gọi điện hay phát loa. Điều này giữ tính trung thực: chuông và hộp thư là kênh gửi, còn thẻ ghi lại thời điểm gửi. Các kênh gửi bên ngoài đang được ghi trong backlog."
+            en: "Reception notifications are in-app only: one direct notification to the host or parcel recipient, visible in their Skyceer inbox. Skyceer does not send SMS, email, or mobile push, and it does not call or broadcast to a PA system. This keeps the feature honest: the bell and the inbox are the delivery channel, and the card records when the notification was sent. External delivery channels are tracked in the backlog.",
+            vi: "Thông báo Lễ tân chỉ ở trong ứng dụng: một thông báo trực tiếp cho người chủ trì hoặc người nhận bưu phẩm, hiển thị trong hộp thư Skyceer của họ. Skyceer không gửi SMS, email hay push di động, và không gọi điện hay phát loa. Điều này giữ tính trung thực: chuông và hộp thư là kênh gửi, còn thẻ ghi lại thời điểm gửi. Các kênh gửi bên ngoài đang được ghi trong backlog."
           }
         }
       ]

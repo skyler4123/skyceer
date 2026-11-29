@@ -154,7 +154,7 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
           <p>${translate("Range filter: 10 – 20 means 10 ≤ value < 20.")}</p>
           <p>${translate("Date filter: 2024 – 2025 means the year 2024.")}</p>
           <p>${translate("Choice list filter: uses the options defined in Property Mapping.")}</p>
-          <p>${translate("Computed columns are calculated by Skycom from related data. They cannot be searched or filtered.")}</p>
+          <p>${translate("Computed columns are calculated by Skyceer from related data. They cannot be searched or filtered.")}</p>
         </div>
       </div>
     `
@@ -704,7 +704,7 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
 
     const typeText = selected.type ? columnTypeLabel(selected.type) : translate("Unknown type")
     if (selected.source === "computed") {
-      return `${typeText} · ${translate("Computed by Skycom from related data. Not searchable or filterable.")}`
+      return `${typeText} · ${translate("Computed by Skyceer from related data. Not searchable or filterable.")}`
     }
     const sourceText = selected.source === "standard" ? translate("Standard column") : translate("From Property Mapping")
     return `${typeText} · ${sourceText}`

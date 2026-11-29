@@ -1,6 +1,6 @@
 # Flaky Tests Guide
 
-This document covers how to avoid and fix flaky tests in Skycom's feature test suite.
+This document covers how to avoid and fix flaky tests in Skyceer's feature test suite.
 
 ## Critical Rule: Never Use `sleep` in Feature Tests
 

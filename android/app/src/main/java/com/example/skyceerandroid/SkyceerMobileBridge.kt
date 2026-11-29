@@ -1,4 +1,4 @@
-package com.example.skycomandroid
+package com.example.skyceerandroid
 
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
  * The origin check keeps the bridge inactive on external pages; SignInActivity
  * does not install it at all.
  */
-class SkycomMobileBridge(activity: MainActivity, webView: WebView) {
+class SkyceerMobileBridge(activity: MainActivity, webView: WebView) {
     private val activityRef = WeakReference(activity)
     private val webViewRef = WeakReference(webView)
 
