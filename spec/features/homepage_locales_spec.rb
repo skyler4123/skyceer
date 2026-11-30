@@ -5,20 +5,20 @@ RSpec.feature "Homepage locales", type: :feature do
     visit root_path
 
     expect(page.find("html")["lang"]).to eq("en")
-    expect(page).to have_content("One Account. Multiple Businesses.")
+    expect(page).to have_content("Run Any Business.")
 
     click_link "Tiếng Việt", match: :first
 
     expect(page).to have_current_path("/vi")
     expect(page.find("html")["lang"]).to eq("vi")
-    expect(page).to have_content("Một tài khoản. Nhiều doanh nghiệp.")
-    expect(page).not_to have_content("One Account. Multiple Businesses.")
+    expect(page).to have_content("Vận hành mọi doanh nghiệp.")
+    expect(page).not_to have_content("Run Any Business.")
 
     click_link "English", match: :first
 
     expect(page).to have_current_path("/")
     expect(page.find("html")["lang"]).to eq("en")
-    expect(page).to have_content("One Account. Multiple Businesses.")
+    expect(page).to have_content("Run Any Business.")
   end
 
   it "links the logo to the current locale homepage" do
@@ -39,7 +39,6 @@ RSpec.feature "Homepage locales", type: :feature do
     expect(page).to have_current_path("/vi")
     expect(page.evaluate_script("localStorage.getItem('languageCode')")).to eq("vi")
     expect(page.evaluate_script("document.cookie")).to include("language_code=vi")
-    expect(find('[data-live="txns"]').text).to include("giao dịch")
     expect(find('[data-live="sales"]').text).to match(/[\d.,]+\s*\$/)
   end
 end

@@ -27,1036 +27,636 @@
 <div class="bg-background ">
   <div class="relative flex min-h-screen w-full flex-col overflow-x-clip">
     <header class="sticky top-0 z-50 border-b border-line bg-background/85 backdrop-blur-xl ">
-      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-8">
-        <a
-          class="flex items-center gap-2 cursor-pointer"
-          href="<%= home_locale_path(I18n.locale) %>"
-        >
-          <img alt="<%= t("home.header.logo_alt") %>" class="h-8 w-auto object-contain" src="/icon.svg">
-          <span class="text-lg font-bold tracking-tight text-foreground">Skyceer</span>
-        </a>
-        <nav class="hidden items-center gap-6 lg:flex">
-          <a class="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground " href="#solutions"><%= t("home.header.solutions") %></a>
-          <a class="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground " href="#pricing"><%= t("home.header.pricing") %></a>
-          <a class="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.header.platform") %></a>
-        </nav>
-        <div class="flex items-center gap-1 rounded-lg border border-line bg-card p-0.5 text-xs font-bold"
-             data-controller="home--language"
-             role="group"
-             aria-label="<%= t("home.language.label") %>">
-          <% PUBLISHED_LOCALES.each do |locale| %>
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 md:gap-4 md:px-8">
+        <div class="flex min-w-0 items-center gap-6">
+          <a
+            class="flex items-center gap-2 cursor-pointer"
+            href="<%= home_locale_path(I18n.locale) %>"
+          >
+            <img alt="<%= t("home.header.logo_alt") %>" class="h-8 w-auto object-contain" src="/icon.svg">
+            <span class="hidden text-lg font-bold tracking-tight text-foreground sm:inline">Skyceer</span>
+          </a>
+          <nav class="hidden items-center gap-6 lg:flex">
+            <a class="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground " href="#consoles"><%= t("home.header.solutions") %></a>
+            <a class="text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground " href="#pricing"><%= t("home.header.pricing") %></a>
+          </nav>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 rounded-lg border border-line bg-card p-0.5 text-xs font-bold"
+               data-controller="home--language"
+               role="group"
+               aria-label="<%= t("home.language.label") %>">
+            <% PUBLISHED_LOCALES.each do |locale| %>
+              <a
+                href="<%= home_locale_path(locale) %>"
+                hreflang="<%= locale %>"
+                lang="<%= locale %>"
+                class="rounded-md px-2 py-1 transition-colors <%= I18n.locale == locale ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground" %>"
+                aria-label="<%= t("home.language.switch_to", language: LANGUAGE_NAMES.fetch(locale)) %>"
+                <%= 'aria-current="page"' if I18n.locale == locale %>
+                data-action="click->home--language#sync"
+                data-home--language-code-param="<%= locale %>"
+              >
+                <span class="hidden sm:inline"><%= LANGUAGE_NAMES.fetch(locale) %></span>
+                <span class="sm:hidden"><%= locale.to_s.upcase %></span>
+              </a>
+            <% end %>
+          </div>
+          <div class="flex items-center gap-2" id="header-guest">
             <a
-              href="<%= home_locale_path(locale) %>"
-              hreflang="<%= locale %>"
-              lang="<%= locale %>"
-              class="rounded-md px-2 py-1 transition-colors <%= I18n.locale == locale ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground" %>"
-              aria-label="<%= t("home.language.switch_to", language: LANGUAGE_NAMES.fetch(locale)) %>"
-              <%= 'aria-current="page"' if I18n.locale == locale %>
-              data-action="click->home--language#sync"
-              data-home--language-code-param="<%= locale %>"
+              class="inline-flex rounded-lg px-2 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer sm:px-4"
+              href="/sign_in"
+              role="sign-in-button"
             >
-              <span class="hidden sm:inline"><%= LANGUAGE_NAMES.fetch(locale) %></span>
-              <span class="sm:hidden"><%= locale.to_s.upcase %></span>
+              <%= t("home.header.sign_in") %>
             </a>
-          <% end %>
-        </div>
-        <div class="flex items-center gap-2" id="header-guest">
-          <a
-            class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer "
-            href="/sign_in"
-            role="sign-in-button"
-          >
-            <%= t("home.header.sign_in") %>
-          </a>
-          <a
-            class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 cursor-pointer"
-            href="/sign_up"
-            role="sign-up-button"
-          >
-            <%= t("home.header.claim_credits") %>
-          </a>
-        </div>
-        <div class="hidden items-center gap-2" id="header-signedin">
-          <a class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer " href="/redirect/companies" id="header-dashboard-link"><%= t("home.header.dashboard") %></a>
-          <a
-            class="hidden rounded-lg px-4 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer "
-            href="/admin/companies"
-            id="header-admin-link"
-          >
-            <%= t("home.header.admin_dashboard") %>
-          </a>
-          <a
-            class="hidden rounded-lg px-4 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer "
-            href="/companies/new"
-            id="header-new-company-link"
-          >
-            <%= t("home.header.new_company") %>
-          </a>
-          <div class="flex items-center" data-controller="home--header--authentication"></div>
+            <a
+              class="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 cursor-pointer sm:px-4"
+              href="/sign_up"
+              role="sign-up-button"
+            >
+              <span class="sm:hidden"><%= t("home.header.claim_credits_short") %></span>
+              <span class="hidden sm:inline"><%= t("home.header.claim_credits") %></span>
+            </a>
+          </div>
+          <div class="hidden items-center gap-2" id="header-signedin">
+            <a class="inline-flex rounded-lg px-2 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer sm:px-4" href="/redirect/companies" id="header-dashboard-link"><%= t("home.header.dashboard") %></a>
+            <a
+              class="hidden rounded-lg px-2 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer sm:px-4"
+              href="/admin/companies"
+              id="header-admin-link"
+            >
+              <%= t("home.header.admin_dashboard") %>
+            </a>
+            <a
+              class="hidden rounded-lg px-2 py-2 text-sm font-semibold text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer sm:px-4"
+              href="/companies/new"
+              id="header-new-company-link"
+            >
+              <%= t("home.header.new_company") %>
+            </a>
+            <div class="flex items-center" data-controller="home--header--authentication"></div>
+          </div>
         </div>
       </div>
     </header>
     <main class="w-full">
-      <!-- HERO SECTION -->
-      <section class="relative overflow-hidden px-4 pb-16 pt-10 md:px-8 md:pt-16">
+      <!-- HERO + INTERACTIVE CONSOLE DECK -->
+      <section class="relative overflow-hidden px-4 pb-14 pt-12 md:px-8 md:pb-20 md:pt-16">
         <div class="pointer-events-none absolute -top-32 left-1/2 h-96 w-full max-w-4xl -translate-x-1/2 rounded-full bg-gradient-to-tr from-primary/20 via-background/60 to-success/20 blur-3xl "></div>
         <div class="relative mx-auto flex max-w-7xl flex-col items-center text-center">
-          <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-card px-4 py-1.5 shadow-sm ">
-            <span class="relative flex h-2 w-2">
-              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success/100 opacity-75"></span>
-              <span class="relative inline-flex h-2 w-2 rounded-full bg-success"></span>
-            </span>
-            <span class="text-xs font-bold text-success "><%= t("home.hero.badge") %></span>
-            <span class="text-muted-foreground/60">•</span>
-            <a
-              class="flex items-center gap-1 text-xs font-semibold text-primary cursor-pointer "
-              href="/sign_up"
-            >
-              <span class="material-symbols-outlined text-base">bolt</span> <%= t("home.hero.zero_base_fee") %>
-            </a>
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-1.5 shadow-sm ">
+            <span class="material-symbols-outlined text-base text-primary">auto_awesome</span>
+            <span class="text-xs font-bold tracking-wide text-primary"><%= t("home.hero.badge") %></span>
           </div>
-          <h1 class="max-w-5xl text-4xl font-black leading-tight tracking-tight text-foreground md:text-5xl "><%= t("home.hero.title_primary") %> <span class="mt-1 block text-primary"><%= t("home.hero.title_secondary") %></span></h1>
-          <p class="mb-8 mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground"><%= t("home.hero.description_before") %><strong><%= t("home.hero.description_strong") %></strong><%= t("home.hero.description_after") %></p>
-          <div class="flex w-full max-w-md flex-wrap items-center justify-center gap-3">
+          <h1 class="max-w-4xl text-4xl font-black leading-tight tracking-tight text-foreground md:text-6xl "><%= t("home.hero.title_primary") %> <span class="mt-1 block text-primary"><%= t("home.hero.title_secondary") %></span></h1>
+          <p class="mb-8 mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground"><%= t("home.hero.description") %></p>
+          <div class="flex w-full max-w-2xl flex-col items-center justify-center gap-3 sm:flex-row">
             <a
-              class="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 cursor-pointer sm:flex-none"
+              class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 cursor-pointer sm:w-auto"
               href="/sign_up"
             >
               <span><%= t("home.hero.cta_primary") %></span>
               <span class="material-symbols-outlined text-lg">arrow_forward</span>
             </a>
-            <a class="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-card px-6 text-base font-bold text-foreground shadow-sm transition-all hover:bg-muted sm:flex-none " href="#interactive-preview">
-              <span class="material-symbols-outlined text-lg text-primary">play_circle</span>
+            <a class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-line bg-card px-6 text-base font-bold text-foreground shadow-sm transition-all hover:bg-muted sm:w-auto " href="#consoles">
+              <span class="material-symbols-outlined text-lg text-primary">grid_view</span>
               <span><%= t("home.hero.cta_demo") %></span>
             </a>
           </div>
-          <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-success ">card_giftcard</span> <%= t("home.hero.trust_free_credits") %></span>
-            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-success ">timelapse</span> <%= t("home.hero.trust_no_per_seat") %></span>
-            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-success ">block</span> <%= t("home.hero.trust_no_monthly") %></span>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-success ">check_circle</span> <%= t("home.hero.trust_free_credits") %></span>
+            <span class="hidden text-line sm:inline">·</span>
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-success ">check_circle</span> <%= t("home.hero.trust_no_per_seat") %></span>
+            <span class="hidden text-line sm:inline">·</span>
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-success ">check_circle</span> <%= t("home.hero.trust_unlimited_businesses") %></span>
           </div>
-          <!-- Live Demo Console Mockup -->
+
+          <!-- LIVE DEMO CONSOLE DECK -->
           <div class="mt-10 w-full max-w-6xl scroll-mt-24 rounded-2xl bg-card p-2 text-left shadow-xl "
                id="interactive-preview"
-               data-home-demo
-               data-sales-label="<%= t("home.demo.sales_label") %>"
-               data-transactions-label="<%= t("home.demo.transactions") %>"
-               data-cr-today-label="<%= t("home.demo.cr_today_label") %>"
-               data-business-balance-label="<%= t("home.demo.business_balance_prefix") %>"
-               data-remaining-label="<%= t("home.demo.remaining_label") %>">
-            <div class="flex flex-col gap-3 rounded-xl bg-muted p-4 ">
+               data-home-demo>
+            <div class="rounded-xl bg-muted p-4 ">
+              <!-- Workspace bar -->
               <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 ">
-                <div class="flex items-center gap-2.5">
-                  <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
-                    <span class="material-symbols-outlined text-lg">account_tree</span>
+                <div class="flex min-w-0 items-center gap-2.5">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+                    <span class="material-symbols-outlined text-xl">corporate_fare</span>
                   </div>
-                  <div class="text-left">
+                  <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-xs font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.master_account") %></span>
-                      <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success "><span class="h-1.5 w-1.5 rounded-full bg-success"></span> <%= t("home.demo.isolated_businesses", count: 3) %></span>
-                      <span class="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning "><%= t("home.demo.demo_label") %></span>
+                      <span class="truncate text-sm font-bold text-foreground"><%= t("home.demo.workspace_name") %></span>
+                      <span class="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-bold text-warning "><%= t("home.demo.demo_label") %></span>
                     </div>
-                    <p class="text-sm font-bold leading-tight text-foreground">Apex Multi-Venture Group Holdings</p>
+                    <p class="text-xs text-muted-foreground"><%= t("home.demo.workspace_subtitle") %></p>
                   </div>
                 </div>
-                <div class="flex items-center gap-3">
-                  <div class="flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-1.5 text-left shadow-sm ">
-                    <span class="material-symbols-outlined text-xl text-primary">account_balance_wallet</span>
-                    <div>
-                      <p class="text-xs font-semibold uppercase leading-none text-muted-foreground"><%= t("home.demo.business_credit_balance") %></p>
-                      <p class="text-sm font-bold leading-tight text-foreground"><span data-live="pool"><%= home_demo_number(9_420) %></span> <span class="text-xs font-normal text-muted-foreground"><%= t("home.demo.out_of", count: home_demo_number(10_000)) %></span></p>
-                    </div>
-                  </div>
-                  <div class="inline-flex items-center gap-1.5 rounded-lg border border-success/30 bg-success/10 px-2.5 py-1.5 text-sm font-semibold text-success ">
-                    <span class="material-symbols-outlined text-base text-success ">toll</span>
-                    <span><%= t("home.demo.prepaid_credits") %></span>
+                <div class="flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-1.5 shadow-sm ">
+                  <span class="material-symbols-outlined text-lg text-primary">toll</span>
+                  <div>
+                    <p class="text-[10px] font-bold uppercase leading-none text-muted-foreground"><%= t("home.demo.prepaid_label") %></p>
+                    <p class="text-sm font-bold leading-tight text-foreground"><%= t("home.demo.no_per_seat") %></p>
                   </div>
                 </div>
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.active_space") %></span>
-                  <button
-                    aria-pressed="true"
-                    class="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm hover:text-foreground cursor-pointer "
-                    data-action="click->home--index#switchTenant"
-                    data-home--index-tenant-name-param="Apex Retail Flagship"
-                    data-home--index-base-sales-param="18450"
-                    data-home--index-base-txns-param="248"
-                    data-home--index-base-credits-param="34.2"
-                    data-tenant-tab="true"
-                    type="button"
-                  >
-                    <span class="material-symbols-outlined text-lg">storefront</span>
-                    <span>Apex Retail Flagship POS</span>
-                    <span class="rounded bg-primary px-1.5 py-0.5 text-xs font-bold text-primary-foreground"><%= t("home.demo.active_space_badge") %></span>
-                  </button>
-                  <button
-                    aria-pressed="false"
-                    class="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm hover:text-foreground cursor-pointer "
-                    data-action="click->home--index#switchTenant"
-                    data-home--index-tenant-name-param="Grand Azalea Hotel"
-                    data-home--index-base-sales-param="9650"
-                    data-home--index-base-txns-param="96"
-                    data-home--index-base-credits-param="18.7"
-                    data-tenant-tab="true"
-                    type="button"
-                  >
-                    <span class="material-symbols-outlined text-lg">hotel</span>
-                    <span>Grand Azalea Hotel</span>
-                    <span class="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground "><%= t("home.demo.isolated") %></span>
-                  </button>
-                  <button
-                    aria-pressed="false"
-                    class="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm hover:text-foreground cursor-pointer "
-                    data-action="click->home--index#switchTenant"
-                    data-home--index-tenant-name-param="Bistro 88 Bar & Grill"
-                    data-home--index-base-sales-param="5230"
-                    data-home--index-base-txns-param="142"
-                    data-home--index-base-credits-param="12.4"
-                    data-tenant-tab="true"
-                    type="button"
-                  >
-                    <span class="material-symbols-outlined text-lg">restaurant</span>
-                    <span>Bistro 88 Bar &amp; Grill</span>
-                    <span class="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground "><%= t("home.demo.isolated") %></span>
-                  </button>
-                </div>
-                <a
-                  class="flex items-center gap-1.5 rounded-lg border border-success/30 bg-card px-3 py-1.5 text-sm font-semibold text-success shadow-sm transition-colors hover:bg-success/90 hover:text-success-foreground cursor-pointer "
-                  href="/sign_up"
+
+              <!-- Business switcher tabs -->
+              <div class="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 " role="group" aria-label="<%= t("home.demo.tabs_label") %>">
+                <button
+                  aria-pressed="true"
+                  class="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-bold text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm cursor-pointer "
+                  data-action="click->home--index#switchTenant"
+                  data-home--index-panel-param="pos"
+                  data-home--index-base-sales-param="14820"
+                  data-tenant-tab="true"
+                  type="button"
                 >
-                  <span class="material-symbols-outlined text-base">add_business</span>
-                  <span><%= t("home.demo.add_business") %></span>
-                </a>
+                  <span class="material-symbols-outlined text-lg">point_of_sale</span>
+                  <span><%= t("home.demo.tabs.pos") %></span>
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm cursor-pointer "
+                  data-action="click->home--index#switchTenant"
+                  data-home--index-panel-param="reception"
+                  data-home--index-base-sales-param="6430"
+                  data-tenant-tab="true"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-lg">medical_services</span>
+                  <span><%= t("home.demo.tabs.reception") %></span>
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm cursor-pointer "
+                  data-action="click->home--index#switchTenant"
+                  data-home--index-panel-param="booking"
+                  data-home--index-base-sales-param="22950"
+                  data-tenant-tab="true"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-lg">hotel</span>
+                  <span><%= t("home.demo.tabs.booking") %></span>
+                </button>
+                <button
+                  aria-pressed="false"
+                  class="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-card aria-pressed:text-primary aria-pressed:shadow-sm cursor-pointer "
+                  data-action="click->home--index#switchTenant"
+                  data-home--index-panel-param="inventory"
+                  data-home--index-base-sales-param="41200"
+                  data-tenant-tab="true"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-lg">warehouse</span>
+                  <span><%= t("home.demo.tabs.inventory") %></span>
+                </button>
               </div>
-            </div>
-            <div class="grid grid-cols-1 gap-4 p-4 text-left md:grid-cols-3 md:p-6">
-              <div class="rounded-xl border border-line bg-background p-4 transition-colors hover:border-line ">
-                <div class="flex items-start justify-between">
-                  <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.today_gross_sales") %></span>
-                    <p class="mt-1 text-2xl font-bold tracking-tight text-foreground" data-live="sales"><%= home_demo_money(18_450) %></p>
+
+              <!-- Snapshot metrics -->
+              <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-4 ">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.metrics.today_sales") %></span>
+                    <span class="material-symbols-outlined text-lg text-success ">trending_up</span>
                   </div>
-                  <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary /50 ">
-                    <span class="material-symbols-outlined text-xl">point_of_sale</span>
-                  </div>
+                  <p class="mt-1 text-3xl font-bold tracking-tight text-foreground" data-live="sales"><%= home_demo_money(14_820) %></p>
+                  <p class="mt-1 text-xs text-muted-foreground"><%= t("home.demo.metrics.sales_note") %></p>
                 </div>
-                <div class="mt-2.5 flex items-center justify-between border-t border-line pt-2 text-xs text-muted-foreground ">
-                  <span class="flex items-center gap-1 font-semibold text-success "><span class="material-symbols-outlined text-base">trending_up</span> <span data-live="txns"><%= home_demo_number(248) %> <%= t("home.demo.transactions") %></span></span>
-                  <span><%= t("home.demo.across_registers", count: 3) %></span>
+                <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-4 ">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.metrics.credits_balance") %></span>
+                    <span class="material-symbols-outlined text-lg text-primary">bolt</span>
+                  </div>
+                  <p class="mt-1 text-3xl font-bold tracking-tight text-foreground"><%= home_demo_number(8_450) %> <span class="text-base font-normal text-muted-foreground"><%= t("home.demo.credits") %></span></p>
+                  <p class="mt-1 text-xs text-muted-foreground"><%= t("home.demo.metrics.credits_note") %></p>
                 </div>
-              </div>
-              <div class="rounded-xl border border-line bg-background p-4 transition-colors hover:border-line ">
-                <div class="flex items-start justify-between">
-                  <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.live_inventory") %></span>
-                    <p class="mt-1 text-2xl font-bold tracking-tight text-foreground"><%= home_demo_number(194_204) %> <%= t("home.demo.skus") %></p>
+                <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-4 ">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.metrics.active_consoles") %></span>
+                    <span class="material-symbols-outlined text-lg text-success ">check_circle</span>
                   </div>
-                  <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10 text-success ">
-                    <span class="material-symbols-outlined text-xl">inventory_2</span>
-                  </div>
-                </div>
-                <div class="mt-2.5 flex items-center justify-between border-t border-line pt-2 text-xs text-muted-foreground ">
-                  <span class="flex items-center gap-1 font-semibold text-success "><span class="material-symbols-outlined text-base">verified</span> <%= t("home.demo.barcode_live_stock") %></span>
-                  <span><%= t("home.demo.live_stock_ledger") %></span>
-                </div>
-              </div>
-              <div class="rounded-xl border border-line bg-background p-4 transition-colors hover:border-line ">
-                <div class="flex items-start justify-between">
-                  <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.today_action_cost") %></span>
-                    <p class="mt-1 text-2xl font-bold tracking-tight text-foreground"><span data-live="credits"><%= home_demo_precision(34.2) %></span> <span class="text-base font-normal text-muted-foreground"><%= t("home.demo.credits") %></span></p>
-                  </div>
-                  <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10 text-warning ">
-                    <span class="material-symbols-outlined text-xl">toll</span>
-                  </div>
-                </div>
-                <div class="mt-2.5 flex items-center justify-between border-t border-line pt-2 text-xs text-muted-foreground ">
-                  <span class="flex items-center gap-1 font-semibold text-primary"><span class="material-symbols-outlined text-base">hub</span> <%= t("home.demo.from_prepaid") %></span>
-                  <a
-                    class="font-bold text-success cursor-pointer "
-                    href="/sign_up"
-                  >
-                    <%= t("home.demo.zero_base_fee") %>
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 gap-4 px-4 pb-4 text-left md:p-6 lg:grid-cols-12">
-              <div class="flex flex-col justify-between rounded-xl border border-line bg-background p-4 lg:col-span-7 ">
-                <div>
-                  <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div class="flex items-center gap-2">
-                        <h3 class="text-base font-bold text-foreground" id="tenant-title">Apex Retail Flagship</h3>
-                        <span class="rounded bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary /50 "><%= t("home.demo.pos_operational_view") %></span>
-                      </div>
-                      <p class="mt-0.5 text-sm text-muted-foreground"><%= t("home.demo.velocity_subtitle") %></p>
-                    </div>
-                    <div class="flex items-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1 text-sm font-semibold text-foreground shadow-sm ">
-                      <span class="h-2 w-2 animate-pulse rounded-full bg-success"></span>
-                      <span><%= t("home.demo.cloud_connected") %></span>
-                    </div>
-                  </div>
-                  <div class="my-3 grid grid-cols-3 gap-2">
-                    <div class="rounded-lg border border-line bg-card p-2 text-center ">
-                      <p class="text-xs font-semibold uppercase text-muted-foreground"><%= t("home.demo.peak_hourly_pace") %></p>
-                      <p class="text-sm font-bold text-primary"><%= t("home.demo.peak_hourly_value", count: 42, time: "14:00") %></p>
-                    </div>
-                    <div class="rounded-lg border border-line bg-card p-2 text-center ">
-                      <p class="text-xs font-semibold uppercase text-muted-foreground"><%= t("home.demo.average_basket") %></p>
-                      <p class="text-sm font-bold text-foreground"><%= home_demo_money(74.40) %></p>
-                    </div>
-                    <div class="rounded-lg border border-line bg-card p-2 text-center ">
-                      <p class="text-xs font-semibold uppercase text-muted-foreground"><%= t("home.demo.server_response") %></p>
-                      <p class="text-sm font-bold text-success " data-live="latency">110ms</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="pt-3">
-                  <div data-home--index-target="velocityChart" class="h-44"></div>
-                  <div class="flex items-center justify-between border-t border-line pt-2 text-xs text-muted-foreground ">
-                    <span class="flex items-center gap-1"><span class="h-2 w-2 rounded bg-primary"></span> <%= t("home.demo.peak_traffic", start: "14:00", end: "15:30") %></span>
-                    <span class="font-semibold text-success "><%= t("home.demo.server_stock_pricing") %></span>
-                  </div>
+                  <p class="mt-1 text-3xl font-bold tracking-tight text-foreground"><%= t("home.demo.metrics.active_value") %></p>
+                  <p class="mt-1 text-xs text-muted-foreground"><%= t("home.demo.metrics.active_note") %></p>
                 </div>
               </div>
-              <div class="flex flex-col justify-between rounded-xl border border-line bg-background p-4 lg:col-span-5 ">
-                <div>
-                  <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-base font-bold text-foreground"><%= t("home.demo.action_ledger") %></h3>
-                    <span class="rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-bold text-success "><%= t("home.demo.action_based_credits") %></span>
+
+              <!-- Active console panels (server-rendered; Stimulus toggles) -->
+              <div class="mt-3">
+                <div data-tenant-panel="pos">
+                  <div class="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                        <span class="material-symbols-outlined text-xl">shopping_cart_checkout</span>
+                      </div>
+                      <div>
+                        <h3 class="text-base font-bold text-foreground"><%= t("home.demo.panels.pos.title") %></h3>
+                        <p class="text-xs text-muted-foreground"><%= t("home.demo.panels.pos.subtitle") %></p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-bold text-success "><%= t("home.demo.panels.pos.status") %></span>
+                      <span class="text-[11px] text-muted-foreground"><%= t("home.demo.panels.pos.station") %></span>
+                    </div>
                   </div>
-                  <p class="mb-3 text-xs text-muted-foreground"><%= t("home.demo.sample_usage") %></p>
-                  <div class="space-y-2.5">
-                    <div class="flex items-center justify-between gap-2.5 rounded-lg border border-line bg-card p-2.5 ">
-                      <div class="flex min-w-0 items-center gap-2.5">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10 text-success "><span class="material-symbols-outlined text-base">receipt</span></span>
-                        <div class="min-w-0">
-                          <p class="truncate text-sm font-bold leading-tight text-foreground"><%= t("home.demo.retail_checkout") %></p>
-                          <p class="truncate text-xs text-muted-foreground"><%= t("home.demo.register_order", register: "02", amount: home_demo_money(142.50)) %></p>
-                        </div>
+                  <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.pos.stream_1_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.pos.stream_1_time") %></span>
                       </div>
-                      <span class="whitespace-nowrap rounded bg-success/10 px-2 py-0.5 text-xs font-bold text-success ">-0.10 <%= t("home.demo.credits") %></span>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.pos.stream_1_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.pos.stream_1_body") %></p>
                     </div>
-                    <div class="flex items-center justify-between gap-2.5 rounded-lg border border-line bg-card p-2.5 ">
-                      <div class="flex min-w-0 items-center gap-2.5">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary /50 "><span class="material-symbols-outlined text-base">local_shipping</span></span>
-                        <div class="min-w-0">
-                          <p class="truncate text-sm font-bold leading-tight text-foreground"><%= t("home.demo.purchase_draft_created") %></p>
-                          <p class="truncate text-xs text-muted-foreground"><%= t("home.demo.reorder_below") %></p>
-                        </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.pos.stream_2_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.pos.stream_2_time") %></span>
                       </div>
-                      <span class="whitespace-nowrap rounded bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary /50 ">-0.05 <%= t("home.demo.credits") %></span>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.pos.stream_2_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.pos.stream_2_body") %></p>
                     </div>
-                    <div class="flex items-center justify-between gap-2.5 rounded-lg border border-line bg-card p-2.5 ">
-                      <div class="flex min-w-0 items-center gap-2.5">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground "><span class="material-symbols-outlined text-base">print</span></span>
-                        <div class="min-w-0">
-                          <p class="truncate text-sm font-bold leading-tight text-foreground"><%= t("home.demo.receipt_printed") %></p>
-                          <p class="truncate text-xs text-muted-foreground"><%= t("home.demo.browser_print") %></p>
-                        </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.pos.stream_3_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.pos.stream_3_time") %></span>
                       </div>
-                      <span class="whitespace-nowrap rounded bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground ">-0.02 <%= t("home.demo.credits") %></span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2.5 rounded-lg border border-line bg-card p-2.5 ">
-                      <div class="flex min-w-0 items-center gap-2.5">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/10 text-warning "><span class="material-symbols-outlined text-base">swap_horiz</span></span>
-                        <div class="min-w-0">
-                          <p class="truncate text-sm font-bold leading-tight text-foreground"><%= t("home.demo.inter_store_transfer") %></p>
-                          <p class="truncate text-xs text-muted-foreground"><%= t("home.demo.to_westside", count: 24) %></p>
-                        </div>
-                      </div>
-                      <span class="whitespace-nowrap rounded bg-warning/10 px-2 py-0.5 text-xs font-bold text-warning ">-0.10 <%= t("home.demo.credits") %></span>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.pos.stream_3_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.pos.stream_3_body") %></p>
                     </div>
                   </div>
                 </div>
-                <div class="-mx-4 -mb-4 mt-3 flex flex-col items-start justify-between gap-1 rounded-b-xl border-t border-line bg-muted p-4 sm:flex-row sm:items-center ">
-                  <span class="text-xs text-muted-foreground"><%= t("home.demo.business_burn") %> <strong class="text-foreground" data-live="burn"><%= t("home.demo.cr_today", credits: home_demo_precision(34.2)) %></strong></span>
-                  <span class="flex items-center gap-1 text-xs font-bold text-success "><span class="material-symbols-outlined text-base">verified_user</span> <span data-live="pool2"><%= t("home.demo.business_balance", balance: home_demo_number(9_420), cap: home_demo_number(10_000)) %></span></span>
+
+                <div data-tenant-panel="reception" hidden>
+                  <div class="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                        <span class="material-symbols-outlined text-xl">badge</span>
+                      </div>
+                      <div>
+                        <h3 class="text-base font-bold text-foreground"><%= t("home.demo.panels.reception.title") %></h3>
+                        <p class="text-xs text-muted-foreground"><%= t("home.demo.panels.reception.subtitle") %></p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-bold text-success "><%= t("home.demo.panels.reception.status") %></span>
+                      <span class="text-[11px] text-muted-foreground"><%= t("home.demo.panels.reception.station") %></span>
+                    </div>
+                  </div>
+                  <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.reception.stream_1_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.reception.stream_1_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.reception.stream_1_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.reception.stream_1_body") %></p>
+                    </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.reception.stream_2_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.reception.stream_2_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.reception.stream_2_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.reception.stream_2_body") %></p>
+                    </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.reception.stream_3_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.reception.stream_3_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.reception.stream_3_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.reception.stream_3_body") %></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div data-tenant-panel="booking" hidden>
+                  <div class="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                        <span class="material-symbols-outlined text-xl">room_service</span>
+                      </div>
+                      <div>
+                        <h3 class="text-base font-bold text-foreground"><%= t("home.demo.panels.booking.title") %></h3>
+                        <p class="text-xs text-muted-foreground"><%= t("home.demo.panels.booking.subtitle") %></p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-bold text-success "><%= t("home.demo.panels.booking.status") %></span>
+                      <span class="text-[11px] text-muted-foreground"><%= t("home.demo.panels.booking.station") %></span>
+                    </div>
+                  </div>
+                  <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.booking.stream_1_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.booking.stream_1_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.booking.stream_1_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.booking.stream_1_body") %></p>
+                    </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.booking.stream_2_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.booking.stream_2_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.booking.stream_2_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.booking.stream_2_body") %></p>
+                    </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.booking.stream_3_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.booking.stream_3_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.booking.stream_3_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.booking.stream_3_body") %></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div data-tenant-panel="inventory" hidden>
+                  <div class="flex flex-col gap-3 rounded-xl border border-line bg-card p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                        <span class="material-symbols-outlined text-xl">inventory_2</span>
+                      </div>
+                      <div>
+                        <h3 class="text-base font-bold text-foreground"><%= t("home.demo.panels.inventory.title") %></h3>
+                        <p class="text-xs text-muted-foreground"><%= t("home.demo.panels.inventory.subtitle") %></p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="rounded-full bg-success/10 px-2.5 py-0.5 text-[11px] font-bold text-success "><%= t("home.demo.panels.inventory.status") %></span>
+                      <span class="text-[11px] text-muted-foreground"><%= t("home.demo.panels.inventory.station") %></span>
+                    </div>
+                  </div>
+                  <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.inventory.stream_1_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.inventory.stream_1_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.inventory.stream_1_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.inventory.stream_1_body") %></p>
+                    </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.inventory.stream_2_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.inventory.stream_2_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.inventory.stream_2_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.inventory.stream_2_body") %></p>
+                    </div>
+                    <div class="rounded-lg border border-line bg-card p-3 shadow-sm ">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.demo.panels.inventory.stream_3_label") %></span>
+                        <span class="text-[10px] font-semibold text-success "><%= t("home.demo.panels.inventory.stream_3_time") %></span>
+                      </div>
+                      <p class="mt-1 text-sm font-bold text-foreground"><%= t("home.demo.panels.inventory.stream_3_title") %></p>
+                      <p class="mt-0.5 text-xs text-muted-foreground"><%= t("home.demo.panels.inventory.stream_3_body") %></p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-      <!-- VERTICAL-SPECIFIC SOLUTIONS -->
-      <section class="scroll-mt-20 bg-muted px-4 py-16 md:px-8 md:py-24" id="solutions">
-        <div class="mx-auto max-w-7xl">
-          <div class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <span class="text-sm font-bold uppercase tracking-wider text-primary"><%= t("home.solutions.eyebrow") %></span>
-              <h2 class="mt-1 text-3xl font-bold text-foreground md:text-4xl "><%= t("home.solutions.title") %></h2>
-              <p class="mt-1 max-w-2xl text-base text-muted-foreground"><%= t("home.solutions.intro") %></p>
-            </div>
-            <div class="inline-flex items-center gap-2 self-start rounded-xl bg-card px-4 py-2 shadow-sm md:self-auto ">
-              <span class="material-symbols-outlined text-xl text-success ">token</span>
-              <span class="text-sm font-semibold text-foreground"><%= t("home.solutions.shared_core") %></span>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div class="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:shadow-md ">
-              <div class="relative h-64 overflow-hidden">
-                <img alt="<%= t("home.solutions.retail.image_alt") %>" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop">
-                <div class="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 shadow-sm backdrop-blur-md ">
-                  <span class="h-2 w-2 rounded-full bg-success"></span>
-                  <span class="text-sm font-bold text-success "><%= t("home.solutions.retail.badge") %></span>
-                </div>
-              </div>
-              <div class="flex flex-1 flex-col justify-between p-6">
-                <div>
-                  <h3 class="text-xl font-bold text-foreground"><%= t("home.solutions.retail.title") %></h3>
-                  <p class="mt-2 text-base text-muted-foreground"><%= t("home.solutions.retail.description") %></p>
-                  <div class="mt-4 grid grid-cols-2 gap-2">
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.retail.feature_1_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.retail.feature_1_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.retail.feature_2_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.retail.feature_2_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.retail.feature_3_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.retail.feature_3_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.retail.feature_4_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.retail.feature_4_body") %></p>
-                    </div>
-                  </div>
-                </div>
-                <div class="mt-6 flex items-center justify-between pt-4">
-                  <a class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:gap-2 " href="#interactive-preview"><%= t("home.solutions.retail.link") %> <span class="material-symbols-outlined text-base">arrow_forward</span></a>
-                  <span class="text-sm text-muted-foreground"><%= t("home.solutions.retail.footnote") %></span>
-                </div>
-              </div>
-            </div>
-            <div class="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:shadow-md ">
-              <div class="relative h-64 overflow-hidden">
-                <img alt="<%= t("home.solutions.dental.image_alt") %>" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=1470&auto=format&fit=crop">
-                <div class="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 shadow-sm backdrop-blur-md ">
-                  <span class="h-2 w-2 rounded-full bg-primary"></span>
-                  <span class="text-sm font-bold text-primary"><%= t("home.solutions.dental.badge") %></span>
-                </div>
-              </div>
-              <div class="flex flex-1 flex-col justify-between p-6">
-                <div>
-                  <h3 class="text-xl font-bold text-foreground"><%= t("home.solutions.dental.title") %></h3>
-                  <p class="mt-2 text-base text-muted-foreground"><%= t("home.solutions.dental.description") %></p>
-                  <div class="mt-4 grid grid-cols-2 gap-2">
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.dental.feature_1_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.dental.feature_1_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.dental.feature_2_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.dental.feature_2_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.dental.feature_3_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.dental.feature_3_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.dental.feature_4_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.dental.feature_4_body") %></p>
-                    </div>
-                  </div>
-                </div>
-                <div class="mt-6 flex items-center justify-between pt-4">
-                  <a class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:gap-2 " href="#platform"><%= t("home.solutions.dental.link") %> <span class="material-symbols-outlined text-base">arrow_forward</span></a>
-                  <span class="text-sm text-muted-foreground"><%= t("home.solutions.dental.footnote") %></span>
-                </div>
-              </div>
-            </div>
-            <div class="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:shadow-md ">
-              <div class="relative h-64 overflow-hidden">
-                <img alt="<%= t("home.solutions.hotel.image_alt") %>" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1564501049412-61c2a3083791?q=80&w=1470&auto=format&fit=crop">
-                <div class="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 shadow-sm backdrop-blur-md ">
-                  <span class="h-2 w-2 rounded-full bg-warning"></span>
-                  <span class="text-sm font-bold text-warning "><%= t("home.solutions.hotel.badge") %></span>
-                </div>
-              </div>
-              <div class="flex flex-1 flex-col justify-between p-6">
-                <div>
-                  <h3 class="text-xl font-bold text-foreground"><%= t("home.solutions.hotel.title") %></h3>
-                  <p class="mt-2 text-base text-muted-foreground"><%= t("home.solutions.hotel.description") %></p>
-                  <div class="mt-4 grid grid-cols-2 gap-2">
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.hotel.feature_1_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.hotel.feature_1_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.hotel.feature_2_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.hotel.feature_2_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.hotel.feature_3_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.hotel.feature_3_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.hotel.feature_4_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.hotel.feature_4_body") %></p>
-                    </div>
-                  </div>
-                </div>
-                <div class="mt-6 flex items-center justify-between pt-4">
-                  <a class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:gap-2 " href="#platform"><%= t("home.solutions.hotel.link") %> <span class="material-symbols-outlined text-base">arrow_forward</span></a>
-                  <span class="text-sm text-muted-foreground"><%= t("home.solutions.hotel.footnote") %></span>
-                </div>
-              </div>
-            </div>
-            <div class="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:shadow-md ">
-              <div class="relative h-64 overflow-hidden">
-                <img alt="<%= t("home.solutions.restaurant.image_alt") %>" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1470&auto=format&fit=crop">
-                <div class="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-card/90 px-3 py-1 shadow-sm backdrop-blur-md ">
-                  <span class="h-2 w-2 rounded-full bg-danger"></span>
-                  <span class="text-sm font-bold text-danger "><%= t("home.solutions.restaurant.badge") %></span>
-                </div>
-              </div>
-              <div class="flex flex-1 flex-col justify-between p-6">
-                <div>
-                  <h3 class="text-xl font-bold text-foreground"><%= t("home.solutions.restaurant.title") %></h3>
-                  <p class="mt-2 text-base text-muted-foreground"><%= t("home.solutions.restaurant.description") %></p>
-                  <div class="mt-4 grid grid-cols-2 gap-2">
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.restaurant.feature_1_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.restaurant.feature_1_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.restaurant.feature_2_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.restaurant.feature_2_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.restaurant.feature_3_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.restaurant.feature_3_body") %></p>
-                    </div>
-                    <div class="rounded-lg bg-background p-2.5 ">
-                      <p class="text-sm font-semibold text-foreground"><%= t("home.solutions.restaurant.feature_4_title") %></p>
-                      <p class="text-xs text-muted-foreground"><%= t("home.solutions.restaurant.feature_4_body") %></p>
-                    </div>
-                  </div>
-                </div>
-                <div class="mt-6 flex items-center justify-between pt-4">
-                  <a class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:gap-2 " href="#platform"><%= t("home.solutions.restaurant.link") %> <span class="material-symbols-outlined text-base">arrow_forward</span></a>
-                  <span class="text-sm text-muted-foreground"><%= t("home.solutions.restaurant.footnote") %></span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="mt-6 border-t border-line pt-6 ">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-sm font-semibold uppercase tracking-wider text-muted-foreground"><%= t("home.solutions.industries.label") %></span>
-              <span class="flex items-center gap-1 text-xs font-bold text-success "><span class="material-symbols-outlined text-base">auto_awesome</span> <%= t("home.solutions.industries.dynamic") %></span>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <span class="inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm "><span class="material-symbols-outlined text-base text-primary">fitness_center</span> <%= t("home.solutions.industries.gyms") %></span>
-              <span class="inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm "><span class="material-symbols-outlined text-base text-success ">car_repair</span> <%= t("home.solutions.industries.automotive") %></span>
-              <span class="inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm "><span class="material-symbols-outlined text-base text-warning ">school</span> <%= t("home.solutions.industries.education") %></span>
-              <span class="inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm "><span class="material-symbols-outlined text-base text-primary">local_shipping</span> <%= t("home.solutions.industries.logistics") %></span>
-              <span class="inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm "><span class="material-symbols-outlined text-base text-success ">gavel</span> <%= t("home.solutions.industries.professional") %></span>
-              <a
-                class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground shadow-sm cursor-pointer"
-                href="/sign_up"
-              >
-                <span class="material-symbols-outlined text-base">add_circle</span> <%= t("home.solutions.industries.cta") %>
-              </a>
-            </div>
-            <div class="mt-4 flex flex-col items-center justify-between gap-4 rounded-xl border-l-2 border-success/40 bg-card p-4 shadow-sm sm:flex-row ">
-              <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10 text-success ">
-                  <span class="material-symbols-outlined text-xl">schema</span>
-                </div>
-                <div>
-                  <p class="text-base font-bold text-foreground"><%= t("home.solutions.custom.title") %></p>
-                  <p class="text-sm text-muted-foreground"><%= t("home.solutions.custom.body") %></p>
-                </div>
-              </div>
-              <a class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-muted px-4 py-2 text-sm font-semibold text-primary transition-all hover:bg-muted " href="#platform"><%= t("home.solutions.custom.link") %> <span class="material-symbols-outlined text-base">arrow_forward</span></a>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- UNIFIED MULTI-TENANT CORE -->
-      <section class="border-y border-line bg-primary/10 px-4 py-16 md:px-8 md:py-20">
-        <div class="mx-auto max-w-7xl">
-          <div class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <span class="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-success "><span class="material-symbols-outlined text-lg">domain_add</span> <%= t("home.multi_tenant.eyebrow") %></span>
-              <h2 class="mt-1 text-3xl font-bold text-foreground md:text-4xl "><%= t("home.multi_tenant.title") %></h2>
-              <p class="mt-1 max-w-2xl text-base text-muted-foreground"><%= t("home.multi_tenant.intro") %></p>
-            </div>
-            <div class="flex items-center gap-2">
-              <a
-                class="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-sm cursor-pointer"
-                href="/sign_up"
-              >
-                <span class="material-symbols-outlined text-lg">verified</span> <%= t("home.multi_tenant.cta") %>
-              </a>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div class="flex flex-col justify-between rounded-2xl border border-line bg-card p-6 shadow-sm transition-all hover:shadow-md ">
-              <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary /50 ">
-                  <span class="material-symbols-outlined text-2xl">switch_account</span>
-                </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.multi_tenant.card_1.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.multi_tenant.card_1.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_1.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_1.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_1.bullet_3") %></li>
-                </ul>
-              </div>
-              <div class="mt-6 flex items-center justify-between border-t border-line pt-3 ">
-                <span class="text-sm font-semibold text-primary"><%= t("home.multi_tenant.card_1.footer") %></span>
-                <span class="rounded bg-success/10 px-2 py-0.5 text-xs font-bold text-success "><%= t("home.multi_tenant.card_1.badge") %></span>
-              </div>
-            </div>
-            <div class="flex flex-col justify-between rounded-2xl border border-line bg-card p-6 shadow-sm transition-all hover:shadow-md ">
-              <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-success/10 text-success ">
-                  <span class="material-symbols-outlined text-2xl">account_balance_wallet</span>
-                </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.multi_tenant.card_2.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.multi_tenant.card_2.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_2.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_2.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_2.bullet_3") %></li>
-                </ul>
-              </div>
-              <div class="mt-6 flex items-center justify-between border-t border-line pt-3 ">
-                <span class="text-sm font-semibold text-success "><%= t("home.multi_tenant.card_2.footer") %></span>
-                <span class="rounded bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary /50 "><%= t("home.multi_tenant.card_2.badge") %></span>
-              </div>
-            </div>
-            <div class="flex flex-col justify-between rounded-2xl border border-line bg-card p-6 shadow-sm transition-all hover:shadow-md ">
-              <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-warning/10 text-warning ">
-                  <span class="material-symbols-outlined text-2xl">bolt</span>
-                </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.multi_tenant.card_3.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.multi_tenant.card_3.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_3.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_3.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.multi_tenant.card_3.bullet_3") %></li>
-                </ul>
-              </div>
-              <div class="mt-6 flex items-center justify-between border-t border-line pt-3 ">
-                <span class="text-sm font-semibold text-warning "><%= t("home.multi_tenant.card_3.footer") %></span>
-                <span class="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground "><%= t("home.multi_tenant.card_3.badge") %></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- CORE OPERATIONAL PILLARS -->
-      <section class="scroll-mt-20 px-4 py-16 md:px-8 md:py-24" id="platform">
+
+      <!-- 5 PURPOSE-BUILT CONSOLES -->
+      <section class="scroll-mt-20 bg-muted px-4 py-14 md:px-8 md:py-20" id="consoles">
         <div class="mx-auto max-w-7xl">
           <div class="mx-auto mb-10 max-w-3xl text-center">
-            <span class="text-sm font-bold uppercase tracking-wider text-primary"><%= t("home.platform.eyebrow") %></span>
-            <h2 class="mt-1 text-3xl font-bold text-foreground md:text-4xl "><%= t("home.platform.title") %></h2>
-            <p class="mt-2 text-base text-muted-foreground"><%= t("home.platform.intro") %></p>
+            <span class="text-xs font-bold uppercase tracking-wider text-primary"><%= t("home.consoles.eyebrow") %></span>
+            <h2 class="mt-1 text-3xl font-bold tracking-tight text-foreground md:text-4xl "><%= t("home.consoles.title") %></h2>
+            <p class="mt-2 text-base text-muted-foreground"><%= t("home.consoles.intro") %></p>
           </div>
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <div class="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-sm transition-all hover:shadow-md ">
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-5 shadow-sm transition-shadow hover:shadow-md ">
               <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary /50 ">
-                  <span class="material-symbols-outlined text-2xl">cloud_done</span>
+                <div class="mb-4 flex items-center justify-between gap-2">
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ">
+                    <span class="material-symbols-outlined text-2xl">point_of_sale</span>
+                  </div>
+                  <span class="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success "><%= t("home.consoles.shipped_badge") %></span>
                 </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.platform.pos.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.platform.pos.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.pos.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.pos.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.pos.bullet_3") %></li>
-                </ul>
+                <h3 class="text-lg font-bold text-foreground"><%= t("home.consoles.pos.title") %></h3>
+                <p class="mt-1.5 text-sm text-muted-foreground"><%= t("home.consoles.pos.body") %></p>
               </div>
-              <div class="mt-6 flex items-center justify-between rounded-b-2xl bg-background p-4 ">
-                <span class="text-sm font-bold text-primary"><%= t("home.platform.pos.footer") %></span>
-                <span class="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground "><%= t("home.platform.pos.badge") %></span>
+              <div class="mt-5 border-t border-line pt-3 ">
+                <span class="text-xs font-semibold text-muted-foreground"><%= t("home.consoles.pos.audience") %></span>
               </div>
             </div>
-            <div class="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-sm transition-all hover:shadow-md ">
+            <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-5 shadow-sm transition-shadow hover:shadow-md ">
               <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-success/10 text-success ">
-                  <span class="material-symbols-outlined text-2xl">inventory_2</span>
+                <div class="mb-4 flex items-center justify-between gap-2">
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ">
+                    <span class="material-symbols-outlined text-2xl">calendar_month</span>
+                  </div>
+                  <span class="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success "><%= t("home.consoles.shipped_badge") %></span>
                 </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.platform.inventory.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.platform.inventory.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.inventory.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.inventory.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.inventory.bullet_3") %></li>
-                </ul>
+                <h3 class="text-lg font-bold text-foreground"><%= t("home.consoles.booking.title") %></h3>
+                <p class="mt-1.5 text-sm text-muted-foreground"><%= t("home.consoles.booking.body") %></p>
               </div>
-              <div class="mt-6 rounded-b-2xl bg-background p-4 ">
-                <span class="text-sm font-bold text-success "><%= t("home.platform.inventory.footer") %></span>
+              <div class="mt-5 border-t border-line pt-3 ">
+                <span class="text-xs font-semibold text-muted-foreground"><%= t("home.consoles.booking.audience") %></span>
               </div>
             </div>
-            <div class="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-sm transition-all hover:shadow-md ">
+            <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-5 shadow-sm transition-shadow hover:shadow-md ">
               <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-warning/10 text-warning ">
-                  <span class="material-symbols-outlined text-2xl">groups</span>
+                <div class="mb-4 flex items-center justify-between gap-2">
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ">
+                    <span class="material-symbols-outlined text-2xl">badge</span>
+                  </div>
+                  <span class="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success "><%= t("home.consoles.shipped_badge") %></span>
                 </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.platform.hr.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.platform.hr.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.hr.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.hr.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.hr.bullet_3") %></li>
-                </ul>
+                <h3 class="text-lg font-bold text-foreground"><%= t("home.consoles.reception.title") %></h3>
+                <p class="mt-1.5 text-sm text-muted-foreground"><%= t("home.consoles.reception.body") %></p>
               </div>
-              <div class="mt-6 rounded-b-2xl bg-background p-4 ">
-                <span class="text-sm font-bold text-warning "><%= t("home.platform.hr.footer") %></span>
+              <div class="mt-5 border-t border-line pt-3 ">
+                <span class="text-xs font-semibold text-muted-foreground"><%= t("home.consoles.reception.audience") %></span>
               </div>
             </div>
-            <div class="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-sm transition-all hover:shadow-md ">
+            <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-5 shadow-sm transition-shadow hover:shadow-md ">
               <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary /50 ">
-                  <span class="material-symbols-outlined text-2xl">location_on</span>
+                <div class="mb-4 flex items-center justify-between gap-2">
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ">
+                    <span class="material-symbols-outlined text-2xl">inventory_2</span>
+                  </div>
+                  <span class="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success "><%= t("home.consoles.shipped_badge") %></span>
                 </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.platform.gps.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.platform.gps.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.gps.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.gps.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.gps.bullet_3") %></li>
-                </ul>
+                <h3 class="text-lg font-bold text-foreground"><%= t("home.consoles.inventory.title") %></h3>
+                <p class="mt-1.5 text-sm text-muted-foreground"><%= t("home.consoles.inventory.body") %></p>
               </div>
-              <div class="mt-6 rounded-b-2xl bg-background p-4 ">
-                <span class="text-sm font-bold text-primary"><%= t("home.platform.gps.footer") %></span>
+              <div class="mt-5 border-t border-line pt-3 ">
+                <span class="text-xs font-semibold text-muted-foreground"><%= t("home.consoles.inventory.audience") %></span>
               </div>
             </div>
-            <div class="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-sm transition-all hover:shadow-md ">
+            <div class="flex flex-col justify-between rounded-xl border border-line bg-card p-5 shadow-sm transition-shadow hover:shadow-md md:col-span-2 lg:col-span-2">
               <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-success/10 text-success ">
-                  <span class="material-symbols-outlined text-2xl">calendar_month</span>
+                <div class="mb-4 flex items-center justify-between gap-2">
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary ">
+                    <span class="material-symbols-outlined text-2xl">storefront</span>
+                  </div>
+                  <span class="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-bold text-success "><%= t("home.consoles.shipped_badge") %></span>
                 </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.platform.calendar.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.platform.calendar.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.calendar.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.calendar.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.calendar.bullet_3") %></li>
-                </ul>
+                <h3 class="text-lg font-bold text-foreground"><%= t("home.consoles.store_manager.title") %></h3>
+                <p class="mt-1.5 text-sm text-muted-foreground"><%= t("home.consoles.store_manager.body") %></p>
               </div>
-              <div class="mt-6 rounded-b-2xl bg-background p-4 ">
-                <span class="text-sm font-bold text-success "><%= t("home.platform.calendar.footer") %></span>
-              </div>
-            </div>
-            <div class="flex flex-col justify-between rounded-2xl bg-card p-6 shadow-sm transition-all hover:shadow-md ">
-              <div>
-                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary /50 ">
-                  <span class="material-symbols-outlined text-2xl">receipt_long</span>
-                </div>
-                <h3 class="text-xl font-bold text-foreground"><%= t("home.platform.invoicing.title") %></h3>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.platform.invoicing.body") %></p>
-                <ul class="mt-4 space-y-2 text-sm text-foreground">
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.invoicing.bullet_1") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.invoicing.bullet_2") %></li>
-                  <li class="flex items-center gap-2"><span class="material-symbols-outlined text-lg text-success ">check</span> <%= t("home.platform.invoicing.bullet_3") %></li>
-                </ul>
-              </div>
-              <div class="mt-6 rounded-b-2xl bg-background p-4 ">
-                <span class="text-sm font-bold text-primary"><%= t("home.platform.invoicing.footer") %></span>
+              <div class="mt-5 border-t border-line pt-3 ">
+                <span class="text-xs font-semibold text-muted-foreground"><%= t("home.consoles.store_manager.audience") %></span>
               </div>
             </div>
           </div>
         </div>
       </section>
-      <!-- PRICING TRANSPARENCY BANNER -->
-      <section class="scroll-mt-20 bg-muted px-4 py-16 md:px-8 md:py-20" id="pricing">
-        <div class="mx-auto max-w-7xl rounded-3xl bg-card p-6 shadow-lg md:p-10 ">
+
+      <!-- FAIR ECONOMICS -->
+      <section class="scroll-mt-20 px-4 py-14 md:px-8 md:py-20" id="pricing">
+        <div class="mx-auto max-w-7xl">
+          <div class="mx-auto mb-10 max-w-2xl text-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-primary"><%= t("home.benefits.eyebrow") %></span>
+            <h2 class="mt-1 text-3xl font-bold tracking-tight text-foreground md:text-4xl "><%= t("home.benefits.title") %></h2>
+            <p class="mt-2 text-base text-muted-foreground"><%= t("home.benefits.intro") %></p>
+          </div>
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div class="flex flex-col rounded-xl border border-line bg-card p-6 shadow-sm ">
+              <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm ">
+                <span class="material-symbols-outlined text-xl">card_giftcard</span>
+              </div>
+              <h3 class="text-lg font-bold text-foreground"><%= t("home.benefits.free_credits_title") %></h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground"><%= t("home.benefits.free_credits_body") %></p>
+            </div>
+            <div class="flex flex-col rounded-xl border border-line bg-card p-6 shadow-sm ">
+              <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-success text-success-foreground shadow-sm ">
+                <span class="material-symbols-outlined text-xl">savings</span>
+              </div>
+              <h3 class="text-lg font-bold text-foreground"><%= t("home.benefits.action_title") %></h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground"><%= t("home.benefits.action_body") %></p>
+            </div>
+            <div class="flex flex-col rounded-xl border border-line bg-card p-6 shadow-sm ">
+              <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm ">
+                <span class="material-symbols-outlined text-xl">verified_user</span>
+              </div>
+              <h3 class="text-lg font-bold text-foreground"><%= t("home.benefits.transparent_title") %></h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground"><%= t("home.benefits.transparent_body") %></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANY DOMAIN, ANY INDUSTRY -->
+      <section class="bg-muted px-4 py-14 md:px-8 md:py-20" id="industries">
+        <div class="mx-auto max-w-7xl">
           <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div class="lg:col-span-7">
-              <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-sm text-success ">
-                <span class="material-symbols-outlined text-base">toll</span> <%= t("home.pricing.badge") %>
+            <div class="lg:col-span-5">
+              <span class="text-xs font-bold uppercase tracking-wider text-primary"><%= t("home.industries.eyebrow") %></span>
+              <h2 class="mt-1 text-3xl font-bold tracking-tight text-foreground md:text-4xl "><%= t("home.industries.title") %></h2>
+              <p class="mt-3 text-base leading-relaxed text-muted-foreground"><%= t("home.industries.intro") %></p>
+              <div class="mt-5 flex flex-wrap gap-2">
+                <span class="rounded-full bg-success/10 px-3 py-1.5 text-xs font-bold text-success "><%= t("home.industries.pills.retail") %></span>
+                <span class="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary "><%= t("home.industries.pills.dental") %></span>
+                <span class="rounded-full bg-warning/10 px-3 py-1.5 text-xs font-bold text-warning "><%= t("home.industries.pills.hotels") %></span>
+                <span class="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-bold text-muted-foreground "><%= t("home.industries.pills.offices") %></span>
+                <span class="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-bold text-foreground "><%= t("home.industries.pills.logistics") %></span>
               </div>
-              <h2 class="text-3xl font-extrabold leading-tight text-foreground md:text-4xl "><%= t("home.pricing.title") %></h2>
-              <p class="mt-4 text-base text-muted-foreground"><%= t("home.pricing.intro") %></p>
-              <div class="mt-6 space-y-3 text-base text-foreground">
-                <div class="flex items-start gap-3">
-                  <span class="material-symbols-outlined mt-0.5 text-success ">card_giftcard</span>
-                  <p><strong><%= t("home.pricing.free_credits_label") %></strong> <%= t("home.pricing.free_credits_body") %></p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="material-symbols-outlined mt-0.5 text-success ">badge</span>
-                  <p><strong><%= t("home.pricing.no_per_seat_label") %></strong> <%= t("home.pricing.no_per_seat_body") %></p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="material-symbols-outlined mt-0.5 text-success ">trending_up</span>
-                  <p><strong><%= t("home.pricing.no_monthly_label") %></strong> <%= t("home.pricing.no_monthly_body") %></p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="material-symbols-outlined mt-0.5 text-success ">receipt_long</span>
-                  <p><strong><%= t("home.pricing.transparent_label") %></strong> <%= t("home.pricing.transparent_body") %></p>
+              <div class="mt-6 flex items-start gap-3 rounded-xl border border-line bg-card p-4 shadow-sm ">
+                <span class="material-symbols-outlined text-xl text-success ">verified</span>
+                <p class="text-xs leading-relaxed text-muted-foreground"><%= t("home.industries.note") %></p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+              <div class="group relative overflow-hidden rounded-xl border border-line shadow-sm ">
+                <img alt="<%= t("home.industries.image_alt.retail") %>" class="h-52 w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=1470&auto=format&fit=crop">
+                <div class="absolute inset-0 bg-gradient-to-t from-overlay via-overlay/45 to-transparent "></div>
+                <div class="absolute inset-x-0 bottom-0 p-4 text-overlay-foreground">
+                  <p class="text-sm font-bold"><%= t("home.industries.cards.retail") %></p>
+                  <p class="text-xs text-overlay-foreground/80"><%= t("home.industries.cards.retail_body") %></p>
                 </div>
               </div>
-              <div class="mt-8 flex flex-wrap items-center gap-4">
-                <a
-                  class="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-base font-bold text-primary-foreground shadow-md transition-all hover:bg-primary/90 cursor-pointer"
-                  href="/sign_up"
+              <div class="group relative overflow-hidden rounded-xl border border-line shadow-sm ">
+                <img alt="<%= t("home.industries.image_alt.dental") %>" class="h-52 w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=1470&auto=format&fit=crop">
+                <div class="absolute inset-0 bg-gradient-to-t from-overlay via-overlay/45 to-transparent "></div>
+                <div class="absolute inset-x-0 bottom-0 p-4 text-overlay-foreground">
+                  <p class="text-sm font-bold"><%= t("home.industries.cards.dental") %></p>
+                  <p class="text-xs text-overlay-foreground/80"><%= t("home.industries.cards.dental_body") %></p>
+                </div>
+              </div>
+              <div class="group relative overflow-hidden rounded-xl border border-line shadow-sm ">
+                <img alt="<%= t("home.industries.image_alt.hotels") %>" class="h-52 w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1564501049412-61c2a3083791?q=80&w=1470&auto=format&fit=crop">
+                <div class="absolute inset-0 bg-gradient-to-t from-overlay via-overlay/45 to-transparent "></div>
+                <div class="absolute inset-x-0 bottom-0 p-4 text-overlay-foreground">
+                  <p class="text-sm font-bold"><%= t("home.industries.cards.hotels") %></p>
+                  <p class="text-xs text-overlay-foreground/80"><%= t("home.industries.cards.hotels_body") %></p>
+                </div>
+              </div>
+              <div class="group relative overflow-hidden rounded-xl border border-line shadow-sm ">
+                <img alt="<%= t("home.industries.image_alt.offices") %>" class="h-52 w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?q=80&w=1470&auto=format&fit=crop">
+                <div class="absolute inset-0 bg-gradient-to-t from-overlay via-overlay/45 to-transparent "></div>
+                <div class="absolute inset-x-0 bottom-0 p-4 text-overlay-foreground">
+                  <p class="text-sm font-bold"><%= t("home.industries.cards.offices") %></p>
+                  <p class="text-xs text-overlay-foreground/80"><%= t("home.industries.cards.offices_body") %></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL CTA -->
+      <section class="px-4 py-14 md:px-8 md:py-20">
+        <div class="mx-auto max-w-5xl">
+          <div class="relative overflow-hidden rounded-2xl bg-primary p-6 text-center text-primary-foreground shadow-xl md:p-14">
+            <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary-foreground/10 blur-3xl "></div>
+            <div class="relative z-10">
+              <span class="text-xs font-bold uppercase tracking-wider text-primary-foreground/80"><%= t("home.final_cta.eyebrow") %></span>
+              <h2 class="mx-auto mt-2 max-w-2xl text-3xl font-extrabold leading-tight tracking-tight md:text-4xl "><%= t("home.final_cta.title") %></h2>
+              <p class="mx-auto mt-3 max-w-xl text-base text-primary-foreground/80"><%= t("home.final_cta.intro") %></p>
+              <form
+                action="/sign_up"
+                class="mx-auto mt-6 flex max-w-lg flex-col gap-2 sm:flex-row"
+                data-turbo="false"
+                method="get"
+              >
+                <input
+                  class="h-12 flex-1 rounded-lg border border-line bg-card px-4 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground"
+                  name="email"
+                  placeholder="<%= t("home.final_cta.placeholder") %>"
+                  required=""
+                  type="email"
                 >
-                  <span><%= t("home.pricing.cta") %></span>
-                  <span class="material-symbols-outlined text-lg">launch</span>
-                </a>
-              </div>
+                <button
+                  class="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-success px-6 text-sm font-bold text-success-foreground shadow-md transition-all hover:bg-success/90 cursor-pointer"
+                  type="submit"
+                >
+                  <span><%= t("home.final_cta.button") %></span>
+                  <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                </button>
+              </form>
+              <p class="mt-4 text-xs text-primary-foreground/80"><%= t("home.final_cta.reassurance") %></p>
             </div>
-            <div class="rounded-2xl bg-background p-6 lg:col-span-5 ">
-              <div class="flex items-center justify-between pb-4">
-                <div class="text-left">
-                  <h4 class="text-base font-bold text-foreground"><%= t("home.pricing.tier_title") %></h4>
-                  <p class="text-xs text-muted-foreground"><%= t("home.pricing.tier_note") %></p>
-                </div>
-                <span class="text-xl font-extrabold text-success "><%= t("home.pricing.price") %></span>
-              </div>
-              <div class="space-y-3 text-sm text-muted-foreground">
-                <div class="flex items-center justify-between rounded-lg bg-card px-3 py-1.5 ">
-                  <span><%= t("home.pricing.business_base") %></span>
-                  <a
-                    class="font-bold text-success cursor-pointer "
-                    href="/sign_up"
-                  >
-                    <%= t("home.pricing.unlimited_businesses") %>
-                  </a>
-                </div>
-                <div class="flex items-center justify-between rounded-lg bg-card px-3 py-1.5 ">
-                  <span><%= t("home.pricing.monthly_subscription") %></span>
-                  <span class="font-bold text-foreground"><%= t("home.pricing.none") %></span>
-                </div>
-                <div class="flex items-center justify-between rounded-lg bg-card px-3 py-1.5 ">
-                  <span><%= t("home.pricing.per_seat_fees") %></span>
-                  <span class="font-bold text-foreground"><%= t("home.pricing.none") %></span>
-                </div>
-                <div class="flex items-center justify-between rounded-lg bg-card px-3 py-1.5 ">
-                  <span><%= t("home.pricing.starter_credits") %></span>
-                  <span class="font-bold text-foreground"><%= t("home.pricing.included") %></span>
-                </div>
-                <div class="flex items-center justify-between rounded-lg bg-card px-3 py-1.5 ">
-                  <span><%= t("home.pricing.credit_balance") %></span>
-                  <span class="font-bold text-foreground"><%= t("home.pricing.per_business") %></span>
-                </div>
-              </div>
-              <div class="mt-6 border-t border-line pt-4 text-center ">
-                <div class="inline-flex items-center gap-1.5 text-sm font-semibold text-success ">
-                  <span class="material-symbols-outlined text-base">verified</span> <%= t("home.pricing.no_credit_card") %>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- MULTI-BUSINESS OPERATIONS -->
-      <section class="px-4 py-16 md:px-8 md:py-24">
-        <div class="mx-auto max-w-7xl">
-          <div class="mb-10 max-w-3xl">
-            <span class="text-sm font-bold uppercase tracking-wider text-primary"><%= t("home.operators.eyebrow") %></span>
-            <h2 class="mt-1 text-3xl font-bold text-foreground md:text-4xl "><%= t("home.operators.title") %></h2>
-            <p class="mt-2 text-base text-muted-foreground"><%= t("home.operators.intro") %></p>
-          </div>
-          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <div class="rounded-2xl bg-card p-6 shadow-sm ">
-              <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary /50 ">
-                <span class="material-symbols-outlined text-xl">hub</span>
-              </div>
-              <h3 class="text-base font-bold text-foreground"><%= t("home.operators.one_platform_title") %></h3>
-              <p class="mt-2 text-sm text-muted-foreground"><%= t("home.operators.one_platform_body") %></p>
-            </div>
-            <div class="rounded-2xl bg-card p-6 shadow-sm ">
-              <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-success/10 text-success ">
-                <span class="material-symbols-outlined text-xl">dashboard_customize</span>
-              </div>
-              <h3 class="text-base font-bold text-foreground"><%= t("home.operators.dynamic_title") %></h3>
-              <p class="mt-2 text-sm text-muted-foreground"><%= t("home.operators.dynamic_body") %></p>
-            </div>
-            <div class="rounded-2xl bg-card p-6 shadow-sm ">
-              <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10 text-warning ">
-                <span class="material-symbols-outlined text-xl">device_hub</span>
-              </div>
-              <h3 class="text-base font-bold text-foreground"><%= t("home.operators.one_login_title") %></h3>
-              <p class="mt-2 text-sm text-muted-foreground"><%= t("home.operators.one_login_body") %></p>
-            </div>
-            <div class="rounded-2xl bg-card p-6 shadow-sm ">
-              <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary /50 ">
-                <span class="material-symbols-outlined text-xl">fingerprint</span>
-              </div>
-              <h3 class="text-base font-bold text-foreground"><%= t("home.operators.access_title") %></h3>
-              <p class="mt-2 text-sm text-muted-foreground"><%= t("home.operators.access_body") %></p>
-            </div>
-            <div class="rounded-2xl bg-card p-6 shadow-sm ">
-              <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-success/10 text-success ">
-                <span class="material-symbols-outlined text-xl">import_export</span>
-              </div>
-              <h3 class="text-base font-bold text-foreground"><%= t("home.operators.import_title") %></h3>
-              <p class="mt-2 text-sm text-muted-foreground"><%= t("home.operators.import_body") %></p>
-            </div>
-            <div class="rounded-2xl bg-card p-6 shadow-sm ">
-              <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary /50 ">
-                <span class="material-symbols-outlined text-xl">android</span>
-              </div>
-              <h3 class="text-base font-bold text-foreground"><%= t("home.operators.android_title") %></h3>
-              <p class="mt-2 text-sm text-muted-foreground"><%= t("home.operators.android_body") %></p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- PLATFORM FACTS & OPERATOR SCENARIOS -->
-      <section class="bg-muted px-4 py-16 md:px-8 md:py-20">
-        <div class="mx-auto max-w-7xl">
-          <div class="grid grid-cols-2 gap-6 pb-10 text-center lg:grid-cols-4">
-            <div>
-              <p class="text-4xl font-extrabold leading-none text-primary">5</p>
-              <p class="mt-2 text-sm font-semibold uppercase text-muted-foreground"><%= t("home.facts.consoles") %></p>
-            </div>
-            <div>
-              <p class="text-4xl font-extrabold leading-none text-success ">1</p>
-              <p class="mt-2 text-sm font-semibold uppercase text-muted-foreground"><%= t("home.facts.login") %></p>
-            </div>
-            <div>
-              <p class="text-4xl font-extrabold leading-none text-primary">$0</p>
-              <p class="mt-2 text-sm font-semibold uppercase text-muted-foreground"><%= t("home.facts.monthly_fee") %></p>
-            </div>
-            <div>
-              <p class="text-4xl font-extrabold leading-none text-warning "><%= t("home.facts.android") %></p>
-              <p class="mt-2 text-sm font-semibold uppercase text-muted-foreground"><%= t("home.facts.companion_app") %></p>
-            </div>
-          </div>
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-6 ">
-            <span class="text-sm font-bold uppercase tracking-wider text-muted-foreground"><%= t("home.facts.how_teams") %></span>
-            <span class="flex items-center gap-1 text-xs font-bold text-success "><span class="material-symbols-outlined text-base">verified</span> <%= t("home.facts.shipped") %></span>
-          </div>
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div class="flex flex-col justify-between rounded-xl bg-card p-4 shadow-sm ">
-              <div>
-                <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-success/10 text-success ">
-                  <span class="material-symbols-outlined text-xl">storefront</span>
-                </div>
-                <p class="text-sm font-bold leading-tight text-foreground"><%= t("home.facts.multi_store_title") %></p>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.facts.multi_store_body") %></p>
-              </div>
-            </div>
-            <div class="flex flex-col justify-between rounded-xl bg-card p-4 shadow-sm ">
-              <div>
-                <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary /50 ">
-                  <span class="material-symbols-outlined text-xl">medical_services</span>
-                </div>
-                <p class="text-sm font-bold leading-tight text-foreground"><%= t("home.facts.clinic_group_title") %></p>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.facts.clinic_group_body") %></p>
-              </div>
-            </div>
-            <div class="flex flex-col justify-between rounded-xl bg-card p-4 shadow-sm ">
-              <div>
-                <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10 text-warning ">
-                  <span class="material-symbols-outlined text-xl">hotel</span>
-                </div>
-                <p class="text-sm font-bold leading-tight text-foreground"><%= t("home.facts.hotel_front_desk_title") %></p>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.facts.hotel_front_desk_body") %></p>
-              </div>
-            </div>
-            <div class="flex flex-col justify-between rounded-xl bg-card p-4 shadow-sm ">
-              <div>
-                <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-danger/10 text-danger ">
-                  <span class="material-symbols-outlined text-xl">restaurant</span>
-                </div>
-                <p class="text-sm font-bold leading-tight text-foreground"><%= t("home.facts.restaurant_counter_title") %></p>
-                <p class="mt-2 text-sm text-muted-foreground"><%= t("home.facts.restaurant_counter_body") %></p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- FINAL CTA / ONBOARDING BANNER -->
-      <section class="px-4 py-16 md:px-8 md:py-24">
-        <div class="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-primary p-6 text-center text-primary-foreground shadow-xl md:p-10">
-          <div class="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-primary opacity-50 blur-3xl"></div>
-          <div class="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-success/100 opacity-40 blur-3xl"></div>
-          <div class="relative z-10">
-            <span class="mb-4 inline-block rounded-full bg-overlay-foreground/10 px-4 py-1.5 text-sm uppercase tracking-wider text-success backdrop-blur-md font-bold"><%= t("home.final_cta.badge") %></span>
-            <h2 class="mx-auto max-w-2xl text-3xl font-extrabold leading-tight md:text-4xl"><%= t("home.final_cta.title") %></h2>
-            <p class="mx-auto mb-8 mt-3 max-w-xl text-lg text-primary"><%= t("home.final_cta.intro") %></p>
-            <form
-              action="/sign_up"
-              class="mx-auto flex max-w-xl flex-col gap-2.5 sm:flex-row"
-              data-turbo="false"
-              method="get"
-            >
-              <input
-                class="h-12 flex-1 rounded-xl bg-card px-4 text-base text-foreground shadow-sm outline-none placeholder:text-muted-foreground"
-                name="email"
-                placeholder="<%= t("home.final_cta.placeholder") %>"
-                required=""
-                type="email"
-              >
-              <button
-                class="flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-success px-6 text-base font-bold text-success-foreground shadow-md transition-all hover:bg-success/90 cursor-pointer"
-                type="submit"
-              >
-                <span><%= t("home.final_cta.button") %></span>
-                <span class="material-symbols-outlined text-xl">bolt</span>
-              </button>
-            </form>
-            <p class="mt-4 text-xs text-primary/80"><%= t("home.final_cta.privacy") %></p>
           </div>
         </div>
       </section>
     </main>
-    <footer class="w-full bg-muted ">
-      <div class="mx-auto max-w-7xl px-4 py-10 md:px-8">
-        <div class="grid grid-cols-1 gap-10 pb-10 md:grid-cols-2 lg:grid-cols-5">
-          <div class="lg:col-span-1">
-            <div class="mb-4 flex items-center gap-2">
+    <footer class="w-full border-t border-line bg-muted ">
+      <div class="mx-auto max-w-7xl px-4 py-8 md:px-8">
+        <div class="flex flex-col items-center justify-between gap-4 border-b border-line pb-6 md:flex-row">
+          <div class="flex flex-wrap items-center gap-3">
+            <a class="flex items-center gap-2 cursor-pointer" href="<%= home_locale_path(I18n.locale) %>">
               <img alt="<%= t("home.footer.logo_alt") %>" class="h-7 w-auto object-contain" src="/icon.svg">
               <span class="text-base font-bold text-foreground">Skyceer</span>
-            </div>
-            <p class="mb-4 text-sm text-muted-foreground"><%= t("home.footer.tagline") %></p>
-            <div class="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 ">
+            </a>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-foreground shadow-sm ">
               <span class="h-2 w-2 rounded-full bg-success"></span>
-              <span class="text-sm text-foreground"><%= t("home.footer.isolated") %></span>
-            </div>
+              <%= t("home.footer.isolated") %>
+            </span>
           </div>
-          <div>
-            <h4 class="mb-4 text-base font-bold text-foreground"><%= t("home.footer.solutions") %></h4>
-            <ul class="space-y-2">
-              <li class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-success"></span><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#solutions"><%= t("home.footer.retail") %></a></li>
-              <li class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-success"></span><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#solutions"><%= t("home.footer.dental") %></a></li>
-              <li class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-warning/100"></span><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#solutions"><%= t("home.footer.hotels") %></a></li>
-              <li class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full bg-danger/50"></span><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#solutions"><%= t("home.footer.restaurants") %></a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="mb-4 text-base font-bold text-foreground"><%= t("home.footer.platform_features") %></h4>
-            <ul class="space-y-2">
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.cloud_pos") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.stock_ledger") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.gps_attendance") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.hr_records") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.operations_calendar") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.invoicing_tax") %></a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="mb-4 text-base font-bold text-foreground"><%= t("home.footer.security") %></h4>
-            <ul class="space-y-2">
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.workspace_isolation") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.role_policy") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.permission_logs") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.single_session") %></a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="mb-4 text-base font-bold text-foreground"><%= t("home.footer.resources") %></h4>
-            <ul class="space-y-2">
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#platform"><%= t("home.footer.platform_overview") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#solutions"><%= t("home.footer.solutions_link") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#pricing"><%= t("home.footer.pricing_link") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="/sign_in"><%= t("home.footer.sign_in") %></a></li>
-              <li><a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="/sign_up"><%= t("home.footer.create_account") %></a></li>
-            </ul>
+          <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#consoles"><%= t("home.footer.solutions") %></a>
+            <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#pricing"><%= t("home.footer.pricing") %></a>
+            <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="/sign_in"><%= t("home.footer.sign_in") %></a>
+            <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="/sign_up"><%= t("home.footer.create_account") %></a>
           </div>
         </div>
         <%= render "shared/footer_bottom" %>

@@ -35,10 +35,11 @@ RSpec.feature "Homepage", type: :feature, js: true do
       expect(page).to have_selector('form[role="sign-up-form"]', wait: 10)
     end
 
-    it "renders live demo console with chart and auto-increasing numbers" do
+    it "renders the demo deck with auto-increasing sales" do
       visit root_path
 
-      expect(page).to have_selector('[data-home--index-target="velocityChart"]')
+      expect(page).to have_selector("[data-home-demo]")
+      expect(page).to have_selector('[data-tenant-panel="pos"]')
       sales = find('[data-live="sales"]').text
       expect(sales).to match(/\$\d[\d,]*\.\d{2}/)
       # Numbers tick live — the initial value disappears without sleep (Capybara waiting)
@@ -51,12 +52,42 @@ RSpec.feature "Homepage", type: :feature, js: true do
       expect(page).to have_text("Demo preview · Sample data")
     end
 
-    it "switching tenant tab updates console title" do
+    it "switching tenant tab reveals that business panel" do
       visit root_path
 
-      click_button "Grand Azalea Hotel"
+      expect(page).to have_selector('[data-tenant-panel="pos"]', visible: :visible)
+      expect(page).to have_selector('[data-tenant-panel="reception"]', visible: :hidden)
 
-      expect(page).to have_selector("#tenant-title", text: "Grand Azalea Hotel")
+      click_button "Dental Clinic (Reception)"
+
+      expect(page).to have_selector('[data-tenant-panel="reception"]', visible: :visible)
+      expect(page).to have_selector('[data-tenant-panel="pos"]', visible: :hidden)
+      expect(page).to have_text("Dental Reception · West Suite")
+    end
+
+    it "renders the five console cards" do
+      visit root_path
+
+      expect(page).to have_text("5 Purpose-Built Consoles. Zero Clutter.")
+      [ "POS Console", "Booking Console", "Reception Console", "Inventory Console", "Store Manager Console" ].each do |title|
+        expect(page).to have_text(title)
+      end
+    end
+
+    it "renders the three pricing benefits" do
+      visit root_path
+
+      expect(page).to have_text("Free Starter Credits")
+      expect(page).to have_text("Action-Based Charges")
+      expect(page).to have_text("Transparent Usage")
+    end
+
+    it "renders the four industry cards" do
+      visit root_path
+
+      [ "Retail & Storefronts", "Healthcare & Dental", "Hospitality & Rooms", "Offices & Flex Desks" ].each do |title|
+        expect(page).to have_text(title)
+      end
     end
 
     it "keeps the header pinned to the top when scrolling" do
