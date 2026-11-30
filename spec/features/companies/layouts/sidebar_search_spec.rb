@@ -103,4 +103,40 @@ RSpec.feature "Sidebar search", type: :feature, js: true do
       expect(page).to have_no_link("Tickets", wait: 10)
     end
   end
+
+  scenario "a directly opened index URL opens the group that owns the item" do
+    visit company_products_path(company)
+
+    expect(page).to have_selector("details[data-sidebar-group='catalog'][open]", visible: :all, wait: 10)
+  end
+
+  scenario "a directly opened detail URL opens the group that owns the item" do
+    product = create(:product, company: company)
+    visit company_product_path(company, product)
+
+    expect(page).to have_selector("details[data-sidebar-group='catalog'][open]", visible: :all, wait: 10)
+  end
+
+  scenario "a URL-driven open does not persist after navigating away" do
+    visit company_products_path(company)
+    expect(page).to have_selector("details[data-sidebar-group='catalog'][open]", visible: :all, wait: 10)
+
+    visit company_orders_path(company)
+    expect(page).to have_no_selector("details[data-sidebar-group='catalog'][open]", visible: :all, wait: 10)
+    expect(page).to have_selector("details[data-sidebar-group='sales'][open]", visible: :all, wait: 10)
+  end
+
+  scenario "the Company item only matches the company root" do
+    visit company_products_path(company)
+    expect(page).to have_no_selector("details[data-sidebar-group='settings'][open]", visible: :all, wait: 10)
+
+    visit company_path(company)
+    expect(page).to have_selector("details[data-sidebar-group='settings'][open]", visible: :all, wait: 10)
+  end
+
+  scenario "the dashboard URL opens the General group" do
+    visit company_dashboards_path(company)
+
+    expect(page).to have_selector("details[data-sidebar-group='general'][open]", visible: :all, wait: 10)
+  end
 end
