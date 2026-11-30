@@ -10,6 +10,9 @@
 // Key namespacing: group keys are `custom_<slug>` (items `custom_item_<slug>`),
 // so favourites + open-group localStorage entries can never collide with static
 // SIDEBAR_ITEMS keys.
+//
+// Quick Link URLs also participate in URL-based group opening: only the pathname
+// is compared (query strings and hashes are ignored). See sidebar_paths.js.
 
 export const quickLinksRecord = () => {
   const settings = (typeof currentSettings === "function" ? currentSettings() : []) || []

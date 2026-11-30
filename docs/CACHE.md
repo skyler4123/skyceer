@@ -425,7 +425,7 @@ The client cache stores: User, Companies, Branches, Departments, Roles, Enums, E
 | `client_cache_version` | Version string for cache invalidation |
 | `client_cache_sync_count` | Auto-sync counter (max 1, resets on version match) |
 | `sidebar_favourites_<company_id>_<user_id>` | Per-employee favourited sidebar item keys (FE-only, `docs/SIDEBAR.md`) |
-| `sidebar_open_groups_<company_id>_<user_id>` | Per-employee open sidebar group keys (FE-only, `docs/SIDEBAR.md`) |
+| `sidebar_open_groups_<company_id>_<user_id>` | Per-employee **manually** opened sidebar group keys. URL-driven group opens are ephemeral and never written here (FE-only, `docs/SIDEBAR.md` §2.1/§3) |
 
 ### 8.3 Backend Endpoint
 

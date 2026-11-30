@@ -39,7 +39,8 @@ RSpec.feature "Sidebar favourites", type: :feature, js: true do
   end
 
   scenario "renders groups as collapsed details with the favourites hint" do
-    visit company_dashboards_path(company)
+    # Use a page that no sidebar item owns so the URL does not open a group.
+    visit edit_company_path(company)
 
     within("aside", visible: :all) do
       expect(page).to have_selector('[data-sidebar-favourites]', visible: :all, wait: 10)
@@ -213,7 +214,7 @@ RSpec.feature "Sidebar favourites", type: :feature, js: true do
   scenario "the current page link is highlighted after re-render" do
     visit company_products_path(company)
 
-    find("details[data-sidebar-group='catalog'] summary", visible: :all).click
+    # The URL opens Catalog, so the star is already visible.
     find("button[data-sidebar-star='products']", visible: :all).click
 
     within("details[data-sidebar-group='catalog']", visible: :all) do

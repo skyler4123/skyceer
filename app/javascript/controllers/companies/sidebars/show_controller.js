@@ -4,16 +4,21 @@
 // (the active sidebar_groups CompanySetting in the client cache) and are spread
 // into the sidebarGroups() list after Operations, before My Profile.
 // Per-employee favourites + open-group state live in controllers/companies/sidebar_storage.
+// Group open state is also derived from the current URL (sidebar_paths), so
+// search results, pasted links, and future entry points behave the same without
+// any per-link click trigger.
 // FE-only — no server calls (docs/SIDEBAR.md).
 import { Controller } from "@hotwired/stimulus"
 import { SIDEBAR_ITEMS, sidebarGroups } from "controllers/companies/sidebar_items"
 import { quickLinksGroups, quickLinksItems } from "controllers/companies/sidebar_quick_links"
+import { groupKeysForPath } from "controllers/companies/sidebar_paths"
 import {
   favourites, isFavourite, toggleFavourite, isGroupOpen, setGroupOpen
 } from "controllers/companies/sidebar_storage"
 
 export default class Companies_Sidebars_ShowController extends Controller {
   connect() {
+    this.userToggledGroup = false
     this.render()
   }
 
@@ -40,12 +45,22 @@ export default class Companies_Sidebars_ShowController extends Controller {
     this.render()
   }
 
+  // Only user-initiated toggles persist. A URL-driven <details open> must stay
+  // ephemeral, so a programmatic toggle event never reaches localStorage.
+  summaryClicked() {
+    this.userToggledGroup = true
+  }
+
   groupToggled(event) {
+    if (!this.userToggledGroup) return
+    this.userToggledGroup = false
+
     const key = event.currentTarget.dataset.sidebarGroup
     setGroupOpen(this.companyId(), key, event.currentTarget.open, this.userId())
   }
 
   render() {
+    this.urlOpenGroups = new Set(groupKeysForPath(window.location.pathname, this.companyId()))
     this.element.innerHTML = this.sidebarHTML()
     this.markCurrentPath()
   }
@@ -72,14 +87,6 @@ export default class Companies_Sidebars_ShowController extends Controller {
     container.innerHTML = matches.map((item) => this.searchResultHTML(item)).join("\n")
   }
 
-  // Clicking a search result expands the group that owns the item, so the
-  // sidebar shows it in context after navigating. The localStorage write is
-  // synchronous, so it lands before the browser follows the link.
-  openSearchResultGroup(event) {
-    const group = event.currentTarget.dataset.sidebarGroup
-    if (group) setGroupOpen(this.companyId(), group, true, this.userId())
-  }
-
   searchResultHTML(item) {
     const cid = this.companyId()
     const labelHTML = item.quickLink ? escapeHtml(item.label) : translate(item.label)
@@ -90,8 +97,6 @@ export default class Companies_Sidebars_ShowController extends Controller {
         href="${href}"
         data-sidebar-link
         data-sidebar-search-result
-        data-sidebar-group="${item.group}"
-        data-action="click->${this.identifier}#openSearchResultGroup"
         ${openByPathname()}
       >
         <span class="material-symbols-outlined">${item.icon}</span>
@@ -178,7 +183,8 @@ export default class Companies_Sidebars_ShowController extends Controller {
       ...SIDEBAR_ITEMS.filter(i => i.group === groupConfig.key),
       ...quickLinksItems().filter(i => i.group === groupConfig.key)
     ]
-    const isOpen = isGroupOpen(this.companyId(), groupConfig.key, this.userId())
+    const isOpen = this.urlOpenGroups?.has(groupConfig.key)
+      || isGroupOpen(this.companyId(), groupConfig.key, this.userId())
 
     return `
       <details
@@ -187,7 +193,10 @@ export default class Companies_Sidebars_ShowController extends Controller {
         ${isOpen ? "open" : ""}
         data-action="toggle->${this.identifier}#groupToggled"
       >
-        <summary class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg cursor-pointer hover:bg-muted select-none list-none [&::-webkit-details-marker]:hidden">
+        <summary
+          class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg cursor-pointer hover:bg-muted select-none list-none [&::-webkit-details-marker]:hidden"
+          data-action="click->${this.identifier}#summaryClicked"
+        >
           <span class="text-sm font-medium leading-normal text-foreground flex items-center gap-1"
             ${groupConfig.comingSoon ? tooltip({ html: translate("Coming soon"), position: "right" }) : ""}>
             ${translate(groupConfig.label)}

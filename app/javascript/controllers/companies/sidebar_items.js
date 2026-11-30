@@ -1,6 +1,10 @@
 // Shared sidebar registry — the single source of truth for the sidebar renderer
 // (companies/sidebars/show_controller.js). Sidebar visibility and favourites are
 // FE-only (localStorage, per employee) — see docs/SIDEBAR.md.
+//
+// Every item's href is also its URL-match pattern for auto-opening its group:
+// /products matches /products/:id and /products/:id/edit. Set exactPath: true
+// for container URLs that must not match descendants. See sidebar_paths.js.
 import { myProfilePath } from "controllers/helpers/auth_helpers"
 
 // Group registry — list order is the sidebar render order. Company Quick Links
@@ -101,7 +105,7 @@ export const SIDEBAR_ITEMS = [
   { key: "policies", group: "authorization", icon: "security", label: "Policies", href: (cid) => Helpers.company_policies_path(cid) },
   { key: "permissions", group: "authorization", icon: "shield", label: "Permissions", href: (cid) => Helpers.company_permissions_path(cid) },
   { key: "permission_logs", group: "authorization", icon: "history", label: "Permission Logs", href: (cid) => Helpers.company_permission_logs_path(cid) },
-  { key: "company", group: "settings", icon: "storefront", label: "Company", href: (cid) => Helpers.company_path(cid) },
+  { key: "company", group: "settings", icon: "storefront", label: "Company", href: (cid) => Helpers.company_path(cid), exactPath: true },
   { key: "quick_links", group: "settings", icon: "link", label: "Quick Links", href: (cid) => Helpers.company_settings_path(cid) },
   { key: "dashboard_config", group: "settings", icon: "dashboard_customize", label: "Dashboard Config", href: (cid) => Helpers.company_dashboard_path(cid) },
   { key: "analytics_config", group: "settings", icon: "tune", label: "Analytics Config", href: (cid) => Helpers.company_analytic_path(cid) },

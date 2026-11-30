@@ -6,13 +6,14 @@ RSpec.feature "Dynamic sidebar", type: :feature, js: true do
   let(:branch) { create(:branch) }
   let(:company) { branch.company }
   let(:owner) { company.user }
+  let(:quick_link_url) { "/pending?workflow_status=pending" }
   let!(:dynamic_setting) do
     CompanySetting.create!(
       company: company, name: "Company Quick Links", business_type: :sidebar_groups,
       workflow_status: :active,
       sidebar_groups: [
         { "key" => "my-links", "name" => "My Links",
-          "items" => [ { "key" => "pending-orders", "name" => "Pending Orders", "url" => "/pending?workflow_status=pending" } ] }
+          "items" => [ { "key" => "pending-orders", "name" => "Pending Orders", "url" => quick_link_url } ] }
       ]
     )
   end
@@ -85,6 +86,16 @@ RSpec.feature "Dynamic sidebar", type: :feature, js: true do
 
     within("[data-sidebar-favourites]", visible: :all) do
       expect(page).to have_link("Pending Orders", href: "/pending?workflow_status=pending", visible: :all, wait: 10)
+    end
+  end
+
+  context "with a Quick Link to a real page" do
+    let(:quick_link_url) { "/companies/#{company.id}/orders?workflow_status=pending" }
+
+    scenario "visiting the Quick Link URL opens its group" do
+      visit company_orders_path(company)
+
+      expect(page).to have_selector("details[data-sidebar-group='custom_my-links'][open]", visible: :all, wait: 10)
     end
   end
 end
