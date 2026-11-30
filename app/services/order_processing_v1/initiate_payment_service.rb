@@ -210,7 +210,7 @@ module OrderProcessingV1
     end
 
     def initiate_gateway(txn, invoice)
-      strategy_key = @appointment.payment_method.strategy.to_sym
+      strategy_key = @appointment.payment_method.strategy&.to_sym
       gateway_class_name = GATEWAY_STRATEGY_CLASSES[strategy_key]
       raise InvalidPaymentMethodError, "Unsupported POS payment strategy: #{strategy_key}" unless gateway_class_name
 

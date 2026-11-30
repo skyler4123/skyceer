@@ -171,6 +171,21 @@ RSpec.describe OrderProcessingV1::InitiatePaymentService do
       expect(stock.reload.pending).to eq(0)
       expect(stock.available_count).to eq(10)
     end
+
+    it "raises a domain error when the strategy is not available in this environment" do
+      appointment = qr_appts.last
+      payment_method = appointment.payment_method
+      allow(payment_method).to receive(:strategy).and_return(nil)
+      allow(appointment).to receive(:payment_method).and_return(payment_method)
+
+      expect {
+        described_class.call(order: order, appointment: appointment)
+      }.to raise_error(OrderProcessingV1::InvalidPaymentMethodError, /Unsupported POS payment strategy/)
+
+      expect(Transaction.count).to eq(0)
+      expect(Invoice.count).to eq(0)
+      expect(stock.reload.pending).to eq(0)
+    end
   end
 
   describe "with a discount code" do

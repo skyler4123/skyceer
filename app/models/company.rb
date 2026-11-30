@@ -449,6 +449,12 @@ class Company < ApplicationRecord
   def setup_payment_method_appointments
     country_payment_methods = PaymentMethod.where(country: country_before_type_cast)
     country_payment_methods.each do |pm|
+      # Only create options this environment can process: system payments plus
+      # gateways registered in GATEWAY_STRATEGY_CLASSES. Mock strategies are
+      # absent from production, so a dev-seeded mock row reads strategy as nil
+      # and is skipped before any mock predicate is evaluated.
+      next unless pm.implemented_strategy?
+
       CompanyPaymentMethodAppointment.find_or_create_by!(
         company: self,
         payment_method: pm
@@ -456,11 +462,7 @@ class Company < ApplicationRecord
         a.name = "#{pm.name} for #{name}"
         a.code = "#{pm.code}-#{SecureRandom.hex(4).upcase}"
         a.business_type = :in_store
-        a.lifecycle_status = if pm.strategy_cash? || pm.strategy_mock_qr_gateway? || pm.strategy_mock_redirect_gateway?
-          :active
-        else
-          :inactive
-        end
+        a.lifecycle_status = pm.auto_active_strategy? ? :active : :inactive
         apply_merchant_identity(a, pm)
       end
     end

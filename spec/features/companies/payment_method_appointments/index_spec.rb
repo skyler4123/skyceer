@@ -73,7 +73,7 @@ RSpec.feature "Companies::PaymentMethodAppointments Management", type: :feature,
         a.name = "#{pm.name} for #{company.name}"
         a.code = "#{pm.code}-#{SecureRandom.hex(4).upcase}"
         a.business_type = :in_store
-        a.lifecycle_status = (pm.strategy_cash? || pm.strategy_mock_qr_gateway? || pm.strategy_mock_redirect_gateway?) ? :active : :inactive
+        a.lifecycle_status = pm.auto_active_strategy? ? :active : :inactive
       end
     end
   end
