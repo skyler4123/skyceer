@@ -2,10 +2,10 @@
 #
 # Production never runs this: Seed::EnvironmentGuard raises outside
 # development/test, and db/seeds.rb calls the guard before reaching this class.
-# Production global data is ensured at server boot by Seed::GlobalService.
+# Production global data is ensured at server boot by Seed::Global::Seeder.
 #
 # Order matters: the reset deletes the global payment-method catalogs, so
-# Seed::GlobalService must run again before companies are created (company init
+# Seed::Global::Seeder must run again before companies are created (company init
 # creates payment-method appointments from those catalogs).
 class Seed::DemoService
   def self.run!
@@ -15,7 +15,7 @@ class Seed::DemoService
     puts "========================================================="
 
     Seed::ResetService.call
-    Seed::GlobalService.ensure_all!
+    Seed::Global::Seeder.ensure_all!
 
     seed_demo_data!
 

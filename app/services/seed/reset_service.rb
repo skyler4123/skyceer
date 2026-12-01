@@ -9,7 +9,7 @@
 #   3) covers all models automatically — no manual table list to maintain
 class Seed::ResetService
   # Tables that survive a reset: schema bookkeeping, Active Storage files, and
-  # the platform System rows (healed by Seed::GlobalService afterwards).
+  # the platform System rows (healed by Seed::Global::Seeder afterwards).
   SYSTEM_TABLES = %w[
     schema_migrations ar_internal_metadata
     active_storage_blobs active_storage_attachments active_storage_variant_records

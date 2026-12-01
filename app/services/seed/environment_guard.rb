@@ -1,7 +1,7 @@
 # Single source of truth for "is demo seeding allowed here?".
 #
 # Only development and test may create demo users, companies, and enrich data.
-# Production and any other environment rely on Seed::GlobalService at boot.
+# Production and any other environment rely on Seed::Global::Seeder at boot.
 class Seed::EnvironmentGuard
   ALLOWED_ENVIRONMENTS = %w[development test].freeze
 

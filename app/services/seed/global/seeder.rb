@@ -1,10 +1,11 @@
-# Global records every environment needs: the platform System rows (and their
-# dedicated system companies) plus the payment-method catalogs. Idempotent and
+# Entry point for global seeding: the platform System rows (and their dedicated
+# system companies) plus the payment-method catalogs. Idempotent and
 # non-destructive — safe to run on every server boot.
 #
-# Demo users, demo companies, and enrich data are NOT global; they live in
-# Seed::DemoService (development/test only).
-class Seed::GlobalService
+# Everything global lives under Seed::Global::*. Demo users, demo companies,
+# and enrich data are NOT global; they live in Seed::DemoService (development/
+# test only) and must not be called from this namespace.
+class Seed::Global::Seeder
   def self.ensure_all!
     ActiveRecord::Base.transaction do
       lock_global_seed!

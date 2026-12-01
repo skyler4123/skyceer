@@ -4,7 +4,7 @@
 # Global seeding is idempotent and non-destructive, so it runs on every boot.
 # Failures are logged, never fatal: an unmigrated or unreachable database must
 # not stop the server from starting. CLI tasks, the console, and the test
-# environment are skipped; run Seed::GlobalService.ensure_all! manually there.
+# environment are skipped; run Seed::Global::Seeder.ensure_all! manually there.
 Rails.application.config.after_initialize do
   is_server = defined?(Rails::Server) ||
               $PROGRAM_NAME.include?("puma") ||
@@ -17,7 +17,7 @@ Rails.application.config.after_initialize do
   next unless is_server && !is_cli_or_test
 
   begin
-    Seed::GlobalService.ensure_all!
+    Seed::Global::Seeder.ensure_all!
   rescue StandardError => e
     Rails.logger.warn("[Seed] Global data check failed: #{e.class}: #{e.message}")
   end

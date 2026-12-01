@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe Seed::GlobalService do
+RSpec.describe Seed::Global::Seeder do
   describe ".ensure_all!" do
     it "creates the global systems and payment method catalogs" do
       described_class.ensure_all!
