@@ -571,7 +571,7 @@ end
 
 | Feature | Implementation |
 |---------|----------------|
-| Owner role created | Automatically via `Company#setup_owner_records` |
+| Owner role created | Automatically via `Company#initialize_company` |
 | Owner policy | `resource: "all"`, `action: "all"` |
 | Immutable protection | `business_type: :owner` + callbacks |
 | Full permissions | `owner_role?` check in `can?` method |
@@ -718,7 +718,7 @@ Base: Owner role can only be assigned to owner employees.
 
 ### C. Seed Service Fix
 
-The `Seed::EmployeeService` is fixed to never randomly select `"owner"` business_type, since owner employees are created via `Company#setup_owner_records`:
+The `Seed::EmployeeService` is fixed to never randomly select `"owner"` business_type, since owner employees are created via `Company#initialize_company`:
 
 ```ruby
 # app/services/seed/employee_service.rb
