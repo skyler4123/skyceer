@@ -122,6 +122,11 @@ SKIP_DB_SEED = ActiveModel::Type::Boolean.new.cast(
   resolve_env.("SKIP_DB_SEED", false)
 )
 
+# Postgres advisory-lock key for Seed::GlobalService. Puma workers boot
+# together; the lock serializes the idempotent global upserts so two processes
+# cannot race on the unique System/PaymentMethod codes.
+SEED_GLOBAL_LOCK_KEY = 9_071_110_001
+
 # A secret silently falling back to its compiled-in development default in
 # production is a misconfiguration. Warn once at boot, keep serving.
 if Rails.env.production?

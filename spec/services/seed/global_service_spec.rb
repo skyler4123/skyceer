@@ -1,0 +1,46 @@
+require "rails_helper"
+
+RSpec.describe Seed::GlobalService do
+  describe ".ensure_all!" do
+    it "creates the global systems and payment method catalogs" do
+      described_class.ensure_all!
+
+      expect(System.pluck(:code)).to include("system_global", "system_us", "system_vn")
+      expect(System.where.not(company_id: nil).count).to eq(System.count)
+      expect(PaymentMethod.count).to eq(10) # 5 methods x 2 countries
+      expect(CompanyPaymentMethod.count).to eq(6) # 4 base + 2 mock
+    end
+
+    it "is idempotent" do
+      described_class.ensure_all!
+
+      expect {
+        described_class.ensure_all!
+      }.not_to change {
+        [ System.count, User.count, Company.count, PaymentMethod.count, CompanyPaymentMethod.count ]
+      }
+    end
+
+    it "creates no demo companies or users" do
+      described_class.ensure_all!
+
+      expect(
+        Company.where(name: [ "Grocery 1", "Grocery VN", "Smile Dental Center", "Sunrise Hotel" ])
+      ).to be_empty
+      expect(
+        User.where(email: [ "super_admin_1@system.com", "user_1@company1.com" ])
+      ).to be_empty
+    end
+
+    it "keeps existing company data" do
+      company = Seed::CompanyService.new(
+        user: create(:user, :company_owner), country: :us, business_type: :retail
+      ).tap(&:save!)
+
+      described_class.ensure_all!
+
+      expect(Company.where(id: company.id)).to exist
+      expect(company.reload.company_wallet).to be_present
+    end
+  end
+end
