@@ -2,22 +2,48 @@
 
 ## Overview
 
-Skyceer has a two-phase company setup:
+Skyceer has a three-phase setup:
 
 | Phase | Service | What It Creates | When It Runs |
 |-------|---------|-----------------|-------------|
-| **Init** | `Seed::RetailInitService` | Roles, Categories, PropertyMappings, TableConfigs, CRUD Policies, one neutral tax code | Automatically on company creation (`after_create`) |
-| **Enrich** | `Seed::RetailEnrichService` | Brands, Branches, Employees, Customers, Products, Services, Stocks, Orders, Invoices, tax profiles | Explicitly during development seeding |
+| **Global** | `Seed::GlobalService` | Systems + their system companies, PaymentMethods, CompanyPaymentMethods | Every server boot; idempotent |
+| **Init** | `Seed::InitService` → `Seed::RetailInitService` / `Seed::HospitalInitService` / `Seed::HotelInitService` | Roles, Categories, PropertyMappings, TableConfigs, CRUD Policies, one neutral tax code, operation defaults, payment-method appointments | Automatically on company creation (`after_create`) |
+| **Enrich (demo)** | `Seed::RetailEnrichService` / `Seed::HospitalEnrichService` / `Seed::HotelEnrichService` | Brands, Branches, Employees, Customers, Products, Services, Stocks, Orders, Invoices, tax profiles | Only from `Seed::DemoService` (development/test) |
+
+`bin/rails db:seed` is a development/test tool: it runs `Seed::DemoService` and
+raises outside those environments. Production never runs demo seeding; its
+global records come from the boot check below.
+
+## Global Phase (Every Environment)
+
+`config/initializers/seeding.rb` runs `Seed::GlobalService.ensure_all!` in every
+server process (skipped for `rails console`, rake tasks, and the test
+environment). It is idempotent and non-destructive, and it is the only seeding
+production performs:
+
+| Record | Count | Purpose |
+|--------|-------|---------|
+| Systems | 3 | Platform tenants (`system_global`, `system_us`, `system_vn`) |
+| System companies | 3 | Created/healed by `System#ensure_company!` (one `super_admin` user per system) |
+| PaymentMethods | 3 base + 2 mock per country | B2C gateway catalog; mock rows only outside production |
+| CompanyPaymentMethods | 4 base + 2 mock | B2B billing payment methods; mock rows only outside production |
+
+The whole upsert runs in one transaction behind
+`pg_advisory_xact_lock(SEED_GLOBAL_LOCK_KEY)`, so Puma workers booting together
+cannot race on the unique codes. Boot failures are logged as
+`[Seed] Global data check failed: ...` and never block the server. Repair
+manually with `Seed::GlobalService.ensure_all!`.
 
 ## Init Phase (Production + Development)
 
-When a user creates a new company (either via signup or during seeding), the `Company` model's `after_create :setup_owner_records` callback fires. This callback:
+When a user creates a new company (either via signup or during seeding), the `Company` model's `after_create :initialize_company` callback fires. This callback:
 
-1. Creates owner Role, Policy, Employee (existing behavior)
-2. Creates a BillingContract (free tier)
-3. Calls `Seed::RetailInitService.call(company:)`
+1. Calls `Seed::InitService.call(company:)` — dispatches the business-type init (`RetailInitService`, `HospitalInitService`, or `HotelInitService`), ensures the neutral `NO_TAX` code, seeds operation defaults, and creates payment-method appointments
+2. Creates the default Dashboard and Analytic
+3. Creates the owner Role, Policy, and Employee
+4. Creates the CompanyWallet (signup promo) and enqueues the welcome notification
 
-`Seed::RetailInitService` creates the system records needed for the company to function:
+The dispatched init service creates the system records needed for the company to function:
 
 | Record | Count | Purpose |
 |--------|-------|---------|
@@ -36,7 +62,9 @@ category (not its product's category) — `Seed::StockService` assigns one and `
 falls back to a default `stocks` category. This lets the Stocks index render + search/filter its
 own dynamic columns like every other table (`docs/DYNAMIC_TABLE.md` §8).
 
-## Enrich Phase (Development Only)
+## Enrich Phase (Development/Test Only)
+
+Only `Seed::DemoService` reaches these services. Each enrich service calls `Seed::EnvironmentGuard.ensure_allowed!` before doing any work, so constructing one in production raises instead of creating demo rows.
 
 During development seeding, `Seed::RetailEnrichService` adds sample business data to make the company ready for testing:
 
@@ -64,7 +92,7 @@ During development seeding, `Seed::RetailEnrichService` adds sample business dat
 | Tickets + TicketComments | ~6 tickets per company (with comments; workflow states across phases) |
 | Billing Data | 7 days of metrics + 2 invoices |
 
-After all four enrich services finish, `Seed::ApplicationService` runs these
+After all four enrich services finish, `Seed::DemoService` runs these
 cross-company demo steps so the owner's own screens are populated:
 
 | Step | What It Guarantees |
@@ -76,46 +104,59 @@ cross-company demo steps so the owner's own screens are populated:
 ## Seeding Flow
 
 ```
-Seed::ApplicationService.run
-  |- Create global data (System, PaymentMethods, BillingResources, Users)
-  |- Create 3 company_owner users + addresses
-  |
-  |- Init Company 1 (Grocery 1)
-  |   +- Company.create! -> after_create -> RetailInitService -> roles, categories, etc.
-  |- Init Company 2 (Grocery VN)
-  |   +- Company.create! -> after_create -> RetailInitService -> roles, categories, etc.
-   |- Init Company 3 (Smile Dental Center)
-   |   +- Company.create! -> after_create -> HospitalInitService -> roles, categories, etc.
-   |- Init Company 4 (Sunrise Hotel)
-   |   +- Company.create! -> after_create -> HotelInitService -> roles, categories, etc.
-   |
-   |- Enrich Company 1 (RetailEnrichService)
-   |   +- Brands, branches, employees, compensation/teams, leave,
-   |      announcement, products, stocks, orders...
-   |- Enrich Company 2 (RetailEnrichService)
-   |   +- Brands, branches, employees, compensation/teams, leave,
-   |      announcement, products, stocks, orders...
-   |
-   +- Enrich Company 3 (HospitalEnrichService)
-       +- Branches, departments, facilities, employees, compensation/teams,
-          leave, announcement, patients, services, pharmacy products,
-          warehouses, stocks, transfers/imports/exports, shifts + attendance,
-          credit data
-   |
-   +- Enrich Company 4 (HotelEnrichService)
-       +- Branches, departments, facilities, employees, compensation/reporting
-          lines, leave, announcement, guests, accommodation services, minibar
-          products, warehouses, stocks, transfers/imports/exports, stay orders +
-          folios, bookings, purchases, discounts, shifts + attendance, credit data
-   |
-   +- Demo exams for all 4 companies
-       +- Seed::ExamSampleService.seed_for
-   +- Demo payroll + KPI for all 4 companies
-       +- Seed::PayrollService.ensure_current_month!
-       +- Seed::KpiService.create_samples!
-   +- Every enrich service ends with Seed::TaxService.enrich!
-       +- Adds the company profile and assigns product/service codes
+Server boot (web process)
+  +- Seed::GlobalService.ensure_all!
+      +- Systems + System#ensure_company!
+      +- Seed::PaymentMethodService.create
+      +- Seed::CompanyPaymentMethodService.create
+
+bin/rails db:seed (development/test only; raises elsewhere)
+  +- Seed::EnvironmentGuard.ensure_allowed!
+  +- Seed::DemoService.run!
+      |- Seed::ResetService.call          (delete all non-system rows + drop Meili indexes)
+      |- Seed::GlobalService.ensure_all!  (repair the payment catalogs the wipe removed)
+      |
+      |- Create demo users + addresses (super admins, admins, 2 company owners)
+      |
+      |- Create Company 1 (Grocery 1)
+      |   +- Company.create! -> after_create -> Seed::InitService -> RetailInitService
+      |- Create Company 2 (Grocery VN)
+      |   +- Company.create! -> after_create -> Seed::InitService -> RetailInitService
+      |- Create Company 3 (Smile Dental Center)
+      |   +- Company.create! -> after_create -> Seed::InitService -> HospitalInitService
+      |- Create Company 4 (Sunrise Hotel)
+      |   +- Company.create! -> after_create -> Seed::InitService -> HotelInitService
+      |
+      |- Enrich Company 1 (RetailEnrichService)
+      |   +- Brands, branches, employees, compensation/teams, leave,
+      |      announcement, products, stocks, orders...
+      |- Enrich Company 2 (RetailEnrichService)
+      |   +- Brands, branches, employees, compensation/teams, leave,
+      |      announcement, products, stocks, orders...
+      |- Enrich Company 3 (HospitalEnrichService)
+      |   +- Branches, departments, facilities, employees, compensation/teams,
+      |      leave, announcement, patients, services, pharmacy products,
+      |      warehouses, stocks, transfers/imports/exports, shifts + attendance,
+      |      credit data
+      |- Enrich Company 4 (HotelEnrichService)
+      |   +- Branches, departments, facilities, employees, compensation/reporting
+      |      lines, leave, announcement, guests, accommodation services, minibar
+      |      products, warehouses, stocks, transfers/imports/exports, stay orders +
+      |      folios, bookings, purchases, discounts, shifts + attendance, credit data
+      |
+      +- Demo exams for all 4 companies
+          +- Seed::ExamSampleService.seed_for
+      +- Demo payroll + KPI for all 4 companies
+          +- Seed::PayrollService.ensure_current_month!
+          +- Seed::KpiService.create_samples!
+      +- Config-log samples for all 4 companies
+          +- Seed::ConfigLogService.seed_for
+      +- Every enrich service ends with Seed::TaxService.enrich!
+          +- Adds the company profile and assigns product/service codes
 ```
+
+`SKIP_DB_SEED=true` skips `db/seeds.rb` entirely (the rspec container sets it).
+Production global data is created by the boot check, never by `db:seed`.
 
 All three enrich services call `Seed::CompensationService`,
 `Seed::LeaveService`, and `Seed::AnnouncementService` after employees exist.

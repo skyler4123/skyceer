@@ -350,7 +350,7 @@ PAYROLL_ANNUAL_WORK_MINUTES = 124_800
 # =============================================================================
 
 # Company group business type used when seeding retail companies.
-# Referenced in: Seed::ApplicationService and Seed::RetailEnrichService.
+# Referenced in: Seed::DemoService and Seed::RetailEnrichService.
 RETAIL_INIT_COMPANY_GROUP_BUSINESS_TYPE = :retail
 
 # =============================================================================

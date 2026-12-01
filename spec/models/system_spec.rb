@@ -88,7 +88,7 @@ RSpec.describe System, type: :model do
       system = System.create!(code: "system_heal_spec", name: "Heal Spec", country: :us, currency: :usd)
       old_company_id = system.company_id
 
-      # Mirror Seed::ApplicationService: referential integrity disabled, rows deleted
+      # Mirror Seed::ResetService: referential integrity disabled, rows deleted
       ActiveRecord::Base.connection.disable_referential_integrity do
         Company.unscoped.where(id: old_company_id).delete_all
       end

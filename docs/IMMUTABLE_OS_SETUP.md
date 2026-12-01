@@ -263,7 +263,7 @@ bin/dev                   # web (Puma :3000) + css (tailwind watch) + job (solid
 Seed with sample data when needed:
 
 ```bash
-bin/rails db:seed   # Seed::ApplicationService (see docs/INIT_AND_ENRICH.md)
+bin/rails db:seed   # Seed::DemoService, development/test only (see docs/INIT_AND_ENRICH.md)
 ```
 
 ### 3.8 Verify
