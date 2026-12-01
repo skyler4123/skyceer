@@ -9,7 +9,7 @@ FactoryBot.define do
     country { :us }
 
     initialize_with do
-      Seed::PaymentMethodService.new(
+      Seed::Global::PaymentMethodService.new(
         name: name,
         code: code,
         business_type: business_type,

@@ -9,8 +9,8 @@ class Seed::GlobalService
     ActiveRecord::Base.transaction do
       lock_global_seed!
       Seed::Global::SystemService.ensure_all!
-      Seed::PaymentMethodService.create
-      Seed::CompanyPaymentMethodService.create
+      Seed::Global::PaymentMethodService.ensure_all!
+      Seed::Global::CompanyPaymentMethodService.ensure_all!
     end
     true
   end
