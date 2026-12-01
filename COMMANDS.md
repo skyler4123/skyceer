@@ -9,7 +9,8 @@ RAILS_MASTER_KEY=$(cat config/master.key) docker compose -f docker-compose.seed-
 
 RAILS_MASTER_KEY=$(cat config/master.key) docker compose -f docker-compose.rspec-test.yml up --abort-on-container-exit --exit-code-from web --attach web
 
-Seed::ApplicationService.run Seed::ApplicationService.put_count
+Seed::DemoService.run!          # dev/test only: wipe + demo users/companies + enrich
+Seed::GlobalService.ensure_all! # idempotent global records (systems, payment catalogs)
 
 bin/rubocop --autocorrect-all
 EDITOR="code --wait" bin/rails credentials:edit
