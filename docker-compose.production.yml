@@ -1,24 +1,12 @@
 # docker-compose.yml
-#
-# DEV WORKFLOW (services only): web + job run locally via `bin/dev` for fast
-# iteration — do NOT start the `web`/`job` containers in dev. Start infra only:
-#   docker compose up -d postgres redis stograge websocket meilisearch mock-api
-#   bin/dev
-# Full-stack compose (web/job containers) is for seed-test / rspec-test files only.
-#
-# docker compose up -d
-# RAILS_MASTER_KEY=$(cat config/credentials/development.key) docker compose up -d
+
 # RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
-# RAILS_MASTER_KEY=$(cat config/master.key) docker compose up -d --force-recreate
-# RAILS_MASTER_KEY=$(cat config/master1.key) podman compose up -d --force-recreate
-# RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.seed-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
-# RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.rspec-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
 
 name: skyceer_production
 services:
   web:
     build: .
-    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails assets:precompile && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
+    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:create && bundle exec rails db:migrate && bundle exec rails assets:precompile && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
