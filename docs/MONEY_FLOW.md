@@ -664,6 +664,8 @@ GATEWAY_STRATEGY_CLASSES = {
 
 **3. Create a `PaymentMethod` / `CompanyPaymentMethod` record** with the new strategy.
 
+Only strategies present in `GATEWAY_STRATEGY_CLASSES` receive company appointments at signup (`PaymentMethod#implemented_strategy?`). Registering the class is the switch that makes the gateway appear for new companies — it starts `inactive` until merchant credentials are configured. Mock strategies are `GATEWAY_STRATEGIES` enum keys only in development/test, so production companies start with Cash alone.
+
 ### Strategy Types
 
 | Type | Value Range | Behavior | Examples |

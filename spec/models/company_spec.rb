@@ -139,26 +139,42 @@ RSpec.describe Company, type: :model do
     let(:company) { create(:company).tap { |c| c.update_column(:country, 840) } }
 
     before do
-      create(:payment_method, code: "CASH_US", strategy: :cash, country: 840)
+      create(:payment_method, code: "CASH_US", strategy: :cash, payment_mode: :cash, country: 840)
       create(:payment_method, code: "STRIPE_US", strategy: :stripe_gateway, country: 840)
-      create(:payment_method, code: "CASH_VN", strategy: :cash, country: 704)
+      create(:payment_method, code: "MOCK_QR_US", strategy: :mock_qr_gateway, payment_mode: :qr, country: 840)
+      create(:payment_method, code: "MOCK_REDIRECT_US", strategy: :mock_redirect_gateway, country: 840)
+      create(:payment_method, code: "CASH_VN", strategy: :cash, payment_mode: :cash, country: 704)
     end
 
-    it "creates appointments for all PaymentMethods matching the company's country" do
+    it "creates appointments only for strategies implemented in this environment" do
       expect { company.setup_payment_method_appointments }
-        .to change(CompanyPaymentMethodAppointment, :count).by(2)
+        .to change(CompanyPaymentMethodAppointment, :count).by(3) # cash + both mocks
     end
 
-    it "creates appointments with lifecycle_status: :active for cash strategies" do
+    it "creates appointments with lifecycle_status: :active for cash and mock strategies" do
       company.setup_payment_method_appointments
-      cash_appt = company.company_payment_method_appointments.joins(:payment_method).find_by(payment_method: { strategy: :cash })
-      expect(cash_appt.lifecycle_status).to eq("active")
+      statuses = company.company_payment_method_appointments
+        .joins(:payment_method)
+        .where(payment_method: { strategy: %i[cash mock_qr_gateway mock_redirect_gateway] })
+        .pluck(:lifecycle_status)
+
+      expect(statuses).to all(eq("active"))
     end
 
-    it "creates appointments with lifecycle_status: :inactive for non-cash strategies" do
+    it "does not create appointments for gateways without an implementation" do
       company.setup_payment_method_appointments
-      stripe_appt = company.company_payment_method_appointments.joins(:payment_method).find_by(payment_method: { strategy: :stripe_gateway })
-      expect(stripe_appt.lifecycle_status).to eq("inactive")
+      stripe_pm = PaymentMethod.find_by(code: "STRIPE_US")
+
+      expect(company.company_payment_method_appointments.where(payment_method: stripe_pm)).to be_empty
+    end
+
+    it "skips strategies hidden in this environment without raising" do
+      hidden = PaymentMethod.find_by(code: "MOCK_QR_US")
+      allow(hidden).to receive(:strategy).and_return(nil)
+      allow(PaymentMethod).to receive(:where).and_return([ hidden ])
+
+      expect { company.setup_payment_method_appointments }.not_to raise_error
+      expect(company.company_payment_method_appointments.where(payment_method: hidden)).to be_empty
     end
 
     it "creates appointments with business_type: :in_store" do

@@ -1,24 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
-import ApexCharts from "apexcharts"
-import { tokenColor, tokenColorAlpha, chartGridColor } from "controllers/helpers/chart_colors"
 
 const TICK_MS = 2000
-const POOL_CAP = 10000
 
 export default class Home_IndexController extends Controller {
-  static targets = ["velocityChart"]
-
-  /** @type {ApexCharts | null} */ chart = null
   /** @type {number | null} */ tickerId = null
-  /** @type {{ sales: number, txns: number, credits: number, pool: number }} */
-  live = { sales: 18450, txns: 248, credits: 34.2, pool: 9420 }
-  /** @type {number[]} */ hourly = [920, 1680, 2840, 3920, 2650, 3420, 1890]
+  /** @type {number} */ sales = 14820
 
   connect() {
     this.locale = document.documentElement.lang || "en"
-    this.i18n = this.element.querySelector("[data-home-demo]")?.dataset || {}
-    this.numberFormatter = new Intl.NumberFormat(this.locale)
-    this.decimalFormatter = new Intl.NumberFormat(this.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    this.demo = this.element.querySelector("[data-home-demo]")
     this.moneyFormatter = new Intl.NumberFormat(this.locale, {
       style: "currency",
       currency: "USD",
@@ -28,17 +18,12 @@ export default class Home_IndexController extends Controller {
     })
 
     this.renderSignedInHeader()
-    if (this.hasVelocityChartTarget) this.renderChart()
-    this.paintNumbers()
+    this.paintSales()
     this.startTicker()
   }
 
   disconnect() {
     this.stopTicker()
-    if (this.chart) {
-      this.chart.destroy()
-      this.chart = null
-    }
   }
 
   // Static HTML ships the signed-out header for SEO/cacheability. When the
@@ -93,42 +78,25 @@ export default class Home_IndexController extends Controller {
     })
   }
 
+  // The demo deck server-renders one panel per business; switching only
+  // toggles visibility and reseeds the shared sales figure. No copy lives in
+  // JS, so both locales and the no-JS fallback stay correct.
   switchTenant(event) {
     event.preventDefault()
-    const buttons = this.element.querySelectorAll('[data-tenant-tab="true"]')
-    buttons.forEach((btn) => btn.setAttribute("aria-pressed", "false"))
-    event.currentTarget.setAttribute("aria-pressed", "true")
-    const title = this.element.querySelector("#tenant-title")
-    if (title && event.params?.tenantName) title.textContent = event.params.tenantName
-    if (event.params?.baseSales) this.live.sales = Number(event.params.baseSales)
-    if (event.params?.baseTxns) this.live.txns = Number(event.params.baseTxns)
-    if (event.params?.baseCredits) this.live.credits = Number(event.params.baseCredits)
-    this.paintNumbers()
-  }
+    const button = event.currentTarget
+    const key = event.params.panel
 
-  renderChart() {
-    const categories = ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"]
-    const colors = categories.map((_, i) => (i === 3 ? tokenColor("primary") : tokenColorAlpha("primary", 25)))
-    const salesLabel = this.i18n.salesLabel || "Sales"
-    const options = {
-      series: [{ name: salesLabel, data: this.hourly }],
-      chart: { height: 176, type: "bar", toolbar: { show: false }, animations: { enabled: true, dynamicAnimation: { speed: 500 } } },
-      colors,
-      plotOptions: { bar: { columnWidth: "55%", distributed: true, borderRadius: 4 } },
-      dataLabels: { enabled: false },
-      legend: { show: false },
-      tooltip: { y: { formatter: (val) => `${this.moneyFormatter.format(Number(val))} ${salesLabel}` } },
-      xaxis: {
-        categories,
-        labels: { style: { fontSize: "11px" } },
-        axisBorder: { show: false },
-        axisTicks: { show: false }
-      },
-      yaxis: { labels: { style: { fontSize: "10px" }, formatter: (val) => this.numberFormatter.format(Math.round(val)) }, tickAmount: 4 },
-      grid: { borderColor: chartGridColor(), strokeDashArray: 4, xaxis: { lines: { show: false } } }
-    }
-    this.chart = new ApexCharts(this.velocityChartTarget, options)
-    this.chart.render()
+    this.element.querySelectorAll('[data-tenant-tab="true"]').forEach((tab) => {
+      tab.setAttribute("aria-pressed", tab === button ? "true" : "false")
+    })
+
+    this.demo?.querySelectorAll("[data-tenant-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.tenantPanel !== key
+    })
+
+    const base = Number(event.params.baseSales)
+    if (Number.isFinite(base)) this.sales = base
+    this.paintSales()
   }
 
   startTicker() {
@@ -146,31 +114,14 @@ export default class Home_IndexController extends Controller {
 
   tick() {
     if (document.hidden) return
-    const newTxns = 1 + Math.floor(Math.random() * 3)
-    const delta = Math.round(newTxns * (45 + Math.random() * 60) * 100) / 100
-    this.live.txns += newTxns
-    this.live.sales = Math.round((this.live.sales + delta) * 100) / 100
-    this.live.credits = Math.round((this.live.credits + 0.1) * 10) / 10
-    this.live.pool = Math.max(0, Math.round((this.live.pool - 0.1) * 10) / 10)
-    this.hourly[this.hourly.length - 1] = Math.round(this.hourly[this.hourly.length - 1] + delta)
-    if (this.chart) this.chart.updateSeries([{ data: this.hourly }])
-    this.paintNumbers()
-    this.setLive("latency", `${100 + Math.floor(Math.random() * 25)}ms`)
+    this.sales = Math.round((this.sales + 45 + Math.random() * 120) * 100) / 100
+    this.paintSales()
   }
 
-  paintNumbers() {
-    this.setLive("sales", this.moneyFormatter.format(this.live.sales))
-    this.setLive("txns", `${this.numberFormatter.format(this.live.txns)} ${this.i18n.transactionsLabel || "transactions"}`)
-    this.setLive("credits", this.decimalFormatter.format(this.live.credits))
-    this.setLive("pool", this.numberFormatter.format(Math.floor(this.live.pool)))
-    this.setLive("burn", `${this.decimalFormatter.format(this.live.credits)} ${this.i18n.crTodayLabel || "cr today"}`)
-    this.setLive(
-      "pool2",
-      `${this.i18n.businessBalanceLabel || "Business balance:"} ${this.numberFormatter.format(Math.floor(this.live.pool))} / ${this.numberFormatter.format(POOL_CAP)} ${this.i18n.remainingLabel || "cr remaining"}`
-    )
-  }
-
-  setLive(name, text) {
-    this.element.querySelectorAll(`[data-live="${name}"]`).forEach((el) => { el.textContent = text })
+  paintSales() {
+    if (!this.demo) return
+    this.demo.querySelectorAll('[data-live="sales"]').forEach((el) => {
+      el.textContent = this.moneyFormatter.format(this.sales)
+    })
   }
 }

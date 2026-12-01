@@ -8,7 +8,10 @@
 # not here (see docs/PAYMENT_METHODS.md).
 # How it works: has_many company/branch payment method appointments and
 # transactions (nullify). system_payment? covers cash and wallet auto-debit
-# strategies; strategy is required for external gateways.
+# strategies; strategy is required for external gateways. implemented_strategy?
+# reports whether the running environment can process the strategy (system
+# payment or a class registered in GATEWAY_STRATEGY_CLASSES); production hides
+# the mock strategies, so their rows are skipped when company appointments seed.
 # Main associations: has_many :company_payment_method_appointments,
 # :branch_payment_method_appointments (dependent: :destroy); has_many :companies,
 # :branches through them; has_many :transactions (dependent: :nullify).
@@ -22,6 +25,12 @@ class PaymentMethod < ApplicationRecord
     deprecated: 4,  # Phased out; visible only for pending refunds/reconciliations
     archived: 5     # Soft-deleted/retired; retained solely for financial record compliance
   }.freeze
+
+  # Strategies that start active at company creation: cash needs no gateway
+  # call and mock gateways need no merchant credentials. External gateways
+  # start inactive until the owner configures their merchant identity.
+  AUTO_ACTIVE_STRATEGIES = %i[cash mock_qr_gateway mock_redirect_gateway].freeze
+
   attribute :permission_resource_name, :string, default: -> { self.name }
 
   enum :country, COUNTRY_CODES, prefix: true, default: :us
@@ -55,6 +64,19 @@ class PaymentMethod < ApplicationRecord
   validates :business_type, presence: true
   validates :payment_mode, presence: true
   validates :strategy, presence: true, unless: :system_payment?
+
+  def implemented_strategy?
+    return true if system_payment?
+
+    key = strategy&.to_sym
+    return false unless key
+
+    GATEWAY_STRATEGIES.key?(key) && GATEWAY_STRATEGY_CLASSES.key?(key)
+  end
+
+  def auto_active_strategy?
+    strategy.present? && AUTO_ACTIVE_STRATEGIES.include?(strategy.to_sym)
+  end
 
   def cash_payment?
     strategy_cash?

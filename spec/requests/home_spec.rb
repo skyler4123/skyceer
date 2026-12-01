@@ -29,6 +29,15 @@ RSpec.describe "Homepage caching and auth pages", type: :request do
       expect(response.body).to include("Claim Free Starter Credits")
     end
 
+    it "ships the condensed section anchors" do
+      get root_path
+
+      expect(response.body).to include('id="interactive-preview"')
+      expect(response.body).to include('id="consoles"')
+      expect(response.body).to include('id="pricing"')
+      expect(response.body).to include('id="industries"')
+    end
+
     it "does not advertise unbuilt certification or public API claims" do
       get root_path
 

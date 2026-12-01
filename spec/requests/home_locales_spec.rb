@@ -22,7 +22,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
         "vi" => "https://skyceer.com/vi",
         "x-default" => "https://skyceer.com/"
       )
-      expect(response.body).to include("One Account. Multiple Businesses.")
+      expect(response.body).to include("Run Any Business.")
 
       json_ld = JSON.parse(document.at_css('script[type="application/ld+json"]').text)
       types = json_ld.fetch("@graph").map { |node| node.fetch("@type") }
@@ -46,7 +46,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       document = Nokogiri::HTML(response.body)
       expect(document.at_css("html")["lang"]).to eq("en")
       expect(response.headers["Content-Language"]).to eq("en")
-      expect(response.body).to include("One Account. Multiple Businesses.")
+      expect(response.body).to include("Run Any Business.")
     end
   end
 
@@ -65,8 +65,8 @@ RSpec.describe "Homepage locales and SEO", type: :request do
         "vi" => "https://skyceer.com/vi",
         "x-default" => "https://skyceer.com/"
       )
-      expect(response.body).to include("Một tài khoản. Nhiều doanh nghiệp.")
-      expect(response.body).not_to include("One Account. Multiple Businesses.")
+      expect(response.body).to include("Vận hành mọi doanh nghiệp.")
+      expect(response.body).not_to include("Run Any Business.")
     end
 
     it "keeps the existing private browser cache contract" do

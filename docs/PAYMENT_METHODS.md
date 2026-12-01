@@ -241,35 +241,44 @@ Notes:
 
 ## 7. Company Integration
 
-**File**: `app/models/company.rb:204`
+**File**: `app/models/company.rb` (`setup_payment_method_appointments`)
 
 ```ruby
-has_many :payment_method_appointments, as: :appoint_to, dependent: :destroy
-has_many :payment_methods, through: :payment_method_appointments
+has_many :company_payment_method_appointments, dependent: :destroy
+has_many :payment_methods, through: :company_payment_method_appointments
 
 def setup_payment_method_appointments
   country_payment_methods = PaymentMethod.where(country: country_before_type_cast)
   country_payment_methods.each do |pm|
-    PaymentMethodAppointment.find_or_create_by!(
-      appoint_to: self,   # explicit — resolves to company-level
+    # Only create options this environment can process: system payments plus
+    # gateways registered in GATEWAY_STRATEGY_CLASSES.
+    next unless pm.implemented_strategy?
+
+    CompanyPaymentMethodAppointment.find_or_create_by!(
       company: self,
       payment_method: pm
     ) do |a|
       a.name = "#{pm.name} for #{name}"
       a.code = "#{pm.code}-#{SecureRandom.hex(4).upcase}"
       a.business_type = :in_store
-      a.lifecycle_status = if pm.strategy_cash? || pm.strategy_mock_qr_gateway? || pm.strategy_mock_redirect_gateway?
-        :active
-      else
-        :inactive
-      end
+      a.lifecycle_status = pm.auto_active_strategy? ? :active : :inactive
       apply_merchant_identity(a, pm)   # private — placeholder merchant identity per payment_mode
     end
   end
 end
 ```
 
-Called automatically on company creation. Seeds one appointment per country-matching `PaymentMethod`, with cash/mock strategies started `active` and external gateways started `inactive` (until the owner configures merchant credentials).
+Called automatically on company creation. Only strategies the running environment can process receive an appointment:
+
+| Strategy | dev/test | production |
+|----------|----------|------------|
+| `cash` (system payment) | ✅ active | ✅ active |
+| `mock_qr_gateway`, `mock_redirect_gateway` | ✅ active | ❌ skipped (keys absent from the enum) |
+| `stripe_gateway`, `viet_qr_gateway` | ❌ skipped (no implementation yet) | ❌ skipped |
+
+`PaymentMethod#implemented_strategy?` is true for system payments and for strategies present in both `GATEWAY_STRATEGIES` and `GATEWAY_STRATEGY_CLASSES`. That is why a production company gets **Cash only**: mock strategies are absent from `GATEWAY_STRATEGIES` there, so their rows read `strategy` as `nil` and are skipped before any predicate is called, while real gateways appear automatically once their implementation is registered.
+
+`auto_active_strategy?` keeps cash and mock strategies `active` from the start; a future real gateway starts `inactive` until the owner configures its merchant credentials.
 
 ### 7.1 Merchant Identity Seeding (init-time placeholders)
 

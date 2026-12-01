@@ -52,4 +52,47 @@ RSpec.describe PaymentMethod, type: :model do
       ).with_prefix
     end
   end
+
+  describe "#implemented_strategy?" do
+    it "returns true for system payments" do
+      expect(build(:payment_method, strategy: :cash, payment_mode: :cash)).to be_implemented_strategy
+    end
+
+    it "returns true for gateways registered in this environment" do
+      expect(build(:payment_method, strategy: :mock_qr_gateway, payment_mode: :qr)).to be_implemented_strategy
+      expect(build(:payment_method, strategy: :mock_redirect_gateway)).to be_implemented_strategy
+    end
+
+    it "returns false for external gateways without a registered implementation" do
+      expect(build(:payment_method, strategy: :stripe_gateway)).not_to be_implemented_strategy
+      expect(build(:payment_method, strategy: :viet_qr_gateway, payment_mode: :qr)).not_to be_implemented_strategy
+    end
+
+    it "returns false when the strategy is hidden in this environment" do
+      pm = build(:payment_method, strategy: :mock_qr_gateway, payment_mode: :qr)
+      allow(pm).to receive(:strategy).and_return(nil)
+
+      expect(pm).not_to be_implemented_strategy
+    end
+  end
+
+  describe "#auto_active_strategy?" do
+    it "returns true for cash and mock strategies" do
+      expect(build(:payment_method, strategy: :cash, payment_mode: :cash)).to be_auto_active_strategy
+      expect(build(:payment_method, strategy: :mock_qr_gateway, payment_mode: :qr)).to be_auto_active_strategy
+      expect(build(:payment_method, strategy: :mock_redirect_gateway)).to be_auto_active_strategy
+    end
+
+    it "returns false for external gateways awaiting merchant setup" do
+      expect(build(:payment_method, strategy: :stripe_gateway)).not_to be_auto_active_strategy
+      expect(build(:payment_method, strategy: :viet_qr_gateway, payment_mode: :qr)).not_to be_auto_active_strategy
+    end
+
+    it "returns false when the strategy is hidden in this environment" do
+      pm = build(:payment_method, strategy: :mock_qr_gateway, payment_mode: :qr)
+      allow(pm).to receive(:strategy).and_return(nil)
+
+      expect(pm).not_to be_auto_active_strategy
+    end
+  end
 end
