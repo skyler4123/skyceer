@@ -401,7 +401,7 @@ now matches a stock by `company_id + warehouse_id + product_id` only.
 
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
-| `before_create :ensure_company!` | — | `ensure_company!` | Creates (or heals) the dedicated system company: finds-or-creates a `super_admin` user (`<code>@system.com`, random password) and a `Company` (`business_type: :system`, `Company#system_owned = true` → owner records only, no retail/hospital seeding, no owner-role demotion) inside the System's save transaction, then links `systems.company_id`. Idempotent — also used by `Seed::GlobalService` on every server boot to repair links after reseeding wipes. |
+| `before_create :ensure_company!` | — | `ensure_company!` | Creates (or heals) the dedicated system company: finds-or-creates a `super_admin` user (`<code>@system.com`, random password) and a `Company` (`business_type: :system`, `Company#system_owned = true` → owner records only, no retail/hospital seeding, no owner-role demotion) inside the System's save transaction, then links `systems.company_id`. Idempotent — also used by `Seed::Global::Seeder` on every server boot to repair links after reseeding wipes. |
 | `validate :prevent_identity_changes, on: :update` | 17 | `prevent_identity_changes` | Blocks changes to `code` and `name` on update. Geographic records (`system_global`, `system_us`, `system_vn`) keep permanent identity. |
 | `before_destroy :prevent_destruction` | 20 | `prevent_destruction` | Blocks deletion of System records. Adds error and `throw(:abort)`. System records are permanent. |
 

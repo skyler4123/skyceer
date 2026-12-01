@@ -6,7 +6,7 @@ Skyceer has a three-phase setup:
 
 | Phase | Service | What It Creates | When It Runs |
 |-------|---------|-----------------|-------------|
-| **Global** | `Seed::GlobalService` | Systems + their system companies, PaymentMethods, CompanyPaymentMethods | Every server boot; idempotent |
+| **Global** | `Seed::Global::Seeder` | Systems + their system companies, PaymentMethods, CompanyPaymentMethods | Every server boot; idempotent |
 | **Init** | `Seed::InitService` → `Seed::RetailInitService` / `Seed::HospitalInitService` / `Seed::HotelInitService` | Roles, Categories, PropertyMappings, TableConfigs, CRUD Policies, one neutral tax code, operation defaults, payment-method appointments | Automatically on company creation (`after_create`) |
 | **Enrich (demo)** | `Seed::RetailEnrichService` / `Seed::HospitalEnrichService` / `Seed::HotelEnrichService` | Brands, Branches, Employees, Customers, Products, Services, Stocks, Orders, Invoices, tax profiles | Only from `Seed::DemoService` (development/test) |
 
@@ -16,7 +16,7 @@ global records come from the boot check below.
 
 ## Global Phase (Every Environment)
 
-`config/initializers/seeding.rb` runs `Seed::GlobalService.ensure_all!` in every
+`config/initializers/seeding.rb` runs `Seed::Global::Seeder.ensure_all!` in every
 server process (skipped for `rails console`, rake tasks, and the test
 environment). It is idempotent and non-destructive, and it is the only seeding
 production performs:
@@ -32,7 +32,11 @@ The whole upsert runs in one transaction behind
 `pg_advisory_xact_lock(SEED_GLOBAL_LOCK_KEY)`, so Puma workers booting together
 cannot race on the unique codes. Boot failures are logged as
 `[Seed] Global data check failed: ...` and never block the server. Repair
-manually with `Seed::GlobalService.ensure_all!`.
+manually with `Seed::Global::Seeder.ensure_all!`.
+
+Everything global lives under `app/services/seed/global/`. If a seeding service
+is not in that namespace, it is not global — demo services must never create
+these records directly.
 
 ## Init Phase (Production + Development)
 
@@ -105,16 +109,16 @@ cross-company demo steps so the owner's own screens are populated:
 
 ```
 Server boot (web process)
-  +- Seed::GlobalService.ensure_all!
+  +- Seed::Global::Seeder.ensure_all!
       +- Systems + System#ensure_company!
-      +- Seed::PaymentMethodService.create
-      +- Seed::CompanyPaymentMethodService.create
+      +- Seed::Global::PaymentMethodService.ensure_all!
+      +- Seed::Global::CompanyPaymentMethodService.ensure_all!
 
 bin/rails db:seed (development/test only; raises elsewhere)
   +- Seed::EnvironmentGuard.ensure_allowed!
   +- Seed::DemoService.run!
       |- Seed::ResetService.call          (delete all non-system rows + drop Meili indexes)
-      |- Seed::GlobalService.ensure_all!  (repair the payment catalogs the wipe removed)
+      |- Seed::Global::Seeder.ensure_all!  (repair the payment catalogs the wipe removed)
       |
       |- Create demo users + addresses (super admins, admins, 2 company owners)
       |

@@ -119,7 +119,7 @@ value falls back to the `Company` enum defaults.
 ### Seed resilience
 
 Reseeding wipes all companies/users but preserves `System` rows. One line in
-`Seed::GlobalService` repairs the dangling links on every server boot (and after a development reset):
+`Seed::Global::Seeder` repairs the dangling links on every server boot (and after a development reset):
 
 ```ruby
 System.find_each(&:ensure_company!)
