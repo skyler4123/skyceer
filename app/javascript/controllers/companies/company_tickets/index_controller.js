@@ -76,27 +76,13 @@ export default class Companies_CompanyTickets_IndexController extends Companies_
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <div class="flex items-center gap-3">
               <h2 class="text-lg font-bold text-foreground">${translate("Support Tickets")}</h2>
+              ${pageHelp("company_tickets")}
               <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">${this.openCount} ${translate("Open")}</span>
             </div>
             <a href="${Helpers.new_company_company_ticket_path(currentCompany().id)}"
               class="flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium text-sm whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-[20px]">add</span>
               ${translate("New Ticket")}
-            </a>
-          </div>
-
-          <div class="mb-6 flex flex-col gap-3 rounded-lg border border-line bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-start gap-3">
-              <span class="material-symbols-outlined text-[22px]! text-primary">live_help</span>
-              <div>
-                <p class="text-sm font-semibold text-foreground">${translate("Need a quick answer?")}</p>
-                <p class="mt-1 text-sm text-muted-foreground">${translate("Many common questions are already answered in the FAQ. Take a look — if you still need help, open a ticket below and our support team will get back to you.")}</p>
-              </div>
-            </div>
-            <a href="${Helpers.company_faq_path(currentCompany().id)}"
-              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors cursor-pointer">
-              <span class="material-symbols-outlined text-[18px]!">menu_book</span>
-              ${translate("Browse FAQ")}
             </a>
           </div>
 

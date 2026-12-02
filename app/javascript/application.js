@@ -52,6 +52,7 @@ window.findById = Helpers.findById
 window.ENUMS = Helpers.ENUMS
 window.tooltip = Helpers.tooltip
 window.popover = Helpers.popover
+window.pageHelp = Helpers.pageHelp
 window.picture = Helpers.picture
 window.dictionary = Helpers.dictionary
 window.translate = Helpers.translate
