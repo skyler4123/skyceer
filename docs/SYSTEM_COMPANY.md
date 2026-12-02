@@ -112,7 +112,7 @@ wallet until they are re-seeded or backfilled. See `docs/CREDIT_DEDUCTION.md` §
 The dedicated owner user keeps `system_role: :super_admin` (platform staff —
 `accessible_companies` returns all companies, which fits a future support
 account). Company `country`/`currency` are mapped from the System's
-(`global → us/usd`) via the single-file constants
+(`global → us/usd`) via the constants
 `System::SYSTEM_COMPANY_COUNTRIES` / `SYSTEM_COMPANY_CURRENCIES`; an unmapped
 value falls back to the `Company` enum defaults.
 

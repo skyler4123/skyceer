@@ -4,11 +4,13 @@
 All app-wide constant values **MUST** be defined in `config/initializers/constants.rb`.
 Never hardcode values inline in models, controllers, jobs, services, or concerns.
 
-**Single-file exception**: Any constant used by exactly **one** file should be declared
-directly in that file (model, controller, concern, service, job) instead of globally.
-See `docs/CACHE.md` §6 for examples (e.g., `COOKIE_EXPIRY` lives in
-`cookie_concern.rb`; `CACHE_DEFAULT_EXPIRY` is multi-file and lives in
-`config/initializers/constants.rb`).
+**Centralize by default**: even a constant read by exactly **one** file belongs in
+`config/initializers/constants.rb` — one place to find, compare, and tune every knob
+(durations, limits, schedules, magic strings). A constant stays at its usage site only
+when it is genuinely file-private (an internal key or tag with no operational meaning),
+and it should be promoted the next time that file is touched. Several existing
+single-file constants (e.g. `COOKIE_EXPIRY`, `OWNER_POLICY_RESOURCE`) are grandfathered
+under that clause.
 
 ## Why
 - **Single source of truth** — change one place, not 7+
@@ -31,20 +33,21 @@ isolated.
 
 They are declared once in `config/initializers/constants.rb` (constant name = ENV name) and every
 other file uses the constant. The full catalog, pre-boot exceptions, and the production warning
-live in `docs/ENVIRONMENT.md`. The single-file exception below **does not apply** to env-backed
-constants: they always live in `config/initializers/constants.rb`.
+live in `docs/ENVIRONMENT.md`. Env-backed constants always live in
+`config/initializers/constants.rb`; the file-private exception described above **does not apply** to them.
 
 ## What Belongs Here
 
 | Type | Examples |
 |------|----------|
 | Numeric limits/thresholds | `MAX_IMAGE_ATTACHMENTS`, `COMPANY_PROCESSING_BATCH_SIZE` |
-| Time durations | `COOKIE_EXPIRY` (single-file, in `cookie_concern.rb`) |
-| Magic strings | `OWNER_BUSINESS_TYPE`, `OWNER_POLICY_RESOURCE` (single-file, in `company.rb`) |
+| Time durations | `COOKIE_EXPIRY`, `CACHE_DEFAULT_EXPIRY` |
+| Job schedule knobs | `WELCOME_NOTIFICATION_DELAY` — onboarding delay before `Companies::WelcomeNotificationJob` runs |
+| Magic strings | `OWNER_BUSINESS_TYPE`, `OWNER_POLICY_RESOURCE` |
 | File/upload constraints | `MAX_IMAGE_FILE_SIZE`, `ACCEPTABLE_IMAGE_TYPES` |
 | Image variant dimensions | `IMAGE_FULL_DIMENSIONS`, `AVATAR_PROFILE_DIMENSIONS` |
 | Cache TTLs | `CACHE_DEFAULT_EXPIRY` (in `config/initializers/constants.rb`) |
-| Billing defaults & pricing | `DEFAULT_FREE_TIER_ALLOWANCES` (single-file, in `seed/billing_contract_service.rb`), `US_PRICES` / `VN_PRICES` / `PRICES_BY_COUNTRY` (in `app/models/billing_resource.rb`) |
+| Billing defaults & pricing | `DEFAULT_FREE_TIER_ALLOWANCES`, `US_PRICES` / `VN_PRICES` / `PRICES_BY_COUNTRY` (in `app/models/billing_resource.rb`) |
 | Array configs | `ALLOWED_TABLE_ALIGNS`, `PROPERTY_MAPPING_SUPPORTED_KEYS` |
 | Enum mappings | `TIMEZONES`, `CURRENCIE_CODES`, `LIFECYCLE_STATUS`, `WORKFLOW_STATUS`, `COMPANY_WORKFLOW_STATUS` |
 | Credit purchase tiers | `CREDIT_RATES` — per-country `{ money_cents => credits }` map |
@@ -56,7 +59,7 @@ constants: they always live in `config/initializers/constants.rb`.
 
 | Scope | Reason |
 |-------|--------|
-| Single-file constants | Used in exactly one file — declared at the usage site |
+| File-private values | Genuinely internal to one file (e.g. storage keys, internal tag strings). Operational knobs still go to `constants.rb` |
 | Environment-specific infrastructure config (`database.yml`, `cache.yml`, `queue.yml`) | Per-environment, not app-wide. `database.yml` repeats the ENV > credentials > default rule inline; see `docs/ENVIRONMENT.md` |
 | Migration/schema defaults | Historical snapshots, not runtime config |
 | Seed/fixture data (brand names, facility names, test counts) | Test/fixture data, not configuration |
@@ -71,17 +74,19 @@ constants: they always live in `config/initializers/constants.rb`.
 4. Replace all inline usages with the constant name
 5. Run `bin/rubocop` to verify
 
-> If the constant will be used by only one file, add it to that file directly
-> (with a comment) instead of `constants.rb`. If it later gains a second caller,
-> promote it to `config/initializers/constants.rb`.
+> Add the constant to `config/initializers/constants.rb` even if only one file
+> reads it today — centralizing keeps every knob discoverable. Only a genuinely
+> file-private value (an internal key/string with no operational meaning) may live
+> at its usage site, and it gets promoted when that file is next touched.
 
 ## Examples
 
 ```ruby
-# Good — multi-file constant, defined in config/initializers/constants.rb
+# Good — centralized, even though only one file reads it
 MAX_IMAGE_ATTACHMENTS = 3
+WELCOME_NOTIFICATION_DELAY = 1.minute
 
-# Good — single-file constant, defined in app/models/company.rb
+# Acceptable — genuinely file-private (grandfathered; promote on touch)
 OWNER_POLICY_RESOURCE = "all"
 
 # Bad — hardcoded inline (DO NOT DO THIS)

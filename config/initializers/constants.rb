@@ -585,10 +585,15 @@ EXPORT_MAX_RECORDS = 10_000
 
 # =============================================================================
 # Welcome Notification (new-company onboarding)
-# Country-versioned copy for the delayed welcome job
-# (Companies::WelcomeNotificationJob). Business-domain agnostic — keyed by
-# country only. See docs/MODEL_CALLBACKS.md (Company#initialize_company).
+# Delay and country-versioned copy for the delayed welcome job
+# (Companies::WelcomeNotificationJob). The copy is business-domain agnostic and
+# keyed by country only. See docs/MODEL_CALLBACKS.md (Company#initialize_company).
 # =============================================================================
+
+# Delay before the welcome job runs. Short enough to still feel like
+# onboarding, long enough for company creation to settle. The job no-ops if
+# the company or its owner is gone, so shortening it is safe.
+WELCOME_NOTIFICATION_DELAY = 1.minute
 
 # Country → welcome name/description. Fallback is :us when the country is unknown.
 WELCOME_NOTIFICATION_CONTENT = {
