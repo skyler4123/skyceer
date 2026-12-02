@@ -1,4 +1,6 @@
-class Seed::CompanyPaymentMethodService
+# Global B2B billing payment-method catalog. Runs in every environment through
+# Seed::Global::Seeder; mock rows are excluded in production.
+class Seed::Global::CompanyPaymentMethodService
   RECORDS = [
     { code: "CASH",             name: "Cash",              business_type: :b2b, payment_mode: :cash,    strategy: :cash,              lifecycle_status: nil },
     { code: "WALLET_AUTO_DEBIT", name: "Wallet Auto-Debit", business_type: :b2b, payment_mode: :cash,    strategy: :wallet_auto_debit, lifecycle_status: nil },
@@ -13,7 +15,7 @@ class Seed::CompanyPaymentMethodService
 
   ALL_RECORDS = (RECORDS + (Rails.env.production? ? [] : MOCK_RECORDS)).freeze
 
-  def self.create
+  def self.ensure_all!
     ALL_RECORDS.each do |attrs|
       CompanyPaymentMethod.find_or_create_by!(code: attrs[:code]) do |bpm|
         bpm.name = attrs[:name]

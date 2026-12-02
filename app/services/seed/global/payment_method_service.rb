@@ -1,8 +1,9 @@
-# Seeds the global PaymentMethod catalog — one record per gateway strategy.
+# Global PaymentMethod catalog — one record per gateway strategy. Runs in every
+# environment through Seed::Global::Seeder; mock rows are excluded in production.
 # Cash is a system payment (no gateway). Other strategies resolve to a
 # gateway implementation class via GATEWAY_STRATEGY_CLASSES.
 
-class Seed::PaymentMethodService
+class Seed::Global::PaymentMethodService
   PAYMENT_METHODS = [
     { name: "Cash",            code: "CASH",        business_type: :b2c, strategy: :cash,              payment_mode: :cash,    lifecycle_status: :active },
     { name: "Credit Card",     code: "STRIPE",      business_type: :b2c, strategy: :stripe_gateway,    payment_mode: :redirect },
@@ -45,7 +46,7 @@ class Seed::PaymentMethodService
     )
   end
 
-  def self.create(company: nil)
+  def self.ensure_all!
     COUNTRY_CODES.keys.each do |country_code|
       ALL_PAYMENT_METHODS.each do |attrs|
         suffix = country_code.to_s.upcase

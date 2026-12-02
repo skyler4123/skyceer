@@ -439,15 +439,15 @@ When a company is created, Skyceer automatically sets up an owner role with full
 
 ### A. Automatic Owner Setup
 
-When a company is created via `Company#setup_owner_records`, the following records are automatically created:
+When a company is created via `Company#initialize_company`, the following records are automatically created:
 
 1. **Owner Role** - Named "owner" with `business_type: :administrative`
 2. **Owner Policy** - Full access policy with `resource: "all"`, `action: "all"`
 3. **Owner Employee** - The user who created the company is linked as an employee
 
 ```ruby
-# app/models/company.rb - setup_owner_records
-def setup_owner_records
+# app/models/company.rb - initialize_company
+def initialize_company
   role = Seed::RoleService.create(company: self, name: "owner", business_type: :administrative)
 
   policy = Seed::PolicyService.create(
@@ -571,7 +571,7 @@ end
 
 | Feature | Implementation |
 |---------|----------------|
-| Owner role created | Automatically via `Company#setup_owner_records` |
+| Owner role created | Automatically via `Company#initialize_company` |
 | Owner policy | `resource: "all"`, `action: "all"` |
 | Immutable protection | `business_type: :owner` + callbacks |
 | Full permissions | `owner_role?` check in `can?` method |
@@ -718,7 +718,7 @@ Base: Owner role can only be assigned to owner employees.
 
 ### C. Seed Service Fix
 
-The `Seed::EmployeeService` is fixed to never randomly select `"owner"` business_type, since owner employees are created via `Company#setup_owner_records`:
+The `Seed::EmployeeService` is fixed to never randomly select `"owner"` business_type, since owner employees are created via `Company#initialize_company`:
 
 ```ruby
 # app/services/seed/employee_service.rb

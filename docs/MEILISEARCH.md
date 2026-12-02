@@ -164,9 +164,9 @@ The `true` argument makes the call **synchronous** (`.await` on the Meilisearch 
 
 > **Queue**: `queue_as :meilisearch`. `config/queue.yml` workers run `queues: "*"`, so no queue config change was needed.
 
-### 3.1 Seed-time index wipe (`Seed::ApplicationService`)
+### 3.1 Seed-time index wipe (`Seed::ResetService`)
 
-Seeding wipes the DB with `delete_all`, which bypasses AR callbacks — the gem's auto-remove-from-index never fires, so stale docs from the previous seed would survive. The seeder therefore drops **every** Meilisearch index up front (right after `eager_load!`, before any record is created) and recreates each one empty:
+The development reset (`Seed::ResetService`) wipes the DB with `delete_all`, which bypasses AR callbacks — the gem's auto-remove-from-index never fires, so stale docs from the previous seed would survive. The reset therefore drops **every** Meilisearch index up front (right after `eager_load!`, before any record is created) and recreates each one empty:
 
 ```ruby
 meili_client = Meilisearch::Rails.client

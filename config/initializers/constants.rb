@@ -122,6 +122,11 @@ SKIP_DB_SEED = ActiveModel::Type::Boolean.new.cast(
   resolve_env.("SKIP_DB_SEED", false)
 )
 
+# Postgres advisory-lock key for Seed::Global::Seeder. Puma workers boot
+# together; the lock serializes the idempotent global upserts so two processes
+# cannot race on the unique System/PaymentMethod codes.
+SEED_GLOBAL_LOCK_KEY = 9_071_110_001
+
 # A secret silently falling back to its compiled-in development default in
 # production is a misconfiguration. Warn once at boot, keep serving.
 if Rails.env.production?
@@ -345,7 +350,7 @@ PAYROLL_ANNUAL_WORK_MINUTES = 124_800
 # =============================================================================
 
 # Company group business type used when seeding retail companies.
-# Referenced in: Seed::ApplicationService and Seed::RetailEnrichService.
+# Referenced in: Seed::DemoService and Seed::RetailEnrichService.
 RETAIL_INIT_COMPANY_GROUP_BUSINESS_TYPE = :retail
 
 # =============================================================================

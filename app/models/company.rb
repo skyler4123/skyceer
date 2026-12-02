@@ -376,17 +376,7 @@ class Company < ApplicationRecord
     # CategoryConcern#ensure_category create a generic, property-less
     # "Employees" category that outranks the seeded role categories.
     unless self.class.skip_init || system_owned
-      if business_type_retail?
-        Seed::RetailInitService.call(company: self)
-      elsif business_type_hospital?
-        Seed::HospitalInitService.call(company: self)
-      elsif business_type_hotel?
-        Seed::HotelInitService.call(company: self)
-      end
-
-      Seed::TaxService.ensure_neutral_code!(company: self)
-      Seed::OperationService.seed_defaults!(company: self)
-      setup_payment_method_appointments
+      Seed::InitService.call(company: self)
       create_default_dashboard
       create_default_analytic
     end

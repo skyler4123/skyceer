@@ -20,6 +20,7 @@ class Seed::HospitalEnrichService
   def initialize(user:, email: Faker::Internet.email, name: nil, company: nil,
                  country: :us, currency: :usd, timezone: :minus_5,
                  address_line_1: nil, city: nil, postal_code: nil)
+    Seed::EnvironmentGuard.ensure_allowed!
     @multi_company_owner = user
     @name = name || company&.name
     @country = country || company&.country || :us

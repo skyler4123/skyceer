@@ -2,7 +2,7 @@ class Seed::ConfigLogService
   # Seeds 2 audit rows (created + updated) per config so the read-only log
   # pages have demo data in development. Rows mirror what the controllers
   # write at runtime: full raw snapshot + actor employee + denormalized names.
-  # Called once per company from Seed::ApplicationService after enrich.
+  # Called once per company from Seed::DemoService after enrich.
   def self.seed_for(company:)
     employees = company.employees.to_a
     seed_event_config_logs(company, employees)

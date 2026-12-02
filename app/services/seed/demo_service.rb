@@ -1,69 +1,35 @@
-class Seed::ApplicationService
-  def self.run(seed_number: 0)
+# Demo seeding for development and test.
+#
+# Production never runs this: Seed::EnvironmentGuard raises outside
+# development/test, and db/seeds.rb calls the guard before reaching this class.
+# Production global data is ensured at server boot by Seed::Global::Seeder.
+#
+# Order matters: the reset deletes the global payment-method catalogs, so
+# Seed::Global::Seeder must run again before companies are created (company init
+# creates payment-method appointments from those catalogs).
+class Seed::DemoService
+  def self.run!
+    Seed::EnvironmentGuard.ensure_allowed!
+
     puts "\n\n🚀 Starting Full Database Seeding..."
     puts "========================================================="
 
+    Seed::ResetService.call
+    Seed::Global::Seeder.ensure_all!
 
-    # Clear all seed-created data before reseeding.
-    # Disable referential integrity to bypass PostgreSQL FK constraints (328 FKs).
-    # Use unscoped.delete_all to:
-    #   1) Bypass Rails-level callbacks (restrict_with_error, before_destroy guards)
-    #   2) Handle Discard default_scope (unscoped removes discarded_at filter)
-    #   3) Cover all models automatically (no manual table list to maintain)
-    Rails.application.eager_load!
+    seed_demo_data!
 
-    # delete_all below bypasses AR callbacks, so the gem's auto-remove-from-index
-    # never fires — stale docs from the previous seed survive. Drop every Meilisearch
-    # index outright, then recreate it empty: the gem's own recreation is a fire-and-
-    # forget task (no awaited primary key), which previously left indexes with a null
-    # primary key and made every document add fail. An empty recreated index is still
-    # "cleared for all"; the gem syncs settings (searchable/filterable) on next write.
-    meili_client = Meilisearch::Rails.client
-    ApplicationRecord.descendants.select { |m| m.respond_to?(:ms_index_uid) }.each do |model|
-      uid = model.ms_index_uid
-      meili_client.delete_index(uid).await
-      meili_client.create_index(uid, { primary_key: "id" }).await
-      model.instance_variable_set(:@ms_indexes, nil) # forget the dropped index so the gem rebuilds it fresh
-    rescue StandardError => e
-      Rails.logger.warn("[Seed] Meilisearch index delete failed for #{model}: #{e.message}")
-    end
+    count_summary
 
-    system_tables = %w[
-      schema_migrations ar_internal_metadata
-      active_storage_blobs active_storage_attachments active_storage_variant_records
-      systems
-    ]
-    ActiveRecord::Base.connection.disable_referential_integrity do
-      ApplicationRecord.descendants.each do |model|
-        next if system_tables.include?(model.table_name)
-        next if model == ApplicationRecord || model.abstract_class?
-        model.unscoped.delete_all
-      end
-    end
+    puts "\n========================================================="
+    puts "🎉 Seeding is complete! Database is ready to use. 🎉"
+    puts "========================================================="
+    # Clear cache to force sign in for current sign in account
+    Rails.cache.clear
+    true
+  end
 
-    # Global Data
-    # Geographic System records — identify each platform scope by a hardcoded CODE, not ID.
-    # Remove the legacy singleton seed ("System") — System#before_destroy blocks
-    # destroy, so delete_all bypasses the guard for this one-time cleanup.
-    System.where(code: "System").delete_all
-    [
-      { code: "system_global", name: "Global System", country: :global, currency: :usd },
-      { code: "system_us", name: "US System", country: :us, currency: :usd },
-      { code: "system_vn", name: "VN System", country: :vn, currency: :vnd }
-    ].each do |attrs|
-      System.find_or_create_by!(code: attrs[:code]) do |sa|
-        sa.name = attrs[:name]
-        sa.balance_cents = 0
-        sa.country = attrs[:country]
-        sa.currency = attrs[:currency]
-      end
-    end
-    # Systems persist across reseeds while companies/users are wiped — heal
-    # dangling company_id links (idempotent; recreates the dedicated system
-    # user + company when missing).
-    System.find_each(&:ensure_company!)
-    Seed::PaymentMethodService.create # Ensure global payment methods are seeded first
-    Seed::CompanyPaymentMethodService.create # Seed B2B billing payment methods
+  def self.seed_demo_data!
     # User
     super_admin_1 = User.find_by(email: "super_admin_1@system.com") || Seed::UserService.create(email: "super_admin_1@system.com", system_role: :super_admin)
     super_admin_2 = User.find_by(email: "super_admin_2@system.com") || Seed::UserService.create(email: "super_admin_2@system.com", system_role: :super_admin)
@@ -126,19 +92,11 @@ class Seed::ApplicationService
     [ company_1, company_2, company_3, company_4 ].each do |company|
       Seed::ConfigLogService.seed_for(company: company)
     end
-
-    self.puts_count
-
-    puts "\n========================================================="
-    puts "🎉 Seeding is complete! Database is ready to use. 🎉"
-    puts "========================================================="
-    # Clear cache to force sign in for current sign in account
-    Rails.cache.clear
-    true
   end
+  private_class_method :seed_demo_data!
 
   # Prints a cleanly formatted summary of record counts for all models.
-  def self.puts_count
+  def self.count_summary
     puts "\n📊 Seeding Summary (Record Counts)"
     puts "----------------------------------------"
 
@@ -168,4 +126,5 @@ class Seed::ApplicationService
     end
     puts "----------------------------------------"
   end
+  private_class_method :count_summary
 end
