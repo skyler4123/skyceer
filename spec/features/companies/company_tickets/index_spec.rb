@@ -42,6 +42,13 @@ RSpec.feature "Companies::CompanyTickets Index", type: :feature, js: true do
     expect(page).to have_content("Only me")
   end
 
+  scenario "shows the FAQ shortcut under the Support Tickets title" do
+    visit company_company_tickets_path(company)
+
+    expect(page).to have_content("Need a quick answer?", wait: 10)
+    expect(page).to have_link("Browse FAQ", href: company_faq_path(company))
+  end
+
   scenario "filters by status" do
     visit company_company_tickets_path(company)
     expect(page).to have_content("Printer is down", wait: 10)

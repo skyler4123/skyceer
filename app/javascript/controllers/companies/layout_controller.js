@@ -344,6 +344,12 @@ export default class Companies_LayoutController extends Controller {
                   <span class="material-symbols-outlined">notifications</span>
                   <span data-bell-badge class="hidden absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-danger-foreground text-[10px] font-bold flex items-center justify-center">0</span>
                 </a>
+                <a href="${Helpers.company_company_tickets_path(currentCompany().id)}"
+                  aria-label="${translate("Help Center")}"
+                  class="flex cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 hover:bg-muted text-muted-foreground"
+                  ${tooltip(translate("Help Center"))}>
+                  <span class="material-symbols-outlined">help</span>
+                </a>
                 ${_showExport ? `
                   <button type="button" data-action="click->${this.identifier}#exportCSV"
                     class="hidden md:inline-flex items-center gap-2 px-3 py-2 bg-muted text-foreground rounded-lg text-sm font-medium cursor-pointer hover:bg-muted transition-colors"

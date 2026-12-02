@@ -1856,6 +1856,9 @@ export const dictionary = () => {
     // === Support Tickets ===
     "Support Tickets": { vi: "Phiếu Hỗ Trợ" },
     "New Ticket": { vi: "Tạo Phiếu Mới" },
+    "Need a quick answer?": { vi: "Cần câu trả lời nhanh?" },
+    "Many common questions are already answered in the FAQ. Take a look — if you still need help, open a ticket below and our support team will get back to you.": { vi: "Nhiều câu hỏi thường gặp đã có câu trả lời trong FAQ. Bạn xem thử nhé — nếu vẫn cần hỗ trợ, hãy tạo phiếu bên dưới, đội ngũ hỗ trợ sẽ phản hồi bạn." },
+    "Browse FAQ": { vi: "Xem FAQ" },
     "Ticket Details": { vi: "Chi Tiết Phiếu" },
     "Back to Support Tickets": { vi: "Về Phiếu Hỗ Trợ" },
     "Ticket not found.": { vi: "Không tìm thấy phiếu hỗ trợ." },
