@@ -73,7 +73,10 @@ export default class Companies_Notifications_IndexController extends Companies_L
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col">
 
           <div class="flex items-center justify-between gap-4 mb-6">
-            <h2 class="text-lg font-bold text-foreground">${translate("Notifications")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-foreground">${translate("Notifications")}</h2>
+              ${pageHelp("notifications")}
+            </div>
             <div class="flex items-center gap-2">
               <a href="${Helpers.company_notification_config_path(currentCompany().id)}"
                 class="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted rounded-lg transition-colors cursor-pointer">

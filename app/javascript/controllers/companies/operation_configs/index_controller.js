@@ -41,7 +41,10 @@ export default class Companies_OperationConfigs_IndexController extends Companie
       <div class="p-4 overflow-y-auto">
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col gap-5">
           <div class="flex flex-col gap-1">
-            <h2 class="text-xl font-bold text-foreground">${translate("Operation Configs")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-bold text-foreground">${translate("Operation Configs")}</h2>
+              ${pageHelp("operation_configs")}
+            </div>
             <p class="text-sm text-muted-foreground">${translate("Company-wide operation settings. Saving a config here resets every branch and warehouse config.")}</p>
           </div>
 

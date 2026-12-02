@@ -57,6 +57,10 @@ export default class Companies_Exams_IndexController extends Companies_LayoutCon
     return `
       <div class="p-4 overflow-y-auto">
         <div class="rounded-xl border border-line bg-card p-4">
+          <div class="mb-4 flex items-center gap-2">
+            <h2 class="text-xl font-bold text-foreground">${translate("Exams")}</h2>
+            ${pageHelp("exams")}
+          </div>
           <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <form method="get" action="${pathname()}" class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
               <div class="flex flex-col gap-1">

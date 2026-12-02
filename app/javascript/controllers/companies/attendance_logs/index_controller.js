@@ -58,7 +58,10 @@ export default class Companies_AttendanceLogs_IndexController extends Companies_
     return `
       <div class="p-4 overflow-y-auto">
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col">
-          <h2 class="text-xl font-bold text-foreground mb-6">${translate("Attendance Logs")}</h2>
+          <div class="mb-6 flex items-center gap-2">
+            <h2 class="text-xl font-bold text-foreground">${translate("Attendance Logs")}</h2>
+            ${pageHelp("attendance_logs")}
+          </div>
           <form method="get" action="${pathname()}" class="flex flex-col lg:flex-row items-end gap-4 mb-6 w-full">
             <div class="flex flex-wrap items-end gap-3 w-full lg:w-auto">
               <div class="flex flex-col gap-1">

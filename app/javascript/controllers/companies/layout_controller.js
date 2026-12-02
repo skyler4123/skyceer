@@ -158,6 +158,8 @@ export default class Companies_LayoutController extends Controller {
 
     const parts = pathname().split('/').filter(Boolean)
     const table = (parts.length === 3 && parts[0] === 'companies') ? parts[2] : null
+    // The URL resource segment is also the PAGE_HELP key for this page.
+    const helpKey = table
     const isImportable = Boolean(table && IMPORTABLE_RESOURCES[table])
 
     // Non-importable pages keep the original behavior: no title without a config.
@@ -195,9 +197,12 @@ export default class Companies_LayoutController extends Controller {
 
     return `
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-foreground">
-          ${resourceName} - ${category.name}
-        </h2>
+        <div class="flex min-w-0 flex-1 items-center gap-2">
+          <h2 class="truncate text-lg font-bold text-foreground">
+            ${resourceName} - ${category.name}
+          </h2>
+          ${helpKey ? pageHelp(helpKey) : ''}
+        </div>
         <div class="flex items-center gap-2">
           ${importButton}
           ${editLink}

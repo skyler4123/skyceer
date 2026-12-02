@@ -57,7 +57,10 @@ export default class Companies_StorageStatistics_IndexController extends Compani
 
     return `
       <div class="p-4 md:p-6 flex-1">
-        <h1 class="text-2xl font-black text-foreground mb-6">${translate("Storage Statistics")}</h1>
+        <div class="mb-6 flex items-center gap-2">
+          <h1 class="text-2xl font-black text-foreground">${translate("Storage Statistics")}</h1>
+          ${pageHelp("storage_statistics")}
+        </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           ${this.statCard("total_size", translate("Total Used"), this.humanSize(s.total_size), "hard_drive")}

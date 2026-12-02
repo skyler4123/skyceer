@@ -65,7 +65,10 @@ export default class Companies_DiscountGroups_IndexController extends Companies_
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col">
 
           <div class="flex items-center justify-between gap-4 mb-6">
-            <h2 class="text-lg font-bold text-foreground">${translate("Discounts")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-foreground">${translate("Discounts")}</h2>
+              ${pageHelp("discount_groups")}
+            </div>
             <a href="${Helpers.new_company_discount_group_path(currentCompany().id)}"
               class="flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors font-medium text-sm whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-[20px]">add</span>

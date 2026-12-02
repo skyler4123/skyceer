@@ -45,7 +45,10 @@ export default class Companies_Operations_IndexController extends Companies_Layo
       <div class="p-4 overflow-y-auto">
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col gap-5">
           <div class="flex flex-col gap-1">
-            <h2 class="text-xl font-bold text-foreground">${translate("Operations")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-bold text-foreground">${translate("Operations")}</h2>
+              ${pageHelp("operations")}
+            </div>
             <p class="text-sm text-muted-foreground">${translate("Each operation is available at your branches and warehouses. Launch it, or edit the settings for that location.")}</p>
           </div>
 

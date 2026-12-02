@@ -235,7 +235,10 @@ export default class Companies_MyExams_IndexController extends Companies_LayoutC
       <div class="p-4 overflow-y-auto">
         <div class="mx-auto max-w-5xl space-y-4">
           <div>
-            <h2 class="text-xl font-bold text-foreground">${translate("My Exams")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-bold text-foreground">${translate("My Exams")}</h2>
+              ${pageHelp("my_exams")}
+            </div>
             <p class="text-sm text-muted-foreground">${translate("Assigned exams, attempts in progress, and your results.")}</p>
           </div>
 

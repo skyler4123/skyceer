@@ -163,7 +163,10 @@ export default class Companies_Imports_IndexController extends Companies_LayoutC
       <div class="p-4 flex-1 flex flex-col">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-lg font-bold text-foreground">${translate("Imports")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-foreground">${translate("Imports")}</h2>
+              ${pageHelp("imports")}
+            </div>
             <p class="text-xs text-muted-foreground">
               ${translate("Import CSV data into a table using its exact header contract.")}
             </p>

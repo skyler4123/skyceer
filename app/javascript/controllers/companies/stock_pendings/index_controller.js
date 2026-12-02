@@ -84,7 +84,10 @@ export default class Companies_StockPendings_IndexController extends Companies_L
       <div class="p-4 overflow-y-auto">
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col">
           <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xl font-bold text-foreground">${translate("Stock Pendings")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-bold text-foreground">${translate("Stock Pendings")}</h2>
+              ${pageHelp("stock_pendings")}
+            </div>
             <a href="${Helpers.new_company_stock_pending_path(currentCompany().id)}" class="flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium text-sm whitespace-nowrap cursor-pointer">
               <span class="material-symbols-outlined text-[20px]">add</span>${translate("Hold Stock")}
             </a>

@@ -117,6 +117,10 @@ export default class Companies_Payrolls_IndexController extends Companies_Layout
 
     return `
       <div class="p-4 overflow-y-auto space-y-6">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-bold text-foreground">${translate("Payroll Data")}</h2>
+          ${pageHelp("payrolls")}
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div class="p-4 bg-card rounded-xl border border-line">
             <p class="text-xs text-muted-foreground uppercase">Total</p>

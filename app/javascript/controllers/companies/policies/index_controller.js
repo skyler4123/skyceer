@@ -21,6 +21,11 @@ export default class Companies_Policies_IndexController extends Companies_Layout
       <div class="p-8 overflow-y-auto">
         <div class="bg-card rounded-xl border border-line flex flex-col">
 
+          <div class="px-6 pt-6 flex items-center gap-2">
+            <h2 class="text-xl font-bold text-foreground">${translate("Policies")}</h2>
+            ${pageHelp("policies")}
+          </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
