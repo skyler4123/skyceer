@@ -11,6 +11,14 @@ RSpec.describe Seed::Global::Seeder do
       expect(CompanyPaymentMethod.count).to eq(6) # 4 base + 2 mock
     end
 
+    it "runs without route helpers (production draws routes after after_initialize)" do
+      expect(Rails.application.routes).not_to receive(:url_helpers)
+
+      described_class.ensure_all!
+
+      expect(System.where.not(company_id: nil).count).to eq(3)
+    end
+
     it "is idempotent" do
       described_class.ensure_all!
 

@@ -34,6 +34,12 @@ cannot race on the unique codes. Boot failures are logged as
 `[Seed] Global data check failed: ...` and never block the server. Repair
 manually with `Seed::Global::Seeder.ensure_all!`.
 
+Boot seeding runs from `config.after_initialize`, which Rails executes **before**
+routes are drawn in production (Rails 8.1; only development/test load routes
+lazily on a missing helper). Seed services must therefore never build route
+URLs (`rails_blob_url`, `*_path`, ...). Generate URLs at request time instead;
+`Seed::AttachmentService` is attachments-only for this reason.
+
 Everything global lives under `app/services/seed/global/`. If a seeding service
 is not in that namespace, it is not global — demo services must never create
 these records directly.
