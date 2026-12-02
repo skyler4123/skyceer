@@ -334,7 +334,7 @@ When Redis is down, order processing stock reservations fail safely (no incorrec
 
 ## 6. Cache Constants
 
-Per the `docs/CONSTANTS.md` convention, single-file constants live at their usage site. Only multi-file constants remain in `config/initializers/constants.rb`.
+Per the `docs/CONSTANTS.md` convention, constants are centralized in `config/initializers/constants.rb`; `DASHBOARD_CACHE_EXPIRY` predates that rule and is grandfathered at its usage site until its controller is next touched.
 
 | Constant | Value | Defined In | Purpose |
 |----------|-------|------------|---------|

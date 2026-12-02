@@ -54,10 +54,6 @@ class Company < ApplicationRecord
     Ticket TicketComment TicketLog
     Document CompanySetting Dashboard Analytic Folder StoredFile
   ].freeze
-  # Delay before the welcome notification job runs. Single-file: only used
-  # by #initialize_company — long enough for seeding to settle, short enough
-  # to still feel like onboarding. The job no-ops if the company is gone.
-  WELCOME_NOTIFICATION_DELAY = 10.minutes
   class_attribute :skip_init, default: false
   # Creation-time-only flag: System#ensure_company! marks its auto-created
   # company so initialize_company runs owner records only (no business-type

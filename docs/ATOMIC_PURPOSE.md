@@ -95,7 +95,7 @@ Reads: today = DB total + Redis delta; past = DB only
 | System Fields block | `lifecycle_status`, `workflow_status`, `business_type`, `expiration_date`, `metadata`, `discarded_at` (indexed), `permission_resource_name` |
 | One jsonb column | `metadata` only — never add a second jsonb column |
 | BIGINT amounts | All money/credit columns are `t.bigint` |
-| Constants | Multi-file constants in `config/initializers/constants.rb`; single-file at usage site |
+| Constants | Centralized in `config/initializers/constants.rb` (see `docs/CONSTANTS.md`) |
 
 ## How to Extend
 

@@ -243,5 +243,5 @@ spec/requests/companies/discounts_controller_spec.rb spec/requests/companies/ord
 ---
 
 *See also: `docs/MONEY_FLOW.md` (payment derivation tenets), `docs/ORDER_PROCESSING_V1.md`
-(POS pipeline), `docs/ABAC.md` (permissions), `docs/CONSTANTS.md` (single-file constants
+(POS pipeline), `docs/ABAC.md` (permissions), `docs/CONSTANTS.md` (constants
 in `Discounts::BatchGenerator`).*
