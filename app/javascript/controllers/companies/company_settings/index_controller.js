@@ -258,6 +258,10 @@ export default class Companies_CompanySettings_IndexController extends Companies
 
     return `
       <div class="p-4 overflow-y-auto space-y-4">
+        <div class="mb-4 flex items-center gap-2">
+          <h2 class="text-xl font-bold text-foreground">${translate("Quick Links")}</h2>
+          ${pageHelp("company_settings")}
+        </div>
         ${companyForm}
       </div>
     `

@@ -118,7 +118,10 @@ export default class Companies_Analytics_IndexController extends Companies_Layou
     return `
       <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h1 class="text-2xl font-black text-foreground">${translate("Executive analysis")}</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-black text-foreground">${translate("Executive analysis")}</h1>
+            ${pageHelp("analytics")}
+          </div>
           <p class="text-sm text-muted-foreground mt-1">${translate("Period-based financial, customer, inventory, and workforce signals.")}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">

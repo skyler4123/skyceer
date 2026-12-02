@@ -32,7 +32,10 @@ export default class Companies_Permissions_IndexController extends Companies_Lay
       <div class="p-8 overflow-y-auto">
         <div class="bg-card rounded-xl border border-line flex flex-col">
           <div class="p-6 border-b border-line">
-            <h2 class="text-xl font-semibold text-foreground">${translate("Permissions")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-semibold text-foreground">${translate("Permissions")}</h2>
+              ${pageHelp("permissions")}
+            </div>
             <p class="text-sm text-muted-foreground mt-1">${translate("Manage role-based permissions by toggling policies")}</p>
           </div>
 

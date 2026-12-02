@@ -41,7 +41,10 @@ export default class Companies_Folders_IndexController extends Companies_LayoutC
       <div class="p-4 flex-1 flex flex-col">
         <div class="p-4 bg-card rounded-xl border border-line flex-1" data-storage-panel>
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-foreground">${translate("Folders")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-foreground">${translate("Folders")}</h2>
+              ${pageHelp("folders")}
+            </div>
             <button type="button" data-action="click->${this.identifier}#openNewModal"
               class="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium cursor-pointer">
               <span class="material-symbols-outlined text-[20px]">add</span>

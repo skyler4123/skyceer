@@ -235,6 +235,10 @@ export default class Companies_Taxes_IndexController extends Companies_LayoutCon
 
     return `
       <div class="p-4 overflow-y-auto space-y-6">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-bold text-foreground">${translate("Tax Data")}</h2>
+          ${pageHelp("taxes")}
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="p-4 bg-card rounded-xl border border-line">
             <p class="text-xs text-muted-foreground uppercase">Invoices</p>

@@ -99,7 +99,10 @@ export default class Companies_Performance_IndexController extends Companies_Lay
         <div class="p-6 bg-card rounded-xl border border-line">
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
             <div>
-              <h2 class="text-xl font-bold text-foreground">${translate("Performance")}</h2>
+              <div class="flex items-center gap-2">
+                <h2 class="text-xl font-bold text-foreground">${translate("Performance")}</h2>
+                ${pageHelp("performance")}
+              </div>
               <p class="text-sm text-muted-foreground mt-1">${translate("Employee KPI scores for the selected period.")}</p>
             </div>
             ${this.canManage ? `

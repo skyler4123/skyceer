@@ -50,7 +50,10 @@ export default class Companies_PaymentMethodAppointments_IndexController extends
     return `
       <div class="p-4 overflow-y-auto">
         <div class="p-6 bg-card rounded-xl border border-line">
-          <h2 class="text-xl font-bold text-foreground mb-6">Payment Methods</h2>
+          <div class="mb-6 flex items-center gap-2">
+            <h2 class="text-xl font-bold text-foreground">${translate("Payment Methods")}</h2>
+            ${pageHelp("payment_method_appointments")}
+          </div>
           <p class="text-sm text-muted-foreground mb-6">Manage which payment methods are enabled for your business.</p>
 
           <div class="overflow-x-auto">

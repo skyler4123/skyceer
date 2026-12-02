@@ -82,7 +82,10 @@ export default class Companies_TaxCodes_IndexController extends Companies_Layout
         <div class="p-6 bg-card rounded-xl border border-line">
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-6">
             <div>
-              <h2 class="text-xl font-bold text-foreground">${translate("Tax Codes")}</h2>
+              <div class="flex items-center gap-2">
+                <h2 class="text-xl font-bold text-foreground">${translate("Tax Codes")}</h2>
+                ${pageHelp("tax_codes")}
+              </div>
               <p class="text-sm text-muted-foreground mt-1">${translate("Rates used by products and services at checkout. Tax Config owns the default.")}</p>
             </div>
             ${this.taxCodes.length ? `

@@ -178,6 +178,7 @@ export default class Companies_Calendars_IndexController extends Companies_Layou
             <button data-action="click->${this.identifier}#showMonth" class="${btnBase} ${this.view === 'month' ? activeBtn : inactiveBtn}">${translate("Month")}</button>
             <button data-action="click->${this.identifier}#showWeek" class="${btnBase} ${this.view === 'week' ? activeBtn : inactiveBtn}">${translate("Week")}</button>
             <button data-action="click->${this.identifier}#showDay" class="${btnBase} ${this.view === 'day' ? activeBtn : inactiveBtn}">${translate("Day")}</button>
+            ${pageHelp("calendars")}
           </div>
         </div>
       </div>

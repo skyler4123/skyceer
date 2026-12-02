@@ -76,6 +76,7 @@ export default class Companies_CompanyTickets_IndexController extends Companies_
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <div class="flex items-center gap-3">
               <h2 class="text-lg font-bold text-foreground">${translate("Support Tickets")}</h2>
+              ${pageHelp("company_tickets")}
               <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">${this.openCount} ${translate("Open")}</span>
             </div>
             <a href="${Helpers.new_company_company_ticket_path(currentCompany().id)}"

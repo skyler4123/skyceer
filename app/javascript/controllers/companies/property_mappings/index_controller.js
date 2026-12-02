@@ -38,6 +38,11 @@ export default class Companies_PropertyMappings_IndexController extends Companie
       <div class="p-4 overflow-y-auto">
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col">
 
+          <div class="mb-4 flex items-center gap-2">
+            <h2 class="text-xl font-bold text-foreground">${translate("Dynamic Properties")}</h2>
+            ${pageHelp("property_mappings")}
+          </div>
+
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
             <form method="get" action="${pathname()}" class="flex flex-col lg:flex-row items-end justify-between gap-4 mb-6 w-full">
               <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">

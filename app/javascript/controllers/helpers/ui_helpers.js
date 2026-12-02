@@ -598,6 +598,10 @@ export const tooltip = (options) => {
 /**
  * Wraps content with the Stimulus Popover Controller.
  * Supports interactive content (links, buttons).
+ *
+ * Long markup should be passed as a child `<template data-popover-target="content">`
+ * instead of data-popover-html-value (the controller reads the template first).
+ * The optional `[data-popover-trigger]` child receives aria-expanded and focus.
  */
 export const popover = (options) => {
   if (typeof options === "string") {

@@ -107,7 +107,10 @@ export default class Companies_Dashboards_IndexController extends Companies_Layo
     return `
       <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h1 class="text-2xl font-black text-foreground">${translate("Company health")}</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-black text-foreground">${translate("Company health")}</h1>
+            ${pageHelp("dashboards")}
+          </div>
           <p class="text-sm text-muted-foreground mt-1">${translate("What needs attention across your company right now.")}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">

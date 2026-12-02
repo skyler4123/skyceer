@@ -14,6 +14,10 @@ RSpec.feature "Companies::CompanyTickets Index", type: :feature, js: true do
     cache_client_data(owner)
   end
 
+  def press_escape
+    page.driver.browser.action.send_keys(:escape).perform
+  end
+
   def cache_client_data(user)
     page.execute_script("localStorage.clear()")
 
@@ -40,6 +44,83 @@ RSpec.feature "Companies::CompanyTickets Index", type: :feature, js: true do
     expect(page).to have_content("Urgent")
     expect(page).to have_content("Open")
     expect(page).to have_content("Only me")
+  end
+
+  scenario "explains the page from the title help icon" do
+    visit company_company_tickets_path(company)
+
+    expect(page).to have_selector("button[aria-label='About this page']", wait: 10)
+    find("button[aria-label='About this page']").click
+
+    expect(page).to have_selector("[data-popover-panel]", wait: 5)
+    expect(page).to have_content("Ask Skyceer support for help and track every request until it is resolved.")
+    expect(page).to have_content(/how it works/i)
+    expect(page).to have_current_path(company_company_tickets_path(company))
+    expect(page).to have_content("Printer is down")
+
+    within("[data-popover-panel]") do
+      expect(page).to have_link("Browse FAQ", href: company_faq_path(company))
+      expect(page).to have_link("New Ticket", href: new_company_company_ticket_path(company))
+    end
+  end
+
+  scenario "keeps the FAQ shortcut out of the page body" do
+    visit company_company_tickets_path(company)
+
+    expect(page).to have_selector("button[aria-label='About this page']", wait: 10)
+    expect(page).to have_no_content("Need a quick answer?")
+    expect(page).to have_no_link("Browse FAQ")
+  end
+
+  scenario "closes the page help panel when clicking outside" do
+    visit company_company_tickets_path(company)
+
+    find("button[aria-label='About this page']", wait: 10).click
+    expect(page).to have_selector("[data-popover-panel]", wait: 5)
+
+    find("div.p-4.overflow-y-auto").click(x: 5, y: 5)
+
+    expect(page).to have_no_selector("[data-popover-panel]", wait: 5)
+  end
+
+  scenario "closes the page help panel with Escape" do
+    visit company_company_tickets_path(company)
+
+    trigger = find("button[aria-label='About this page']", wait: 10)
+    trigger.click
+    expect(page).to have_selector("[data-popover-panel]", wait: 5)
+    expect(trigger["aria-expanded"]).to eq("true")
+
+    press_escape
+
+    expect(page).to have_no_selector("[data-popover-panel]", wait: 5)
+    expect(trigger["aria-expanded"]).to eq("false")
+    expect(page.evaluate_script("document.activeElement?.getAttribute('aria-label')")).to eq("About this page")
+  end
+
+  scenario "keeps the page help panel inside a narrow screen" do
+    original = page.driver.browser.manage.window.size
+    page.driver.browser.manage.window.resize_to(400, 700)
+
+    visit company_company_tickets_path(company)
+    find("button[aria-label='About this page']", wait: 10).click
+    expect(page).to have_selector("[data-popover-panel]", wait: 5)
+
+    inner_width = page.evaluate_script("window.innerWidth")
+    inner_height = page.evaluate_script("window.innerHeight")
+    bounds = page.evaluate_script(<<~JS)
+      (() => {
+        const rect = document.querySelector("[data-popover-panel]").getBoundingClientRect()
+        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+      })()
+    JS
+
+    expect(bounds["left"]).to be >= 0
+    expect(bounds["right"]).to be <= inner_width
+    expect(bounds["top"]).to be >= 0
+    expect(bounds["bottom"]).to be <= inner_height
+  ensure
+    page.driver.browser.manage.window.resize_to(original.width, original.height)
   end
 
   scenario "filters by status" do

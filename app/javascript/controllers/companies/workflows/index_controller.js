@@ -31,7 +31,10 @@ export default class Companies_Workflows_IndexController extends Companies_Layou
       <div class="p-4 overflow-y-auto">
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col">
           <div class="flex justify-between items-center mb-6">
-            <h2 class="text-xl font-bold text-foreground">${translate("Workflows")}</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-bold text-foreground">${translate("Workflows")}</h2>
+              ${pageHelp("workflows")}
+            </div>
             <a href="${Helpers.new_company_workflow_path(currentCompany().id)}"
               class="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm cursor-pointer">
               <span class="material-symbols-outlined text-[20px]">add</span>

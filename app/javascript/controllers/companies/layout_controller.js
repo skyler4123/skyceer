@@ -158,6 +158,8 @@ export default class Companies_LayoutController extends Controller {
 
     const parts = pathname().split('/').filter(Boolean)
     const table = (parts.length === 3 && parts[0] === 'companies') ? parts[2] : null
+    // The URL resource segment is also the PAGE_HELP key for this page.
+    const helpKey = table
     const isImportable = Boolean(table && IMPORTABLE_RESOURCES[table])
 
     // Non-importable pages keep the original behavior: no title without a config.
@@ -195,9 +197,12 @@ export default class Companies_LayoutController extends Controller {
 
     return `
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-foreground">
-          ${resourceName} - ${category.name}
-        </h2>
+        <div class="flex min-w-0 flex-1 items-center gap-2">
+          <h2 class="truncate text-lg font-bold text-foreground">
+            ${resourceName} - ${category.name}
+          </h2>
+          ${helpKey ? pageHelp(helpKey) : ''}
+        </div>
         <div class="flex items-center gap-2">
           ${importButton}
           ${editLink}
@@ -343,6 +348,12 @@ export default class Companies_LayoutController extends Controller {
                   class="relative hidden md:flex cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 hover:bg-muted text-muted-foreground">
                   <span class="material-symbols-outlined">notifications</span>
                   <span data-bell-badge class="hidden absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-danger-foreground text-[10px] font-bold flex items-center justify-center">0</span>
+                </a>
+                <a href="${Helpers.company_company_tickets_path(currentCompany().id)}"
+                  aria-label="${translate("Help Center")}"
+                  class="flex cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 hover:bg-muted text-muted-foreground"
+                  ${tooltip(translate("Help Center"))}>
+                  <span class="material-symbols-outlined">help</span>
                 </a>
                 ${_showExport ? `
                   <button type="button" data-action="click->${this.identifier}#exportCSV"

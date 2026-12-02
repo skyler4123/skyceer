@@ -42,7 +42,10 @@ export default class Companies_EventConfigs_IndexController extends Companies_La
       <div class="p-4 overflow-y-auto">
         <div class="p-4 bg-card rounded-xl border border-line flex flex-col">
 
-          ${this.renderTableTitle()}
+          <div class="mb-4 flex items-center gap-2">
+            <h2 class="text-xl font-bold text-foreground">${translate("Event Configs")}</h2>
+            ${pageHelp("event_configs")}
+          </div>
 
           <div class="flex justify-end mb-6">
             <a href="${Helpers.new_company_event_config_path(currentCompany().id)}"

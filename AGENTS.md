@@ -82,6 +82,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | Model-calculated index columns (`Product#quantity`, etc.) | `docs/COMPUTED_COLUMNS.md` — model registry, TableConfig/PropertyMapping catalogs, editor/table behavior, extension recipe |
 | Adding a new Operation page / `operation_type` (web + mobile) | `docs/OPERATION_PAGES.md` — end-to-end guide: design intake, real data, backend, web, mobile, exact-value feature tests, DoD; `docs/OPERATIONS.md` — domain, catalog, appointments, seeding |
 | Resource dashboard pages | `docs/DASHBOARD_PATTERN.md` — backend implementation, no hardcoded paths |
+| Page help panel (info icon after a page title) | `docs/PAGE_HELP.md` — `pageHelp(key)` registry, copy budget, click/Esc/focus behavior, adoption recipe |
 | Sidebar items, settings, Quick Links groups | `docs/SIDEBAR.md` |
 | Marketing homepage, sign-in/up, company page | `docs/HOMEPAGE.md` — caching contract + SEO rules, read before touching |
 | Semantic colors, Tailwind classes, dark mode, mobile layout | `docs/STYLING_GUIDELINES.md` |

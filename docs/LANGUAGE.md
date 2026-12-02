@@ -178,6 +178,11 @@ preference is migrated into the cookie once).
 > resolves every string. UI chrome (search, buttons, badges) stays in
 > `dictionary.js`. See `docs/FAQ.md` §5. This exception is only for content
 > corpora, not for ordinary labels or controls.
+>
+> **Page Help is ordinary UI copy, not a content corpus:** its English strings
+> live in `app/javascript/controllers/page_help/content.js` and its Vietnamese
+> lives in `dictionary.js` under `// === Page Help ===`. Do not put `{ en, vi }`
+> pairs in the content file. See `docs/PAGE_HELP.md` §7.
 
 ### Pattern Examples
 
