@@ -268,7 +268,10 @@ export default class Companies_StockTransfers_NewController extends Companies_La
           </div>
 
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Warehouse")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Warehouse")}</label>
+              ${newRecordLink(currentCompany().id, "warehouse")}
+            </div>
             <select name="stock_transfer[warehouse_id]" data-action="change->${this.identifier}#onWarehouseChange"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">
               <option value="">—</option>
@@ -277,7 +280,10 @@ export default class Companies_StockTransfers_NewController extends Companies_La
           </div>
 
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Destination warehouse")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Destination warehouse")}</label>
+              ${newRecordLink(currentCompany().id, "warehouse")}
+            </div>
             <select name="stock_transfer[destination_warehouse_id]" data-action="change->${this.identifier}#onDestinationChange"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">
               <option value="">—</option>

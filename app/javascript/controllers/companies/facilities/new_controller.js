@@ -131,7 +131,10 @@ export default class Companies_Facilities_NewController extends Companies_Layout
           </div>
 
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Branch")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Branch")}</label>
+              ${newRecordLink(currentCompany().id, "branch")}
+            </div>
             <select name="facility[branch_id]"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none">
               <option value="">${translate("Select Branch")}</option>

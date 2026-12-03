@@ -49,7 +49,10 @@ export default class Companies_Refunds_EditController extends Companies_LayoutCo
         <h2 class="text-xl font-bold text-foreground">${translate("Edit Refund")}</h2>
         <div class="grid grid-cols-2 gap-4">
           <div class="col-span-2 space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Category")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Category")}</label>
+              ${newRecordLink(currentCompany().id, "category", { resourceName: "refunds" })}
+            </div>
             <select name="refund[category_id]" class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">
               ${selectOptionsHTML(cloneNewKey(categoryFilter, "id", "value"), r.category_id)}
             </select>
@@ -75,7 +78,10 @@ export default class Companies_Refunds_EditController extends Companies_LayoutCo
             <input type="number" name="refund[money_amount_cents]" value="${r.money_amount_cents || ''}" class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">
           </div>
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Customer")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Customer")}</label>
+              ${newRecordLink(currentCompany().id, "customer")}
+            </div>
             <select name="refund[customer_id]" class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">
               <option value="">—</option>
               ${this.customers.map(c => `<option value="${c.id}" ${r.customer_id === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}

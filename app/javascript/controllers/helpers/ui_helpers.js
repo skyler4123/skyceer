@@ -4,7 +4,7 @@ import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import Toastify from 'toastify-js';
 import { capitalize, isDefined } from "controllers/helpers/data_helpers" 
-import { new_company_category_path } from "controllers/helpers/url_helpers"
+import { new_company_category_path, new_company_branch_path, new_company_customer_path, new_company_employee_path, new_company_supplier_path, new_company_warehouse_path } from "controllers/helpers/url_helpers"
 import { currentLanguageCode } from "controllers/helpers/language_helpers"
 import qrcode from "qrcode"
 
@@ -315,22 +315,66 @@ export const translate = (key) => {
 }
 
 /**
- * Renders the "New Category" shortcut used beside a category select.
- * Links to the category form with the record's resource preselected.
+ * Resource → label and URL builder for the "New <Resource>" shortcut shown
+ * beside a select whose options are records the user can create.
+ * Path builders stay in url_helpers.js; this map only names the resource.
+ */
+const NEW_RECORD_LINK_CONFIG = {
+  category: {
+    label: "New Category",
+    path: (companyId, { resourceName } = {}) => new_company_category_path(companyId, resourceName)
+  },
+  branch: {
+    label: "New Branch",
+    path: (companyId) => new_company_branch_path(companyId)
+  },
+  customer: {
+    label: "New Customer",
+    path: (companyId) => new_company_customer_path(companyId)
+  },
+  employee: {
+    label: "New Employee",
+    path: (companyId) => new_company_employee_path(companyId)
+  },
+  supplier: {
+    label: "New Supplier",
+    path: (companyId) => new_company_supplier_path(companyId)
+  },
+  warehouse: {
+    label: "New Warehouse",
+    path: (companyId) => new_company_warehouse_path(companyId)
+  }
+}
+
+/**
+ * Renders the "+ New <Resource>" shortcut used beside a select whose options
+ * are records the user may create. Links to the full new-record page.
+ * @param {string} companyId - Current company UUID.
+ * @param {"category"|"branch"|"customer"|"employee"|"supplier"|"warehouse"} resource - Resource key.
+ * @param {object} [options] - Extra path options (category: `{ resourceName }`).
+ * @returns {string} Anchor HTML, or an empty string when inputs are missing.
+ */
+export const newRecordLink = (companyId, resource, options = {}) => {
+  const config = NEW_RECORD_LINK_CONFIG[resource]
+  if (!companyId || !config) return ""
+
+  return `
+    <a href="${config.path(companyId, options)}"
+      class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 transition-colors whitespace-nowrap">
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>${translate(config.label)}
+    </a>
+  `
+};
+
+/**
+ * Backwards-compatible category shortcut.
+ * Prefer newRecordLink(companyId, "category", { resourceName }).
  * @param {string} companyId - Current company UUID.
  * @param {string} resourceName - Category resource_name (e.g. "products").
  * @returns {string} Anchor HTML, or an empty string when inputs are missing.
  */
-export const newCategoryLink = (companyId, resourceName) => {
-  if (!companyId || !resourceName) return ""
-
-  return `
-    <a href="${new_company_category_path(companyId, resourceName)}"
-      class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary/80 transition-colors">
-      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>${translate("New Category")}
-    </a>
-  `
-};
+export const newCategoryLink = (companyId, resourceName) =>
+  newRecordLink(companyId, "category", { resourceName })
 
 /**
  * Escapes user-controlled strings for safe innerHTML interpolation.

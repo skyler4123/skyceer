@@ -255,7 +255,10 @@ export default class Companies_StockAdjustments_NewController extends Companies_
           </div>
 
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Warehouse")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Warehouse")}</label>
+              ${newRecordLink(currentCompany().id, "warehouse")}
+            </div>
             <select name="stock_adjustment[warehouse_id]" data-action="change->${this.identifier}#onWarehouseChange"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">
               <option value="">—</option>

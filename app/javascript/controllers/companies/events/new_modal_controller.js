@@ -229,7 +229,10 @@ export default class Companies_Events_NewModalController extends Controller {
 
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Category")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Category")}</label>
+              ${newRecordLink(currentCompany().id, "category", { resourceName: "events" })}
+            </div>
             <select name="event[category_id]" data-action="change->${this.identifier}#onCategoryChange"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm">
               ${selectOptionsHTML(cloneNewKey(categoryFilter, "id", "value"), this.categoryId)}
@@ -237,7 +240,10 @@ export default class Companies_Events_NewModalController extends Controller {
           </div>
 
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Branch")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Branch")}</label>
+              ${newRecordLink(currentCompany().id, "branch")}
+            </div>
             <select name="event[branch_id]"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm">
               <option value="">—</option>
