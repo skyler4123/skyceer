@@ -4,8 +4,16 @@ RSpec.feature "Companies::Branches New", type: :feature, js: true do
   let(:branch) { create(:branch) }
   let(:company) { branch.company }
   let(:owner) { company.user }
+  let(:category) { branch.category }
 
   before do
+    category.default_property_mapping.update!(metadata: { "properties" => [
+      { "key" => "property_string_1", "name" => "Store Manager Name", "type" => "string" },
+      { "key" => "property_integer_1", "name" => "Maximum Occupancy", "type" => "integer" },
+      { "key" => "property_boolean_1", "name" => "Has Back Office", "type" => "boolean" },
+      { "key" => "property_decimal_1", "name" => "Monthly Rent", "type" => "decimal" }
+    ] })
+
     sign_in(owner)
 
     page.execute_script("localStorage.clear()")
@@ -78,5 +86,32 @@ RSpec.feature "Companies::Branches New", type: :feature, js: true do
     expect(branch_record).to be_present
     expect(branch_record.phone_number).to eq('+84 123 456 789')
     expect(branch_record.email).to eq('branch@example.com')
+  end
+
+  scenario "renders dynamic property names instead of undefined" do
+    visit new_company_branch_path(company, category_id: category.id)
+
+    expect(page).to have_selector('input[name="branch[name]"]', wait: 10)
+    expect(page).to have_content(/store manager name/i)
+    expect(page).to have_content(/maximum occupancy/i)
+    expect(page).to have_content(/has back office/i)
+    expect(page).to have_content(/monthly rent/i)
+    expect(page).not_to have_content(/undefined/i)
+  end
+
+  scenario "saves dynamic property values" do
+    visit new_company_branch_path(company, category_id: category.id)
+
+    fill_in 'branch[name]', with: 'Branch With Properties'
+    fill_in 'branch[property_string_1]', with: 'Jordan'
+    find('input[type="checkbox"][name="branch[property_boolean_1]"]').check
+
+    click_button "Save Branch"
+
+    expect(page).to have_content('Branch With Properties', wait: 10)
+
+    branch_record = Branch.find_by!(name: 'Branch With Properties')
+    expect(branch_record.property_string_1).to eq('Jordan')
+    expect(branch_record.property_boolean_1).to be(true)
   end
 end
