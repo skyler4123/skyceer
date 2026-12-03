@@ -1,6 +1,11 @@
 # docker-compose.yml
 
 # RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
+#
+# Traefik front door: http://<host> and https://<host> both reach web:3000.
+# HTTPS uses Traefik's built-in self-signed certificate unless real certs are mounted.
+# Dashboard: http://<host>:8080/dashboard/ — unauthenticated; restrict it at the
+# firewall or add basicauth before exposing this stack publicly.
 
 name: skyceer_production
 services:
@@ -17,6 +22,17 @@ services:
       # - "80:80"
       # - "443:443"
       - "3000:3000"
+    labels:
+      # Traefik: http://<host>:80 and https://<host>:443 -> this container:3000
+      - "traefik.enable=true"
+      - "traefik.http.routers.skyceer-http.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.skyceer-http.entrypoints=web"
+      - "traefik.http.routers.skyceer-http.service=skyceer"
+      - "traefik.http.routers.skyceer-https.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.skyceer-https.entrypoints=websecure"
+      - "traefik.http.routers.skyceer-https.service=skyceer"
+      - "traefik.http.routers.skyceer-https.tls=true"
+      - "traefik.http.services.skyceer.loadbalancer.server.port=3000"
     stdin_open: true
     tty: true
     depends_on:
@@ -24,6 +40,32 @@ services:
       - stograge
       - websocket
       - meilisearch
+
+  # Traefik reverse proxy — the front door for the web app.
+  # http://<host> and https://<host> both reach web:3000.
+  # HTTPS uses Traefik's built-in self-signed certificate (browser warning is expected).
+  # Dashboard: http://<host>:8080/dashboard/ — unauthenticated, see file header.
+  traefik:
+    image: traefik:v3.8
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--api.dashboard=true"
+      # Unauthenticated dashboard + raw API on :8080 — restrict or protect it in production.
+      - "--api.insecure=true"
+      # Enable access logs (outputs to stdout; view via `docker compose logs traefik`)
+      # - "--accesslog=true"
+      # Enable Prometheus metrics (exposed at :8080/metrics when --api.insecure=true is active)
+      # - "--metrics.prometheus=true"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      # Read-only Docker API access so Traefik can discover the web container.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
 
   job:
     build: .
@@ -95,7 +137,7 @@ services:
       # container IP — needed only when developing inside distrobox (host browser
       # reaches services via the container IP). Container IPs change per box;
       # run `ip addr` inside the box and update this line if yours differs.
-      CENTRIFUGO_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 null"
+      CENTRIFUGO_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 http://localhost https://localhost http://127.0.0.1 https://127.0.0.1 http://10.88.0.2 https://10.88.0.2 null"
       # Administrative Backend API Token (Matches Rails CENTRIFUGO_API_KEY)
       CENTRIFUGO_API_KEY: "skyceer_super_secret_api_key_2026"
       # Secure Verification Engine Token (Matches Rails CENTRIFUGO_TOKEN_HMAC_SECRET_KEY)
