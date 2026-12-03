@@ -3,7 +3,7 @@
 require "rails_helper"
 
 RSpec.describe Pos::CatalogService do
-  let(:company) { create(:company, currency: :usd) }
+  let(:company) { create(:company, country: :us, currency: :usd) }
   let(:branch) { create(:branch, company: company) }
   let(:warehouse) { create(:warehouse, company: company, branch: branch, name: "Main warehouse", business_type: :main) }
   let(:product) { create(:product, company: company, branch: branch, name: "Widget", price_cents: 5_000) }
