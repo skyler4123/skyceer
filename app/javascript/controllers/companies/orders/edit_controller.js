@@ -18,7 +18,7 @@ export default class Companies_Orders_EditController extends Companies_LayoutCon
     const companyId = pathParts[2]
 
     try {
-      const response = await fetchJson(`${Helpers.company_order_path(companyId, orderId)}.json`)
+      const response = await fetchJson(`${Helpers.edit_company_order_path(companyId, orderId)}.json`)
       this.order = response.order
       this.employees = response.employees || []
 
@@ -154,7 +154,10 @@ export default class Companies_Orders_EditController extends Companies_LayoutCon
 
           ${this.employees.length ? `
             <div class="space-y-1">
-              <label class="text-xs font-medium text-muted-foreground">${translate("Employee")}</label>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-medium text-muted-foreground">${translate("Employee")}</label>
+                ${newRecordLink(currentCompany().id, "employee")}
+              </div>
               <select name="order[employee_id]"
                 class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm">
                 <option value="">${translate("Unattributed")}</option>

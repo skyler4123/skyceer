@@ -118,7 +118,10 @@ export default class Companies_Refunds_NewController extends Companies_LayoutCon
           </div>
 
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Customer")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Customer")}</label>
+              ${newRecordLink(currentCompany().id, "customer")}
+            </div>
             <select name="refund[customer_id]" class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">
               <option value="">—</option>
               ${this.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}

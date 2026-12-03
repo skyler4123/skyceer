@@ -45,6 +45,7 @@ window.form = Helpers.form
 window.toast = Helpers.toast
 window.selectOptionsHTML = Helpers.selectOptionsHTML
 window.newCategoryLink = Helpers.newCategoryLink
+window.newRecordLink = Helpers.newRecordLink
 window.table = Helpers.table
 window.dynamicSearchHTML = Helpers.dynamicSearchHTML
 window.dynamicFiltersHTML = Helpers.dynamicFiltersHTML
