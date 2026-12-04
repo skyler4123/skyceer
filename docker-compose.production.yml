@@ -1,6 +1,10 @@
-# docker-compose.yml
+# docker-compose.production.yml
 
 # RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
+#
+# The web and job images are built from Dockerfile.production (no Chromium, which
+# only the rspec-test stack needs). Keep the shared &rails-build block below as
+# the single place that names the Dockerfile.
 #
 # Traefik front door: http://<host> and https://<host> both reach web:3000.
 # HTTPS uses Traefik's built-in self-signed certificate unless real certs are mounted.
@@ -8,9 +12,14 @@
 # firewall or add basicauth before exposing this stack publicly.
 
 name: skyceer_production
+
+x-rails-build: &rails-build
+  context: .
+  dockerfile: Dockerfile.production
+
 services:
   web:
-    build: .
+    build: *rails-build
     command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:create && bundle exec rails db:migrate && bundle exec rails assets:precompile && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
       RAILS_ENV: production
@@ -68,7 +77,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
   job:
-    build: .
+    build: *rails-build
     command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
     environment:
       RAILS_ENV: production
