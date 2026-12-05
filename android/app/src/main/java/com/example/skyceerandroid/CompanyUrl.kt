@@ -4,8 +4,9 @@ import java.net.URI
 import java.net.URISyntaxException
 
 /**
- * Parses the company-scoped mobile paths. Company ids are UUIDs
- * (PostgreSQL uuidv7), not numeric ids.
+ * Parses the mobile paths the native shell needs to route on:
+ * company-scoped employee pages, the staff workspace, and both sign-in pages.
+ * Company ids are UUIDs (PostgreSQL uuidv7), not numeric ids.
  */
 object CompanyUrl {
     private val COMPANY_PATH = Regex(
@@ -26,6 +27,22 @@ object CompanyUrl {
     fun isMobileHome(url: String?): Boolean {
         val path = path(url) ?: return false
         return path == "/mobile/home" || path == "/mobile/home/"
+    }
+
+    /** Any staff page (including the staff sign-in). */
+    fun isAdminPath(url: String?): Boolean {
+        val path = path(url) ?: return false
+        return path == "/mobile/admin" || path.startsWith("/mobile/admin/")
+    }
+
+    fun isAdminSignIn(url: String?): Boolean {
+        val path = path(url) ?: return false
+        return path == "/mobile/admin/sign_in" || path == "/mobile/admin/sign_in/"
+    }
+
+    fun isAdminHome(url: String?): Boolean {
+        val path = path(url) ?: return false
+        return path == "/mobile/admin/home" || path == "/mobile/admin/home/"
     }
 
     /**
