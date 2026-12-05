@@ -3594,5 +3594,14 @@ export const dictionary = () => {
     "Use it for damage, counts, or corrections, never to sell stock.": { vi: "Dùng cho hư hỏng, kiểm kê hoặc sửa sai, không dùng để bán." },
     "Visibility is decided when the message is sent, using tags.": { vi: "Phạm vi hiển thị được quyết định khi gửi, dựa trên nhãn." },
     "You see your score and pass state once grading finishes.": { vi: "Bạn thấy điểm và trạng thái đạt khi chấm xong." },
+
+    // === Mobile staff workspace ===
+    "Sign in as Skyceer staff": { vi: "Đăng nhập dành cho nhân viên Skyceer" },
+    "Staff sign-in": { vi: "Đăng nhập nội bộ" },
+    "Skyceer staff": { vi: "Nhân viên Skyceer" },
+    "Sign in to the support console": { vi: "Đăng nhập vào bảng hỗ trợ" },
+    "Employee sign-in": { vi: "Đăng nhập nhân viên" },
+    "This account does not have Skyceer staff access.": { vi: "Tài khoản này không có quyền truy cập nội bộ Skyceer." },
+    "No employee profile is linked to this account.": { vi: "Tài khoản này chưa được liên kết với hồ sơ nhân viên." },
   }
 }

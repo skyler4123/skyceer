@@ -15,6 +15,12 @@ RSpec.feature "Mobile Sign In", type: :feature, js: true do
     expect(page).to have_button("Sign In")
   end
 
+  scenario "renders the staff portal link" do
+    visit mobile_sign_in_path
+
+    expect(page).to have_link("Sign in as Skyceer staff", href: mobile_admin_sign_in_path)
+  end
+
   scenario "shows and hides the password" do
     visit mobile_sign_in_path
 
