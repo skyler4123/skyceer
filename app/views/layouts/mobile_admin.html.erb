@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : (@page_title || "Skyceer") %></title>
+    <%= render "mobile/shared/head" %>
+  </head>
+  <body
+  class="min-h-dvh bg-background font-sans text-foreground antialiased "
+  data-controller="websocket language"
+  data-user-avatar="<%= current_user&.avatar %>"
+  <% if is_signed_in? && @channels.present? %>
+    data-websocket-url-value="<%= CENTRIFUGO_WS_URL %>"
+    data-websocket-token-value="<%= WEBSOCKET.token(sub: current_user.id.to_s, channels: @channels) %>"
+  <% end %>
+>
+    <%= render "mobile/shared/flash" %>
+    <%= yield %>
+  </body>
+</html>

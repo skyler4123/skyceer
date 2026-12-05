@@ -549,3 +549,10 @@ export const new_mobile_company_attendance_request_path = (companyId) => mobileC
 export const mobile_company_attendances_path = (companyId) => mobileCompanyPath(companyId, "attendances")
 export const mobile_company_payroll_unlock_path = (companyId, params = {}) => mobileCompanyPath(companyId, "payroll/unlock", params)
 export const mobile_company_payroll_path = (companyId, params = {}) => mobileCompanyPath(companyId, "payroll", params)
+
+// Staff workspace (docs/MOBILE.md). No company id: staff are not company-scoped.
+export const mobile_admin_sign_in_path = () => `/mobile/admin/sign_in`
+export const mobile_admin_home_path = () => `/mobile/admin/home`
+export const mobile_admin_profile_path = () => `/mobile/admin/profile`
+export const mobile_admin_tickets_path = () => `/mobile/admin/tickets`
+export const mobile_admin_ticket_path = (id) => `/mobile/admin/tickets/${id}`
