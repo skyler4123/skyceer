@@ -13,8 +13,8 @@ import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 
 /**
  * Unauthenticated entry point. It has no bottom navigation; the only thing it
- * does is load /mobile/sign_in and, once Rails redirects to a company-scoped
- * page, persist that company id and launch [MainActivity].
+ * does is load /mobile/sign_in and, once Rails redirects, persist the persona
+ * (employee company home or staff admin home) and launch [MainActivity].
  */
 class SignInActivity : HotwireActivity(), MobileWebListener {
     private var transitioning = false
@@ -24,10 +24,18 @@ class SignInActivity : HotwireActivity(), MobileWebListener {
         super.onCreate(savedInstanceState)
 
         // Fast path: an authenticated shell can start directly with the stored
-        // company. MainActivity returns here if the session has expired.
-        CompanyStore.read(this)?.let { companyId ->
-            startMainActivity(companyId)
-            return
+        // persona. MainActivity returns here if the session has expired.
+        when (MobileSessionStore.mode(this)) {
+            MobileSessionStore.MODE_ADMIN -> {
+                startMainActivity(MobileSessionStore.MODE_ADMIN, null)
+                return
+            }
+            MobileSessionStore.MODE_CLIENT -> {
+                MobileSessionStore.companyId(this)?.let { companyId ->
+                    startMainActivity(MobileSessionStore.MODE_CLIENT, companyId)
+                    return
+                }
+            }
         }
 
         setContentView(R.layout.activity_sign_in)
@@ -50,16 +58,21 @@ class SignInActivity : HotwireActivity(), MobileWebListener {
     override fun onMobileWebLocationChanged(url: String?) {
         if (transitioning) return
 
-        val companyId = CompanyUrl.companyId(url)
-        if (companyId != null) {
-            startMainActivity(companyId)
+        if (CompanyUrl.isAdminHome(url)) {
+            startMainActivity(MobileSessionStore.MODE_ADMIN, null)
             return
         }
 
-        // The sign-in page or the no-employee fallback means there is no
-        // usable company; drop any stale value.
-        if (CompanyUrl.isSignIn(url) || CompanyUrl.isMobileHome(url)) {
-            CompanyStore.clear(this)
+        val companyId = CompanyUrl.companyId(url)
+        if (companyId != null) {
+            startMainActivity(MobileSessionStore.MODE_CLIENT, companyId)
+            return
+        }
+
+        // The sign-in pages or the no-employee fallback mean there is no usable
+        // persona; drop any stale values.
+        if (CompanyUrl.isSignIn(url) || CompanyUrl.isAdminSignIn(url) || CompanyUrl.isMobileHome(url)) {
+            MobileSessionStore.clear(this)
         }
     }
 
@@ -67,15 +80,16 @@ class SignInActivity : HotwireActivity(), MobileWebListener {
         // Stay on this activity; Hotwire renders the error/retry view.
     }
 
-    private fun startMainActivity(companyId: String) {
+    private fun startMainActivity(mode: String, companyId: String?) {
         if (transitioning) return
         transitioning = true
-        CompanyStore.write(this, companyId)
+        MobileSessionStore.save(this, mode, companyId)
 
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_COMPANY_ID, companyId)
-        )
+        val intent = Intent(this, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_MODE, mode)
+        if (companyId != null) intent.putExtra(MainActivity.EXTRA_COMPANY_ID, companyId)
+
+        startActivity(intent)
         finish()
     }
 }
