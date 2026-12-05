@@ -259,7 +259,10 @@ export default class Companies_Tickets_EditController extends Companies_LayoutCo
           </div>
 
           <div class="space-y-1">
-            <label class="text-xs font-medium text-muted-foreground">${translate("Supplier")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-muted-foreground">${translate("Supplier")}</label>
+              ${newRecordLink(currentCompany().id, "supplier")}
+            </div>
             <select name="ticket[supplier_id]"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm">
               ${this.supplierOptions(p.supplier_id)}

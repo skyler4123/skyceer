@@ -1,0 +1,61 @@
+---
+page: inventory-stock-exports
+title: Stock Exports
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/stock_exports
+labels:
+- Add
+- Add at least one stock line with a positive quantity
+- Add line
+- All Branches
+- At
+- Available
+- Back to Stock Exports
+- Branch
+- Category
+- Code
+- Description
+- Direction
+- Failed to create stock export
+- Failed to load export form data
+- Failed to load stock export.
+- Failed to load stock exports
+- 'False'
+- From
+- Ledger
+- Lines
+- Name
+- New Stock Export
+- Product
+- Properties
+- Quantity
+- Save Export
+- Search
+- Status
+- Stock
+- Stock Export
+- Stock export created
+- Stock export not found.
+- Stock lines
+- To
+- 'True'
+- Type
+- Unnamed Stock Export
+- Warehouse
+- e.g. Supplier delivery
+route_helpers:
+- company_stock_export_path
+- company_stock_exports_path
+- create_company_stock_exports_path
+- new_company_stock_export_path
+urls:
+- "${Helpers.company_stock_export_path(currentCompany().id, record.id)}"
+- "${Helpers.company_stock_exports_path(companyId)}"
+- "${Helpers.new_company_stock_export_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4

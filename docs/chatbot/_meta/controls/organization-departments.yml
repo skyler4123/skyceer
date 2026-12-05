@@ -1,0 +1,53 @@
+---
+page: organization-departments
+title: Departments
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/departments
+labels:
+- Add
+- Back to Departments
+- Cancel
+- Category
+- Code
+- Department Name
+- Department not found.
+- Description
+- Edit Department
+- Email
+- Failed to load department.
+- Failed to load departments
+- 'False'
+- N/A
+- Name
+- New Department
+- Properties
+- Save Changes
+- Save Department
+- Search
+- Status
+- 'True'
+- Type
+- Unnamed Department
+- department@example.com
+- e.g. Sales
+route_helpers:
+- company_department_path
+- company_departments_path
+- create_company_departments_path
+- edit_company_department_path
+- new_company_department_path
+urls:
+- "${Helpers.company_department_path(companyId, d.id)}"
+- "${Helpers.company_department_path(currentCompany().id, record.id)}"
+- "${Helpers.company_departments_path(companyId)}"
+- "${Helpers.edit_company_department_path(companyId, d.id)}"
+- "${Helpers.edit_company_department_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_department_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

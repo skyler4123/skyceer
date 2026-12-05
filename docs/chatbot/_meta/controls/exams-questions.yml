@@ -1,0 +1,67 @@
+---
+page: exams-questions
+title: Question Bank
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/questions
+labels:
+- Actions
+- Add Option
+- Add Question
+- All Categories
+- All Types
+- Answer
+- Back
+- Cancel
+- Category
+- Correct
+- Create Question
+- Delete
+- Delete this question?
+- Description
+- Edit
+- Edit Question
+- Failed to load question
+- Failed to load questions
+- Loading...
+- Model Answer
+- New Question
+- No questions found
+- Option
+- Optional context
+- Options
+- Points
+- Question
+- Question Bank
+- Question Type
+- Question deleted successfully.
+- Question not found.
+- Questions are reused across exams in this company.
+- Reference answer for manual grading
+- Save Changes
+- Search
+- Search questions...
+- Text answers are graded manually by a manager.
+- This cannot be undone.
+- Type
+- Used in
+- Write the question prompt
+- exams
+- points
+route_helpers:
+- company_question_path
+- company_questions_path
+- edit_company_question_path
+- new_company_question_path
+urls:
+- "${Helpers.company_question_path(companyId, question.id)}"
+- "${Helpers.company_questions_path(companyId)}"
+- "${Helpers.edit_company_question_path(companyId, question.id)}"
+- "${Helpers.new_company_question_path(companyId)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 5
+    form: 1

@@ -1,0 +1,20 @@
+---
+page: calendar
+title: Calendar
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/calendars
+labels:
+- Day
+- Failed to load events
+- Month
+- Week
+route_helpers:
+- company_calendar_path
+urls: []
+actions:
+  opens_dialog: 1
+  calls:
+    fetchJson: 1

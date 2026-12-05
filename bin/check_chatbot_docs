@@ -1,0 +1,438 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Chatbot corpus guard.
+#
+# The corpus is the only source the product chatbot answers from. A wrong doc is
+# worse than a missing one: it tells an end user to click something that is not
+# there. This script fails on every lie it can detect mechanically:
+#
+#   * a relative link to a file that does not exist
+#   * a sidebar path that is not in the generated page index
+#   * a page id with no screen behind it, or a screen with two docs
+#   * a missing or reordered contract section
+#   * a buttons table with no destination, or a raw URL in the corpus
+#   * source paths, class names, schema terms, UUIDs, or tokens
+#   * FAQ / eval / screen counts that drifted from the manifest
+#   * a page index that no longer matches the sidebar registry
+#
+# Usage:
+#   bin/check_chatbot_docs               # errors only
+#   bin/check_chatbot_docs --strict      # warnings fail too
+#   bin/check_chatbot_docs --verify-index  # also regenerate the page index
+#   bin/check_chatbot_docs --path DIR    # scan a fixture (self-test)
+#
+# See docs/chatbot/README.md and AGENTS.md.
+
+require "pathname"
+require "yaml"
+require "date"
+
+ROOT = Pathname.new(File.expand_path("..", __dir__))
+CORPUS = ROOT.join("docs/chatbot")
+META = CORPUS.join("_meta")
+
+STRICT = ARGV.include?("--strict")
+VERIFY_INDEX = ARGV.include?("--verify-index")
+path_flag = ARGV.index("--path")
+FIXTURE_ROOT = path_flag ? Pathname.new(ARGV[path_flag + 1]).expand_path : nil
+SCAN_ROOT = FIXTURE_ROOT || CORPUS
+
+PAGE_SECTIONS = [
+  "What is this page for?",
+  "Where do I find it?",
+  "What do I see?",
+  "Buttons and destinations",
+  "Rules and consequences",
+  "If something goes wrong",
+  "Why can't I see it?",
+  "Mobile",
+  "Related pages",
+  "Not available yet"
+].freeze
+
+PAGE_KINDS = %w[sidebar console coming-soon mobile].freeze
+DOC_KINDS = (PAGE_KINDS + %w[concept task error faq root]).freeze
+
+ALLOWED_MOBILE = %w[web-only both mobile-only none].freeze
+ALLOWED_PERMISSIONS = %w[owner-only permission-based to-verify not-available].freeze
+ALLOWED_AUDIENCE = %w[employee owner admin].freeze
+ALLOWED_DEPTH = %w[quick deep].freeze
+
+BUTTONS_HEADER = %w[Control Exact\ label What\ it\ does Destination].freeze
+
+# Terms that must never reach an end user through the bot.
+FORBIDDEN = [
+  [ %r{\b(?:app|config|db|lib|spec|bin|docs)/}, "source path" ],
+  [ /\b[A-Z][A-Za-z0-9]*(?:Controller|Service|Policy|Job|Concern|Serializer|Query|Helper)\b/, "class name" ],
+  [ /\b(?:jsonb|store_accessor|schema\.rb|ActiveRecord|Stimulus|stimulus|metadata)\b/i, "backend term" ],
+  [ /\b[A-Za-z]+\s*\.\s*(?:where|joins|includes|pluck|order)\s*\(/, "query call" ],
+  [ /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i, "UUID" ],
+  [ %r{/companies/[0-9a-f-]{36}}, "company-scoped URL" ],
+  [ /\bBearer\s+[A-Za-z0-9._-]+/, "token" ],
+  [ /\b(?:api[_-]?key|secret[_-]?key|password_hash)\b/i, "secret term" ]
+].freeze
+
+errors = []
+warnings = []
+
+def relative(path)
+  pathname = Pathname.new(path)
+  return pathname.to_s unless pathname.to_s.start_with?(ROOT.to_s + "/")
+
+  pathname.relative_path_from(ROOT).to_s
+end
+
+def load_yaml(path)
+  YAML.safe_load(path.read, permitted_classes: [ Date ], aliases: true)
+rescue Psych::SyntaxError => e
+  raise "#{relative(path)}: invalid YAML (#{e.message})"
+end
+
+def split_front_matter(content)
+  match = content.match(/\A---\s*\n(.*?)\n---\s*\n(.*)\z/m)
+  return [ nil, content ] unless match
+
+  [ YAML.safe_load(match[1], permitted_classes: [ Date ], aliases: true), match[2] ]
+end
+
+def strip_code(content)
+  content.gsub(/^```.*?^```/m, "").gsub(/`[^`\n]*`/, "")
+end
+
+def markdown_files(root)
+  Dir[root.join("**/*.md").to_s].sort.map { |path| Pathname.new(path) }
+end
+
+# --- sources ----------------------------------------------------------------
+
+unless SCAN_ROOT.directory?
+  warn "No such corpus directory: #{SCAN_ROOT}"
+  exit 1
+end
+
+page_index = nil
+index_by_id = {}
+
+if FIXTURE_ROOT.nil?
+  index_path = META.join("page-index.yml")
+  unless index_path.file?
+    warn "Missing #{relative(index_path)} — run bin/build_chatbot_index"
+    exit 1
+  end
+
+  page_index = load_yaml(index_path)
+  index_by_id = page_index.fetch("screens").to_h { |screen| [ screen["id"], screen ] }
+end
+
+manifest = nil
+if FIXTURE_ROOT.nil?
+  manifest_path = META.join("ingest.yml")
+  unless manifest_path.file?
+    warn "Missing #{relative(manifest_path)}"
+    exit 1
+  end
+
+  manifest = load_yaml(manifest_path)
+end
+
+# Every screen must be mapped to its code source (or declared static). Without this,
+# a feature change cannot find the doc it must update. See AGENTS.md.
+if FIXTURE_ROOT.nil?
+  sources_path = META.join("sources.yml")
+  if sources_path.file?
+    sources = load_yaml(sources_path)
+    mapped_screens = sources.fetch("screens", {}).keys + Array(sources["static_screens"])
+
+    missing = index_by_id.keys - mapped_screens
+    if missing.any?
+      errors << "_meta/sources.yml has no mapping for #{missing.size} screen(s): #{missing.join(', ')}"
+    end
+
+    unknown = mapped_screens - index_by_id.keys
+    if unknown.any?
+      errors << "_meta/sources.yml maps unknown screen(s): #{unknown.join(', ')}"
+    end
+
+    sources.fetch("screens", {}).each do |page_id, source_path|
+      next if ROOT.join(source_path).exist?
+
+      errors << "_meta/sources.yml maps #{page_id} to missing path #{source_path}"
+    end
+  else
+    errors << "_meta/sources.yml is missing"
+  end
+end
+
+# --- walk the corpus --------------------------------------------------------
+
+documents = {}
+
+screen_doc_count = Hash.new(0)
+seen_ids = {}
+
+# Forward references must resolve, so collect every id before validating links.
+known_ids = markdown_files(SCAN_ROOT).each_with_object({}) do |path, memo|
+  next unless path.file?
+  next if path.to_s.include?("/_meta/")
+
+  front_matter, = split_front_matter(path.read)
+  memo[front_matter["id"]] = path if front_matter && front_matter["id"]
+end
+
+markdown_files(SCAN_ROOT).each do |path|
+  next unless path.file?
+  next if path.to_s.include?("/_meta/")
+  next if path.basename.to_s == "README.md"
+
+  content = path.read
+  front_matter, body = split_front_matter(content)
+  name = relative(path)
+
+  if front_matter.nil?
+    errors << "#{name}: missing front matter"
+    next
+  end
+
+  id = front_matter["id"]
+  kind = front_matter["kind"]
+
+  if id.nil? || !id.match?(/\A[a-z0-9][a-z0-9-]*\z/)
+    errors << "#{name}: id must be lowercase kebab-case (got #{id.inspect})"
+  elsif seen_ids.key?(id)
+    errors << "#{name}: duplicate id #{id} (also in #{seen_ids[id]})"
+  else
+    seen_ids[id] = name
+  end
+
+  unless DOC_KINDS.include?(kind)
+    errors << "#{name}: kind must be one of #{DOC_KINDS.join(', ')} (got #{kind.inspect})"
+  end
+
+  documents[name] = { path: path, front_matter: front_matter, body: body, kind: kind }
+
+  if front_matter["last_verified"].nil?
+    errors << "#{name}: missing last_verified"
+  end
+
+  # Relative links must resolve. This is the failure the pilot corpus shipped with.
+  strip_code(body).scan(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/).flatten.each do |target|
+    next if target.start_with?("http://", "https://", "mailto:", "#")
+
+    resolved = path.dirname.join(target.split("#").first)
+    next if resolved.exist?
+
+    errors << "#{name}: dead link #{target}"
+  end
+
+  # No internals, no raw URLs.
+  scan_body = strip_code(front_matter.to_yaml + body)
+  FORBIDDEN.each do |pattern, label|
+    scan_body.scan(pattern).uniq.first(3).each do |match|
+      shown = match.is_a?(Array) ? match.compact.first : match
+      errors << "#{name}: forbidden #{label} (#{shown})"
+    end
+  end
+
+  if body.match?(%r{https?://(?:localhost|127\.0\.0\.1|skyceer\.)})
+    errors << "#{name}: raw application URL"
+  end
+
+  # --- page contract ---------------------------------------------------------
+
+  if PAGE_KINDS.include?(kind)
+    screen = index_by_id[id]
+    if FIXTURE_ROOT.nil?
+      if screen.nil?
+        errors << "#{name}: id #{id} is not a screen in page-index.yml"
+      else
+        if front_matter["group"] != screen["group"]
+          errors << "#{name}: group #{front_matter['group'].inspect} != index #{screen['group'].inspect}"
+        end
+        if front_matter["sidebar_item"] != screen["sidebar_item"]
+          errors << "#{name}: sidebar_item #{front_matter['sidebar_item'].inspect} != index #{screen['sidebar_item'].inspect}"
+        end
+      end
+    end
+
+    screen_doc_count[id] += 1
+
+    %w[group mobile audience permissions depth].each do |field|
+      errors << "#{name}: missing #{field}" if front_matter[field].nil?
+    end
+
+    mobile = front_matter["mobile"]
+    if mobile && !ALLOWED_MOBILE.include?(mobile)
+      errors << "#{name}: mobile must be one of #{ALLOWED_MOBILE.join(', ')} (got #{mobile.inspect})"
+    end
+
+    permissions = front_matter["permissions"]
+    if permissions && !ALLOWED_PERMISSIONS.include?(permissions)
+      errors << "#{name}: permissions must be one of #{ALLOWED_PERMISSIONS.join(', ')} (got #{permissions.inspect})"
+    elsif permissions == "to-verify"
+      errors << "#{name}: permissions is still to-verify — read the policy and state it in user terms"
+    end
+
+    audience = Array(front_matter["audience"])
+    if audience.empty?
+      errors << "#{name}: audience must list at least one of #{ALLOWED_AUDIENCE.join(', ')}"
+    else
+      audience.each do |entry|
+        errors << "#{name}: unknown audience #{entry.inspect}" unless ALLOWED_AUDIENCE.include?(entry)
+      end
+    end
+
+    depth = front_matter["depth"]
+    if depth && !ALLOWED_DEPTH.include?(depth)
+      errors << "#{name}: depth must be quick or deep (got #{depth.inspect})"
+    end
+
+    headings = body.scan(/^## (.+?)\s*$/).flatten
+    missing = PAGE_SECTIONS - headings
+    missing.each { |section| errors << "#{name}: missing section ## #{section}" }
+
+    present = headings.select { |heading| PAGE_SECTIONS.include?(heading) }
+    unless present == PAGE_SECTIONS
+      errors << "#{name}: sections are out of order (expected #{PAGE_SECTIONS.join(' -> ')})"
+    end
+
+    buttons = body[/^## Buttons and destinations\s*$\n(.*?)(?=^## |\z)/m, 1].to_s
+    if buttons.empty?
+      errors << "#{name}: Buttons and destinations has no table"
+    else
+      header = buttons.lines.find { |line| line.start_with?("|") }
+      cells = header.to_s.split("|").map(&:strip).reject(&:empty?)
+      if cells.map { |cell| cell.gsub(/\A\*\*|\*\*\z/, "") } != BUTTONS_HEADER
+        errors << "#{name}: buttons table header must be #{BUTTONS_HEADER.join(' | ')}"
+      end
+
+      rows = buttons.lines.drop_while { |line| !line.start_with?("|") }.drop(2)
+      if rows.none? { |line| line.start_with?("|") }
+        errors << "#{name}: buttons table has no rows"
+      end
+
+      rows.select { |line| line.start_with?("|") }.each do |line|
+        destination = line.split("|").map(&:strip).reject(&:empty?).last.to_s
+        if destination.empty?
+          errors << "#{name}: buttons row without a destination: #{line.strip}"
+        end
+      end
+    end
+
+    related = Array(front_matter["related"])
+    errors << "#{name}: related must list at least one id" if related.empty?
+    related.each do |related_id|
+      next if known_ids.key?(related_id) || index_by_id.key?(related_id) || FIXTURE_ROOT
+
+      errors << "#{name}: related id #{related_id} does not exist"
+    end
+  end
+
+  next if PAGE_KINDS.include?(kind)
+
+  case kind
+  when "concept", "task", "error"
+    errors << "#{name}: missing title" if front_matter["title"].nil?
+    related = Array(front_matter["related"])
+    related.each do |related_id|
+      next if known_ids.key?(related_id) || index_by_id.key?(related_id) || FIXTURE_ROOT
+
+      errors << "#{name}: related id #{related_id} does not exist"
+    end
+  when "faq"
+    errors << "#{name}: FAQ doc needs a questions count" if front_matter["questions"].nil?
+  end
+end
+
+# --- label map --------------------------------------------------------------
+
+if FIXTURE_ROOT.nil?
+  label_path = CORPUS.join("04-ui-labels.md")
+  if label_path.file?
+    label_path.read.lines.each_with_index do |line, number|
+      next unless line.start_with?("|")
+      next if line.match?(/\A\|[\s:-]+\|/)
+
+      cells = line.split("|").map(&:strip).reject(&:empty?)
+      next if cells.size == 2 && cells[0] == "English" && cells[1] == "Vietnamese"
+
+      if cells.size != 2
+        errors << "04-ui-labels.md:#{number + 1}: expected exactly two columns"
+      elsif cells[0].empty? || cells[1].empty?
+        errors << "04-ui-labels.md:#{number + 1}: empty English or Vietnamese label"
+      end
+    end
+  else
+    errors << "04-ui-labels.md is missing"
+  end
+end
+
+# --- counts -----------------------------------------------------------------
+
+if FIXTURE_ROOT.nil? && !manifest.nil?
+  expected = manifest.fetch("expected", {})
+
+  # Every ingested file must be named by an include glob, and no meta file may be.
+  include_globs = Array(manifest["include"])
+  exclude_globs = Array(manifest["exclude"])
+  glob_flags = File::FNM_PATHNAME | File::FNM_EXTGLOB
+
+  markdown_files(CORPUS).each do |path|
+    rel = path.relative_path_from(CORPUS).to_s
+    next if exclude_globs.any? { |glob| File.fnmatch?(glob, rel, glob_flags) }
+    next if include_globs.any? { |glob| File.fnmatch?(glob, rel, glob_flags) }
+
+    errors << "_meta/ingest.yml does not include #{rel}"
+  end
+
+  unless PAGE_SECTIONS.size == expected.fetch("page_sections", PAGE_SECTIONS.size)
+    errors << "ingest.yml expects #{expected['page_sections']} page sections, contract has #{PAGE_SECTIONS.size}"
+  end
+
+  screens_with_docs = screen_doc_count.size
+  if screens_with_docs > expected.fetch("screens", 0)
+    errors << "more screen docs than the #{expected['screens']} real screens"
+  end
+
+  faq_files = Dir[CORPUS.join("faq/[0-9][0-9]_*.md").to_s]
+  if faq_files.size != expected.fetch("faq_files", 0)
+    errors << "expected #{expected['faq_files']} FAQ files, found #{faq_files.size} — run bin/build_chatbot_faq"
+  end
+
+  eval_path = META.join("eval-questions.yml")
+  if eval_path.file?
+    evals = load_yaml(eval_path).fetch("evals", [])
+    if evals.size != expected.fetch("evals", 0)
+      errors << "expected #{expected['evals']} evals, found #{evals.size}"
+    end
+  else
+    errors << "missing _meta/eval-questions.yml"
+  end
+
+  if VERIFY_INDEX
+    system(ROOT.join("bin/build_chatbot_index").to_s, "--check", out: File::NULL)
+    errors << "page-index.yml is stale — run bin/build_chatbot_index" unless $?.success?
+  end
+end
+
+# --- report -----------------------------------------------------------------
+
+if warnings.any?
+  warn "Warnings:"
+  warnings.each { |warning| warn "  #{warning}" }
+end
+
+if errors.any?
+  warn "Chatbot corpus errors (#{errors.size}):"
+  errors.each { |error| warn "  #{error}" }
+  exit 1
+end
+
+summary = "#{documents.size} docs"
+summary += ", #{screen_doc_count.size}/#{index_by_id.size} screens documented" if FIXTURE_ROOT.nil?
+summary += ", #{Dir[CORPUS.join('faq/[0-9][0-9]_*.md').to_s].size} FAQ files" if FIXTURE_ROOT.nil?
+puts "Chatbot corpus: OK (#{summary})"
+
+if warnings.any? && STRICT
+  exit 1
+end

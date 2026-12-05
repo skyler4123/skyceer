@@ -11,7 +11,10 @@ class Mobile::SessionsController < Mobile::BaseController
   skip_before_action :authenticate, only: [ :new, :create ]
 
   def new
-    return redirect_to_mobile_home_for(current_user) if is_signed_in? && current_user
+    if is_signed_in? && current_user
+      employee = mobile_employee_for(current_user)
+      return redirect_to mobile_company_home_path(employee.company) if employee
+    end
 
     respond_to do |format|
       format.html do
@@ -24,15 +27,18 @@ class Mobile::SessionsController < Mobile::BaseController
 
   def create
     @email = params[:email]
+    user = User.authenticate_by(email: params[:email], password: params[:password])
 
-    if user = User.authenticate_by(email: params[:email], password: params[:password])
-      session = user.sessions.create!(single_access_token: SecureRandom.hex(20))
-      user.update!(single_access_token: session.single_access_token)
-      update_cookie(session: session, user: user)
-      redirect_to_mobile_home_for(user, notice: "Signed in")
-    else
-      render_invalid_credentials
-    end
+    return render_invalid_credentials unless user
+
+    employee = mobile_employee_for(user)
+    return render_missing_employee_profile unless employee
+
+    session_record = user.sessions.create!(single_access_token: SecureRandom.hex(20))
+    user.update!(single_access_token: session_record.single_access_token)
+    update_cookie(session: session_record, user: user)
+    session[:mobile_company_id] = employee.company_id
+    redirect_to mobile_company_home_path(employee.company), notice: "Signed in"
   end
 
   def destroy
@@ -47,6 +53,14 @@ class Mobile::SessionsController < Mobile::BaseController
   private
 
   def render_invalid_credentials
+    render_sign_in_failure("Invalid email or password")
+  end
+
+  def render_missing_employee_profile
+    render_sign_in_failure("No employee profile is linked to this account.")
+  end
+
+  def render_sign_in_failure(message)
     respond_to do |format|
       format.html do
         @page_title = "Sign in · Skyceer"
@@ -55,23 +69,12 @@ class Mobile::SessionsController < Mobile::BaseController
           action: "new",
           status: :unprocessable_content,
           data: {
-            errors: [ "Invalid email or password" ].to_json,
+            errors: [ message ].to_json,
             values: { email: @email }.to_json
           }
         )
       end
       format.any { head :unprocessable_content }
-    end
-  end
-
-  def redirect_to_mobile_home_for(user, **options)
-    employee = mobile_employee_for(user)
-
-    if employee
-      session[:mobile_company_id] = employee.company_id
-      redirect_to mobile_company_home_path(employee.company), **options
-    else
-      redirect_to mobile_sign_in_path, **options
     end
   end
 

@@ -1,0 +1,162 @@
+---
+page: platform-property-mappings
+title: Dynamic Properties
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/property_mappings
+labels:
+- 'A short internal name for this configuration. Example: Cosmetics mapping.'
+- Actions
+- Add
+- Add Extra Column
+- Add Property
+- Add option
+- Add your first property below to start collecting extra information for this category.
+- Adds an advanced display-only column. Nothing is saved until you click Save Changes.
+- Adds another choice. The next number is filled in automatically.
+- Adds this property to the list. Nothing is saved until you click Save Changes.
+- Advanced
+- Advanced display-only columns outside the normal dynamic slots. They are not stored
+  on records or indexed for search.
+- All Resources
+- All property slots are in use.
+- All property slots have been used before. Create a new category mapping to start
+  fresh.
+- All slots for this type have been used. Remove a property or create a new category
+  mapping.
+- Applies all property, setup, and extra column changes. Table columns are updated
+  automatically.
+- At least one choice is required.
+- Back to Dynamic Properties
+- Calculated by Skyceer from related data. Add or hide them in Table Config.
+- Cancel
+- Category
+- Choice list “Membership tier” with 1 = Gold, 2 = Silver, 3 = Bronze.
+- Choices
+- Choose how the new extra column is displayed.
+- Choose the type of value this new property will store.
+- Computed
+- Computed columns
+- Configure
+- Controls what values this property accepts. To change a type, remove the property
+  and add a new one.
+- Decimal places must be a whole number between 0 and 4.
+- Default choice
+- Default choice must match one of the choices.
+- Define the extra fields your team can fill in for this category. The storage key
+  is assigned automatically — you only choose a type and a display name.
+- Define the options users can pick. The number is stored in the database; the label
+  is shown to users.
+- Description
+- Display Name
+- Done
+- Dynamic Properties
+- Each property uses one typed storage slot. The slot name stays hidden.
+- Edit Property Mapping
+- Edit choices
+- Every choice list needs at least one choice.
+- Every extra column needs a display name.
+- Every mapping needs a name.
+- Every property needs a display name.
+- Example
+- 'Example: 1 = Gold, 2 = Silver, 3 = Bronze.'
+- Extra Columns (advanced)
+- Extra column type
+- Extra columns are advanced. They are not stored on records or indexed for search.
+- Extra columns can be shown in tables but do not store record data.
+- Extra configuration for this property. For a choice list, this is where you define
+  the choices.
+- Failed to load property mapping.
+- Failed to load property mappings
+- Fields shown in tables and forms for this category. The storage key is assigned
+  automatically and never shown.
+- Fixed for this mapping. The category determines which records these properties belong
+  to.
+- Fixed for this mapping. To use a different category, create a new property mapping.
+- Hide this setup panel. Your changes are kept until you save or cancel.
+- How properties work
+- How the extra column is displayed. It does not store record values.
+- Label
+- Leave without saving. Unsaved changes are lost.
+- Mapping details
+- Mapping name
+- Minimum cannot be greater than maximum.
+- N/A
+- Name
+- New Property Mapping
+- No choices yet
+- No default
+- No extra columns.
+- No extra settings
+- No properties yet
+- No property mappings found
+- Open the setup panel for this property.
+- Option labels are required.
+- Option values must be unique.
+- Option values must be whole numbers.
+- Optional note for admins. This is not shown in tables or forms.
+- Optional. The choice selected automatically on new records.
+- Options and limits configured for this property.
+- Pick what kind of value this property stores. The storage key is assigned automatically.
+- Properties are extra fields for this category. Your team fills them in when creating
+  or editing records. Pick a type, give it a clear name, and configure choices if
+  needed.
+- Property Fields
+- Property mapping not found.
+- Property type
+- Remove this extra column. The change is applied when you save.
+- Remove this property. Existing data stays in the database but will no longer be
+  shown. The change is applied when you save.
+- Remove this property. The change is applied when you click Save Changes.
+- Resource
+- Save Changes
+- Save Property Mapping
+- Search
+- Settings for
+- Setup
+- Source
+- The name shown in the table for this advanced column.
+- The name shown in the table. Extra columns do not store record values.
+- The name your team sees in tables, forms, and reports.
+- 'The name your team sees in tables, forms, and reports. Example: Skin type or Volume
+  (ml).'
+- The name your team sees in tables, forms, and reports. Use clear words, e.g. Skin
+  type or Volume (ml).
+- 'The text users see. Example: Gold.'
+- 'The whole number stored in the database. It must be unique for this property. Example:
+  1.'
+- These columns are read-only. Visibility and order are controlled in Table Config.
+- These details identify the mapping. The category and resource are fixed after creation.
+- These settings are saved with the property. They are used by forms that support
+  them.
+- Type
+- Value
+- What kind of value this property stores.
+- e.g. Gold
+- e.g. Internal note
+- e.g. Skin type
+- fields
+- full
+- of
+- slots left
+- this property
+route_helpers:
+- company_property_mapping_path
+- company_property_mappings_path
+- create_company_property_mappings_path
+- edit_company_property_mapping_path
+- new_company_property_mapping_path
+urls:
+- "${Helpers.company_property_mapping_path(companyId, m.id)}"
+- "${Helpers.company_property_mapping_path(currentCompany().id, m.id)}"
+- "${Helpers.company_property_mappings_path(companyId)}"
+- "${Helpers.edit_company_property_mapping_path(companyId, m.id)}"
+- "${Helpers.edit_company_property_mapping_path(currentCompany().id, m.id)}"
+- "${Helpers.new_company_property_mapping_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

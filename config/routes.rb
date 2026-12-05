@@ -6,6 +6,14 @@ Rails.application.routes.draw do
     post "sign_in", to: "sessions#create"
     delete "sign_out", to: "sessions#destroy"
 
+    namespace :admin do
+      get "sign_in", to: "sessions#new"
+      post "sign_in", to: "sessions#create"
+      get "home", to: "home#index"
+      get "profile", to: "profiles#show"
+      resources :tickets, only: %i[index show]
+    end
+
     scope "companies/:company_id", as: :company, module: :companies,
           constraints: { company_id: /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i } do
       get "home", to: "home#index"

@@ -1,0 +1,55 @@
+---
+page: catalog-brands
+title: Brands
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/brands
+labels:
+- "+84 123 456 789"
+- Add
+- Back to Brands
+- Brand Name
+- Brand not found.
+- Cancel
+- Category
+- Code
+- Description
+- Edit Brand
+- Email
+- Failed to load brand.
+- Failed to load brands
+- 'False'
+- N/A
+- Name
+- New Brand
+- Phone
+- Properties
+- Save Brand
+- Save Changes
+- Search
+- Status
+- 'True'
+- Type
+- Unnamed Brand
+- contact@brand.com
+- e.g. Apple
+route_helpers:
+- company_brand_path
+- company_brands_path
+- create_company_brands_path
+- edit_company_brand_path
+- new_company_brand_path
+urls:
+- "${Helpers.company_brand_path(companyId, b.id)}"
+- "${Helpers.company_brand_path(currentCompany().id, record.id)}"
+- "${Helpers.company_brands_path(companyId)}"
+- "${Helpers.edit_company_brand_path(companyId, b.id)}"
+- "${Helpers.edit_company_brand_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_brand_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

@@ -14,6 +14,7 @@
     {
       "patterns": [
         "/mobile/sign_in$",
+        "/mobile/admin/sign_in$",
         "/new$"
       ],
       "properties": {

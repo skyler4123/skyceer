@@ -1,0 +1,40 @@
+---
+page: calendar-event-config-logs
+title: Event Config Logs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/event_config_logs
+labels:
+- Action
+- Actions
+- All Actions
+- All Categories
+- All Configs
+- Back
+- Category
+- Changed By
+- Config
+- Event Config Log
+- Event Config Logs
+- Failed to load event config log
+- Failed to load event config logs
+- 'False'
+- From
+- Hold Stock
+- Search
+- Strict Hold
+- To
+- 'True'
+- When
+route_helpers:
+- company_event_config_log_path
+- company_event_config_logs_path
+urls:
+- "${Helpers.company_event_config_log_path(currentCompany().id, l.id)}"
+- "${Helpers.company_event_config_logs_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

@@ -1,4 +1,5 @@
 import Admin_LayoutController from "controllers/admin/layout_controller"
+import { ticketAttachmentError } from "controllers/helpers/ticket_helpers"
 
 // Admin ticket detail — handle, comment, resolve/close/reopen.
 // Subscribes to the ticket's company channel for live replies. Company ticket
@@ -95,29 +96,15 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
     return this.refresh()
   }
 
-  acceptablePickedFile(picked) {
-    const isImage = ["image/png", "image/jpeg"].includes(picked.type)
-    const isExcel = [
-      "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    ].includes(picked.type)
-    if (!isImage && !isExcel) {
-      toast({ type: "error", message: "Only PNG/JPEG images or Excel files are allowed" })
-      return false
-    }
-    const max = isImage ? 2 * 1024 * 1024 : 1 * 1024 * 1024
-    if (picked.size > max) {
-      toast({ type: "error", message: "File is too big (images up to 2MB, Excel up to 1MB)" })
-      return false
-    }
-    return true
-  }
-
   async handleCommentSubmit(event) {
     event.preventDefault()
     const formEl = event.target
     const picked = formEl.querySelector('input[type="file"]')?.files?.[0]
-    if (picked && !this.acceptablePickedFile(picked)) return
+    const attachmentError = ticketAttachmentError(picked)
+    if (attachmentError) {
+      toast({ type: "error", message: attachmentError })
+      return
+    }
     try {
       const response = await fetchJson(Helpers.comment_admin_company_ticket_path(this.ticket.id), {
         method: "POST",

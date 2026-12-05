@@ -1,0 +1,26 @@
+---
+page: system-billing
+title: Billing
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/billing
+labels:
+- Amount
+- Credit Balance
+- Credits
+- Failed to load billing data
+- Invoice
+- No invoice
+- No orders yet
+- Order
+- Order History
+- Transactions
+route_helpers:
+- company_billing_path
+urls: []
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 1

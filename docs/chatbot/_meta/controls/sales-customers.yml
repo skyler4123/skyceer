@@ -1,0 +1,65 @@
+---
+page: sales-customers
+title: Customers
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/customers
+labels:
+- Add
+- All Branches
+- Back to Customers
+- Branch
+- Cancel
+- Category
+- Code
+- Completed
+- Confirmed
+- Customer Name
+- Customer not found.
+- Description
+- Draft
+- Edit Customer
+- Email
+- Enterprise
+- Failed to load customer.
+- Failed to load customers
+- 'False'
+- In Progress
+- Individual
+- N/A
+- Name
+- New Customer
+- Paid
+- Pending
+- Properties
+- Save Changes
+- Save Customer
+- Search
+- Small Business
+- Status
+- 'True'
+- Type
+- Unnamed Customer
+- e.g. CUST-001
+- e.g. John Doe
+- e.g. john@example.com
+route_helpers:
+- company_customer_path
+- company_customers_path
+- create_company_customers_path
+- edit_company_customer_path
+- new_company_customer_path
+urls:
+- "${Helpers.company_customer_path(companyId, c.id)}"
+- "${Helpers.company_customer_path(currentCompany().id, record.id)}"
+- "${Helpers.company_customers_path(companyId)}"
+- "${Helpers.edit_company_customer_path(companyId, c.id)}"
+- "${Helpers.edit_company_customer_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_customer_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

@@ -1,0 +1,28 @@
+---
+page: authorization-policies
+title: Policies
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/policies
+labels:
+- Action
+- All branches
+- Branch
+- Next
+- No code
+- No policies found
+- Policies
+- Policy Name
+- Previous
+- Resource
+- Showing
+- Status
+- policies
+route_helpers: []
+urls: []
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 1

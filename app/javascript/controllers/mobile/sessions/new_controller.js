@@ -4,12 +4,14 @@ import { renderMobileError } from "controllers/helpers/mobile_helpers"
 
 // Mobile sign-in — Shell-First page with a native POST so the redirect URL
 // (company-scoped home) stays visible to the Hotwire Native shell.
+// Copy, form action and the alternate-portal link are hooks so the staff
+// sign-in page can subclass this controller without duplicating the markup.
 // Depends on BE: Mobile::SessionsController#new|create
 // Endpoints: GET /mobile/sign_in(.json), POST /mobile/sign_in
 // Docs: docs/MOBILE.md §2-§4
 export default class Mobile_Sessions_NewController extends Controller {
   async connect() {
-    document.title = "Sign in · Skyceer"
+    document.title = this.documentTitle()
 
     try {
       const data = await fetchJson(this.element.dataset.jsonUrl)
@@ -17,6 +19,39 @@ export default class Mobile_Sessions_NewController extends Controller {
     } catch (error) {
       renderMobileError(this.element, error, () => this.connect())
     }
+  }
+
+  /** @returns {string} */
+  formAction() { return Helpers.mobile_sign_in_path() }
+
+  /** @returns {string} */
+  documentTitle() { return "Sign in · Skyceer" }
+
+  /** @returns {string} */
+  portalLabel() { return translate("ERP") }
+
+  /** @returns {string} */
+  headline() { return translate("Welcome back") }
+
+  /** @returns {string} */
+  subheadline() { return translate("Sign in to access your workspace") }
+
+  /** @returns {string} */
+  submitLabel() { return translate("Sign In") }
+
+  /**
+   * Link to the other sign-in format, rendered under the form card.
+   * @returns {string}
+   */
+  alternateHTML() {
+    return `
+      <p class="mt-6 text-center text-sm text-muted-foreground">
+        <a href="${Helpers.mobile_admin_sign_in_path()}"
+          class="cursor-pointer font-semibold text-primary hover:text-primary/80">
+          ${translate("Sign in as Skyceer staff")}
+        </a>
+      </p>
+    `
   }
 
   parseList(value) {
@@ -53,10 +88,10 @@ export default class Mobile_Sessions_NewController extends Controller {
             </div>
             <div class="mb-1 flex items-center gap-2">
               <span class="text-2xl font-extrabold tracking-tight text-foreground">${translate("Skyceer")}</span>
-              <span class="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">${translate("ERP")}</span>
+              <span class="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">${this.portalLabel()}</span>
             </div>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">${translate("Welcome back")}</h1>
-            <p class="mt-1 max-w-xs text-sm text-muted-foreground">${translate("Sign in to access your workspace")}</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">${this.headline()}</h1>
+            <p class="mt-1 max-w-xs text-sm text-muted-foreground">${this.subheadline()}</p>
           </div>
 
           <div class="rounded-2xl border border-line bg-card p-6 shadow-lg">
@@ -68,7 +103,7 @@ export default class Mobile_Sessions_NewController extends Controller {
             ` : ""}
 
             ${form({
-              action: Helpers.mobile_sign_in_path(),
+              action: this.formAction(),
               method: "POST",
               attributes: `data-turbo="false" class="flex flex-col gap-4"`,
               html: `
@@ -105,11 +140,13 @@ export default class Mobile_Sessions_NewController extends Controller {
 
                 <button type="submit"
                   class="mt-1 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 active:scale-95">
-                  ${translate("Sign In")}
+                  ${this.submitLabel()}
                 </button>
               `
             })}
           </div>
+
+          ${this.alternateHTML()}
 
           <p class="mt-8 text-center text-xs text-muted-foreground">${translate("Protected by Skyceer")}</p>
         </div>

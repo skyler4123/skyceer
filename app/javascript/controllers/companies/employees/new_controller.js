@@ -4,7 +4,7 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
   /** @type {string | null} */
   categoryId = null
 
-  /** @type {Array<{key: string, label: string, type: string}>} */
+  /** @type {Array<{key: string, name: string, type: string}>} */
   propertyMetadata = []
 
   connect() {
@@ -32,7 +32,7 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
     return this.employeesCategories()[0]
   }
 
-  renderField({ key, label, type }) {
+  renderField({ key, name, type }) {
     const baseClass = 'w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none placeholder:text-muted-foreground'
 
     switch (type) {
@@ -42,22 +42,22 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
             <input type="hidden" name="employee[${key}]" value="false">
             <input type="checkbox" name="employee[${key}]" value="true"
               class="h-5 w-5 rounded border-line text-primary cursor-pointer">
-            <span class="text-sm text-foreground">${label}</span>
+            <span class="text-sm text-foreground">${name}</span>
           </div>
         `
       case 'integer':
       case 'decimal':
         return `
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${label}</label>
-            <input type="number" name="employee[${key}]" step="${type === 'decimal' ? '0.01' : '1'}" placeholder="${label}"
+            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${name}</label>
+            <input type="number" name="employee[${key}]" step="${type === 'decimal' ? '0.01' : '1'}" placeholder="${name}"
               class="${baseClass}">
           </div>
         `
       case 'datetime':
         return `
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${label}</label>
+            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${name}</label>
             <input type="datetime-local" name="employee[${key}]"
               class="${baseClass}">
           </div>
@@ -65,8 +65,8 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
       default:
         return `
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${label}</label>
-            <input type="text" name="employee[${key}]" placeholder="${label}"
+            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${name}</label>
+            <input type="text" name="employee[${key}]" placeholder="${name}"
               class="${baseClass}">
           </div>
         `
@@ -144,7 +144,10 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
           </div>
 
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Branch")}</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Branch")}</label>
+              ${newRecordLink(currentCompany().id, "branch")}
+            </div>
             <select name="employee[branch_id]"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none">
               <option value="">${translate("Select Branch")}</option>

@@ -1,0 +1,56 @@
+---
+page: tax-codes
+title: Tax Codes
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/tax_codes
+labels:
+- Actions
+- Add tax code
+- Add the rates you charge, then assign them to products and services or set a default.
+- Add this tax on top of the price
+- 'Added on top: a 100,000 price becomes 110,000 at 10%.'
+- Cancel
+- Checkout uses this choice to decide whether tax is added to the total or already
+  inside the price.
+- Code
+- Description
+- Discard
+- Discard tax code?
+- Edit tax code
+- Failed to discard tax code
+- Failed to load tax codes
+- Failed to save tax code
+- How the rate applies
+- 'Included: a 110,000 price contains 10,000 tax and 100,000 net.'
+- Loading tax codes…
+- Name
+- No tax codes yet
+- Price treatment
+- Prices include this tax
+- Products
+- Products and services using this code will fall back to the company default. Past
+  sales keep their snapshot.
+- Rate
+- Rates used by products and services at checkout. Tax Config owns the default.
+- Sales tax
+- Save tax code
+- Services
+- Short identifier used in reports. Leave blank to generate.
+- Tax Codes
+- Tax codes are the rates you charge on products and services.
+- Tax rate (%)
+- Tax type
+- Used by
+- e.g. VAT 10%
+route_helpers:
+- company_tax_code_path
+- company_tax_codes_path
+urls: []
+actions:
+  opens_dialog: 2
+  calls:
+    form: 2
+    fetchJson: 4

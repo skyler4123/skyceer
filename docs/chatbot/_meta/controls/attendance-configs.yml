@@ -1,0 +1,53 @@
+---
+page: attendance-configs
+title: Attendance Configs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/attendance_configs
+labels:
+- Actions
+- Add
+- Allowed Radius
+- Allowed Radius (m)
+- Attendance Config
+- Attendance Configs
+- Back
+- Branch
+- Branch ID
+- Cancel
+- Edit
+- Edit Attendance Config
+- Failed to load attendance config
+- Failed to load attendance configs
+- 'False'
+- Latitude
+- Latitude / Longitude
+- Longitude
+- New Attendance Config
+- Radius
+- Require Photo
+- Resolution Strategy
+- Save
+- Save Changes
+- Strategy
+- 'True'
+- WiFi SSID
+route_helpers:
+- company_attendance_config_path
+- company_attendance_configs_path
+- create_company_attendance_configs_path
+- edit_company_attendance_config_path
+- new_company_attendance_config_path
+urls:
+- "${Helpers.company_attendance_config_path(currentCompany().id, ac.id)}"
+- "${Helpers.company_attendance_config_path(currentCompany().id, this.configId)}"
+- "${Helpers.company_attendance_configs_path(currentCompany().id)}"
+- "${Helpers.edit_company_attendance_config_path(currentCompany().id, ac.id)}"
+- "${Helpers.new_company_attendance_config_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

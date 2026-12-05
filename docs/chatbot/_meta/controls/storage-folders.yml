@@ -1,0 +1,44 @@
+---
+page: storage-folders
+title: Folders
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/folders
+labels:
+- Cancel
+- Delete
+- Drop files here or click to upload
+- Failed to create folder
+- Failed to delete folder
+- Failed to load folder
+- Failed to load folders
+- Failed to upload file
+- Files
+- Folder Name
+- Folders
+- Home
+- Loading...
+- New Folder
+- No data
+- Save Folder
+- Select a folder before uploading
+- Upload Files
+route_helpers:
+- company_folder_path
+- company_folders_path
+- company_stored_file_path
+- create_company_folders_path
+- create_company_stored_files_path
+urls:
+- "${Helpers.company_folder_path(currentCompany().id, b.id)}"
+- "${Helpers.company_folder_path(currentCompany().id, f.id)}"
+- "${Helpers.company_folder_path(currentCompany().id, sf.id)}"
+- "${Helpers.company_folders_path(currentCompany().id)}"
+- "${Helpers.company_stored_file_path(currentCompany().id, file.id)}"
+actions:
+  opens_dialog: 2
+  calls:
+    fetchJson: 5
+    form: 1

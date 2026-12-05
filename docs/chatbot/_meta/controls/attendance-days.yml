@@ -1,0 +1,38 @@
+---
+page: attendance-days
+title: Attendance Days
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/attendance_days
+labels:
+- Actions
+- All
+- Attendance Day
+- Attendance Days
+- Attendance Status
+- Back
+- Check In
+- Check Out
+- Date
+- Employee
+- Employee Name
+- Failed to load attendance record
+- Failed to load attendance records
+- From
+- Search
+- Status
+- To
+- Worked
+- e.g. John Doe
+route_helpers:
+- company_attendance_day_path
+- company_attendance_days_path
+urls:
+- "${Helpers.company_attendance_day_path(currentCompany().id, d.id)}"
+- "${Helpers.company_attendance_days_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

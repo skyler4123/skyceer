@@ -1,0 +1,103 @@
+---
+page: general-analytics
+title: Analytics
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/analytics
+labels:
+- All-time paid order spend, not just the selected period.
+- Analytics configuration
+- Attendance rate
+- Attendance, hours, and overtime from monthly rollups.
+- Back to analytics
+- Blocks are stacked full-width on the analytics page. Unchecked blocks are hidden
+  but keep their settings.
+- By branch
+- By order category
+- Choose which blocks appear on your company analytics page.
+- Cohort
+- Config
+- Customer cohorts
+- Customer economics
+- Days of cover
+- Executive analysis
+- Failed to load analytics
+- Failed to load analytics configuration
+- Failed to update analytics configuration
+- Fast movers
+- Gross billing, tracked product cost, and margin rate.
+- Gross profit
+- Hours
+- Inventory velocity
+- Last 6 Months
+- Last Month
+- Low stock
+- Low stock items
+- Margin %
+- Net revenue
+- New
+- New customers
+- No analytics blocks are enabled. Use Config to choose what to show.
+- No analytics data available
+- No attendance rollup yet
+- No baseline
+- No customer spend yet
+- No revenue data for this period
+- No revenue yet
+- No sales yet
+- No stock movement yet
+- Not enough paid order history yet
+- Orders
+- Overtime
+- Period
+- Period-based financial, customer, inventory, and workforce signals.
+- Products
+- Ranked by revenue in the selected period.
+- Retention from each customer
+- Revenue
+- Revenue mix
+- Revenue per worked hour
+- Revenue vs tracked cost
+- Save changes
+- Sell-through, days of cover, and low-stock risk.
+- Services
+- Stock levels look healthy
+- Stock value
+- This Month
+- This Year
+- Top customers by lifetime value
+- Top mover
+- Top products & services
+- Tracked cost
+- Try again
+- Unassigned
+- Unknown item
+- Unknown product
+- Where this period
+- Workforce
+- absent days
+- active customers
+- cost coverage
+- days
+- days of cover
+- left
+- low stock
+- margin
+- orders
+- returning
+- sold
+- units
+- vs previous period
+route_helpers:
+- company_analytic_path
+- company_analytics_path
+urls:
+- "${Helpers.company_analytic_path(companyId)}"
+- "${Helpers.company_analytics_path(this.companyId())}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 1

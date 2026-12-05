@@ -8,6 +8,17 @@
 - **Plan multi-step work before coding.** Any feature or refactor that touches more than a trivial change starts from `docs/PLAN_TEMPLATE.md`. Keep the plan self-contained and update it when decisions change. For UI-heavy work, read `docs/AGENT_PLAYBOOK.md` first.
 - These rules take precedence over any installed skill/workflow guidance (e.g. superpowers) that says otherwise.
 
+## Chatbot docs follow the feature (mandatory)
+
+`docs/chatbot/` is the only source the product chatbot answers from. A doc that describes an old screen is a wrong answer, not a missing one.
+
+- **Same change, same work item.** Any change that alters what a user sees or can do on a page — a label, button, destination, rule, permission, error message, empty state, or mobile parity — updates that page's doc in `docs/chatbot/pages/**` before the task is called done.
+- **Find the doc by screen.** Run `bin/chatbot_docs_for <changed path>...` (or `--changed`) to map the files you touched to page ids and doc files. If a screen has no mapping, add one to `docs/chatbot/_meta/sources.yml` in the same change.
+- **Bump `last_verified`** in the doc front matter to the change date.
+- **Regenerate what is derived:** label change → `bin/build_chatbot_labels`; FAQ copy → `bin/build_chatbot_faq`; sidebar, route, console, or mobile change → `bin/build_chatbot_index`.
+- **Definition of done:** `bin/check_chatbot_docs --strict --verify-index` passes and the doc's claims still match the code. A passing request or model spec does not prove this.
+- **Not user-visible?** Refactors, query tuning, and internal renames need no doc change — say so instead of silently skipping.
+
 ## UI/UX Golden Rules (mandatory for UI refactors)
 
 - **Hide the machinery.** Never show raw keys (`property_string_1`, `extra_123`), internal IDs, or raw JSON in a user-facing form. Show meaning, not storage.
@@ -112,6 +123,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | URL/controller structure, Stimulus naming, mandatory table fields | `docs/ARCHITECTURE_GUIDES.md` — technical standards incl. system-fields block |
 | A new resource type or pairwise join | `docs/RESOURCES.md` — gem/system/managed/appointment catalog + atomic-pair recipe |
 | Company seeding, init, or enrich flow | `docs/INIT_AND_ENRICH.md` |
+| Answering an end-user where/what/how question, or changing the product chatbot corpus | `docs/chatbot/README.md` — sidebar-only contract, page doc contract, generators, and `bin/check_chatbot_docs` |
 
 ## Quick Commands
 - `bin/dev` - Start dev server (web + css + job via foreman)
@@ -126,6 +138,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 ## Pre-Commit Checklist
 - **Credit deduction is controller-only** — never call `CompanyCreditDeduction::*`, `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!` from a background job, import, seed, or migration. Background jobs are free-credit and may still process suspended companies. See `docs/CREDIT_DEDUCTION.md`.
 - **Update** `docs/MODEL_CALLBACKS.md` if model/concern callbacks were added or modified
+- **Chatbot corpus** — any user-visible change updates its page doc; see “Chatbot docs follow the feature” above, then run `bin/check_chatbot_docs --strict`.
 - **Constants** — All app-wide constants must be in `config/initializers/constants.rb`, never hardcoded inline. See `docs/CONSTANTS.md`.
 - **Environment variables** — Declare every env-backed value once in `config/initializers/constants.rb` through `resolve_env.("NAME", default)` (`ENV` → credentials → default); `IS_LOCAL=true` pins all of them to their defaults. Consumers use only the constant. Run `bin/check_env`. See `docs/ENVIRONMENT.md`.
 - **Client cache** — If any mutation affects data stored in `currentCompany()` (branches, roles, categories, permissions, features, etc.), call `clearClientCacheAndReload()` after the server confirms the change, OR call `clearClientCache()` followed by a page reload.

@@ -38,6 +38,22 @@ describe "name uniqueness" do
     it { should define_enum_for(:country) }
   end
 
+  describe "#platform_staff?" do
+    it "returns true for super_admin" do
+      expect(User.new(system_role: :super_admin)).to be_platform_staff
+    end
+
+    it "returns true for admin" do
+      expect(User.new(system_role: :admin)).to be_platform_staff
+    end
+
+    it "returns false for company roles" do
+      %i[company_owner company_employee company_customer].each do |role|
+        expect(User.new(system_role: role)).not_to be_platform_staff
+      end
+    end
+  end
+
   describe "#company_owner" do
     it "returns self when parent_user is nil" do
       user = build_stubbed(:user, parent_user: nil)

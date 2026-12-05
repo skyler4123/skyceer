@@ -1,0 +1,61 @@
+---
+page: exams-my-exams
+title: My Exams
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/my_exams
+labels:
+- Actions
+- Assigned exams, attempts in progress, and your results.
+- Attempt
+- Attempt History
+- Attempts
+- Back
+- Best Score
+- Duration
+- Exam
+- Exam not found.
+- Failed
+- Failed to load exam
+- Failed to load my exams
+- History
+- In Progress
+- My Exams
+- No attempts yet.
+- No exam history yet.
+- No exams in progress.
+- No exams to do right now.
+- No time limit
+- Pass mark
+- Passed
+- Questions
+- Resume Exam
+- Retake
+- Score
+- Start Exam
+- Status
+- Submitted
+- To Do
+- View Result
+- min
+- questions
+route_helpers:
+- company_my_exam_appointment_path
+- company_my_exam_path
+- company_my_exams_path
+- start_company_my_exam_path
+- take_company_my_exam_appointment_path
+urls:
+- "${Helpers.company_my_exam_appointment_path(currentCompany()?.id, attempt.id)}"
+- "${Helpers.company_my_exam_appointment_path(currentCompany()?.id, latest.id)}"
+- "${Helpers.company_my_exam_appointment_path(currentCompany()?.id, pending.id)}"
+- "${Helpers.company_my_exam_path(currentCompany()?.id, exam.id)}"
+- "${Helpers.company_my_exams_path(companyId)}"
+- "${Helpers.take_company_my_exam_appointment_path(companyId, this.inProgressAppointmentId)}"
+- "${Helpers.take_company_my_exam_appointment_path(currentCompany()?.id, exam.in_progress_appointment_id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4

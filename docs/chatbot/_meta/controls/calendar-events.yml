@@ -1,0 +1,64 @@
+---
+page: calendar-events
+title: Events
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/events
+labels:
+- Add
+- Add stock
+- Back to Events
+- Branch
+- Calendar
+- Cancel
+- Category
+- Code
+- Customers
+- Description
+- Edit Event
+- Employees
+- End At
+- Event
+- Event Name
+- Event not found.
+- Facilities
+- Failed to load event.
+- Failed to load events
+- 'False'
+- N/A
+- New Event
+- Properties
+- Save Event
+- Search
+- Select stock
+- Services
+- Start At
+- Status
+- Stocks
+- 'True'
+- Type
+- Unnamed Event
+- Warnings
+- e.g. Root Canal Treatment
+route_helpers:
+- company_calendar_path
+- company_event_path
+- company_events_path
+- create_company_events_path
+- edit_company_event_path
+- new_company_event_path
+urls:
+- "${Helpers.company_calendar_path(companyId)}"
+- "${Helpers.company_event_path(companyId, e.id)}"
+- "${Helpers.company_event_path(currentCompany().id, record.id)}"
+- "${Helpers.company_events_path(companyId)}"
+- "${Helpers.edit_company_event_path(companyId, e.id)}"
+- "${Helpers.edit_company_event_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_event_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 6
+    form: 3

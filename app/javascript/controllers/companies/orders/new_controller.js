@@ -4,7 +4,7 @@ export default class Companies_Orders_NewController extends Companies_LayoutCont
   /** @type {string | null} */
   categoryId = null
 
-  /** @type {Array<{key: string, label: string, type: string}>} */
+  /** @type {Array<{key: string, name: string, type: string}>} */
   propertyMetadata = []
 
   /** @type {{ id: string, name: string }[]} */
@@ -53,7 +53,7 @@ export default class Companies_Orders_NewController extends Companies_LayoutCont
     }
   }
 
-  renderField({ key, label, type }) {
+  renderField({ key, name, type }) {
     switch (type) {
       case 'boolean':
         return `
@@ -61,20 +61,20 @@ export default class Companies_Orders_NewController extends Companies_LayoutCont
             <input type="hidden" name="order[${key}]" value="false">
             <input type="checkbox" name="order[${key}]" value="true"
               class="h-5 w-5 rounded border-line text-primary cursor-pointer">
-            <span class="text-sm text-foreground">${label}</span>
+            <span class="text-sm text-foreground">${name}</span>
           </div>
         `
       case 'integer':
-        return `<input type="number" step="1" name="order[${key}]" placeholder="${label}"
+        return `<input type="number" step="1" name="order[${key}]" placeholder="${name}"
           class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">`
       case 'decimal':
-        return `<input type="number" step="0.01" name="order[${key}]" placeholder="${label}"
+        return `<input type="number" step="0.01" name="order[${key}]" placeholder="${name}"
           class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">`
       case 'datetime':
         return `<input type="datetime-local" name="order[${key}]"
           class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">`
       default:
-        return `<input type="text" name="order[${key}]" placeholder="${label}"
+        return `<input type="text" name="order[${key}]" placeholder="${name}"
           class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground">`
     }
   }
@@ -154,7 +154,10 @@ export default class Companies_Orders_NewController extends Companies_LayoutCont
 
           ${this.employees.length ? `
             <div class="space-y-1">
-              <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Employee")}</label>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Employee")}</label>
+                ${newRecordLink(currentCompany().id, "employee")}
+              </div>
               <select name="order[employee_id]"
                 class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm">
                 <option value="">${translate("Unattributed")}</option>

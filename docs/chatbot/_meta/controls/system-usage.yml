@@ -1,0 +1,49 @@
+---
+page: system-usage
+title: Usage
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/usage
+labels:
+- Action
+- Change
+- Credits
+- Credits Remaining
+- Credits consumed since midnight today — already includes the latest-hour amount
+  shown beside it.
+- Credits purchased through top-ups. Used after promotional credits run out.
+- Credits used per day over the last 7 days.
+- Credits used since the last hourly system update. Included in Used Today. Resets
+  every hour.
+- Daily Usage
+- Description
+- Enable Logging
+- Enable logging to capture credit movements
+- Failed to load usage data
+- Failed to update usage logging
+- Free promotional credits. Spent first automatically.
+- Latest Hour Usage
+- Main Credits
+- No activity captured yet
+- 'Off'
+- Per-action record of credit movements. Enable logging to capture them live.
+- Promo Credits
+- Recording
+- Refresh
+- Stop Logging
+- Time
+- Total credits consumed this calendar month.
+- Usage Logs
+- Used This Month
+- Used Today
+route_helpers:
+- company_usage_disable_logging_path
+- company_usage_enable_logging_path
+- company_usage_path
+urls: []
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

@@ -1,0 +1,44 @@
+---
+page: mobile-notifications
+title: Notifications
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/notifications
+- app/javascript/controllers/mobile/companies/notifications
+labels:
+- Back to Notifications
+- Failed to load notification.
+- Failed to load notifications
+- Failed to mark all as read
+- Failed to mark as read
+- Mark all as read
+- Mark as read
+- Name
+- Notification not found.
+- Notifications
+- Open linked record
+- Preferences
+- Read
+- Received
+- Severity
+- Status
+- Tags
+- Untitled notification
+route_helpers:
+- company_notification_config_path
+- company_notification_path
+- company_notifications_path
+- mark_all_read_company_notifications_path
+- mark_read_company_notification_path
+- mobile_company_employee_path
+urls:
+- "${Helpers.company_notification_config_path(currentCompany().id)}"
+- "${Helpers.company_notification_path(currentCompany().id, record.id)}"
+- "${Helpers.company_notifications_path(currentCompany().id)}"
+- "${n.url}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 6

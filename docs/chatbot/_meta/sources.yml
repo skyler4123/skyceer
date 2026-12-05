@@ -1,0 +1,130 @@
+# Grounding sources for the chatbot corpus.
+#
+# Meta only: never ingested. Each entry is what a generator or a page doc was
+# checked against. When a page doc is written in Phase 1, add the screen's own
+# controller under `screens:` so a reviewer can see where its labels came from.
+
+generated_from:
+  navigation:
+    - app/javascript/controllers/companies/sidebar_items.js
+    - app/javascript/controllers/helpers/url_helpers.js
+    - config/routes.rb
+  consoles:
+    - app/models/operation.rb
+  mobile:
+    - docs/MOBILE.md
+    - android/app/src/main/res/values/strings.xml
+  labels:
+    - app/javascript/controllers/helpers/dictionary.js
+  faq:
+    - app/javascript/controllers/companies/faqs/content
+
+contracts:
+  navigation: docs/SIDEBAR.md
+  labels: docs/LANGUAGE.md
+  mobile: docs/MOBILE.md
+  permissions: docs/ABAC.md
+  consoles: docs/OPERATION_PAGES.md
+  page_help: docs/PAGE_HELP.md
+  faq: docs/FAQ.md
+
+# Filled per screen as its page doc lands:
+#   authorization-roles: app/javascript/controllers/companies/roles
+screens:
+  authorization-roles: app/javascript/controllers/companies/roles
+  authorization-policies: app/javascript/controllers/companies/policies
+  authorization-permissions: app/javascript/controllers/companies/permissions
+  authorization-permission-logs: app/javascript/controllers/companies/permission_logs
+  organization-branches: app/javascript/controllers/companies/branches
+  organization-departments: app/javascript/controllers/companies/departments
+  organization-employees: app/javascript/controllers/companies/employees
+  organization-employee-groups: app/javascript/controllers/companies/employee_groups
+  organization-employee-profiles: app/javascript/controllers/companies/employee_profiles
+  organization-employee-subprofiles: app/javascript/controllers/companies/employee_subprofiles
+  organization-performance: app/javascript/controllers/companies/performance
+  organization-facilities: app/javascript/controllers/companies/facilities
+  catalog-products: app/javascript/controllers/companies/products
+  catalog-brands: app/javascript/controllers/companies/brands
+  catalog-services: app/javascript/controllers/companies/services
+  tax-data: app/javascript/controllers/companies/taxes
+  tax-codes: app/javascript/controllers/companies/tax_codes
+  tax-config: app/javascript/controllers/companies/tax_configs
+  settings-company: app/javascript/controllers/companies/show_controller.js
+  settings-quick-links: app/javascript/controllers/companies/company_settings
+  settings-dashboard-config: app/javascript/controllers/companies/dashboards
+  settings-analytics-config: app/javascript/controllers/companies/analytics
+  inventory-warehouses: app/javascript/controllers/companies/warehouses
+  inventory-stocks: app/javascript/controllers/companies/stocks
+  inventory-suppliers: app/javascript/controllers/companies/suppliers
+  inventory-stock-pendings: app/javascript/controllers/companies/stock_pendings
+  inventory-stock-transfers: app/javascript/controllers/companies/stock_transfers
+  inventory-stock-imports: app/javascript/controllers/companies/stock_imports
+  inventory-stock-exports: app/javascript/controllers/companies/stock_exports
+  inventory-stock-adjustments: app/javascript/controllers/companies/stock_adjustments
+  sales-orders: app/javascript/controllers/companies/orders
+  sales-customers: app/javascript/controllers/companies/customers
+  sales-customer-profiles: app/javascript/controllers/companies/customer_profiles
+  sales-customer-subprofiles: app/javascript/controllers/companies/customer_subprofiles
+  sales-invoices: app/javascript/controllers/companies/invoices
+  sales-purchases: app/javascript/controllers/companies/purchases
+  sales-refunds: app/javascript/controllers/companies/refunds
+  sales-tickets: app/javascript/controllers/companies/tickets
+  sales-discount-groups: app/javascript/controllers/companies/discount_groups
+  platform-categories: app/javascript/controllers/companies/categories
+  platform-property-mappings: app/javascript/controllers/companies/property_mappings
+  platform-table-configs: app/javascript/controllers/companies/table_configs
+  platform-table-config-logs: app/javascript/controllers/companies/table_config_logs
+  platform-workflows: app/javascript/controllers/companies/workflows
+  platform-documents: app/javascript/controllers/companies/documents
+  platform-imports: app/javascript/controllers/companies/imports
+  platform-payment-methods: app/javascript/controllers/companies/payment_method_appointments
+  general-dashboard: app/javascript/controllers/companies/dashboards
+  general-analytics: app/javascript/controllers/companies/analytics
+  notification-notifications: app/javascript/controllers/companies/notifications
+  notification-tags: app/javascript/controllers/companies/notification_tags
+  calendar: app/javascript/controllers/companies/calendars
+  calendar-events: app/javascript/controllers/companies/events
+  calendar-event-configs: app/javascript/controllers/companies/event_configs
+  calendar-event-config-logs: app/javascript/controllers/companies/event_config_logs
+  attendance-shift-templates: app/javascript/controllers/companies/shift_templates
+  attendance-scheduled-shifts: app/javascript/controllers/companies/scheduled_shifts
+  attendance-days: app/javascript/controllers/companies/attendance_days
+  attendance-requests: app/javascript/controllers/companies/attendance_requests
+  attendance-configs: app/javascript/controllers/companies/attendance_configs
+  attendance-config-logs: app/javascript/controllers/companies/attendance_config_logs
+  attendance-logs: app/javascript/controllers/companies/attendance_logs
+  attendance-months: app/javascript/controllers/companies/attendance_months
+  payroll-data: app/javascript/controllers/companies/payrolls
+  payroll-config: app/javascript/controllers/companies/payroll_configs
+  system-usage: app/javascript/controllers/companies/usage
+  system-top-up: app/javascript/controllers/companies/top_ups
+  system-billing: app/javascript/controllers/companies/billing
+  system-help-center: app/javascript/controllers/companies/company_tickets
+  system-faq: app/javascript/controllers/companies/faqs
+  storage-folders: app/javascript/controllers/companies/folders
+  storage-statistics: app/javascript/controllers/companies/storage_statistics
+  exams: app/javascript/controllers/companies/exams
+  exams-questions: app/javascript/controllers/companies/questions
+  exams-my-exams: app/javascript/controllers/companies/my_exams
+  my-profile-employee: app/javascript/controllers/companies/show_controller.js
+  my-profile-attendance: app/javascript/controllers/companies/attendance_months
+  my-profile-payroll: app/javascript/controllers/companies/payrolls
+  operations: app/javascript/controllers/companies/operations
+  operations-operation-configs: app/javascript/controllers/companies/operation_configs
+  console-pos: app/javascript/controllers/companies/operations/pos
+  console-booking: app/javascript/controllers/companies/operations/booking
+  console-reception: app/javascript/controllers/companies/operations/reception
+  console-inventory: app/javascript/controllers/companies/operations/inventory
+  console-store-manager: app/javascript/controllers/companies/operations/store_manager
+  mobile-home: app/javascript/controllers/mobile/companies/home
+  mobile-notifications: app/javascript/controllers/mobile/companies/notifications
+  mobile-profile: app/javascript/controllers/mobile/companies/employees
+  mobile-attendance: app/javascript/controllers/mobile/companies/attendance_months
+  mobile-operations: app/javascript/controllers/mobile/companies/operations
+  mobile-payroll: app/javascript/controllers/mobile/companies/payrolls
+
+# Screens with no code source: the sidebar group exists, but there is no page behind it.
+static_screens:
+  - coming-soon-chat-help-desk
+  - coming-soon-email-marketing
+  - coming-soon-ai-assistant

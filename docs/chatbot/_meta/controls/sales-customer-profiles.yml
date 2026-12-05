@@ -1,0 +1,55 @@
+---
+page: sales-customer-profiles
+title: Customer Profiles
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/customer_profiles
+labels:
+- "+84 123 456 789"
+- Add
+- Back to Customer Profiles
+- Cancel
+- Category
+- Code
+- Customer Profile Name
+- Customer Profile not found.
+- Description
+- Edit Customer Profile
+- Email
+- Failed to load customer_profile.
+- Failed to load customer_profiles
+- 'False'
+- N/A
+- Name
+- New Customer Profile
+- Phone
+- Properties
+- Save Changes
+- Save Customer Profile
+- Search
+- Status
+- 'True'
+- Type
+- Unnamed Customer Profile
+- contact@brand.com
+- e.g. Apple
+route_helpers:
+- company_customer_profile_path
+- company_customer_profiles_path
+- create_company_customer_profiles_path
+- edit_company_customer_profile_path
+- new_company_customer_profile_path
+urls:
+- "${Helpers.company_customer_profile_path(companyId, b.id)}"
+- "${Helpers.company_customer_profile_path(currentCompany().id, record.id)}"
+- "${Helpers.company_customer_profiles_path(companyId)}"
+- "${Helpers.edit_company_customer_profile_path(companyId, b.id)}"
+- "${Helpers.edit_company_customer_profile_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_customer_profile_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

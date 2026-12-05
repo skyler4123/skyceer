@@ -1,0 +1,69 @@
+---
+page: sales-purchases
+title: Purchases
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/purchases
+labels:
+- Add
+- Add Item
+- Approve
+- Back to Purchases
+- Cancel
+- Category
+- Code
+- Currency
+- Description
+- Edit Purchase
+- Failed to advance purchase
+- Failed to load purchase form data
+- Failed to load purchase.
+- Failed to load purchases
+- 'False'
+- History
+- Item
+- Items
+- Name
+- Needed By
+- New Purchase
+- None
+- Note (optional)
+- Properties
+- Purchase advanced
+- Purchase not found.
+- Quantity
+- Reject
+- Rework
+- Save Changes
+- Save Purchase
+- Search
+- Status
+- Supplier
+- Total
+- 'True'
+- Type
+- Unit Price
+- Unnamed Purchase
+- Workflow
+- e.g. Office supplies restock
+route_helpers:
+- advance_company_purchase_path
+- company_purchase_path
+- company_purchases_path
+- create_company_purchases_path
+- edit_company_purchase_path
+- new_company_purchase_path
+urls:
+- "${Helpers.company_purchase_path(companyId, p.id)}"
+- "${Helpers.company_purchase_path(currentCompany().id, record.id)}"
+- "${Helpers.company_purchases_path(companyId)}"
+- "${Helpers.edit_company_purchase_path(companyId, p.id)}"
+- "${Helpers.edit_company_purchase_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_purchase_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 5
+    form: 2

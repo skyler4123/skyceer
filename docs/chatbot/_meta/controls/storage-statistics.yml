@@ -1,0 +1,28 @@
+---
+page: storage-statistics
+title: Storage Statistics
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/storage_statistics
+labels:
+- Breakdown by Type
+- Failed to load storage statistics
+- Files
+- Files by Type
+- No files yet
+- Share
+- Size
+- Storage Statistics
+- Storage by Type
+- Total Files
+- Total Folders
+- Total Used
+- Type
+route_helpers: []
+urls: []
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 1

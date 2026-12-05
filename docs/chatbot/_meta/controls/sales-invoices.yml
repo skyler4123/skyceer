@@ -1,0 +1,62 @@
+---
+page: sales-invoices
+title: Invoices
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/invoices
+labels:
+- Add
+- All Branches
+- Amount
+- Back to Invoices
+- Branch
+- Cancel
+- Category
+- Code
+- Currency
+- Description
+- Due Date
+- Edit Invoice
+- Failed to load invoice.
+- Failed to load invoices
+- 'False'
+- Invoice Code
+- Invoice Name
+- Invoice not found.
+- N/A
+- Name
+- New Invoice
+- Properties
+- Sales
+- Save Changes
+- Save Invoice
+- Search
+- Status
+- Subscription
+- Total Price (cents)
+- 'True'
+- Type
+- Unnamed Invoice
+- e.g. 10000
+- e.g. INV-001
+- 'e.g. Invoice for Order #12345'
+route_helpers:
+- company_invoice_path
+- company_invoices_path
+- create_company_invoices_path
+- edit_company_invoice_path
+- new_company_invoice_path
+urls:
+- "${Helpers.company_invoice_path(companyId, i.id)}"
+- "${Helpers.company_invoice_path(currentCompany().id, record.id)}"
+- "${Helpers.company_invoices_path(companyId)}"
+- "${Helpers.edit_company_invoice_path(companyId, i.id)}"
+- "${Helpers.edit_company_invoice_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_invoice_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

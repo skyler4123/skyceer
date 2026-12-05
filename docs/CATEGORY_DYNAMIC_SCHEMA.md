@@ -462,25 +462,25 @@ on the edit or show page.
   option values, blank option labels, and invalid min/max/precision before the
   native submit runs.
 
-### New Category Shortcut (Record Forms)
+### New Record Shortcut (Record Forms)
 
-Every record form whose category is selectable must render a **New Category** link beside the Category label. The link opens the category form with the record's resource preselected, so the user does not have to leave the form, guess the resource name, and start over.
+Every record form whose select points at a resource the user can create must render a **New <Resource>** link beside that select's label. The link opens the full new-record page, so the user does not have to leave the form, guess where the resource lives, and start over.
 
 ```javascript
-// app/javascript/controllers/companies/products/new_controller.js
-<div class="flex items-center justify-between">
-  <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Category")}</label>
-  ${newCategoryLink(currentCompany().id, "products")}
+// app/javascript/controllers/companies/employees/new_controller.js
+<div class="flex items-center justify-between gap-2">
+  <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Branch")}</label>
+  ${newRecordLink(currentCompany().id, "branch")}
 </div>
-<select name="product[category_id]" ...>
+<select name="employee[branch_id]" ...>
 ```
 
-- Helper: `newCategoryLink(companyId, resourceName)` in `ui_helpers.js`
-- URL: `/companies/:company_id/categories/new?resource_name=<resource>`
-- `app/javascript/controllers/companies/categories/new_controller.js` reads `resource_name` and preselects it.
+- Helper: `newRecordLink(companyId, resource, options)` in `ui_helpers.js`. `resource` is one of `category`, `branch`, `customer`, `employee`, `supplier`, `warehouse`; human labels and URL builders live in one config map inside the helper, and paths stay in `url_helpers.js`.
+- Category shortcuts use `newRecordLink(companyId, "category", { resourceName: "<resource>" })`. The older `newCategoryLink(companyId, resourceName)` wrapper remains for existing call sites.
+- URL: `/companies/:company_id/categories/new?resource_name=<resource>` for categories; the standard `new_company_<resource>_path` for the rest.
 - `Companies::CategoriesController#create` keeps the resource on validation failure by redirecting with the same `resource_name`.
-- The canonical resource list lives in `app/javascript/controllers/helpers/enums.js` under `category.resource_names`. Add any new category-backed resource there.
-- Config pages (`table_configs/new`, `property_mappings/new`) and the event creation modal are not record forms; they do not render this shortcut.
+- The canonical category resource list lives in `app/javascript/controllers/helpers/enums.js` under `category.resource_names`. Add any new category-backed resource there.
+- **Excluded**: read-only/hidden category fields on edit forms (category is owned at creation), config pages (`table_configs/new`, `property_mappings/new`, `event_configs/new`), index filter dropdowns, operation consoles, and UUID text inputs. There is no Department select; Facility appears only in booking/reception consoles; Role only as a hidden input in the permissions modal.
 
 ### Three-Table Column Merge
 

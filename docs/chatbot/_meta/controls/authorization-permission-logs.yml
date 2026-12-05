@@ -1,0 +1,40 @@
+---
+page: authorization-permission-logs
+title: Permission Logs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/permission_logs
+labels:
+- Action
+- Actions
+- After
+- All Actions
+- All Resources
+- All Roles
+- Back
+- Before
+- Changed By
+- Failed to load permission log
+- Failed to load permission logs
+- From
+- Permission Log
+- Permission Logs
+- Policy
+- Resource
+- Role
+- Search
+- Tag Conditions
+- To
+- When
+route_helpers:
+- company_permission_log_path
+- company_permission_logs_path
+urls:
+- "${Helpers.company_permission_log_path(currentCompany().id, l.id)}"
+- "${Helpers.company_permission_logs_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

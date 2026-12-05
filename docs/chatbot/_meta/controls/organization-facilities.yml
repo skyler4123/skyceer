@@ -1,0 +1,60 @@
+---
+page: organization-facilities
+title: Facilities
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/facilities
+labels:
+- Add
+- All Branches
+- Back to Facilities
+- Branch
+- Cancel
+- Category
+- Code
+- Description
+- Edit Facility
+- Email
+- Facility Name
+- Facility not found.
+- Failed to load facilities
+- Failed to load facility.
+- 'False'
+- N/A
+- Name
+- New Facility
+- No Branch
+- Phone
+- Phone Number
+- Properties
+- Save Changes
+- Save Facility
+- Search
+- Select Branch
+- Status
+- 'True'
+- Type
+- Unnamed Facility
+- e.g. +84 123 456 789
+- e.g. Retail Floor
+- facility@example.com
+route_helpers:
+- company_facilities_path
+- company_facility_path
+- create_company_facilities_path
+- edit_company_facility_path
+- new_company_facility_path
+urls:
+- "${Helpers.company_facilities_path(companyId)}"
+- "${Helpers.company_facility_path(companyId, f.id)}"
+- "${Helpers.company_facility_path(currentCompany().id, record.id)}"
+- "${Helpers.edit_company_facility_path(companyId, f.id)}"
+- "${Helpers.edit_company_facility_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_facility_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

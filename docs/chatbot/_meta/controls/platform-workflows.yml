@@ -1,0 +1,49 @@
+---
+page: platform-workflows
+title: Workflows
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/workflows
+labels:
+- Actions
+- Add
+- Add Step
+- Back to Workflows
+- Cancel
+- Category
+- Code
+- Description
+- Edit Workflow
+- Existing steps cannot be removed — they carry the workflow audit history
+- Failed to load workflow.
+- Failed to load workflows
+- Name
+- New Workflow
+- Process
+- Save Changes
+- Save Workflow
+- Steps
+- Workflow not found.
+- Workflows
+- e.g. Manager Approval
+- e.g. Standard Purchase Process
+route_helpers:
+- company_workflow_path
+- company_workflows_path
+- create_company_workflows_path
+- edit_company_workflow_path
+- new_company_workflow_path
+urls:
+- "${Helpers.company_workflow_path(companyId, w.id)}"
+- "${Helpers.company_workflow_path(currentCompany().id, w.id)}"
+- "${Helpers.company_workflows_path(companyId)}"
+- "${Helpers.edit_company_workflow_path(companyId, w.id)}"
+- "${Helpers.edit_company_workflow_path(currentCompany().id, w.id)}"
+- "${Helpers.new_company_workflow_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

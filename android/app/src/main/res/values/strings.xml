@@ -6,4 +6,5 @@
     <string name="tab_attendance">Attendance</string>
     <string name="tab_operations">Operations</string>
     <string name="tab_requests">Requests</string>
+    <string name="tab_tickets">Tickets</string>
 </resources>

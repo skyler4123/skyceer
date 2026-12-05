@@ -16,16 +16,34 @@ import dev.hotwire.navigation.tabs.HotwireBottomNavigationController
 import dev.hotwire.navigation.tabs.HotwireBottomTab
 import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 
+/**
+ * Authenticated shell with two personas:
+ *  - client: 5 employee tabs rooted at /mobile/companies/<company_id>
+ *  - admin:  3 staff tabs rooted at /mobile/admin
+ * The persona and company id are routing hints stored at sign-in; the server
+ * authorizes every page. A 404 or either sign-in page returns to sign-in.
+ */
 class MainActivity : HotwireActivity(), MobileWebListener {
     private val viewModel: MainActivityViewModel by viewModels()
     private lateinit var bottomNavigationController: HotwireBottomNavigationController
+    private var mode: String = MobileSessionStore.MODE_CLIENT
     private var companyId: String? = null
     private var transitioning = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        companyId = intent.getStringExtra(EXTRA_COMPANY_ID) ?: CompanyStore.read(this)
+        mode = intent.getStringExtra(EXTRA_MODE)
+            ?: MobileSessionStore.mode(this)
+            ?: MobileSessionStore.MODE_CLIENT
+        companyId = intent.getStringExtra(EXTRA_COMPANY_ID)
+            ?: MobileSessionStore.companyId(this)
 
-        if (companyId == null) {
+        if (mode != MobileSessionStore.MODE_CLIENT && mode != MobileSessionStore.MODE_ADMIN) {
+            super.onCreate(savedInstanceState)
+            startSignInActivity()
+            return
+        }
+
+        if (isClientMode() && companyId == null) {
             super.onCreate(savedInstanceState)
             startSignInActivity()
             return
@@ -37,18 +55,22 @@ class MainActivity : HotwireActivity(), MobileWebListener {
         setContentView(R.layout.activity_main)
         findViewById<View>(R.id.root).applyDefaultImeWindowInsets()
 
-        val id = companyId!!
         bottomNavigationController = HotwireBottomNavigationController(
             activity = this,
             view = findViewById(R.id.bottom_nav),
             lazyLoadTabs = true,
             initialVisibility = HotwireBottomNavigationController.Visibility.HIDDEN
         )
-        // Hide immediately; the first company-scoped visit will reveal it.
+        // Hide immediately; the first authenticated visit will reveal it.
         bottomNavigationController.view.visibility = View.GONE
-        bottomNavigationController.load(buildTabs(id), viewModel.selectedTabIndex)
+        val initialTabIndex = viewModel.selectedTabIndex
+            .coerceIn(0, (buildTabs().size - 1).coerceAtLeast(0))
+        bottomNavigationController.load(buildTabs(), initialTabIndex)
         bottomNavigationController.setOnTabSelectedListener { index, _ ->
-            if (viewModel.selectedTabIndex == PROFILE_TAB_INDEX && index != PROFILE_TAB_INDEX) {
+            if (isClientMode() &&
+                viewModel.selectedTabIndex == CLIENT_PROFILE_TAB_INDEX &&
+                index != CLIENT_PROFILE_TAB_INDEX
+            ) {
                 clearProfileStack()
             }
             viewModel.selectedTabIndex = index
@@ -61,16 +83,17 @@ class MainActivity : HotwireActivity(), MobileWebListener {
     }
 
     override fun navigatorConfigurations(): List<NavigatorConfiguration> {
-        val id = companyId
-            ?: return listOf(
+        if (isClientMode() && companyId == null) {
+            return listOf(
                 NavigatorConfiguration(
                     name = "sign_in",
                     startLocation = "${BuildConfig.BASE_URL}/mobile/sign_in",
                     navigatorHostId = R.id.home_navigator_host
                 )
             )
+        }
 
-        return buildTabs(id).map { it.configuration }
+        return buildTabs().map { it.configuration }
     }
 
     override fun onNavigatorReady(navigator: Navigator) {
@@ -85,46 +108,42 @@ class MainActivity : HotwireActivity(), MobileWebListener {
     override fun onMobileWebLocationChanged(url: String?) {
         if (transitioning) return
 
-        if (CompanyUrl.isSignIn(url) || CompanyUrl.isMobileHome(url)) {
-            if (::bottomNavigationController.isInitialized) {
-                bottomNavigationController.visibility =
-                    HotwireBottomNavigationController.Visibility.HIDDEN
-            }
+        if (CompanyUrl.isSignIn(url) || CompanyUrl.isAdminSignIn(url) || CompanyUrl.isMobileHome(url)) {
+            hideTabs()
             startSignInActivity()
+            return
+        }
+
+        if (CompanyUrl.isAdminPath(url)) {
+            if (mode != MobileSessionStore.MODE_ADMIN) {
+                switchMode(MobileSessionStore.MODE_ADMIN, null)
+            } else {
+                showTabs()
+            }
             return
         }
 
         val id = CompanyUrl.companyId(url) ?: return
 
-        if (id != companyId) {
-            companyId = id
-            CompanyStore.write(this, id)
-            if (::bottomNavigationController.isInitialized) {
-                bottomNavigationController.load(buildTabs(id), viewModel.selectedTabIndex)
-                delegate.resetNavigators()
-            }
-        }
-
-        if (::bottomNavigationController.isInitialized) {
-            bottomNavigationController.visibility =
-                HotwireBottomNavigationController.Visibility.DEFAULT
+        if (mode != MobileSessionStore.MODE_CLIENT || id != companyId) {
+            switchMode(MobileSessionStore.MODE_CLIENT, id)
+        } else {
+            showTabs()
         }
     }
 
     override fun onMobileWebError(error: VisitError) {
         if (error is HttpError && error.statusCode == 404) {
-            if (::bottomNavigationController.isInitialized) {
-                bottomNavigationController.visibility =
-                    HotwireBottomNavigationController.Visibility.HIDDEN
-            }
+            hideTabs()
             startSignInActivity()
         }
     }
 
     override fun onStop() {
-        // Payroll lives inside the Profile tab. Do not leave it visible when
-        // the app goes to the background or another employee picks up the device.
-        if (::bottomNavigationController.isInitialized) {
+        // Payroll lives inside the client Profile tab. Do not leave it visible
+        // when the app goes to the background or another employee picks up the
+        // device. The staff workspace has no gated stack to clear.
+        if (isClientMode() && ::bottomNavigationController.isInitialized) {
             clearProfileStack()
         }
         super.onStop()
@@ -148,22 +167,41 @@ class MainActivity : HotwireActivity(), MobileWebListener {
         }
     }
 
+    private fun switchMode(nextMode: String, nextCompanyId: String?) {
+        mode = nextMode
+        companyId = nextCompanyId
+        MobileSessionStore.save(this, nextMode, nextCompanyId)
+        viewModel.selectedTabIndex = 0
+
+        if (::bottomNavigationController.isInitialized) {
+            bottomNavigationController.load(buildTabs(), 0)
+            showTabs()
+        }
+        delegate.resetNavigators()
+    }
+
     private fun updateTabsVisibility(url: String?) {
         if (url == null) return
 
-        val visible = CompanyUrl.companyId(url) != null
-        bottomNavigationController.visibility =
-            if (visible) {
-                HotwireBottomNavigationController.Visibility.DEFAULT
-            } else {
-                HotwireBottomNavigationController.Visibility.HIDDEN
-            }
+        val visible = CompanyUrl.companyId(url) != null ||
+            (CompanyUrl.isAdminPath(url) && !CompanyUrl.isAdminSignIn(url))
+        if (visible) showTabs() else hideTabs()
+    }
+
+    private fun showTabs() {
+        if (!::bottomNavigationController.isInitialized) return
+        bottomNavigationController.visibility = HotwireBottomNavigationController.Visibility.DEFAULT
+    }
+
+    private fun hideTabs() {
+        if (!::bottomNavigationController.isInitialized) return
+        bottomNavigationController.visibility = HotwireBottomNavigationController.Visibility.HIDDEN
     }
 
     private fun startSignInActivity() {
         if (transitioning) return
         transitioning = true
-        CompanyStore.clear(this)
+        MobileSessionStore.clear(this)
 
         startActivity(
             Intent(this, SignInActivity::class.java).addFlags(
@@ -177,8 +215,13 @@ class MainActivity : HotwireActivity(), MobileWebListener {
         delegate.findNavigatorHost(R.id.employee_navigator_host)?.navigator?.clearAll()
     }
 
-    private fun buildTabs(companyId: String): List<HotwireBottomTab> {
-        val root = "/mobile/companies/$companyId"
+    private fun isClientMode(): Boolean = mode == MobileSessionStore.MODE_CLIENT
+
+    private fun buildTabs(): List<HotwireBottomTab> =
+        if (isClientMode()) clientTabs(companyId.orEmpty()) else adminTabs()
+
+    private fun clientTabs(id: String): List<HotwireBottomTab> {
+        val root = "/mobile/companies/$id"
         return listOf(
             hotwireTab(
                 titleResId = R.string.tab_home,
@@ -218,6 +261,33 @@ class MainActivity : HotwireActivity(), MobileWebListener {
         )
     }
 
+    private fun adminTabs(): List<HotwireBottomTab> {
+        val root = "/mobile/admin"
+        return listOf(
+            hotwireTab(
+                titleResId = R.string.tab_home,
+                iconResId = R.drawable.ic_tab_home,
+                name = "admin_home",
+                navigatorHostId = R.id.home_navigator_host,
+                path = "$root/home"
+            ),
+            hotwireTab(
+                titleResId = R.string.tab_profile,
+                iconResId = R.drawable.ic_tab_employee,
+                name = "admin_profile",
+                navigatorHostId = R.id.employee_navigator_host,
+                path = "$root/profile"
+            ),
+            hotwireTab(
+                titleResId = R.string.tab_tickets,
+                iconResId = R.drawable.ic_tab_tickets,
+                name = "admin_tickets",
+                navigatorHostId = R.id.tickets_navigator_host,
+                path = "$root/tickets"
+            )
+        )
+    }
+
     private fun hotwireTab(
         titleResId: Int,
         iconResId: Int,
@@ -236,6 +306,7 @@ class MainActivity : HotwireActivity(), MobileWebListener {
 
     companion object {
         const val EXTRA_COMPANY_ID = "company_id"
-        private const val PROFILE_TAB_INDEX = 2
+        const val EXTRA_MODE = "mode"
+        private const val CLIENT_PROFILE_TAB_INDEX = 2
     }
 }

@@ -1,0 +1,52 @@
+---
+page: operations-operation-configs
+title: Operation Configs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/operation_configs
+labels:
+- Access Roles
+- Actions
+- All
+- All roles
+- Back to Operation Configs
+- Cancel
+- Company-wide operation settings. Saving a config here resets every branch and warehouse
+  config.
+- Edit Config
+- Failed to load operation config.
+- Failed to load operation configs
+- Failed to update operation config.
+- Leave empty to allow every role to use this operation.
+- Locations
+- No operation configs found.
+- No roles available. Create a role first.
+- Operation
+- Operation Config
+- Operation Configs
+- Operation config not found.
+- Remove
+- Save
+- Saving config here resets every branch and warehouse config.
+- Search
+- Search operation configs...
+- Status
+- Type
+- Unnamed Operation
+route_helpers:
+- company_operation_config_path
+- company_operation_configs_path
+- edit_company_operation_config_path
+urls:
+- "${Helpers.company_operation_config_path(companyId, c.id)}"
+- "${Helpers.company_operation_config_path(companyId, operationConfig.id)}"
+- "${Helpers.company_operation_configs_path(companyId)}"
+- "${Helpers.edit_company_operation_config_path(companyId, c.id)}"
+- "${Helpers.edit_company_operation_config_path(companyId, operationConfig.id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4
+    form: 1

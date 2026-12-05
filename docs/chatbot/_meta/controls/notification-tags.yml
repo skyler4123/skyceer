@@ -1,0 +1,47 @@
+---
+page: notification-tags
+title: Notification Tags
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/notification_tags
+labels:
+- Actions
+- Add
+- Back to Notification Tags
+- Cancel
+- Custom
+- Delete
+- Description
+- Edit Notification Tag
+- Edit Tag
+- Failed to load notification tag.
+- Failed to load notification tags
+- Name
+- New Notification Tag
+- Notification Tags
+- Notification tag not found.
+- Save Changes
+- Save Tag
+- System
+- Type
+- e.g. night-shift
+route_helpers:
+- company_notification_tag_path
+- company_notification_tags_path
+- create_company_notification_tags_path
+- edit_company_notification_tag_path
+- new_company_notification_tag_path
+urls:
+- "${Helpers.company_notification_tag_path(companyId, t.id)}"
+- "${Helpers.company_notification_tag_path(currentCompany().id, t.id)}"
+- "${Helpers.company_notification_tags_path(companyId)}"
+- "${Helpers.edit_company_notification_tag_path(companyId, t.id)}"
+- "${Helpers.edit_company_notification_tag_path(currentCompany().id, t.id)}"
+- "${Helpers.new_company_notification_tag_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 4

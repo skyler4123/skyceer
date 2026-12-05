@@ -1,0 +1,133 @@
+---
+page: exams
+title: Exams
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/exams
+labels:
+- 1 = single attempt. Blank = unlimited.
+- Actions
+- Add Exam
+- All Branches
+- All Categories
+- All Departments
+- All Groups
+- All Statuses
+- All Types
+- Archive
+- Archive this exam?
+- Assign Selected
+- Assigned
+- Attempt
+- Attempts Allowed
+- Attempts Used
+- Average Score
+- Back
+- Best Score
+- Blank = no time limit
+- Blank = unlimited
+- Branch
+- Cancel
+- Clear
+- Compose an exam from the question bank, then publish it before assigning employees.
+- Create Exam
+- Delete
+- Delete this exam?
+- Department
+- Description
+- Duration
+- Duration (minutes)
+- Edit
+- Edit Exam
+- Employee
+- Employees
+- Employees will no longer be able to start it.
+- Exam
+- Exam Name
+- Exam Settings
+- Exam Summary
+- Exam not found.
+- Exams
+- Expired
+- Failed
+- Failed to load exam
+- Failed to load exams
+- Graded
+- Highest Score
+- In Progress
+- Last computed
+- Loading...
+- Lowest Score
+- New Exam
+- No attempts yet.
+- No employees match these filters.
+- No exams found
+- No questions in this exam yet.
+- No questions match these filters.
+- No questions selected yet.
+- No time limit
+- Not Assigned
+- Not computed yet
+- Only published exams can be assigned. Select employees and assign them below.
+- Optional instructions for employees
+- Page
+- Pass Rate
+- Pass mark
+- Passed
+- Passing Score (%)
+- Pending Review
+- Publish
+- Question Bank
+- Questions
+- Recent Attempts
+- Refresh Summary
+- Save Changes
+- Score
+- Search
+- Search employees...
+- Search exams...
+- Search questions...
+- Select questions from the bank and put them in order.
+- Selected Questions
+- Shuffle choice order
+- Started
+- Status
+- Submitted
+- This cannot be undone.
+- This exam is a draft. Publish it before assigning employees.
+- This exam is not published. Publish it before assigning employees.
+- This exam is published. Question changes affect future attempts only; existing attempts
+  keep their snapshot.
+- View all
+- e.g. Annual safety exam
+- min
+- points
+- questions
+- selected
+route_helpers:
+- archive_company_exam_path
+- company_exam_appointments_path
+- company_exam_assignments_path
+- company_exam_path
+- company_exams_path
+- company_questions_path
+- edit_company_exam_path
+- new_company_exam_path
+- publish_company_exam_path
+- refresh_summary_company_exam_path
+urls:
+- "${Helpers.company_exam_appointments_path(companyId, exam.id)}"
+- "${Helpers.company_exam_appointments_path(companyId, this.exam.id)}?workflow_status=submitted"
+- "${Helpers.company_exam_path(companyId, exam.id)}"
+- "${Helpers.company_exams_path(companyId)}"
+- "${Helpers.company_questions_path(companyId)}"
+- "${Helpers.edit_company_exam_path(companyId, exam.id)}"
+- "${Helpers.new_company_exam_path(companyId)}"
+- "${card.href}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 10
+    form: 1

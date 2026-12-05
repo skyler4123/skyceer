@@ -1,0 +1,40 @@
+---
+page: attendance-logs
+title: Attendance Logs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/attendance_logs
+labels:
+- Actions
+- All
+- Attendance Log
+- Attendance Logs
+- Back
+- Device
+- Employee
+- Employee Name
+- Failed to load attendance log
+- Failed to load attendance logs
+- From
+- Location
+- Log Type
+- Logged At
+- Search
+- Time
+- To
+- Type
+- WiFi
+- WiFi SSID
+- e.g. John Doe
+route_helpers:
+- company_attendance_log_path
+- company_attendance_logs_path
+urls:
+- "${Helpers.company_attendance_log_path(currentCompany().id, l.id)}"
+- "${Helpers.company_attendance_logs_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

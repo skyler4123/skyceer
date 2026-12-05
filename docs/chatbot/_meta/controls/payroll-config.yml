@@ -1,0 +1,16 @@
+---
+page: payroll-config
+title: Payroll Config
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/payroll_configs
+labels: []
+route_helpers:
+- company_payroll_config_path
+urls: []
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

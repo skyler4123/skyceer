@@ -8,19 +8,27 @@ This is a **Hotwire Native shell**, not a native rewrite. It opens the existing
 Rails mobile pages in a WebView and adds the native bottom tabs, per-tab back
 stacks, pull-to-refresh, and an error/retry screen.
 
-Tenant pages are scoped to `/mobile/companies/:company_id/*`. The app has two
-activities:
+There is **one app with two personas**, chosen at sign-in:
+
+- **Employee (client)** — tenant pages scoped to `/mobile/companies/:company_id/*`
+  with five tabs (Home, Notifications, Profile, Attendance, Operations).
+- **Staff (system admin)** — pages at `/mobile/admin/*` with three tabs (Home,
+  Profile, Tickets). Staff may have no employee record; the sign-in form is
+  reached from the employee sign-in page.
+
+The app has two activities:
 
 - `SignInActivity` — launcher, no tabs; loads `/mobile/sign_in`, stores the
-  company id from the post-login redirect, then starts `MainActivity`.
-- `MainActivity` — authenticated shell; builds the five tabs from the stored
-  company id.
+  persona (`MobileSessionStore`) from the post-login redirect, then starts
+  `MainActivity`.
+- `MainActivity` — authenticated shell; builds the persona's tabs from the
+  stored mode/company id.
 
 - **Deep architecture and onboarding doc:** [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md)
 - Native entry point: `app/src/main/java/com/example/skyceerandroid/SignInActivity.kt`
 - Authenticated shell: `app/src/main/java/com/example/skyceerandroid/MainActivity.kt`
 - Startup and path configuration: `app/src/main/java/com/example/skyceerandroid/SkyceerApplication.kt`
-- Tabs: five `HotwireBottomTab`s in `MainActivity.buildTabs()`
+- Tabs: `HotwireBottomTab`s in `MainActivity.buildTabs()`
 
 ## Requirements
 
@@ -34,7 +42,7 @@ activities:
 |---|---|---|
 | Base URL | `http://10.88.0.2:3000` | `-PskyceerBaseUrl=http://10.0.2.2:3000` |
 | Sign-in location | `${BASE_URL}/mobile/sign_in` | `SignInActivity.navigatorConfigurations()` |
-| Stored company id | `SharedPreferences` key `company_id` | cleared on sign-out / auth loss |
+| Stored session | `SharedPreferences` keys `mode` (`client`/`admin`) + `company_id` | cleared on sign-out / auth loss |
 | Path configuration | bundled `assets/json/path-configuration.json` + `${BASE_URL}/configurations/android_v1.json` | see `SkyceerApplication.kt` |
 
 Plain HTTP is allowed in **debug builds only** (`app/src/debug/AndroidManifest.xml`). Release builds require HTTPS.
@@ -99,7 +107,9 @@ to check in against a branch geofence. See `docs/MOBILE.md` §4 for the full flo
 ## Tabs
 
 The bottom navigation mirrors the mobile web surface. Roots are built from the
-stored company id; the tab bar is hidden on sign-in.
+stored persona; the tab bar is hidden on both sign-in pages.
+
+### Employee
 
 | Tab | Web path |
 |---|---|
@@ -109,13 +119,21 @@ stored company id; the tab bar is hidden on sign-in.
 | Attendance | `/mobile/companies/<company_id>/attendance_month` |
 | Operations | `/mobile/companies/<company_id>/operations` |
 
+### Staff
+
+| Tab | Web path |
+|---|---|
+| Home | `/mobile/admin/home` |
+| Profile | `/mobile/admin/profile` |
+| Tickets | `/mobile/admin/tickets` |
+
 Each tab owns a `NavigatorHost` and keeps its own back stack. Tabs are loaded lazily on first selection.
 
-Payroll is deliberately **not** a tab. It opens from Profile through
+Payroll is deliberately **not** a tab. It opens from the employee Profile through
 `/mobile/companies/<company_id>/payroll/unlock`, which verifies the signed-in
 user's password and grants a five-minute unlock. The Profile back stack is
 cleared when leaving the tab or backgrounding the app so payroll cannot reappear
-without a fresh password confirmation.
+without a fresh password confirmation. The staff Profile has no gated stack.
 
 ## Troubleshooting
 
@@ -134,8 +152,11 @@ adb devices
 # Signed-out mobile home must redirect to mobile sign-in
 curl -I http://10.88.0.2:3000/mobile/home
 
-# Signed-in tenant page requires a real company uuid; expect 302 to sign-in when signed out
+# Signed-out tenant page requires a real company uuid; expect 302 to sign-in when signed out
 curl -I http://10.88.0.2:3000/mobile/companies/00000000-0000-0000-0000-000000000000/home
+
+# Staff sign-in shell (signed out)
+curl -I http://10.88.0.2:3000/mobile/admin/sign_in
 
 # Path configuration must be reachable
 curl http://10.88.0.2:3000/configurations/android_v1.json

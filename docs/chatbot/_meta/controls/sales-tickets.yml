@@ -1,0 +1,75 @@
+---
+page: sales-tickets
+title: Tickets
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/tickets
+labels:
+- Add
+- Add Item
+- Approve
+- Back to Tickets
+- Cancel
+- Category
+- Code
+- Comment posted
+- Comments
+- Currency
+- Description
+- Edit Ticket
+- Failed to advance ticket
+- Failed to load ticket form data
+- Failed to load ticket.
+- Failed to load tickets
+- Failed to post comment
+- 'False'
+- History
+- Item
+- Items
+- Name
+- Needed By
+- New Ticket
+- None
+- Note (optional)
+- Post
+- Properties
+- Quantity
+- Reject
+- Rework
+- Save Changes
+- Save Ticket
+- Search
+- Status
+- Supplier
+- Ticket advanced
+- Ticket not found.
+- Total
+- 'True'
+- Type
+- Unit Price
+- Unnamed Ticket
+- Workflow
+- Write a comment...
+- e.g. Office supplies restock
+route_helpers:
+- advance_company_ticket_path
+- company_ticket_comments_path
+- company_ticket_path
+- company_tickets_path
+- create_company_tickets_path
+- edit_company_ticket_path
+- new_company_ticket_path
+urls:
+- "${Helpers.company_ticket_path(companyId, p.id)}"
+- "${Helpers.company_ticket_path(currentCompany().id, record.id)}"
+- "${Helpers.company_tickets_path(companyId)}"
+- "${Helpers.edit_company_ticket_path(companyId, p.id)}"
+- "${Helpers.edit_company_ticket_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_ticket_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 7
+    form: 2

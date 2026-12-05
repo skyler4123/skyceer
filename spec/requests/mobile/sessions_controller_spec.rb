@@ -47,4 +47,14 @@ RSpec.describe "Mobile sign-in", type: :request do
 
     expect(response).to redirect_to(mobile_company_home_path(company))
   end
+
+  it "returns 422 and keeps the email when the account has no employee profile" do
+    staff = create(:user, :admin)
+
+    post mobile_sign_in_path, params: { email: staff.email, password: "Password@1234" }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("No employee profile is linked to this account.")
+    expect(response.body).to include(staff.email)
+  end
 end

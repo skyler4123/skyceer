@@ -1,0 +1,40 @@
+---
+page: system-top-up
+title: Top Up
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/top_ups
+labels:
+- Back to Billing
+- Cancel
+- Confirm Top Up
+- Credits
+- Failed to load top-up options
+- No payment methods available
+- No top-up options available
+- Not available
+- Payment Method
+- Please select a payment method
+- Please select a top-up option
+- Scan the QR code with your banking app to complete the top-up.
+- Scan to Pay
+- This payment method is not available yet
+- Top Up
+- Top Up Options
+- Top-up failed
+- Top-up successful! Redirecting...
+- Waiting for payment confirmation...
+route_helpers:
+- company_billing_path
+- company_usage_path
+- mock_qr_gateway_company_top_ups_path
+- mock_redirect_gateway_company_top_ups_path
+- new_company_top_up_path
+urls:
+- "${Helpers.company_billing_path(cid)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3

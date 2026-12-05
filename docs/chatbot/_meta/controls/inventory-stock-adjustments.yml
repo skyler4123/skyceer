@@ -1,0 +1,61 @@
+---
+page: inventory-stock-adjustments
+title: Stock Adjustments
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/stock_adjustments
+labels:
+- Add
+- Add at least one stock line with a positive quantity
+- Add line
+- At
+- Available
+- Back to Stock Adjustments
+- Category
+- Code
+- Decrease
+- Description
+- Direction
+- Failed to create stock adjustment
+- Failed to load adjustment form data
+- Failed to load stock adjustment.
+- Failed to load stock adjustments
+- 'False'
+- Increase
+- Ledger
+- Lines
+- Name
+- New Stock Adjustment
+- Product
+- Properties
+- Quantity
+- Reason
+- Save Adjustment
+- Search
+- Status
+- Stock
+- Stock Adjustment
+- Stock adjustment created
+- Stock adjustment not found.
+- Stock lines
+- 'True'
+- Type
+- Unnamed Stock Adjustment
+- Warehouse
+- e.g. Damaged in handling
+- e.g. Supplier delivery
+route_helpers:
+- company_stock_adjustment_path
+- company_stock_adjustments_path
+- create_company_stock_adjustments_path
+- new_company_stock_adjustment_path
+urls:
+- "${Helpers.company_stock_adjustment_path(currentCompany().id, record.id)}"
+- "${Helpers.company_stock_adjustments_path(companyId)}"
+- "${Helpers.new_company_stock_adjustment_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4

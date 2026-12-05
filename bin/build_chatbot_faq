@@ -1,0 +1,384 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Chatbot FAQ mirror builder.
+#
+# The in-app FAQ page ships 20 English/Vietnamese content modules. The chatbot
+# corpus is English-only, and it must never see internal route helper names, so
+# this script mirrors those modules with:
+#
+#   * English text only (the model answers in the user's language at runtime)
+#   * `path:` links resolved to real sidebar paths via _meta/route-map.yml
+#   * every unresolved link dropped, never guessed
+#   * front matter counts the checker can verify
+#
+# Sources:
+#   app/javascript/controllers/companies/faqs/content/[0-9][0-9]_*.js
+#   docs/chatbot/_meta/page-index.yml
+#   docs/chatbot/_meta/route-map.yml
+#
+# Usage:
+#   bin/build_chatbot_faq            # regenerate docs/chatbot/faq/*.md
+#   bin/build_chatbot_faq --self-test
+#
+# See docs/chatbot/README.md.
+
+require "pathname"
+require "yaml"
+require "date"
+
+ROOT = Pathname.new(File.expand_path("..", __dir__))
+CONTENT_DIR = ROOT.join("app/javascript/controllers/companies/faqs/content")
+FAQ_DIR = ROOT.join("docs/chatbot/faq")
+META_DIR = ROOT.join("docs/chatbot/_meta")
+
+# Minimal parser for the data modules. They are plain object literals with
+# unquoted keys and string values; no imports, comments, or expressions.
+class JsLiteral
+  class ParseError < StandardError; end
+
+  ESCAPES = {
+    "n" => "\n", "t" => "\t", "r" => "\r",
+    '"' => '"', "'" => "'", "\\" => "\\", "`" => "`"
+  }.freeze
+
+  def initialize(source)
+    @source = source
+    @index = 0
+  end
+
+  def parse
+    value = parse_value
+    skip_space
+    value
+  end
+
+  private
+
+  def error(message)
+    raise ParseError, "#{message} at offset #{@index}: #{@source[@index, 40].inspect}"
+  end
+
+  def peek
+    @source[@index]
+  end
+
+  def skip_space
+    @index += 1 while @index < @source.length && @source[@index].match?(/\s/)
+  end
+
+  def parse_value
+    skip_space
+    case peek
+    when "{" then parse_object
+    when "[" then parse_array
+    when '"', "'", "`" then parse_string
+    else parse_bare
+    end
+  end
+
+  def parse_object
+    @index += 1
+    object = {}
+    loop do
+      skip_space
+      break if peek == "}"
+      error("unterminated object") if peek.nil?
+
+      key = %w[" ' `].include?(peek) ? parse_string : parse_bare_key
+      skip_space
+      error("expected ':'") unless peek == ":"
+
+      @index += 1
+      object[key] = parse_value
+      skip_space
+      if peek == ","
+        @index += 1
+        next
+      end
+      break
+    end
+    error("expected '}'") unless peek == "}"
+
+    @index += 1
+    object
+  end
+
+  def parse_array
+    @index += 1
+    array = []
+    loop do
+      skip_space
+      break if peek == "]"
+      error("unterminated array") if peek.nil?
+
+      array << parse_value
+      skip_space
+      if peek == ","
+        @index += 1
+        next
+      end
+      break
+    end
+    error("expected ']'") unless peek == "]"
+
+    @index += 1
+    array
+  end
+
+  def parse_string
+    quote = peek
+    error("expected string") unless %w[" ' `].include?(quote)
+
+    @index += 1
+    out = +""
+    loop do
+      char = peek
+      error("unterminated string") if char.nil?
+
+      if char == "\\"
+        @index += 1
+        escaped = peek
+        error("dangling escape") if escaped.nil?
+
+        out << ESCAPES.fetch(escaped, escaped)
+        @index += 1
+      elsif char == quote
+        @index += 1
+        break
+      else
+        out << char
+        @index += 1
+      end
+    end
+    out
+  end
+
+  def parse_bare_key
+    start = @index
+    @index += 1 while @index < @source.length && @source[@index].match?(/[A-Za-z0-9_$-]/)
+    error("empty key") if @index == start
+
+    @source[start...@index]
+  end
+
+  def parse_bare
+    start = @index
+    @index += 1 while @index < @source.length && @source[@index].match?(/[A-Za-z0-9_$.+-]/)
+    error("unexpected token") if @index == start
+
+    token = @source[start...@index]
+    case token
+    when "true" then true
+    when "false" then false
+    when "null" then nil
+    else
+      token.match?(/\A-?\d+(?:\.\d+)?\z/) ? token.to_f : token
+    end
+  end
+end
+
+def load_yaml(path)
+  return nil unless path.file?
+
+  YAML.safe_load(path.read, permitted_classes: [ Date ], aliases: true)
+end
+
+def english(value)
+  return nil unless value.is_a?(Hash)
+
+  sanitize(value["en"])
+end
+
+# Internal phrasings in the in-app FAQ. Each rule keeps the meaning and drops the
+# storage detail. A term not covered here is caught by bin/check_chatbot_docs,
+# which is where this table should grow — never by silently rewriting content.
+SANITIZE_RULES = {
+  "id, company_id, metadata, and timestamps" => "system-managed columns",
+  "price_cents" => "the price field"
+}.freeze
+
+def sanitize(text)
+  return text if text.nil?
+
+  SANITIZE_RULES.reduce(text) { |memo, (from, to)| memo.gsub(from, to) }
+end
+
+# Resolve an internal route helper to something a user can act on, using the
+# real page index. Returns nil when the target is not a screen we document.
+def describe_destination(helper, route_map, page_index)
+  entry = route_map[helper]
+  return nil if entry.nil?
+
+  id = Array(entry["page_ids"]).first
+  return nil if id.nil?
+
+  screen = page_index[id]
+  return nil if screen.nil?
+
+  case screen["kind"]
+  when "sidebar"
+    "Open **#{screen['group']}** → **#{screen['sidebar_item']}**."
+  when "console"
+    "Open **Operations** and start **#{screen['title']}**."
+  when "mobile"
+    "On mobile, open **#{screen['title']}**."
+  when "coming-soon"
+    nil
+  else
+    "Open **#{screen['title']}**."
+  end
+end
+
+def render_question(question, route_map, page_index, unresolved)
+  slug = question["slug"]
+  return nil if slug.nil?
+
+  lines = [ "## #{english(question['question'])}", "" ]
+
+  Array(question["answer"]).each do |block|
+    case block["type"]
+    when "p"
+      lines << english(block["text"]).to_s
+      lines << ""
+    when "note"
+      lines << "> **Note:** #{english(block['text'])}"
+      lines << ""
+    when "steps"
+      Array(block["items"]).each_with_index do |item, index|
+        lines << "#{index + 1}. #{english(item)}"
+      end
+      lines << ""
+    when "links"
+      destinations = Array(block["items"]).filter_map do |item|
+        helper = item["path"]
+        next if helper.nil?
+
+        destination = describe_destination(helper, route_map, page_index)
+        unresolved << helper if destination.nil?
+        destination
+      end
+      unless destinations.empty?
+        lines << "**Where to go**"
+        lines << ""
+        destinations.each { |destination| lines << "- #{destination}" }
+        lines << ""
+      end
+    end
+  end
+
+  lines.join("\n").sub(/\n+\z/, "")
+end
+
+def build_module(source, route_map, page_index, unresolved)
+  body = source.sub(/\A\s*export default\s*/, "")
+  literal = JsLiteral.new(body)
+  data = literal.parse
+
+  title = english(data["title"])
+  raise "missing title" if title.nil?
+
+  questions = Array(data["questions"]).filter_map do |question|
+    render_question(question, route_map, page_index, unresolved)
+  end
+
+  { key: data["key"], title: title, questions: questions }
+end
+
+# --- self-test --------------------------------------------------------------
+
+if ARGV.include?("--self-test")
+  fixture = <<~JS
+    export default {
+      key: "fixture",
+      icon: "rocket_launch",
+      title: { en: "Fixture module", vi: "Mô-đun thử" },
+      questions: [
+        {
+          slug: "first",
+          question: { en: "Where do I start?", vi: "Bắt đầu ở đâu?" },
+          answer: [
+            { type: "p", text: { en: "Start here. It has \\"quotes\\" and an apostrophe's tick.", vi: "Bắt đầu." } },
+            { type: "steps", items: [ { en: "Open the list.", vi: "Mở danh sách." } ] },
+            { type: "links", items: [ { label: { en: "Open Roles", vi: "Mở" }, path: "company_roles_path" } ] }
+          ]
+        }
+      ]
+    }
+  JS
+
+  route_map = { "company_roles_path" => { "page_ids" => [ "authorization-roles" ] } }
+  page_index = {
+    "authorization-roles" => {
+      "kind" => "sidebar", "group" => "Authorization", "sidebar_item" => "Roles", "title" => "Roles"
+    }
+  }
+
+  result = build_module(fixture, route_map, page_index, [])
+  unless result[:title] == "Fixture module" && result[:questions].size == 1
+    warn "self-test failed: #{result.inspect}"
+    exit 1
+  end
+  unless result[:questions].first.include?("## Where do I start?") &&
+         result[:questions].first.include?("Open **Authorization** → **Roles**.") &&
+         result[:questions].first.include?(%q(It has "quotes" and an apostrophe's tick.))
+    warn "self-test failed: #{result[:questions].first}"
+    exit 1
+  end
+
+  puts "build_chatbot_faq self-test: OK"
+  exit 0
+end
+
+# --- build ------------------------------------------------------------------
+
+page_index = load_yaml(META_DIR.join("page-index.yml"))
+route_map = load_yaml(META_DIR.join("route-map.yml"))
+
+if page_index.nil? || route_map.nil?
+  warn "Run bin/build_chatbot_index first (page-index.yml / route-map.yml missing)"
+  exit 1
+end
+
+screens_by_id = page_index.fetch("screens").to_h { |screen| [ screen["id"], screen ] }
+routes_by_helper = route_map.fetch("routes").to_h { |row| [ row["helper"], row ] }
+
+unresolved = []
+written = 0
+questions_total = 0
+
+Dir[CONTENT_DIR.join("[0-9][0-9]_*.js").to_s].sort.each do |absolute|
+  path = Pathname.new(absolute)
+  key = path.basename(".js").to_s
+
+  source = path.read
+  body = source.sub(/\Aexport default\s*/, "")
+  data = build_module(body, routes_by_helper, screens_by_id, unresolved)
+
+  questions_total += data[:questions].size
+  file_name = "#{key}.md"
+  id = "faq-#{data[:key].to_s.tr('_', '-')}"
+
+  front_matter = {
+    "id" => id,
+    "title" => data[:title],
+    "kind" => "faq",
+    "source" => "In-app FAQ page",
+    "questions" => data[:questions].size,
+    "last_verified" => Date.today.iso8601
+  }
+
+  document = +"---\n#{front_matter.to_yaml.sub(/\A---\n/, '')}---\n\n"
+  document << "# #{data[:title]}\n\n"
+  document << data[:questions].join("\n\n")
+  document << "\n"
+
+  FAQ_DIR.mkpath
+  FAQ_DIR.join(file_name).write(document)
+  written += 1
+end
+
+puts "Wrote #{written} FAQ files, #{questions_total} questions"
+if unresolved.any?
+  puts "Dropped #{unresolved.uniq.size} unresolvable link(s): #{unresolved.uniq.sort.join(', ')}"
+end

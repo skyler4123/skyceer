@@ -1,0 +1,48 @@
+---
+page: authorization-roles
+title: Roles
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/roles
+labels:
+- Actions
+- Add
+- Back to Roles
+- Business Type
+- Cancel
+- Delete Role
+- Delete role
+- Description
+- Edit Role
+- Failed to load role.
+- Failed to load roles
+- Its notification tag will be removed also — subscribers will stop receiving role
+  broadcasts!
+- Name
+- New Role
+- Notification Tag
+- Role not found.
+- Roles
+- Save Changes
+- Save Role
+- e.g. Cashier
+route_helpers:
+- company_role_path
+- company_roles_path
+- create_company_roles_path
+- edit_company_role_path
+- new_company_role_path
+urls:
+- "${Helpers.company_role_path(companyId, r.id)}"
+- "${Helpers.company_role_path(currentCompany().id, r.id)}"
+- "${Helpers.company_roles_path(companyId)}"
+- "${Helpers.edit_company_role_path(companyId, r.id)}"
+- "${Helpers.edit_company_role_path(currentCompany().id, r.id)}"
+- "${Helpers.new_company_role_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 4

@@ -1,0 +1,670 @@
+---
+page: operations
+title: Operations
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/operations
+labels:
+- "/ ea"
+- 15-Min Quick Room
+- Access Roles
+- Action
+- Actions
+- Active Customer
+- Add a note for Other.
+- Add a supplier first
+- Add another warehouse to transfer stock.
+- Add stock rows before starting a count.
+- Adjust
+- Adjust stock
+- Admin User
+- Administrator
+- All
+- All Orders
+- All locations
+- All roles
+- All shelves above their minimum
+- All spaces
+- Another warehouse
+- Apply
+- Appointments today
+- 'Arrival:'
+- 'Assigned:'
+- Att.
+- Attendees
+- Available
+- Available all day
+- Available now
+- 'Avg wait:'
+- Back to Operations
+- Bay
+- Booking Operations Console
+- Bookings
+- Bookings on this day
+- Bookings today
+- Branch
+- Branch not available
+- Branch not resolved
+- Branch opening hours are not configured yet. The grid shows a fixed day window.
+- 'Branch:'
+- Busy until
+- COMPLETE PAYMENT
+- Cancel
+- Cancel booking
+- Cancel this booking?
+- Cancellation failed
+- Cancelled
+- Carrier
+- Carrier is required.
+- Cart is empty
+- Cash received is less than the total
+- Cashier
+- Cashiers
+- Change
+- Change Due
+- Channel
+- Check in to lobby
+- Check out
+- Checked in
+- Checked in on a shift covering now
+- Checked in on this date
+- 'Checked out:'
+- Choose a destination warehouse.
+- Choose a reason
+- Choose a reason.
+- Choose a supplier
+- Choose a supplier.
+- Choose a warehouse
+- Choose an item to adjust.
+- Choose an item to export.
+- Choose an item to receive.
+- Choose an item to reorder.
+- Choose an item to transfer.
+- Clear
+- Clear Cart
+- Clear customer
+- Click & Collect
+- Close
+- Close shift
+- Code not found
+- 'Code not found:'
+- Code not valid
+- 'Code:'
+- Coming soon
+- Company
+- Company or organization is required.
+- Completed
+- Confirm
+- Confirm & Lock Booking
+- Continue count
+- Could not save the change.
+- Count
+- Count in progress
+- Counted
+- Counted cash
+- Create purchase
+- Creates a lobby visit. Nothing is sent or printed automatically.
+- Current Order
+- Current on hand
+- Customer
+- Customer ID / phone / name...
+- Customer not found
+- Customer selected
+- Cycle count
+- DHL, FedEx...
+- Daily run sheet
+- Date
+- Date is required.
+- Day
+- Day window
+- 'Default minimum:'
+- Departed
+- Destination warehouse
+- Discard
+- Discard this sale?
+- Discount
+- Discount applied
+- Discount code
+- Discount removed
+- Discounts
+- Done
+- ERP Platform
+- EXP
+- Each operation is available at your branches and warehouses. Launch it, or edit
+  the settings for that location.
+- Edit Config
+- Employee
+- Employee name
+- End
+- End & release
+- End time (optional)
+- End time must be after start time.
+- Enter a reference for this export.
+- Enter the counted cash.
+- Enter the new on hand.
+- Enter your password to unlock
+- 'Entered lobby:'
+- Every low item has its own reorder point.
+- Expected
+- Expected cash
+- Expected on hand
+- Export
+- Extend +30m
+- Failed to check in the guest.
+- Failed to create order
+- Failed to create the reservation.
+- Failed to extend the booking.
+- Failed to find customer
+- Failed to load cashier screen.
+- Failed to load operation.
+- Failed to load operations
+- Failed to load receipt
+- Failed to load the booking console.
+- Failed to load the count.
+- Failed to load the inventory console.
+- Failed to load the reception console.
+- Failed to load the store manager console.
+- Failed to lock the terminal
+- Failed to log the parcel.
+- Failed to mark the parcel as picked up.
+- Failed to notify the host.
+- Failed to notify the recipient.
+- Failed to receive the transfer.
+- Failed to refresh the inventory console.
+- Failed to refresh the stock ledger.
+- Failed to refresh the store console.
+- Failed to remove the discount
+- Failed to save the count.
+- Failed to save the pre-registration.
+- Failed to search customers.
+- Failed to search items.
+- Failed to start the count.
+- Failed to submit the count.
+- Failed to update the visit.
+- Failed to void the order
+- Filter the open queue...
+- Find
+- Floor action
+- Focus search
+- 'For:'
+- From
+- 'From:'
+- Fulfillment queue
+- Fulfilment · Payment
+- Grid view
+- Gross sales
+- Guest check-in is in Reception.
+- Guest company
+- Guest name
+- Guest name is required.
+- Guests
+- Hand over
+- Held at desk
+- Host
+- Host (optional)
+- 'Host:'
+- Hourly orders
+- IN
+- In lobby
+- In progress
+- In stock
+- In transit until the destination receives it.
+- Inbound
+- Inbound open
+- Included
+- Incorrect password
+- Inside
+- Instant reservation
+- Inventory Manager
+- Inventory refreshed.
+- Item
+- Item summary
+- Item summary is required.
+- Items without their own reorder point use
+- Items · Invoice
+- Just arrived
+- Keep
+- Last count
+- Last refreshed
+- Launch
+- Leaving the company
+- List view
+- Lobby
+- Local Delivery
+- Location
+- Lock Terminal
+- Log delivery
+- Low
+- Low only
+- Manage shift attendance
+- Manager
+- Mark inside
+- Mark picked up
+- Mark ready
+- Mark received
+- 'Marked inside:'
+- Meeting / event name
+- Meeting / event name is required.
+- Min
+- Move stock to another warehouse, or export it out of the company.
+- Multiple shifts
+- Needs attention
+- Net variance
+- New Customer
+- New Reservation
+- New Sale
+- New Store Order
+- New on hand must be 0 or more.
+- Next
+- Next day
+- No appointments today.
+- No bookings
+- No cash sales
+- No company
+- No count recorded
+- No customer
+- No customers found.
+- No door sensor
+- No facilities are configured for this branch yet.
+- No facilities are configured for this branch yet. Add a Facility to start using
+  the booking timeline.
+- No guests waiting
+- No host
+- No host to notify
+- No items match this view.
+- No location
+- No matches.
+- No one is checked in right now.
+- No one was checked in on this date.
+- No one was checked in.
+- No operations found.
+- No orders
+- No orders are waiting for handover.
+- No orders have been handed over for this date.
+- No orders match this search.
+- No orders on this date.
+- No paid orders yet for this date.
+- No parcels waiting at the desk.
+- No payment method is available for this branch
+- No products found
+- No role assigned
+- No room
+- No rooms configured for this branch.
+- No sales on this date.
+- No services found
+- No shelf snapshot was saved for this date.
+- No shelf stock is below the minimum threshold.
+- No shift scheduled
+- No space linked
+- No spaces are configured for this branch. Add a Facility to start booking.
+- No stock rows match this view.
+- No supplier
+- No upcoming bookings for this day.
+- No visitors match this view.
+- No warehouse stock
+- Not invoiced
+- Not recorded
+- Not stocked at this branch
+- Note
+- Nothing is saved until Save delivery.
+- Nothing is saved until Save pre-registration. Room conflicts are allowed.
+- Nothing waiting to leave.
+- Nothing waiting to receive.
+- Notified
+- Notify
+- Notify again
+- Notify host
+- Now
+- ORDER
+- OUT
+- On duty
+- On hand
+- On hand cannot be less than the
+- On hand, reserved, and available for
+- On-duty roster
+- Only
+- Open
+- Open orders
+- Open orders created on this branch day.
+- Open purchase
+- Open stock ledger
+- Opening float
+- Operation
+- 'Operation:'
+- Operations
+- Order count
+- Order created
+- Order voided
+- Order · Customer
+- Orders
+- Other spaces
+- Out
+- Out of stock
+- Outbound
+- Outbound open
+- Page
+- Parcels
+- Parcels held
+- Pax
+- Payment Method
+- Payment and cancellation stay on POS and the order page.
+- Payment completed
+- Payment failed
+- Peak
+- Phone Hold
+- Placed
+- Post a receipt to increase on hand.
+- Post adjustment
+- Post it to receive
+- Post receipt
+- Pre-register
+- Pre-register a visitor
+- 'Pre-registered for:'
+- Previous
+- Previous day
+- Price is not set for this item
+- Price not set
+- Prices updated from the catalog
+- Print
+- Print Receipt
+- Print visitor badge
+- Product default
+- Products Gallery
+- Purchase
+- 'Qty:'
+- Quantity
+- Quantity must be a whole number greater than 0.
+- Read-only
+- Ready
+- Reason
+- Receipt
+- Receive
+- Receive into
+- Received
+- Reception
+- Reception queue
+- Recipient
+- Recipient is required.
+- Reference
+- Refresh now
+- Refresh stock ledger
+- Refreshed
+- Register
+- Remove
+- Reopen
+- Reorder
+- Reorder at
+- Request transfer
+- Reserved
+- Resolution
+- Retail Services
+- Room (optional)
+- 'Room:'
+- Rooms
+- Rows at or below their reorder point
+- Rows at or below their reorder point for this branch.
+- SKU · Product
+- 'SKU:'
+- Sales
+- Sales by tender
+- 'Same reorder point for every item:'
+- Save and close
+- Save delivery
+- Save pre-registration
+- Save progress
+- Saved
+- Saved progress survives refresh.
+- Saves an expected visit for the date you choose.
+- Saving again recalculates the figures from current records.
+- Scan or type a code
+- Scan the QR code with your banking app to complete the payment.
+- Scan to Pay
+- Search
+- Search by customer ID, phone, or name
+- Search by item name, code, or location...
+- Search is limited to the first 1,000 matches.
+- Search is limited to the first 1,000 matches. Narrow the search to see more.
+- Search is temporarily unavailable
+- Search operations...
+- Search products or scan barcode (F1)...
+- 'Search visits and waiting parcels (Press '
+- Searching customers…
+- Select a booking
+- Select a space
+- Select a space for this reservation.
+- Selected booking
+- Service
+- Service item
+- 'Serving:'
+- Shelf alerts
+- Shelf replenishment
+- Shelf rows short
+- Shelf stock
+- Shift close
+- 'Shift:'
+- Short by
+- Show all
+- Show less
+- Show low stock
+- Showing
+- Showing 0 of 0
+- Showing the first
+- Showing the first 200
+- 'Showing:'
+- Skyceer
+- Skyceer ERP · Booking
+- Skyceer POS
+- Skyceer Reception
+- Source on hand drops. Nothing arrives elsewhere.
+- Space
+- Spaces by type
+- Spaces in use
+- Stage
+- Start
+- Start and end times are required.
+- Start count
+- Start time
+- Start time is required.
+- Starts
+- Starts at
+- Status
+- Still to hand over
+- Stock
+- Stock Adjustment
+- Stock limit
+- Stock rows
+- Store console refreshed.
+- Store overview
+- Submit count
+- Subtotal
+- Supplier
+- Supplier (optional)
+- Synced with
+- Tax
+- Terminal locked
+- The order is cancelled in the database. Stock and discount reservations are released.
+- They
+- This clears the active tab. Nothing is saved.
+- This closes the tab and voids the order.
+- This closes the tab. Nothing is saved.
+- This operation is inactive.
+- This operation is scaffolded. The operation type, access roles and config are already
+  wired.
+- This receipt already has its line items.
+- This receipt has no line items yet. Choose the item and quantity to receive.
+- Time
+- 'Time:'
+- To hand over
+- Today
+- Toggle dark mode
+- Total Amount
+- Transfer
+- Transfer out
+- Type
+- Type at least 2 characters.
+- Type to search customers.
+- Unassigned
+- Unassigned bookings
+- Unknown recipient
+- Unlock
+- Unnamed Operation
+- Unnamed Product
+- Upcoming
+- Upcoming check-ins
+- Update failed
+- Update failed · retrying
+- Updated
+- VIP Client
+- VIP flagged
+- VIP guest
+- Variance
+- View close report
+- View order
+- Visitor
+- Visitors
+- Visits
+- Void
+- Void this order?
+- W
+- Waiting
+- Waiting for payment confirmation...
+- Waiting guests in lobby
+- Walk-in
+- Walk-in check-in
+- Walk-in customer
+- Warehouse available
+- Warehouse not resolved
+- You do not have access to this operation.
+- appointments
+- at zero available
+- available
+- awaiting pickup
+- booking outside this window
+- bookings
+- bookings for this day.
+- bookings outside this window
+- buyers
+- checked in
+- checked out
+- done
+- drafted
+- e.g. Deloitte Consulting
+- e.g. Jessica Tan
+- e.g. Legal documents
+- e.g. Q4 Regional Strategy Workshop
+- entered
+- free
+- in cart
+- in progress
+- in stock
+- in use
+- item
+- items
+- lines skipped — see the count result.
+- low rows
+- mins
+- of
+- or lock a room with the form.
+- orders
+- outside the day window the grid shows
+- paid orders
+- paid orders are not credited to a cashier.
+- people
+- reserved.
+- rows counted
+- rows in this warehouse.
+- scheduled today
+- spaces for this branch.
+- spaces in use
+- spaces in use now
+- still to arrive
+- units
+- units on hand
+- units to leave
+- units to receive
+- units.
+- upcoming
+- vs yesterday
+route_helpers:
+- booking_company_operation_path
+- booking_customers_company_operation_path
+- booking_reservation_cancel_company_operation_path
+- booking_reservation_end_company_operation_path
+- booking_reservation_extend_company_operation_path
+- booking_reservations_company_operation_path
+- branch_operation_appointment_path
+- company_attendance_months_path
+- company_operations_path
+- company_orders_path
+- company_stock_adjustments_path
+- company_stocks_path
+- company_suppliers_path
+- edit_company_branch_operation_appointment_path
+- edit_company_operation_warehouse_appointment_path
+- inventory_adjustments_company_operation_path
+- inventory_company_operation_path
+- inventory_count_company_operation_path
+- inventory_count_submit_company_operation_path
+- inventory_counts_company_operation_path
+- inventory_export_company_operation_path
+- inventory_exports_company_operation_path
+- inventory_ledger_company_operation_path
+- inventory_receipt_post_company_operation_path
+- inventory_receipts_company_operation_path
+- inventory_reorder_company_operation_path
+- inventory_transfer_receive_company_operation_path
+- inventory_transfers_company_operation_path
+- new_company_order_path
+- operation_warehouse_appointment_path
+- order_processing_v1_apply_discount_path
+- order_processing_v1_cancel_path
+- order_processing_v1_checkout_path
+- order_processing_v1_pay_cancel_path
+- order_processing_v1_pay_path
+- order_processing_v1_remove_discount_path
+- pos_catalog_company_operation_path
+- pos_company_operation_path
+- pos_customer_lookup_company_operation_path
+- pos_lock_company_operation_path
+- pos_unlock_company_operation_path
+- receipt_company_order_path
+- reception_advance_company_operation_path
+- reception_check_in_company_operation_path
+- reception_company_operation_path
+- reception_notify_host_company_operation_path
+- reception_parcel_notify_company_operation_path
+- reception_parcel_pick_up_company_operation_path
+- reception_parcels_company_operation_path
+- reception_pre_register_company_operation_path
+- store_manager_company_operation_path
+- store_manager_order_hand_over_company_operation_path
+- store_manager_order_mark_ready_company_operation_path
+- store_manager_queue_company_operation_path
+- store_manager_replenishments_company_operation_path
+- store_manager_shift_close_company_operation_path
+urls:
+- "${Helpers.company_attendance_months_path(this.companyId)}"
+- "${Helpers.company_operations_path(this.companyId)}"
+- "${Helpers.company_operations_path(window.location.pathname.split("
+- "${Helpers.company_orders_path(this.companyId)}"
+- "${Helpers.company_orders_path(this.getCompanyId())}"
+- "${Helpers.company_stock_adjustments_path(this.companyId)}"
+- "${Helpers.company_stocks_path(this.companyId)}"
+- "${Helpers.company_suppliers_path(this.companyId)}"
+- "${Helpers.escapeHtml(appointment.launch_path)}"
+- "${Helpers.inventory_export_company_operation_path(this.companyId, this.operationId,
+  this.exportParams())}"
+- "${Helpers.new_company_order_path(this.companyId)}"
+- "${this.appointmentPath(companyId, appointment)}"
+- "${this.editAppointmentPath(companyId, appointment)}"
+- "${this.escape(currentHref)}"
+- "${this.escape(item.document_path)}"
+- "${this.escape(order.order_path)}"
+- "${this.escape(stock.open_purchase.path)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 44
+    form: 10

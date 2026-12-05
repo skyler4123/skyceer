@@ -1,0 +1,62 @@
+---
+page: catalog-services
+title: Services
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/services
+labels:
+- Add
+- All Branches
+- Back to Services
+- Branch
+- Cancel
+- Category
+- Code
+- Company default
+- Description
+- Edit Service
+- Failed to load service.
+- Failed to load services
+- 'False'
+- Leave blank to use the company default. Tax is applied at checkout.
+- N/A
+- Name
+- New Service
+- No tax
+- Properties
+- Save Changes
+- Save Service
+- Search
+- Service Name
+- Service not found.
+- Status
+- Tax
+- Tax codes could not be loaded. The company default will apply.
+- 'True'
+- Type
+- Unnamed Service
+- Use company default
+- e.g. SVC-001
+- e.g. Skincare Consultation
+- included
+- none configured
+route_helpers:
+- company_service_path
+- company_services_path
+- create_company_services_path
+- edit_company_service_path
+- new_company_service_path
+urls:
+- "${Helpers.company_service_path(companyId, s.id)}"
+- "${Helpers.company_service_path(currentCompany().id, record.id)}"
+- "${Helpers.company_services_path(companyId)}"
+- "${Helpers.edit_company_service_path(companyId, s.id)}"
+- "${Helpers.edit_company_service_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_service_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4
+    form: 2

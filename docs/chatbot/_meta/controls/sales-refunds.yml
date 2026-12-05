@@ -1,0 +1,54 @@
+---
+page: sales-refunds
+title: Refunds
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/refunds
+labels:
+- Add
+- Amount
+- Amount (cents)
+- Approve
+- Audit Log
+- Category
+- Code
+- Currency
+- Customer
+- Description
+- Edit Refund
+- Failed
+- Failed to load refund
+- Failed to load refund form data
+- Failed to load refunds
+- Name
+- New Refund
+- Properties
+- Reason
+- Refund
+- Reject
+- Save Refund
+- Search
+- Status
+- Type
+- Unnamed Refund
+- Update Refund
+- Updated
+- Workflow
+- e.g. Customer refund
+route_helpers:
+- advance_company_refund_path
+- company_refund_path
+- create_company_refunds_path
+- edit_company_refund_path
+- new_company_refund_path
+urls:
+- "${Helpers.company_refund_path(currentCompany().id, record.id)}"
+- "${Helpers.edit_company_refund_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_refund_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 6
+    form: 2

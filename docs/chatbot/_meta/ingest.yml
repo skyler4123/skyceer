@@ -1,0 +1,38 @@
+# Chatbot ingestion allowlist.
+#
+# Only the files matched here are ingested by the Skyceer product chatbot.
+# `_meta/` holds generator output and audit data; it is never ingested, because it
+# contains route patterns, source filenames, and coverage state the model must not
+# repeat to an end user.
+#
+# README.md is maintainer documentation, not product copy, so it is excluded too.
+
+version: 1
+
+include:
+  - "00-ai-rules.md"
+  - "01-navigation-map.md"
+  - "02-glossary.md"
+  - "03-answer-patterns.md"
+  - "04-ui-labels.md"
+  - "pages/**/*.md"
+  - "consoles/*.md"
+  - "mobile/*.md"
+  - "coming-soon/*.md"
+  - "concepts/*.md"
+  - "tasks/*.md"
+  - "errors/*.md"
+  - "faq/[0-9][0-9]_*.md"
+
+exclude:
+  - "README.md"
+  - "_meta/**"
+
+# Used by bin/check_chatbot_docs. Update when the corpus grows; the checker fails
+# on a mismatch so a dropped file cannot pass silently.
+expected:
+  screens: 94
+  faq_files: 20
+  evals: 30
+  # A page doc must carry every section in the contract.
+  page_sections: 10

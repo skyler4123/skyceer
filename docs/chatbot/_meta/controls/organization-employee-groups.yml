@@ -1,0 +1,65 @@
+---
+page: organization-employee-groups
+title: Employee Groups
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/employee_groups
+labels:
+- Add
+- Back to Employee Groups
+- Branch
+- Cancel
+- Category
+- Code
+- Description
+- Edit
+- Edit Employee Group
+- Email
+- Employee Group not found.
+- Failed to load employee group.
+- Failed to load employee groups
+- 'False'
+- Group Name
+- Manager
+- Members
+- N/A
+- Name
+- New Employee Group
+- No employees assigned
+- No manager
+- Properties
+- Save Changes
+- Save Employee Group
+- Search
+- Search employees...
+- Select branch
+- The selected manager is automatically added as a member.
+- 'True'
+- Unnamed Employee Group
+- e.g. Alpha Team
+- team@example.com
+route_helpers:
+- company_employee_group_path
+- company_employee_groups_path
+- company_employee_path
+- create_company_employee_groups_path
+- edit_company_employee_group_path
+- new_company_employee_group_path
+urls:
+- "${Helpers.company_employee_group_path(companyId, group.id)}"
+- "${Helpers.company_employee_group_path(companyId, record.id)}"
+- "${Helpers.company_employee_groups_path(companyId)}"
+- "${Helpers.company_employee_groups_path(currentCompany().id)}"
+- "${Helpers.company_employee_path(companyId, employee.id)}"
+- "${Helpers.company_employee_path(companyId, manager.id)}"
+- "${Helpers.company_employee_path(companyId, record.manager.id)}"
+- "${Helpers.edit_company_employee_group_path(companyId, group.id)}"
+- "${Helpers.edit_company_employee_group_path(companyId, record.id)}"
+- "${Helpers.new_company_employee_group_path(companyId)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4
+    form: 2

@@ -1,0 +1,55 @@
+---
+page: organization-employee-subprofiles
+title: Employee Subprofiles
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/employee_subprofiles
+labels:
+- "+84 123 456 789"
+- Add
+- Back to Employee Subprofiles
+- Cancel
+- Category
+- Code
+- Description
+- Edit Employee Subprofile
+- Email
+- Employee Subprofile Name
+- Employee Subprofile not found.
+- Failed to load employee_subprofile.
+- Failed to load employee_subprofiles
+- 'False'
+- N/A
+- Name
+- New Employee Subprofile
+- Phone
+- Properties
+- Save Changes
+- Save Employee Subprofile
+- Search
+- Status
+- 'True'
+- Type
+- Unnamed Employee Subprofile
+- contact@brand.com
+- e.g. Apple
+route_helpers:
+- company_employee_subprofile_path
+- company_employee_subprofiles_path
+- create_company_employee_subprofiles_path
+- edit_company_employee_subprofile_path
+- new_company_employee_subprofile_path
+urls:
+- "${Helpers.company_employee_subprofile_path(companyId, b.id)}"
+- "${Helpers.company_employee_subprofile_path(currentCompany().id, record.id)}"
+- "${Helpers.company_employee_subprofiles_path(companyId)}"
+- "${Helpers.edit_company_employee_subprofile_path(companyId, b.id)}"
+- "${Helpers.edit_company_employee_subprofile_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_employee_subprofile_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

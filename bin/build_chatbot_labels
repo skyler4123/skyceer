@@ -1,0 +1,113 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Chatbot UI label map builder.
+#
+# The corpus is English, but a user sees Vietnamese labels. The bot may only cite
+# the official translation, never invent one. This script extracts the app's
+# `translate()` dictionary into a two-column map:
+#
+#   app/javascript/controllers/helpers/dictionary.js  ->  docs/chatbot/04-ui-labels.md
+#
+# Every sidebar group and item label is guaranteed to be present; if the sidebar
+# gains a label the dictionary does not translate, the build fails (that is a real
+# missing translation in the app, not just a corpus gap).
+#
+# Usage:
+#   bin/build_chatbot_labels
+#
+# See docs/chatbot/README.md and docs/LANGUAGE.md.
+
+require "pathname"
+require "date"
+
+ROOT = Pathname.new(File.expand_path("..", __dir__))
+DICTIONARY_PATH = ROOT.join("app/javascript/controllers/helpers/dictionary.js")
+SIDEBAR_PATH = ROOT.join("app/javascript/controllers/companies/sidebar_items.js")
+OUTPUT_PATH = ROOT.join("docs/chatbot/04-ui-labels.md")
+
+# Labels, not help text: short, no sentence punctuation, no templating.
+MAX_LABEL_LENGTH = 48
+
+def unescape(string)
+  string.gsub(/\\(.)/) do
+    case $1
+    when "n" then "\n"
+    when "t" then "\t"
+    when '"' then '"'
+    when "'" then "'"
+    when "\\" then "\\"
+    else $1
+    end
+  end
+end
+
+source = DICTIONARY_PATH.read
+block = source[/export const dictionary = \(\) => \{(.*?)\n  \}\n\}/m, 1]
+if block.nil?
+  warn "Could not find the dictionary object in #{DICTIONARY_PATH}"
+  exit 1
+end
+
+entries = {}
+block.scan(/"((?:[^"\\]|\\.)*)":\s*\{\s*vi:\s*"((?:[^"\\]|\\.)*)"/) do |english, vietnamese|
+  entries[unescape(english)] = unescape(vietnamese)
+end
+
+if entries.empty?
+  warn "Parsed no dictionary entries"
+  exit 1
+end
+
+# Sidebar labels must translate; they are the paths the bot cites most.
+sidebar = SIDEBAR_PATH.read
+required = sidebar.scan(/label:\s*"([^"]+)"/).flatten.uniq
+missing = required.reject { |label| entries.key?(label) }
+if missing.any?
+  warn "Sidebar label(s) missing from the dictionary (add them to dictionary.js):"
+  missing.each { |label| warn "  #{label}" }
+  exit 1
+end
+
+def label_like?(english)
+  return false if english.length > MAX_LABEL_LENGTH
+  return false unless english.match?(/\A[A-Z0-9]/)
+  return false if english.match?(/[.?!]$/)
+  return false if english.match?(/[<>{}]/)
+  return false if english.include?("\n")
+  return false if english.strip.empty?
+
+  true
+end
+
+labels = entries.select { |english, _vietnamese| label_like?(english) || required.include?(english) }
+labels = labels.sort_by { |english, _vietnamese| [ english.downcase, english ] }
+
+def cell(value)
+  value.gsub("|", "\\|")
+end
+
+lines = []
+lines << "---"
+lines << "id: ui-labels"
+lines << "title: UI labels"
+lines << "kind: root"
+lines << "source: translate() dictionary"
+lines << "labels: #{labels.size}"
+lines << "last_verified: #{Date.today.iso8601}"
+lines << "---"
+lines << ""
+lines << "# UI labels"
+lines << ""
+lines << "The official English to Vietnamese labels shown in the product. Use these"
+lines << "translations when naming a screen, button, column, or status in an answer."
+lines << "Never invent a translation for a label that is not here."
+lines << ""
+lines << "| English | Vietnamese |"
+lines << "|---|---|"
+labels.each do |english, vietnamese|
+  lines << "| #{cell(english)} | #{cell(vietnamese)} |"
+end
+
+OUTPUT_PATH.write(lines.join("\n") + "\n")
+puts "Wrote 04-ui-labels.md (#{labels.size} labels, #{required.size} sidebar labels verified)"

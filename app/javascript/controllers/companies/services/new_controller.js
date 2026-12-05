@@ -4,7 +4,7 @@ export default class Companies_Services_NewController extends Companies_LayoutCo
   /** @type {string | null} */
   categoryId = null
 
-  /** @type {Array<{key: string, label: string, type: string}>} */
+  /** @type {Array<{key: string, name: string, type: string}>} */
   propertyMetadata = []
 
   /** @type {Array<{id: string, name: string, rate_percent: number, inclusive: boolean}>} */
@@ -51,7 +51,7 @@ export default class Companies_Services_NewController extends Companies_LayoutCo
     return this.servicesCategories()[0]
   }
 
-  renderField({ key, label, type }) {
+  renderField({ key, name, type }) {
     const baseClass = 'w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none placeholder:text-muted-foreground'
 
     switch (type) {
@@ -61,22 +61,22 @@ export default class Companies_Services_NewController extends Companies_LayoutCo
             <input type="hidden" name="service[${key}]" value="false">
             <input type="checkbox" name="service[${key}]" value="true"
               class="h-5 w-5 rounded border-line text-primary cursor-pointer">
-            <span class="text-sm text-foreground">${label}</span>
+            <span class="text-sm text-foreground">${name}</span>
           </div>
         `
       case 'integer':
       case 'decimal':
         return `
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${label}</label>
-            <input type="number" name="service[${key}]" step="${type === 'decimal' ? '0.01' : '1'}" placeholder="${label}"
+            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${name}</label>
+            <input type="number" name="service[${key}]" step="${type === 'decimal' ? '0.01' : '1'}" placeholder="${name}"
               class="${baseClass}">
           </div>
         `
       case 'datetime':
         return `
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${label}</label>
+            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${name}</label>
             <input type="datetime-local" name="service[${key}]"
               class="${baseClass}">
           </div>
@@ -84,8 +84,8 @@ export default class Companies_Services_NewController extends Companies_LayoutCo
       default:
         return `
           <div class="space-y-1">
-            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${label}</label>
-            <input type="text" name="service[${key}]" placeholder="${label}"
+            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${name}</label>
+            <input type="text" name="service[${key}]" placeholder="${name}"
               class="${baseClass}">
           </div>
         `

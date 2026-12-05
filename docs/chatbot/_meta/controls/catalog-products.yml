@@ -1,0 +1,71 @@
+---
+page: catalog-products
+title: Products
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/products
+labels:
+- Add
+- All Branches
+- Available
+- Back to Products
+- Branch
+- Cancel
+- Category
+- Company default
+- Description
+- Edit Product
+- Failed to load product.
+- Failed to load products
+- 'False'
+- Leave blank to use the company default. Tax is applied at checkout.
+- N/A
+- Name
+- New Product
+- No stock yet.
+- No tax
+- Pending
+- Product Code
+- Product Name
+- Product Type
+- Product not found.
+- Properties
+- Quantity
+- Save Changes
+- Save Product
+- Search
+- Status
+- Stocks of this product
+- Tax
+- Tax codes could not be loaded. The company default will apply.
+- 'True'
+- Type
+- Unnamed Product
+- Use company default
+- View all stocks
+- Warehouse
+- e.g. Premium Widget
+- included
+- none configured
+route_helpers:
+- company_product_path
+- company_products_path
+- company_stocks_path
+- create_company_products_path
+- edit_company_product_path
+- new_company_product_path
+urls:
+- "${Helpers.company_product_path(companyId, p.id)}"
+- "${Helpers.company_product_path(currentCompany().id, record.id)}"
+- "${Helpers.company_products_path(companyId)}"
+- "${Helpers.company_stocks_path(companyId)}"
+- "${Helpers.edit_company_product_path(companyId, p.id)}"
+- "${Helpers.edit_company_product_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_product_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4
+    form: 2

@@ -1,0 +1,58 @@
+---
+page: attendance-months
+title: Attendance Months
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/attendance_months
+labels:
+- Absent
+- Actions
+- Attendance Month
+- Attendance Months
+- Back
+- Check In
+- Check Out
+- Collect Data
+- Daily Breakdown
+- Date
+- Days Absent
+- Days Present
+- Deficit
+- Early Leave
+- Employee
+- Employee Name
+- Failed to load attendance month
+- Failed to load attendance month.
+- Failed to load attendance months
+- From
+- Late
+- Min Absent Days
+- Min Deficit Minutes
+- Month
+- No attendance data for this month.
+- No daily records for this month yet.
+- Overtime
+- Present
+- Search
+- Status
+- To
+- Total Worked
+- Worked
+- e.g. John Doe
+route_helpers:
+- company_attendance_day_path
+- company_attendance_month_path
+- company_attendance_months_collect_path
+- company_attendance_months_my_path
+- company_attendance_months_path
+urls:
+- "${Helpers.company_attendance_day_path(currentCompany().id, d.id)}"
+- "${Helpers.company_attendance_month_path(currentCompany().id, m.id)}"
+- "${Helpers.company_attendance_months_path(currentCompany().id)}"
+- "/companies/${cid}/attendance_months/my?month="
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 5
