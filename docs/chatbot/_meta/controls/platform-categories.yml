@@ -1,0 +1,53 @@
+---
+page: platform-categories
+title: Categories
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/categories
+labels:
+- Actions
+- Add
+- All Resources
+- Back to Categories
+- Cancel
+- Categories
+- Category not found.
+- Description
+- Edit Category
+- Failed to load categories
+- Failed to load category.
+- N/A
+- Name
+- New Category
+- No categories found
+- No properties
+- Optional description...
+- Property Fields
+- Resource
+- Resource Name
+- Save Category
+- Save Changes
+- Search
+- Select Resource
+- e.g. Cosmetics
+- properties defined
+route_helpers:
+- company_categories_path
+- company_category_path
+- create_company_categories_path
+- edit_company_category_path
+- new_company_category_path
+urls:
+- "${Helpers.company_categories_path(companyId)}"
+- "${Helpers.company_category_path(companyId, c.id)}"
+- "${Helpers.company_category_path(currentCompany().id, category.id)}"
+- "${Helpers.edit_company_category_path(companyId, c.id)}"
+- "${Helpers.edit_company_category_path(currentCompany().id, category.id)}"
+- "${Helpers.new_company_category_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

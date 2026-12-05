@@ -1,0 +1,42 @@
+---
+page: system-faq
+title: FAQ
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/faqs
+labels:
+- All groups
+- Answers to common questions about using Skyceer.
+- Clear search
+- Collapse all
+- Copy link
+- Copy link to this question
+- Could not copy the link.
+- Expand all
+- Frequently asked questions
+- 'Last reviewed: November 2026'
+- Link copied
+- Manual step
+- No questions match your search.
+- Not available yet
+- Open a Help Center ticket
+- Open a Help Center ticket and include the page, what you expected, and what happened.
+- Reload page
+- Search questions and answers
+- Showing
+- Still need help?
+- System
+- The FAQ could not be loaded.
+- groups
+- of
+- questions
+route_helpers:
+- company_company_tickets_path
+urls:
+- "${Helpers.escapeHtml(Helpers.company_company_tickets_path(currentCompany().id))}"
+- "${Helpers.escapeHtml(href)}"
+actions:
+  opens_dialog: 0
+  calls: {}

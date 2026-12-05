@@ -1,0 +1,128 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Chatbot control extractor (draft).
+#
+# Writing a "Buttons and destinations" table by hand invites invented controls.
+# This script reads a screen's Stimulus controllers and lists what is actually
+# there: translated labels, route helpers, modal opens, and JSON calls.
+#
+# The output is a DRAFT in `_meta/controls/`. It is never ingested and never
+# trusted blindly: a human or agent verifies each row against the running screen
+# before it reaches a page doc.
+#
+# Usage:
+#   bin/extract_chatbot_controls authorization-roles
+#   bin/extract_chatbot_controls --all
+#
+# See docs/chatbot/README.md.
+
+require "pathname"
+require "yaml"
+
+ROOT = Pathname.new(File.expand_path("..", __dir__))
+CONTROLLERS = ROOT.join("app/javascript/controllers")
+INDEX_PATH = ROOT.join("docs/chatbot/_meta/page-index.yml")
+OUTPUT_DIR = ROOT.join("docs/chatbot/_meta/controls")
+
+page_index = YAML.safe_load(INDEX_PATH.read, permitted_classes: [ Date ], aliases: true)
+screens = page_index.fetch("screens")
+targets = if ARGV.include?("--all")
+            screens.reject { |screen| screen["kind"] == "coming-soon" }
+else
+            ids = ARGV.reject { |arg| arg.start_with?("--") }
+            if ids.empty?
+              warn "Usage: bin/extract_chatbot_controls <page-id>... | --all"
+              exit 1
+            end
+
+            ids.map do |id|
+              screens.find { |screen| screen["id"] == id } ||
+                abort("Unknown page id: #{id} (see _meta/page-index.yml)")
+            end
+end
+
+LABEL_PATTERN = /translate\(\s*["']((?:[^"'\\]|\\.)+)["']/
+HELPER_PATTERN = /Helpers\.([a-z0-9_]+_path)\s*\(/
+MODAL_PATTERN = /\bopenModal\s*\(/
+FETCH_PATTERN = /\b(fetchJson|fetch|form)\s*\(/
+HREF_PATTERN = /\bhref\s*[=:]\s*[`"']([^`"']*)/
+
+def unescape(string)
+  string.gsub(/\\(.)/) do
+    case $1
+    when "n" then "\n"
+    when "t" then "\t"
+    else $1
+    end
+  end
+end
+
+# Sidebar item keys mostly match their controller folder; try the common names
+# before giving up, and say so instead of guessing a file. Mobile folders are only
+# scanned for mobile screens — merging them into a web screen mixes in labels the
+# web page never shows.
+def controller_paths(key, kind)
+  base = CONTROLLERS.join("companies")
+  candidates = [
+    base.join(key),
+    base.join("#{key}s"),
+    base.join("#{key}_controller.js")
+  ]
+  candidates << CONTROLLERS.join("mobile/companies/#{key}") if kind == "mobile"
+  candidates.select(&:exist?)
+end
+
+OUTPUT_DIR.mkpath
+written = 0
+unmatched = []
+
+targets.each do |screen|
+  key = screen["key"]
+  paths = controller_paths(key, screen["kind"])
+  if paths.empty?
+    unmatched << screen["id"]
+    next
+  end
+
+  labels = []
+  helpers = []
+  modals = 0
+  fetches = []
+  hrefs = []
+
+  paths.flat_map { |path| path.directory? ? Dir[path.join("**/*.js").to_s] : [ path.to_s ] }.sort.each do |file|
+    source = File.read(file)
+    labels.concat(source.scan(LABEL_PATTERN).flatten.map { |label| unescape(label) })
+    helpers.concat(source.scan(HELPER_PATTERN).flatten)
+    modals += source.scan(MODAL_PATTERN).size
+    fetches.concat(source.scan(FETCH_PATTERN).flatten)
+    hrefs.concat(source.scan(HREF_PATTERN).flatten)
+  end
+
+  next if labels.empty? && helpers.empty? && modals.zero? && fetches.empty?
+
+  draft = {
+    "page" => screen["id"],
+    "title" => screen["title"],
+    "draft" => true,
+    "note" => "Draft from controllers. Verify each control on the real screen before documenting it.",
+    "sources" => paths.map { |path| path.relative_path_from(ROOT).to_s },
+    "labels" => labels.uniq.sort,
+    "route_helpers" => helpers.uniq.sort,
+    "urls" => hrefs.uniq.sort,
+    "actions" => {
+      "opens_dialog" => modals,
+      "calls" => fetches.tally
+    }
+  }
+
+  OUTPUT_DIR.join("#{screen['id']}.yml").write(draft.to_yaml)
+  written += 1
+end
+
+puts "Wrote #{written} control draft(s) to _meta/controls/"
+if unmatched.any?
+  puts "No controller folder found for #{unmatched.size} screen(s): #{unmatched.join(', ')}"
+  puts "Add a mapping in bin/extract_chatbot_controls when its doc is written."
+end

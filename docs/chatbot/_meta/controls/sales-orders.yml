@@ -1,0 +1,64 @@
+---
+page: sales-orders
+title: Orders
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/orders
+labels:
+- Add
+- All Branches
+- Back to Orders
+- Branch
+- Cancel
+- Category
+- Code
+- Currency
+- Description
+- Edit Order
+- Employee
+- Failed to load order.
+- Failed to load orders
+- 'False'
+- Fulfilment channel
+- Fulfilment status
+- In Store
+- N/A
+- Name
+- New Order
+- Online
+- Order Code
+- Order Name
+- Order not found.
+- Properties
+- Save Changes
+- Save Order
+- Search
+- Status
+- 'True'
+- Type
+- Unattributed
+- Unfulfilled
+- Unnamed Order
+- Walk-in
+- e.g. ORD-001
+- 'e.g. Order #12345'
+route_helpers:
+- company_order_path
+- company_orders_path
+- create_company_orders_path
+- edit_company_order_path
+- new_company_order_path
+urls:
+- "${Helpers.company_order_path(companyId, o.id)}"
+- "${Helpers.company_order_path(currentCompany().id, record.id)}"
+- "${Helpers.company_orders_path(companyId)}"
+- "${Helpers.edit_company_order_path(companyId, o.id)}"
+- "${Helpers.edit_company_order_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_order_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4
+    form: 2

@@ -1,0 +1,60 @@
+---
+page: attendance-requests
+title: Attendance Requests
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/attendance_requests
+labels:
+- Actions
+- Add
+- All
+- Approve
+- Attendance Day
+- Attendance Request
+- Attendance Requests
+- Attendance request approved
+- Attendance request rejected
+- Back
+- Business Type
+- Cancel
+- Check In
+- Check Out
+- Date
+- Employee
+- Employee Name
+- Failed to approve request
+- Failed to load attendance request
+- Failed to load attendance requests
+- Failed to reject request
+- Field Work
+- From
+- New Attendance Request
+- Onsite Miss
+- Reason
+- Reject
+- Remote Work
+- Save
+- Search
+- Status
+- To
+- Type
+- Why could you not check in onsite?
+- e.g. John Doe
+route_helpers:
+- approve_company_attendance_request_path
+- company_attendance_request_path
+- company_attendance_requests_path
+- create_company_attendance_requests_path
+- new_company_attendance_request_path
+- reject_company_attendance_request_path
+urls:
+- "${Helpers.company_attendance_request_path(currentCompany().id, r.id)}"
+- "${Helpers.company_attendance_requests_path(currentCompany().id)}"
+- "${Helpers.new_company_attendance_request_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 6
+    form: 1

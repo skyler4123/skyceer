@@ -1,0 +1,69 @@
+---
+page: inventory-warehouses
+title: Warehouses
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/warehouses
+labels:
+- Add
+- All Branches
+- Available
+- Back to Warehouses
+- Branch
+- Cancel
+- Category
+- Code
+- Description
+- Edit Warehouse
+- Email
+- Failed to load warehouse.
+- Failed to load warehouses
+- 'False'
+- N/A
+- Name
+- New Warehouse
+- No Branch
+- No stock yet.
+- Pending
+- Phone
+- Phone Number
+- Product
+- Properties
+- Quantity
+- Save Changes
+- Save Warehouse
+- Search
+- Select Branch
+- Status
+- Stocks in this warehouse
+- 'True'
+- Type
+- Unnamed Warehouse
+- View all stocks
+- Warehouse Name
+- Warehouse not found.
+- e.g. +84 123 456 789
+- e.g. Main Warehouse
+- warehouse@example.com
+route_helpers:
+- company_stocks_path
+- company_warehouse_path
+- company_warehouses_path
+- create_company_warehouses_path
+- edit_company_warehouse_path
+- new_company_warehouse_path
+urls:
+- "${Helpers.company_stocks_path(companyId)}"
+- "${Helpers.company_warehouse_path(companyId, f.id)}"
+- "${Helpers.company_warehouse_path(currentCompany().id, record.id)}"
+- "${Helpers.company_warehouses_path(companyId)}"
+- "${Helpers.edit_company_warehouse_path(companyId, f.id)}"
+- "${Helpers.edit_company_warehouse_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_warehouse_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

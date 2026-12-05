@@ -1,0 +1,55 @@
+---
+page: inventory-suppliers
+title: Suppliers
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/suppliers
+labels:
+- "+84 123 456 789"
+- Add
+- Back to Suppliers
+- Cancel
+- Category
+- Code
+- Description
+- Edit Supplier
+- Email
+- Failed to load supplier.
+- Failed to load suppliers
+- 'False'
+- N/A
+- Name
+- New Supplier
+- Phone
+- Properties
+- Save Changes
+- Save Supplier
+- Search
+- Status
+- Supplier Name
+- Supplier not found.
+- 'True'
+- Type
+- Unnamed Supplier
+- contact@supplier.com
+- e.g. Pacific Packaging
+route_helpers:
+- company_supplier_path
+- company_suppliers_path
+- create_company_suppliers_path
+- edit_company_supplier_path
+- new_company_supplier_path
+urls:
+- "${Helpers.company_supplier_path(companyId, s.id)}"
+- "${Helpers.company_supplier_path(currentCompany().id, record.id)}"
+- "${Helpers.company_suppliers_path(companyId)}"
+- "${Helpers.edit_company_supplier_path(companyId, s.id)}"
+- "${Helpers.edit_company_supplier_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_supplier_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

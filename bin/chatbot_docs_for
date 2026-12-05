@@ -1,0 +1,196 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Chatbot doc lookup for a change.
+#
+# The product chatbot answers only from docs/chatbot. When a screen changes, its page doc
+# must change in the same work item, or the bot keeps describing the old screen. This
+# helper turns "files I touched" into "docs I must update", using
+# docs/chatbot/_meta/sources.yml as the screen -> code map.
+#
+# Usage:
+#   bin/chatbot_docs_for app/javascript/controllers/companies/roles
+#   bin/chatbot_docs_for app/controllers/companies/roles_controller.rb
+#   bin/chatbot_docs_for --changed
+#
+# For every matched screen it prints the page id, the doc file, and whether that doc is
+# part of the same change. Explicit paths exit 1 when a path maps to no screen, so a missing
+# mapping cannot pass silently; --changed exits 0 and lists unmapped paths as unrelated.
+#
+# See AGENTS.md ("Chatbot docs follow the feature") and docs/chatbot/README.md.
+
+require "pathname"
+require "yaml"
+require "date"
+
+ROOT = Pathname.new(File.expand_path("..", __dir__))
+SOURCES_PATH = ROOT.join("docs/chatbot/_meta/sources.yml")
+PAGES_DIR = ROOT.join("docs/chatbot/pages")
+
+class BuildError < StandardError; end
+
+def load_sources
+  YAML.safe_load(SOURCES_PATH.read, permitted_classes: [ Date ], aliases: true)
+rescue Errno::ENOENT
+  raise BuildError, "Missing #{SOURCES_PATH.relative_path_from(ROOT)}"
+end
+
+def normalize(path)
+  clean = path.to_s.strip.sub(/\A\.\//, "")
+  return clean unless clean.start_with?("/")
+
+  Pathname.new(clean).relative_path_from(ROOT).to_s
+rescue ArgumentError
+  clean
+end
+
+# `git status --porcelain` lines are "XY path" or "XY old -> new"; take the new path.
+def changed_paths
+  `git -C #{ROOT} status --porcelain`.lines.filter_map do |line|
+    next if line.strip.empty?
+
+    path = line[3..].to_s.strip
+    path = path.split(" -> ").last if path.include?(" -> ")
+    normalize(path)
+  end
+end
+
+# A directory source also owns its BE controller and controller folder, so a backend-only
+# change (a new message, a policy tweak) still resolves to the screen.
+def derived_sources(source)
+  return [] if File.extname(source) == ".js"
+
+  base = File.basename(source)
+  parent = File.basename(File.dirname(source))
+  return [] unless parent == "companies"
+
+  scope = source.include?("mobile/companies") ? "app/controllers/mobile/companies" : "app/controllers/companies"
+  [ "#{scope}/#{base}_controller.rb", "#{scope}/#{base}" ]
+end
+
+def matches?(path, source)
+  clean = source.chomp("/")
+  path == clean || path.start_with?("#{clean}/")
+end
+
+def doc_files
+  Dir[PAGES_DIR.join("**/*.md")].sort.each_with_object({}) do |absolute, memo|
+    front = File.read(absolute)[/\A---\s*\n(.*?)\n---\s*\n/m, 1]
+    next if front.nil?
+
+    data = begin
+      YAML.safe_load(front, permitted_classes: [ Date ], aliases: true)
+    rescue Psych::SyntaxError
+      nil
+    end
+    next if data.nil? || data["id"].nil?
+
+    memo[data["id"]] = Pathname.new(absolute).relative_path_from(ROOT).to_s
+  end
+end
+
+sources = load_sources
+screen_sources = sources.fetch("screens", {})
+static_screens = Array(sources["static_screens"])
+docs = doc_files
+
+changed = ARGV.include?("--changed")
+paths = if changed
+          changed_paths
+else
+          explicit = ARGV.reject { |arg| arg.start_with?("--") }
+          if explicit.empty?
+            warn "Usage: bin/chatbot_docs_for <path>... | --changed"
+            exit 1
+          end
+          explicit.map { |path| normalize(path) }
+end
+
+mapped = 0
+unmapped = []
+touched_docs = []
+
+# The corpus's own files are governed by the generators and the checker, not by the
+# screen mapping. Keep them out of the changed-file report.
+CORPUS_PATHS = [
+  "docs/chatbot/",
+  "bin/build_chatbot_",
+  "bin/check_chatbot_docs",
+  "bin/chatbot_docs_for",
+  "bin/extract_chatbot_controls"
+].freeze
+
+paths = paths.reject { |path| CORPUS_PATHS.any? { |prefix| path.start_with?(prefix) } } if changed
+
+paths.each do |path|
+  hits = []
+
+  screen_sources.each do |page_id, source|
+    matched_source = if matches?(path, source)
+                       source
+    else
+                       derived_sources(source).find { |derived| matches?(path, derived) }
+    end
+    next if matched_source.nil?
+
+    hits << { page_id: page_id, source: matched_source }
+  end
+  hits.uniq! { |hit| hit[:page_id] }
+
+  if hits.empty?
+    unmapped << path
+    next
+  end
+
+  mapped += 1
+  puts path
+
+  hits.each do |hit|
+    doc = docs[hit[:page_id]]
+    if doc.nil?
+      puts "  #{hit[:page_id]}  ->  (no page doc)"
+      next
+    end
+
+    status = if changed
+               paths.include?(doc) ? "updated in this change" : "NOT updated"
+    else
+               "check it still matches"
+    end
+    puts "  #{hit[:page_id]}  ->  #{doc}  (#{status})"
+    touched_docs << doc unless changed && paths.include?(doc)
+  end
+  puts
+end
+
+if static_screens.any? && changed
+  static_touched = static_screens.select do |page_id|
+    path = docs[page_id]
+    path && paths.include?(path)
+  end
+  unless static_touched.empty?
+    puts "Static screens updated: #{static_touched.join(', ')}"
+    puts
+  end
+end
+
+if unmapped.any?
+  label = changed ? "Unmapped (treated as unrelated)" : "No screen mapping"
+  puts "#{label}:"
+  unmapped.sort.each { |path| puts "  #{path}" }
+  puts "Add a mapping to docs/chatbot/_meta/sources.yml when one of these is a screen." if unmapped.any?
+  puts
+end
+
+if changed
+  pending = touched_docs.uniq.sort
+  if pending.empty?
+    puts "All mapped docs are part of this change."
+  else
+    puts "Docs to update before this is done:"
+    pending.each { |doc| puts "  #{doc}" }
+  end
+  exit 0
+end
+
+exit(mapped.positive? ? 0 : 1)

@@ -1,0 +1,56 @@
+---
+page: attendance-scheduled-shifts
+title: Shifts
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/scheduled_shifts
+labels:
+- Actions
+- Add Shift
+- All
+- Back
+- Branch ID
+- Cancel
+- Date
+- Edit
+- Edit Scheduled Shift
+- Employee
+- Employee ID
+- Employee Name
+- End
+- Failed to load scheduled shift
+- Failed to load scheduled shifts
+- From
+- New Scheduled Shift
+- Save
+- Save Changes
+- Scheduled Shift
+- Scheduled Shifts
+- Search
+- Shift
+- Shift Template
+- Shift Template ID
+- Start
+- Status
+- To
+- Work Date
+- e.g. John Doe
+route_helpers:
+- company_scheduled_shift_path
+- company_scheduled_shifts_path
+- create_company_scheduled_shifts_path
+- edit_company_scheduled_shift_path
+- new_company_scheduled_shift_path
+urls:
+- "${Helpers.company_scheduled_shift_path(currentCompany().id, s.id)}"
+- "${Helpers.company_scheduled_shift_path(currentCompany().id, this.shiftId)}"
+- "${Helpers.company_scheduled_shifts_path(currentCompany().id)}"
+- "${Helpers.edit_company_scheduled_shift_path(currentCompany().id, s.id)}"
+- "${Helpers.new_company_scheduled_shift_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

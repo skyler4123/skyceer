@@ -1,0 +1,88 @@
+---
+page: sales-discount-groups
+title: Discounts
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/discount_groups
+labels:
+- Activate
+- All
+- Amount
+- Back to Discounts
+- Budget
+- Campaign
+- Campaign not found.
+- Campaign updated
+- Cancel
+- Code
+- Code Length
+- Codes
+- Codes generated
+- Copied
+- Copy Code
+- Currency
+- Customer
+- Description
+- Discounts
+- Edit Campaign
+- End At
+- Expired
+- Export CSV
+- Failed to create campaign
+- Failed to generate codes
+- Failed to load campaign
+- Failed to load discount campaigns
+- Failed to update campaign
+- Fixed Amount
+- Generate Codes
+- Generate More Codes
+- Max Cap
+- Name
+- New Campaign
+- New Year Event
+- None
+- Pause
+- Pending
+- Percentage (%)
+- Prefix
+- Quantity
+- Quantity must be between 1 and 1000
+- Save Campaign
+- Save Changes
+- Skip
+- Start At
+- Status
+- Total Budget
+- Type
+- Unnamed Campaign
+- Unused
+- Used
+- Used At
+- Validity
+route_helpers:
+- company_discount_group_path
+- company_discount_groups_path
+- company_discounts_path
+- create_company_discount_groups_path
+- edit_company_discount_group_path
+- generate_codes_company_discount_group_path
+- new_company_discount_group_path
+urls:
+- "${Helpers.company_discount_group_path(companyId, g.id)}"
+- "${Helpers.company_discount_group_path(currentCompany().id, record.id)}"
+- "${Helpers.company_discount_group_path(currentCompany().id, this.group.id)}"
+- "${Helpers.company_discount_groups_path(this.companyId)}"
+- "${Helpers.edit_company_discount_group_path(currentCompany().id, record.id)}"
+- "${Helpers.edit_company_discount_group_path(this.companyId, g.id)}"
+- "${Helpers.new_company_discount_group_path(currentCompany().id)}"
+- "${Helpers.new_company_discount_group_path(this.companyId)}?generate_for=${g.id}"
+- "${pathname()}?${params.toString()}"
+- "${this.ledgerPageLink(p.next)}"
+- "${this.ledgerPageLink(p.previous)}"
+actions:
+  opens_dialog: 0
+  calls:
+    form: 3
+    fetchJson: 9

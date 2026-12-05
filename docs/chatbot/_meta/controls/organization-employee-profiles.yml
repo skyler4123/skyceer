@@ -1,0 +1,55 @@
+---
+page: organization-employee-profiles
+title: Employee Profiles
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/employee_profiles
+labels:
+- "+84 123 456 789"
+- Add
+- Back to Employee Profiles
+- Cancel
+- Category
+- Code
+- Description
+- Edit Employee Profile
+- Email
+- Employee Profile Name
+- Employee Profile not found.
+- Failed to load employee_profile.
+- Failed to load employee_profiles
+- 'False'
+- N/A
+- Name
+- New Employee Profile
+- Phone
+- Properties
+- Save Changes
+- Save Employee Profile
+- Search
+- Status
+- 'True'
+- Type
+- Unnamed Employee Profile
+- contact@brand.com
+- e.g. Apple
+route_helpers:
+- company_employee_profile_path
+- company_employee_profiles_path
+- create_company_employee_profiles_path
+- edit_company_employee_profile_path
+- new_company_employee_profile_path
+urls:
+- "${Helpers.company_employee_profile_path(companyId, b.id)}"
+- "${Helpers.company_employee_profile_path(currentCompany().id, record.id)}"
+- "${Helpers.company_employee_profiles_path(companyId)}"
+- "${Helpers.edit_company_employee_profile_path(companyId, b.id)}"
+- "${Helpers.edit_company_employee_profile_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_employee_profile_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

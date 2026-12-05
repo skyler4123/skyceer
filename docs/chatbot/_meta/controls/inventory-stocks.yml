@@ -1,0 +1,28 @@
+---
+page: inventory-stocks
+title: Stocks
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/stocks
+labels:
+- All Branches
+- Branch
+- Category
+- Failed to load stocks
+- Pending
+- Product
+- Quantity
+- Search
+- Status
+- Stock Name
+- Type
+- Unnamed Stock
+- Warehouse
+route_helpers: []
+urls: []
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 1

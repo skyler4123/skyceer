@@ -1,0 +1,55 @@
+---
+page: sales-customer-subprofiles
+title: Customer Subprofiles
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/customer_subprofiles
+labels:
+- "+84 123 456 789"
+- Add
+- Back to Customer Subprofiles
+- Cancel
+- Category
+- Code
+- Customer Subprofile Name
+- Customer Subprofile not found.
+- Description
+- Edit Customer Subprofile
+- Email
+- Failed to load customer_subprofile.
+- Failed to load customer_subprofiles
+- 'False'
+- N/A
+- Name
+- New Customer Subprofile
+- Phone
+- Properties
+- Save Changes
+- Save Customer Subprofile
+- Search
+- Status
+- 'True'
+- Type
+- Unnamed Customer Subprofile
+- contact@brand.com
+- e.g. Apple
+route_helpers:
+- company_customer_subprofile_path
+- company_customer_subprofiles_path
+- create_company_customer_subprofiles_path
+- edit_company_customer_subprofile_path
+- new_company_customer_subprofile_path
+urls:
+- "${Helpers.company_customer_subprofile_path(companyId, b.id)}"
+- "${Helpers.company_customer_subprofile_path(currentCompany().id, record.id)}"
+- "${Helpers.company_customer_subprofiles_path(companyId)}"
+- "${Helpers.edit_company_customer_subprofile_path(companyId, b.id)}"
+- "${Helpers.edit_company_customer_subprofile_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_customer_subprofile_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

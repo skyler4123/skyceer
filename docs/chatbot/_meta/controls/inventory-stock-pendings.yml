@@ -1,0 +1,64 @@
+---
+page: inventory-stock-pendings
+title: Stock Pendings
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/stock_pendings
+labels:
+- All
+- Available
+- Back to Stock Pendings
+- Cancel
+- Create
+- Edit Stock Pending
+- Event
+- Failed to create stock pending
+- Failed to load stock pending.
+- Failed to load stock pendings
+- Failed to update stock pending
+- Held At
+- Hold Stock
+- Ledger
+- Manual
+- Name
+- New Stock Pending
+- Pending action failed
+- Pending cancelled
+- Pending released
+- Product
+- Quantity
+- Reason
+- Release
+- Released At
+- Save Changes
+- Search
+- Status
+- Stock
+- Stock Pending
+- Stock Pendings
+- Stock pending created
+- Stock pending updated
+- Type
+- Unnamed Stock Pending
+- Warehouse
+route_helpers:
+- cancel_company_stock_pending_path
+- company_stock_pending_path
+- company_stock_pendings_path
+- create_company_stock_pendings_path
+- edit_company_stock_pending_path
+- new_company_stock_pending_path
+- release_company_stock_pending_path
+urls:
+- "${Helpers.company_stock_pending_path(companyId, doc.id)}"
+- "${Helpers.company_stock_pending_path(companyId, record.id)}"
+- "${Helpers.company_stock_pendings_path(companyId)}"
+- "${Helpers.company_stock_pendings_path(currentCompany().id)}"
+- "${Helpers.edit_company_stock_pending_path(companyId, doc.id)}"
+- "${Helpers.new_company_stock_pending_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 7

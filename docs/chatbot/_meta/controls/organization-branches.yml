@@ -1,0 +1,69 @@
+---
+page: organization-branches
+title: Branches
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/branches
+labels:
+- Add
+- Address
+- Back to Branches
+- Branch Name
+- Branch not found.
+- Cancel
+- Category
+- Close
+- Code
+- Description
+- Edit Branch
+- Email
+- Enable at company level first
+- Failed to load branch.
+- Failed to load branches
+- Failed to load payment methods
+- Failed to update payment method
+- 'False'
+- Loading...
+- Manage payment methods for this branch
+- N/A
+- Name
+- New Branch
+- No payment methods available
+- Payment Methods
+- Payment method updated successfully
+- Phone
+- Phone Number
+- Properties
+- Save Branch
+- Save Changes
+- Search
+- Status
+- 'True'
+- Type
+- Unnamed Branch
+- branch@example.com
+- e.g. +84 123 456 789
+- e.g. Main Street Store
+- storefront
+route_helpers:
+- company_branch_path
+- company_branches_path
+- company_payment_method_appointment_path
+- company_payment_method_appointments_path
+- create_company_branches_path
+- edit_company_branch_path
+- new_company_branch_path
+urls:
+- "${Helpers.company_branch_path(companyId, b.id)}"
+- "${Helpers.company_branch_path(currentCompany().id, record.id)}"
+- "${Helpers.company_branches_path(companyId)}"
+- "${Helpers.edit_company_branch_path(companyId, b.id)}"
+- "${Helpers.edit_company_branch_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_branch_path(currentCompany().id)}"
+actions:
+  opens_dialog: 2
+  calls:
+    fetchJson: 5
+    form: 2

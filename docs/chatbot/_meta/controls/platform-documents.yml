@@ -1,0 +1,62 @@
+---
+page: platform-documents
+title: Documents
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/documents
+labels:
+- Add
+- Archived
+- Attachments
+- Back to Documents
+- Body
+- Cancel
+- Category
+- Code
+- Description
+- Document Name
+- Document not found.
+- Draft
+- Draft — not visible to readers
+- Edit Document
+- Failed to load document.
+- Failed to load documents
+- 'False'
+- Files
+- Images
+- N/A
+- Name
+- New Document
+- No content yet.
+- Nothing to preview yet.
+- Preview
+- Properties
+- Published
+- Save Document
+- Search
+- Status
+- 'True'
+- Type
+- Untitled Document
+- e.g. Leave Policy
+route_helpers:
+- company_document_path
+- company_documents_path
+- create_company_documents_path
+- edit_company_document_path
+- new_company_document_path
+urls:
+- "${Helpers.company_document_path(companyId, d.id)}"
+- "${Helpers.company_document_path(currentCompany().id, record.id)}"
+- "${Helpers.company_documents_path(companyId)}"
+- "${Helpers.edit_company_document_path(companyId, d.id)}"
+- "${Helpers.edit_company_document_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_document_path(currentCompany().id)}"
+- "${a.url}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

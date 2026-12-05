@@ -1,0 +1,75 @@
+---
+page: organization-employees
+title: Employees
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/employees
+labels:
+- Account Email
+- Account Name
+- Account Phone
+- Active
+- Add
+- All Branches
+- Back to Employees
+- Branch
+- Cancel
+- Category
+- Change avatar
+- Code
+- Contractor
+- Departments
+- Description
+- Draft
+- Edit Employee
+- Employee Name
+- Employee not found.
+- Employment Type
+- Failed to load employee.
+- Failed to load employees
+- 'False'
+- Full Name
+- Full Time
+- Inactive
+- Intern
+- JPG or PNG, up to 500KB
+- N/A
+- New Employee
+- Part Time
+- Pending
+- Properties
+- Roles
+- Save Changes
+- Save Employee
+- Search
+- Select Branch
+- Status
+- System Role
+- 'True'
+- Type
+- Unnamed Employee
+- User Account
+- Username
+- Work Email
+- e.g. John Doe
+route_helpers:
+- company_employee_path
+- company_employees_path
+- create_company_employees_path
+- edit_company_employee_path
+- new_company_employee_path
+- users_update_avatar_path
+urls:
+- "${Helpers.company_employee_path(companyId, e.id)}"
+- "${Helpers.company_employee_path(currentCompany().id, record.id)}"
+- "${Helpers.company_employees_path(companyId)}"
+- "${Helpers.edit_company_employee_path(companyId, e.id)}"
+- "${Helpers.edit_company_employee_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_employee_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2

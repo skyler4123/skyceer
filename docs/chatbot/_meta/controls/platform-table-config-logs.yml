@@ -1,0 +1,42 @@
+---
+page: platform-table-config-logs
+title: Table Config Logs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/table_config_logs
+labels:
+- Action
+- Actions
+- All Actions
+- All Categories
+- All Configs
+- Back
+- Category
+- Changed By
+- Columns Snapshot
+- Config
+- Failed to load table config log
+- Failed to load table config logs
+- 'False'
+- From
+- Key
+- Name
+- Search
+- Table Config Log
+- Table Config Logs
+- To
+- 'True'
+- Visible
+- When
+route_helpers:
+- company_table_config_log_path
+- company_table_config_logs_path
+urls:
+- "${Helpers.company_table_config_log_path(currentCompany().id, l.id)}"
+- "${Helpers.company_table_config_logs_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

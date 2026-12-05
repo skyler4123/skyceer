@@ -1,0 +1,47 @@
+---
+page: authorization-permissions
+title: Permissions
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/permissions
+labels:
+- Active
+- Add Condition
+- Add Resource
+- Add Resource to
+- All available resources have already been assigned to this role.
+- Cancel
+- Close
+- Configure permission and tag conditions
+- Create roles first to manage permissions
+- Failed to add resource
+- Failed to update permission
+- Inactive
+- Key
+- Manage role-based permissions by toggling policies
+- No Roles Found
+- No description
+- Permissions
+- Resource added successfully
+- Save
+- Select Resource
+- Select a resource to add CRUD policies for this role
+- Select a resource...
+- Status
+- Tag Conditions
+- Tag conditions use AND logic. Leave empty for no tag filtering.
+- Unknown
+- Value
+- active
+- permission updated
+route_helpers:
+- company_permissions_path
+- edit_company_permission_path
+urls: []
+actions:
+  opens_dialog: 2
+  calls:
+    fetchJson: 3
+    form: 1

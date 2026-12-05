@@ -1,0 +1,48 @@
+---
+page: organization-performance
+title: Performance
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/performance
+labels:
+- Achievement
+- Actual
+- Add KPI
+- Apply
+- Choose both dates.
+- Composite score
+- Create the first KPI to start measuring employee performance.
+- Employee
+- Employee KPI scorecard for the selected period.
+- Employee KPI scores for the selected period.
+- Employee not found.
+- Employees scored
+- Failed to load performance.
+- From
+- KPI
+- KPI Settings
+- Metrics
+- No KPI applies to this employee yet.
+- No KPI configured yet.
+- Performance
+- Period
+- Some paid orders have no employee. Their revenue is excluded from employee scores.
+- Target
+- To
+- Unattributed orders
+- Unattributed revenue
+- Weight
+route_helpers:
+- company_kpi_configs_path
+- company_performance_index_path
+- company_performance_path
+urls:
+- "${Helpers.company_kpi_configs_path(currentCompany().id)}"
+- "${Helpers.company_performance_index_path(currentCompany().id)}"
+- "${Helpers.company_performance_path(currentCompany().id, row.employee_id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

@@ -1,0 +1,624 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Chatbot page-index builder.
+#
+# The chatbot corpus must describe the screens that really exist. This script
+# derives that inventory from live code instead of a hand-maintained list:
+#
+#   app/javascript/controllers/companies/sidebar_items.js  sidebar groups + items
+#   app/models/operation.rb                                operation console types
+#   docs/MOBILE.md + config/routes.rb                      mobile screens
+#   bin/rails routes                                       route helper -> URL
+#
+# It writes two meta files (never ingested by the chatbot):
+#
+#   docs/chatbot/_meta/page-index.yml  one row per real screen
+#   docs/chatbot/_meta/route-map.yml    route helper -> URL -> page ids
+#
+# Usage:
+#   bin/build_chatbot_index            # regenerate both files
+#   bin/build_chatbot_index --check    # exit 1 when the files are stale
+#
+# See docs/chatbot/README.md and AGENTS.md.
+
+require "pathname"
+require "yaml"
+require "date"
+
+ROOT = Pathname.new(File.expand_path("..", __dir__))
+META_DIR = ROOT.join("docs/chatbot/_meta")
+INDEX_PATH = META_DIR.join("page-index.yml")
+ROUTE_MAP_PATH = META_DIR.join("route-map.yml")
+COVERAGE_PATH = META_DIR.join("coverage.md")
+NAVIGATION_PATH = ROOT.join("docs/chatbot/01-navigation-map.md")
+
+SIDEBAR_PATH = ROOT.join("app/javascript/controllers/companies/sidebar_items.js")
+OPERATION_PATH = ROOT.join("app/models/operation.rb")
+URL_HELPERS_PATH = ROOT.join("app/javascript/controllers/helpers/url_helpers.js")
+
+# Console labels follow Operation#operation_type. If the enum gains a value and
+# this table does not, the build fails: a new console needs a doc, not a guess.
+CONSOLE_LABELS = {
+  "pos" => "POS",
+  "booking" => "Booking",
+  "inventory" => "Inventory",
+  "reception" => "Reception",
+  "store_manager" => "Store Manager"
+}.freeze
+
+# Route helpers used by consoles (company-scoped, not sidebar items).
+CONSOLE_HELPERS = {
+  "pos" => "pos_company_operations_path",
+  "booking" => "booking_company_operations_path",
+  "inventory" => "inventory_company_operations_path",
+  "reception" => "reception_company_operations_path",
+  "store_manager" => "store_manager_company_operations_path"
+}.freeze
+
+# Mobile employee screens. Labels come from android/app/src/main/res/values/strings.xml
+# (tab_*) and docs/MOBILE.md. Payroll is not a tab; it opens from Profile behind
+# the password gate. Requests is a create form reached from Home/Attendance, so it
+# is documented as a section of the Attendance doc, not a screen of its own.
+MOBILE_SCREENS = [
+  { key: "home", title: "Home", helper: "mobile_company_home_path", tab: true },
+  { key: "notifications", title: "Notifications", helper: "mobile_company_notifications_path", tab: true },
+  { key: "profile", title: "Profile", helper: "mobile_company_employee_path", tab: true },
+  {
+    key: "attendance", title: "Attendance", helper: "mobile_company_attendance_month_path", tab: true,
+    sections: [
+      { "id" => "mobile-requests", "title" => "Requests", "helper" => "new_mobile_company_attendance_request_path" }
+    ]
+  },
+  { key: "operations", title: "Operations", helper: "mobile_company_operations_path", tab: true },
+  {
+    key: "payroll", title: "Payroll", helper: "mobile_company_payroll_path", tab: false,
+    sections: [
+      { "id" => "mobile-payroll-unlock", "title" => "Payroll unlock", "helper" => "mobile_company_payroll_unlock_path" }
+    ]
+  }
+].freeze
+
+# Mobile operation consoles are documented as `## Mobile` sections inside the
+# console doc, never as separate mobile screens.
+MOBILE_CONSOLE_HELPERS = %w[
+  mobile_company_pos_path
+  mobile_company_booking_path
+  mobile_company_inventory_path
+  mobile_company_reception_path
+  mobile_company_store_manager_path
+].freeze
+
+# Verified access corrections. Everything else stays `to-verify` until its page
+# doc is written from the policy; the checker refuses a real doc with `to-verify`.
+OWNER_ONLY_ITEMS = %w[tax_codes permissions].freeze
+
+EXPECTED = { groups: 21, coming_soon: 3, items: 80, consoles: 5, mobile_screens: 6 }.freeze
+
+class BuildError < StandardError; end
+
+def fail!(message)
+  raise BuildError, message
+end
+
+# --- sidebar registry -------------------------------------------------------
+
+sidebar_source = SIDEBAR_PATH.read
+
+groups_block = sidebar_source[/export const sidebarGroups.*?\n\]/m]
+fail!("sidebarGroups() not found in #{SIDEBAR_PATH}") unless groups_block
+
+items_block = sidebar_source[/export const SIDEBAR_ITEMS = \[(.*)\n\]/m, 1]
+fail!("SIDEBAR_ITEMS not found in #{SIDEBAR_PATH}") unless items_block
+
+groups = groups_block.scan(/\{\s*key:\s*"([^"]+)",\s*label:\s*"([^"]+)"([^}]*)\}/).map do |key, label, rest|
+  {
+    "key" => key,
+    "label" => label,
+    "coming_soon" => rest.include?("comingSoon: true"),
+    "locked" => rest.include?("locked: true")
+  }
+end
+
+item_pattern = /
+  \{\s*key:\s*"(?<key>[^"]+)",
+  \s*group:\s*"(?<group>[^"]+)",
+  \s*icon:\s*"[^"]+",
+  \s*label:\s*"(?<label>[^"]+)",
+  \s*href:\s*(?<href>.*?)
+  (?:,\s*exactPath:\s*true)?
+  \s*\}
+/x
+
+items = items_block.scan(item_pattern).map do |key, group, label, href|
+  {
+    "key" => key,
+    "group" => group,
+    "label" => label,
+    "helper" => href[/Helpers\.([a-z0-9_]+)\(/, 1],
+    "href" => href.strip
+  }
+end
+
+# The profile item resolves through auth_helpers.myProfilePath(), which lands on
+# the employee show page for the signed-in employee.
+items.each do |item|
+  item["helper"] = "company_employee_path" if item["key"] == "my_profile_employee"
+  fail!("no route helper found for sidebar item #{item['key']}") if item["helper"].nil?
+end
+
+group_keys = groups.map { |g| g["key"] }
+items.each do |item|
+  fail!("sidebar item #{item['key']} points at unknown group #{item['group']}") unless group_keys.include?(item["group"])
+end
+
+# --- operation consoles -----------------------------------------------------
+
+enum_block = OPERATION_PATH.read[/enum :operation_type,\s*\{(.*?)\},\s*prefix: true/m, 1]
+fail!("operation_type enum not found in #{OPERATION_PATH}") unless enum_block
+
+console_keys = enum_block.scan(/^\s*([a-z_]+):\s*\d+/).flatten
+unknown = console_keys - CONSOLE_LABELS.keys
+fail!("operation_type has undocumented console(s): #{unknown.join(', ')}") if unknown.any?
+missing = CONSOLE_LABELS.keys - console_keys
+fail!("CONSOLE_LABELS lists console(s) missing from the enum: #{missing.join(', ')}") if missing.any?
+
+# --- route table ------------------------------------------------------------
+
+routes_output = IO.popen(
+  [ ROOT.join("bin/rails").to_s, "routes", "--expanded" ],
+  chdir: ROOT.to_s,
+  err: %i[child out],
+  &:read
+)
+fail!("bin/rails routes failed:\n#{routes_output}") unless routes_output.include?("Prefix")
+
+routes = {}
+routes_output.split(/^--\[ Route \d+ \]-+\n/).each do |block|
+  prefix = block[/^Prefix\s*\|\s*(\S+)\s*$/, 1]
+  next if prefix.nil? || prefix.empty?
+
+  verb = block[/^Verb\s*\|\s*(\S+)\s*$/, 1]
+  uri = block[/^URI\s*\|\s*(\S+)\s*$/, 1]
+  action = block[/^Controller#Action\s*\|\s*(\S+)\s*$/, 1]
+  next if uri.nil?
+
+  entry = { "verb" => verb, "uri" => uri, "action" => action }
+  existing = routes[prefix]
+  routes[prefix] = entry if existing.nil? || (existing["verb"] != "GET" && verb == "GET")
+end
+
+def url_template(uri)
+  uri.sub(/\(\.:format\)\z/, "").split("?").first.gsub(/:([a-z_]+)/, '{\1}')
+end
+
+def route_shape(path)
+  path.sub(/\(\.:format\)\z/, "").split("?").first.gsub(/:([a-z_]+)|\{[a-z_]+\}/, "*")
+end
+
+def js_url_template(path)
+  path.split("?").first.gsub(/\$\{(\w+)\}/) do |match|
+    name = match[2..-2]
+    snake = name.gsub(/([A-Z])/) { "_#{$1.downcase}" }.sub(/\A_/, "")
+    "{#{snake}}"
+  end
+end
+
+# The FE keeps its own route map for collection routes Rails does not name the
+# same way (company_settings, attendance_months/my). Resolve from both sources
+# and fail on disagreement: a sidebar that navigates where the server does not
+# serve is a real bug, not a doc problem.
+js_routes = {}
+if URL_HELPERS_PATH.file?
+  URL_HELPERS_PATH.read.scan(/^export const (\w+) = .*?=>\s*(.+)$/) do |name, body|
+    literals = body.scan(/`([^`]+)`/).flatten
+    next if literals.empty?
+
+    js_routes[name] = js_url_template(literals.min_by(&:length))
+  end
+end
+
+sidebar_helpers = items.map { |item| item["helper"] }
+console_helpers = CONSOLE_HELPERS.values
+mobile_helpers = MOBILE_SCREENS.map { |screen| screen[:helper] } +
+                 MOBILE_SCREENS.flat_map { |screen| (screen[:sections] || []).map { |s| s["helper"] } } +
+                 MOBILE_CONSOLE_HELPERS
+
+required_helpers = (sidebar_helpers + console_helpers + mobile_helpers).uniq
+
+resolved = {}
+required_helpers.each do |helper|
+  prefix = helper.delete_suffix("_path")
+  rails = routes[prefix]
+  js = js_routes[helper]
+
+  if rails.nil? && js.nil?
+    fail!("route helper #{helper} is not defined in bin/rails routes or url_helpers.js")
+  end
+
+  if rails && js && route_shape(url_template(rails["uri"])) != route_shape(js)
+    fail!(<<~MESSAGE)
+      FE/BE route mismatch for #{helper}:
+        bin/rails routes: #{url_template(rails["uri"])}
+        url_helpers.js:   #{js}
+      The sidebar would navigate somewhere the server does not serve.
+    MESSAGE
+  end
+
+  resolved[helper] = {
+    "url" => js || url_template(rails["uri"]),
+    "verb" => rails ? rails["verb"] : "GET",
+    "action" => rails ? rails["action"] : nil,
+    "source" => js ? "url_helpers.js" : "config/routes.rb"
+  }
+end
+
+# Every mobile GET route must be accounted for: a doc, a doc section, or a
+# documented exclusion. A new mobile screen silently missing from the corpus is
+# exactly the failure this corpus is meant to prevent.
+mobile_get_helpers = routes.filter_map do |prefix, entry|
+  next unless prefix.start_with?("mobile_company_") || prefix.start_with?("new_mobile_company_")
+  next unless entry["verb"] == "GET"
+
+  "#{prefix}_path"
+end
+
+documented_mobile_helpers = mobile_helpers
+undocumented_mobile = mobile_get_helpers - documented_mobile_helpers
+if undocumented_mobile.any?
+  fail!("undocumented mobile GET route(s):\n  #{undocumented_mobile.join("\n  ")}")
+end
+
+# --- counts -----------------------------------------------------------------
+
+coming_soon_groups = groups.select { |group| group["coming_soon"] }
+visible_groups = groups.reject { |group| group["coming_soon"] }
+
+fail!("expected #{EXPECTED[:groups]} sidebar groups, found #{groups.size}") if groups.size != EXPECTED[:groups]
+fail!("expected #{EXPECTED[:coming_soon]} coming-soon groups, found #{coming_soon_groups.size}") if coming_soon_groups.size != EXPECTED[:coming_soon]
+fail!("expected #{EXPECTED[:items]} sidebar items, found #{items.size}") if items.size != EXPECTED[:items]
+fail!("expected #{EXPECTED[:consoles]} consoles, found #{console_keys.size}") if console_keys.size != EXPECTED[:consoles]
+fail!("expected #{EXPECTED[:mobile_screens]} mobile screens, found #{MOBILE_SCREENS.size}") if MOBILE_SCREENS.size != EXPECTED[:mobile_screens]
+
+# --- screens ----------------------------------------------------------------
+
+def slug(value)
+  value.tr("_", "-")
+end
+
+# `my_profile` + `my_profile_attendance` should read `my-profile-attendance`,
+# not `my-profile-my-profile-attendance`.
+def screen_id(group_key, item_key)
+  group = slug(group_key)
+  item = slug(item_key)
+  prefix = "#{group}-"
+  remainder = if item == group
+                ""
+  elsif item.start_with?(prefix)
+                item.delete_prefix(prefix)
+  else
+                item
+  end
+  remainder.empty? ? group : "#{group}-#{remainder}"
+end
+
+screens = []
+
+visible_groups.each do |group|
+  group_items = items.select { |item| item["group"] == group["key"] }
+  fail!("sidebar group #{group['key']} has no items") if group_items.empty?
+
+  group_items.each do |item|
+    screens << {
+      "id" => screen_id(group["key"], item["key"]),
+      "key" => item["key"],
+      "title" => item["label"],
+      "kind" => "sidebar",
+      "group" => group["label"],
+      "sidebar_item" => item["label"],
+      "route" => item["helper"],
+      "url" => resolved.fetch(item["helper"])["url"],
+      "mobile" => "web-only",
+      "audience" => [ "employee" ],
+      "permissions" => OWNER_ONLY_ITEMS.include?(item["key"]) ? "owner-only" : "to-verify",
+      "status" => "missing"
+    }
+  end
+end
+
+console_keys.each do |key|
+  helper = CONSOLE_HELPERS.fetch(key)
+  screens << {
+    "id" => "console-#{slug(key)}",
+    "key" => key,
+    "title" => CONSOLE_LABELS.fetch(key),
+    "kind" => "console",
+    "group" => "Operations",
+    "sidebar_item" => nil,
+    "route" => helper,
+    "url" => resolved.fetch(helper)["url"],
+    "mobile" => "both",
+    "audience" => [ "employee" ],
+    "permissions" => "to-verify",
+    "status" => "missing"
+  }
+end
+
+coming_soon_groups.each do |group|
+  screens << {
+    "id" => "coming-soon-#{slug(group['key'])}",
+    "key" => group["key"],
+    "title" => group["label"],
+    "kind" => "coming-soon",
+    "group" => group["label"],
+    "sidebar_item" => nil,
+    "route" => nil,
+    "url" => nil,
+    "mobile" => "none",
+    "audience" => [ "employee" ],
+    "permissions" => "not-available",
+    "status" => "not-available"
+  }
+end
+
+MOBILE_SCREENS.each do |screen|
+  screens << {
+    "id" => "mobile-#{screen[:key]}",
+    "key" => screen[:key],
+    "title" => screen[:title],
+    "kind" => "mobile",
+    "group" => "Mobile",
+    "sidebar_item" => nil,
+    "route" => screen[:helper],
+    "url" => resolved.fetch(screen[:helper])["url"],
+    "mobile" => "mobile-only",
+    "audience" => [ "employee" ],
+    "permissions" => "to-verify",
+    "status" => "missing"
+  }
+end
+
+ids = screens.map { |screen| screen["id"] }
+duplicates = ids.tally.select { |_id, count| count > 1 }.keys
+fail!("duplicate page ids: #{duplicates.join(', ')}") if duplicates.any?
+
+# --- route map --------------------------------------------------------------
+
+page_ids_by_helper = Hash.new { |hash, key| hash[key] = [] }
+screens.each do |screen|
+  next if screen["route"].nil?
+
+  page_ids_by_helper[screen["route"]] << screen["id"]
+end
+
+mobile_flow_routes = MOBILE_SCREENS.flat_map do |screen|
+  (screen[:sections] || []).map { |section| [ section["helper"], section["id"] ] }
+end
+mobile_flow_routes.each do |helper, id|
+  page_ids_by_helper[helper] << id
+end
+
+MOBILE_CONSOLE_HELPERS.each do |helper|
+  console_key = helper.delete_prefix("mobile_company_").delete_suffix("_path")
+  page_ids_by_helper[helper] << "console-#{slug(console_key)}"
+end
+
+route_rows = required_helpers.sort.map do |helper|
+  route = resolved.fetch(helper)
+  {
+    "helper" => helper,
+    "verb" => route["verb"],
+    "url" => route["url"],
+    "controller_action" => route["action"],
+    "source" => route["source"],
+    "page_ids" => page_ids_by_helper[helper]
+  }
+end
+
+# --- rendered files ---------------------------------------------------------
+
+header = lambda do |command, why|
+  <<~TEXT
+    # Generated by #{command} — do not edit by hand.
+    #
+    # #{why}
+    #
+    # Regenerate: bin/build_chatbot_index
+    # Drift check: bin/build_chatbot_index --check
+  TEXT
+end
+
+# --- navigation map (ingested) ----------------------------------------------
+
+navigation_lines = []
+navigation_lines << "---"
+navigation_lines << "id: navigation-map"
+navigation_lines << "title: Navigation map"
+navigation_lines << "kind: root"
+navigation_lines << "source: Sidebar registry"
+navigation_lines << "screens: #{screens.size}"
+navigation_lines << "last_verified: #{Date.today.iso8601}"
+navigation_lines << "---"
+navigation_lines << ""
+navigation_lines << "# Navigation map"
+navigation_lines << ""
+navigation_lines << "A screen's location is its sidebar group, then its item. Quote both"
+navigation_lines << "exactly as written here. Every company sees the same groups; a company"
+navigation_lines << "can add its own Quick Links groups after Operations."
+navigation_lines << ""
+
+visible_groups.each do |group|
+  navigation_lines << "## #{group['label']}"
+  navigation_lines << ""
+  items.select { |item| item["group"] == group["key"] }.each do |item|
+    navigation_lines << "- **#{item['label']}**"
+  end
+  navigation_lines << ""
+end
+
+navigation_lines << "## Working consoles"
+navigation_lines << ""
+navigation_lines << "Consoles are full-screen work areas, not sidebar items. Open"
+navigation_lines << "**Operations** → **Operations**, find the operation for your branch or"
+navigation_lines << "warehouse, and click **Launch**."
+navigation_lines << ""
+console_keys.each do |key|
+  navigation_lines << "- **#{CONSOLE_LABELS.fetch(key)}**"
+end
+navigation_lines << ""
+navigation_lines << "The same consoles are available on mobile from the **Operations** tab."
+navigation_lines << ""
+navigation_lines << "## Mobile"
+navigation_lines << ""
+navigation_lines << "The mobile app has five tabs: **Home**, **Notifications**, **Profile**,"
+navigation_lines << "**Attendance**, and **Operations**."
+navigation_lines << ""
+navigation_lines << "- **Payroll** opens from **Profile** and asks for your password first."
+navigation_lines << "- **Requests** opens from **Home** and from **Attendance**."
+navigation_lines << ""
+navigation_lines << "## Not available yet"
+navigation_lines << ""
+coming_soon_names = coming_soon_groups.map { |group| "**#{group['label']}**" }.join(", ")
+navigation_lines << "#{coming_soon_names} appear in the sidebar with a badge, but there are no screens behind them."
+navigation_lines << ""
+
+navigation_yaml = navigation_lines.join("\n")
+
+# --- coverage (meta) --------------------------------------------------------
+
+def documented_screens
+  result = {}
+  Dir[ROOT.join("docs/chatbot/**/*.md").to_s].sort.each do |absolute|
+    path = Pathname.new(absolute)
+    next if path.to_s.include?("/_meta/")
+    next if path.basename.to_s == "README.md"
+
+    front = path.read[/\A---\s*\n(.*?)\n---\s*\n/m, 1]
+    next if front.nil?
+
+    data = begin
+      YAML.safe_load(front, permitted_classes: [ Date ], aliases: true)
+    rescue Psych::SyntaxError
+      nil
+    end
+    next if data.nil? || data["id"].nil?
+
+    result[data["id"]] = {
+      "file" => path.relative_path_from(ROOT).to_s,
+      "depth" => data["depth"]
+    }
+  end
+  result
+end
+
+doc_map = documented_screens
+coverage_rows = screens.map do |screen|
+  doc = doc_map[screen["id"]]
+  status = if doc
+             doc["depth"] == "deep" ? "documented (deep)" : "documented (quick)"
+  elsif screen["status"] == "not-available"
+             "not available"
+  else
+             "missing"
+  end
+  [ screen, doc, status ]
+end
+
+status_order = [ "documented (deep)", "documented (quick)", "missing", "not available" ]
+coverage_lines = []
+coverage_lines << "# Corpus coverage"
+coverage_lines << ""
+coverage_lines << "Generated by bin/build_chatbot_index — not ingested by the chatbot."
+coverage_lines << "One row per real screen; **missing** means the screen has no page doc yet."
+coverage_lines << ""
+coverage_lines << "| Status | Screens |"
+coverage_lines << "|---|---|"
+status_order.each do |status|
+  coverage_lines << "| #{status} | #{coverage_rows.count { |row| row[2] == status }} |"
+end
+coverage_lines << "| **total** | **#{screens.size}** |"
+coverage_lines << ""
+coverage_lines << "| Screen | Group | Kind | Status | Doc |"
+coverage_lines << "|---|---|---|---|---|"
+coverage_rows.each do |screen, doc, status|
+  coverage_lines << "| #{screen['title']} | #{screen['group']} | #{screen['kind']} | #{status} | #{doc ? doc['file'] : '—'} |"
+end
+coverage_lines << ""
+coverage_yaml = coverage_lines.join("\n")
+
+index_document = {
+  "generated" => {
+    "sidebar_registry" => "app/javascript/controllers/companies/sidebar_items.js",
+    "operation_types" => "app/models/operation.rb",
+    "mobile_routes" => "docs/MOBILE.md",
+    "route_source" => "bin/rails routes"
+  },
+  "counts" => {
+    "sidebar_groups" => groups.size,
+    "sidebar_items" => items.size,
+    "consoles" => console_keys.size,
+    "coming_soon_groups" => coming_soon_groups.size,
+    "mobile_screens" => MOBILE_SCREENS.size,
+    "total" => screens.size
+  },
+  "mobile_sections" => MOBILE_SCREENS.flat_map do |screen|
+    (screen[:sections] || []).map do |section|
+      {
+        "id" => section["id"],
+        "title" => section["title"],
+        "documented_in" => "mobile-#{screen[:key]}",
+        "route" => section["helper"],
+        "url" => resolved.fetch(section["helper"])["url"]
+      }
+    end
+  end + MOBILE_CONSOLE_HELPERS.map do |helper|
+    console_key = helper.delete_prefix("mobile_company_").delete_suffix("_path")
+    {
+      "id" => "mobile-console-#{slug(console_key)}",
+      "title" => "#{CONSOLE_LABELS.fetch(console_key)} (mobile)",
+      "documented_in" => "console-#{slug(console_key)}",
+      "route" => helper,
+      "url" => resolved.fetch(helper)["url"]
+    }
+  end,
+  "screens" => screens
+}
+
+index_yaml = header.call("bin/build_chatbot_index", "Inventory of real Skyceer screens for the chatbot corpus.") +
+             index_document.to_yaml.sub(/\A---\n/, "")
+
+route_yaml = header.call("bin/build_chatbot_index", "Route helper -> URL -> page ids, for grounding only (never ingested).") +
+             { "counts" => { "routes" => route_rows.size }, "routes" => route_rows }.to_yaml.sub(/\A---\n/, "")
+
+# --- write or check ---------------------------------------------------------
+
+def write_or_check(paths)
+  if ARGV.include?("--check")
+    stale = paths.reject { |path, content| path.file? && path.read == content }
+    if stale.empty?
+      puts "Chatbot index: OK (page index, route map, navigation map, and coverage match the code)"
+      exit 0
+    end
+
+    stale.each do |path, content|
+      warn "Stale: #{path.relative_path_from(ROOT)}"
+      path.dirname.mkpath
+      File.write("/tmp/opencode/#{File.basename(path)}.expected", content)
+      warn "  expected: /tmp/opencode/#{File.basename(path)}.expected"
+    end
+    exit 1
+  end
+
+  paths.each do |path, content|
+    path.dirname.mkpath
+    path.write(content)
+    puts "Wrote #{path.relative_path_from(ROOT)}"
+  end
+end
+
+write_or_check(
+  INDEX_PATH => index_yaml,
+  ROUTE_MAP_PATH => route_yaml,
+  NAVIGATION_PATH => navigation_yaml,
+  COVERAGE_PATH => coverage_yaml
+)

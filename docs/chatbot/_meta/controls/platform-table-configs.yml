@@ -1,0 +1,145 @@
+---
+page: platform-table-configs
+title: Dynamic Tables
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/table_configs
+labels:
+- A short description of when this table configuration should be used.
+- Actions
+- Active
+- Add
+- Add Bucket
+- Add Column
+- Add a column
+- Add another bucket to this filter.
+- Add at least one column.
+- Add at least one filter bucket.
+- Add columns — pick from standard columns and category properties.
+- All Categories
+- All available columns are already in this table.
+- Arrange order — use the up/down buttons.
+- Back to Dynamic Tables
+- Cancel
+- Category
+- 'Choice list filter: uses the options defined in Property Mapping.'
+- Choose a column
+- Choose a column to add.
+- Choose a filter type to configure how this column filters the index page.
+- Choose a valid filter type for this column.
+- Choose how this column filters the index page.
+- Choose which columns appear in this table, in what order, and how people can search
+  or filter them.
+- Column Config
+- Column labels are managed in Property Mapping. This page controls display behavior.
+- Column labels come from Property Mapping.
+- Column labels come from Property Mapping. This page controls order, visibility,
+  search, and filters.
+- Computed
+- Computed by Skyceer from related data. Not searchable or filterable.
+- Computed columns are calculated by Skyceer from related data. They cannot be searched
+  or filtered.
+- Computed columns are not searchable.
+- Computed columns cannot be filtered.
+- Configure
+- Configure the index-page filter for this column.
+- Configure — choose visibility, keyword search, and index filters.
+- Date buckets must use whole years.
+- 'Date filter: 2024 – 2025 means the year 2024.'
+- Description
+- Display Name
+- Done
+- Dynamic Tables
+- Each filter bucket needs at least one value.
+- Edit Property Mapping
+- Edit Table Config
+- Edit choices in Property Mapping
+- Edit or add columns to this table configuration
+- Failed to load table config.
+- Failed to load table configs
+- 'False'
+- Filter
+- Filter for
+- Filter type
+- From
+- From Property Mapping
+- From is inclusive, To is exclusive. Leave one side blank for an open-ended bucket.
+- From must be less than To.
+- From year
+- Half-open year buckets. 2024 – 2025 means the year 2024.
+- Include this column in the keyword search box on the index page.
+- Manage property fields, labels, types, and choices.
+- Move this column down.
+- Move this column up.
+- N/A
+- Name
+- New Table Config
+- 'No'
+- No choices defined. Add choices in Property Mapping first.
+- No columns yet. Add your first column below.
+- No table configs found
+- No type information is available for this column.
+- None
+- Numeric buckets must use numbers.
+- Only active filters appear on the index page.
+- Only text columns can be included in keyword search.
+- Open the filter settings for this column.
+- Pick a column to add. Nothing is added until you click Add Column.
+- Property Mapping
+- Property labels, types, and choices are managed in the Property Mapping.
+- 'Range filter: 10 – 20 means 10 ≤ value < 20.'
+- Remove this bucket.
+- Removes this column from this table only. The calculation is not deleted.
+- Removes this column from this table only. The property and its data are not deleted.
+- Reorder or remove this column.
+- Save Changes
+- Save Table Config
+- Search
+- Show this column in the live table. Hidden columns keep their settings and data.
+- Standard
+- Standard column
+- Table Config Name
+- Table config name is required.
+- Table config not found.
+- The category this table configuration belongs to. It cannot be changed here.
+- The column data type controls which search and filter options are available.
+- The index filter shows True and False options.
+- The index-page filter configured for this column.
+- The name column is required and cannot be removed.
+- This column cannot be used as an index filter.
+- This name identifies the table configuration. It is not a column label.
+- To
+- To year
+- 'True'
+- Type
+- Unknown type
+- Visible
+- Whether this column appears in the live table.
+- Whether this column participates in keyword search.
+- 'Yes'
+- columns
+route_helpers:
+- company_property_mapping_path
+- company_table_config_path
+- company_table_configs_path
+- create_company_table_configs_path
+- edit_company_property_mapping_path
+- edit_company_table_config_path
+- new_company_table_config_path
+urls:
+- "${Helpers.company_property_mapping_path(companyId, c.property_mapping_id)}"
+- "${Helpers.company_table_config_path(companyId, c.id)}"
+- "${Helpers.company_table_config_path(currentCompany().id, c.id)}"
+- "${Helpers.company_table_configs_path(companyId)}"
+- "${Helpers.edit_company_property_mapping_path(companyId, c.property_mapping_id)}"
+- "${Helpers.edit_company_property_mapping_path(companyId, mappingId)}"
+- "${Helpers.edit_company_table_config_path(companyId, c.id)}"
+- "${Helpers.edit_company_table_config_path(currentCompany().id, c.id)}"
+- "${Helpers.new_company_table_config_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 5
+    form: 2

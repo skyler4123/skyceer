@@ -1,0 +1,40 @@
+---
+page: attendance-config-logs
+title: Attendance Config Logs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/attendance_config_logs
+labels:
+- Action
+- Actions
+- All Actions
+- All Branches
+- All Configs
+- Attendance Config Log
+- Attendance Config Logs
+- Back
+- Branch
+- Changed By
+- Config
+- Failed to load attendance config log
+- Failed to load attendance config logs
+- 'False'
+- From
+- Radius
+- Search
+- Strategy
+- To
+- 'True'
+- When
+route_helpers:
+- company_attendance_config_log_path
+- company_attendance_config_logs_path
+urls:
+- "${Helpers.company_attendance_config_log_path(currentCompany().id, l.id)}"
+- "${Helpers.company_attendance_config_logs_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 2

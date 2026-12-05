@@ -1,0 +1,48 @@
+---
+page: calendar-event-configs
+title: Event Configs
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/event_configs
+labels:
+- Add
+- Back to Event Configs
+- Cancel
+- Category
+- Create Order
+- Edit Event Config
+- Event Config
+- Event Config not found.
+- Event Configs
+- Facility Check
+- Failed to load event config.
+- Failed to load event configs
+- 'False'
+- Hold Stock
+- Host Check
+- N/A
+- New Event Config
+- No event category available.
+- Save Event Config
+- Strict Hold
+- This config applies to all events in this category.
+- 'True'
+route_helpers:
+- company_event_config_path
+- company_event_configs_path
+- create_company_event_configs_path
+- edit_company_event_config_path
+- new_company_event_config_path
+urls:
+- "${Helpers.company_event_config_path(companyId, c.id)}"
+- "${Helpers.company_event_configs_path(companyId)}"
+- "${Helpers.edit_company_event_config_path(companyId, c.id)}"
+- "${Helpers.edit_company_event_config_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_event_config_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4
+    form: 2

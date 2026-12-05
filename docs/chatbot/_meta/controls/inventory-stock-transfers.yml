@@ -1,0 +1,79 @@
+---
+page: inventory-stock-transfers
+title: Stock Transfers
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/stock_transfers
+labels:
+- Add
+- Add at least one stock line with a positive quantity
+- Add line
+- All Branches
+- At
+- Available
+- Back to Stock Transfers
+- Branch
+- Cancel
+- Category
+- Code
+- Description
+- Destination warehouse
+- Direction
+- Edit Stock Transfer
+- Edit Transfer
+- Failed to create stock transfer
+- Failed to load stock transfer.
+- Failed to load stock transfers
+- Failed to load transfer form data
+- Failed to update stock transfer
+- 'False'
+- From
+- Initiate
+- Ledger
+- Lines
+- Name
+- New Stock Transfer
+- Product
+- Properties
+- Quantity
+- Receive
+- Save Changes
+- Save Transfer
+- Search
+- Source and destination warehouses must differ
+- Source warehouse
+- Status
+- Stock
+- Stock Transfer
+- Stock lines
+- Stock transfer created
+- Stock transfer not found.
+- Stock transfer updated
+- To
+- Transfer action failed
+- 'True'
+- Type
+- Unnamed Stock Transfer
+- Warehouse
+- e.g. Supplier delivery
+route_helpers:
+- cancel_company_stock_transfer_path
+- company_stock_transfer_path
+- company_stock_transfers_path
+- create_company_stock_transfers_path
+- edit_company_stock_transfer_path
+- initiate_company_stock_transfer_path
+- new_company_stock_transfer_path
+- receive_company_stock_transfer_path
+urls:
+- "${Helpers.company_stock_transfer_path(currentCompany().id, record.id)}"
+- "${Helpers.company_stock_transfers_path(companyId)}"
+- "${Helpers.edit_company_stock_transfer_path(companyId, doc.id)}"
+- "${Helpers.edit_company_stock_transfer_path(currentCompany().id, record.id)}"
+- "${Helpers.new_company_stock_transfer_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 7

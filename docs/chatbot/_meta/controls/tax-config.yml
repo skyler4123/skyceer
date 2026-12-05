@@ -1,0 +1,44 @@
+---
+page: tax-config
+title: Tax Config
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/tax_configs
+labels:
+- Add tax code
+- Branch IDs (comma-separated, blank = all)
+- Created At
+- Date Basis
+- Default tax code
+- Excluded invoice statuses (comma-separated)
+- Excluded purchase statuses (comma-separated)
+- Failed to load tax config
+- Failed to update tax config
+- Include invoices
+- Include purchases
+- Include stock exports
+- Manage tax codes
+- No default is set. Products and services without their own code will be sold untaxed.
+- No default — unassigned items are sold untaxed
+- No tax codes yet. Add your first rate, then choose it here as the default.
+- Save Config
+- Stock export business types (comma-separated)
+- Tax Config
+- The default tax rate and the sources used by Tax Data.
+- Unassigned items use
+- Updated At
+- Used when a product or service has no tax code of its own. Each item can override
+  it.
+- included
+route_helpers:
+- company_tax_codes_path
+- company_tax_config_path
+urls:
+- "${Helpers.company_tax_codes_path(companyId)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 1

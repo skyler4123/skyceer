@@ -1,0 +1,44 @@
+---
+page: mobile-home
+title: Home
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/mobile/companies/home
+labels:
+- Branch check-in
+- Company
+- Company Notice
+- Could not get your location in time. Try again.
+- Days
+- Locating…
+- Location is not available in this app. File an attendance request instead.
+- Location permission is required to check in. Allow precise location for Skyceer
+  in your device settings.
+- No activity yet.
+- No shift scheduled today
+- Paid Leave
+- Pending
+- Quick Operations
+- Scheduled
+- Skyceer ERP
+- Switch company
+- This month
+- Today
+- Your location is unavailable. Turn on location services and try again.
+- events
+route_helpers:
+- mobile_company_attendance_month_path
+- mobile_company_attendances_path
+- mobile_company_employee_path
+- mobile_company_home_path
+- new_mobile_company_attendance_request_path
+urls:
+- "${Helpers.mobile_company_home_path(option.id)}"
+- "${path}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 1
+    form: 1

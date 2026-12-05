@@ -1,0 +1,61 @@
+---
+page: inventory-stock-imports
+title: Stock Imports
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/stock_imports
+labels:
+- Add
+- Add at least one stock line with a positive quantity
+- Add line
+- All Branches
+- At
+- Available
+- Back to Stock Imports
+- Branch
+- Category
+- Code
+- Description
+- Direction
+- Failed to create stock import
+- Failed to load import form data
+- Failed to load stock import.
+- Failed to load stock imports
+- 'False'
+- From
+- Ledger
+- Lines
+- Name
+- New Stock Import
+- Product
+- Properties
+- Quantity
+- Save Import
+- Search
+- Status
+- Stock
+- Stock Import
+- Stock import created
+- Stock import not found.
+- Stock lines
+- To
+- 'True'
+- Type
+- Unnamed Stock Import
+- Warehouse
+- e.g. Supplier delivery
+route_helpers:
+- company_stock_import_path
+- company_stock_imports_path
+- create_company_stock_imports_path
+- new_company_stock_import_path
+urls:
+- "${Helpers.company_stock_import_path(currentCompany().id, record.id)}"
+- "${Helpers.company_stock_imports_path(companyId)}"
+- "${Helpers.new_company_stock_import_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 4

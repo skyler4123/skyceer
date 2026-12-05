@@ -1,0 +1,30 @@
+---
+page: mobile-payroll
+title: Payroll
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/payrolls
+labels:
+- Employee
+- Failed to load payroll.
+- Month
+- No payroll data for this month.
+- Payroll
+- Payroll Data
+- Status
+route_helpers:
+- company_payroll_generate_path
+- company_payroll_my_path
+- company_payroll_payroll_path
+- company_payroll_payrolls_path
+- company_payroll_summary_path
+urls:
+- "${Helpers.company_payroll_payroll_path(companyId, id)}"
+- "${pathname()}?${params.toString()}"
+- "/companies/${cid}/payroll/my?month="
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 6

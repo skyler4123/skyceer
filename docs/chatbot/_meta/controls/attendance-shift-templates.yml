@@ -1,0 +1,50 @@
+---
+page: attendance-shift-templates
+title: Shift Templates
+draft: true
+note: Draft from controllers. Verify each control on the real screen before documenting
+  it.
+sources:
+- app/javascript/controllers/companies/shift_templates
+labels:
+- Actions
+- Add
+- Back
+- Break
+- Cancel
+- Description
+- Edit
+- Edit Shift Template
+- End
+- End Time
+- Failed to load shift template
+- Failed to load shift templates
+- Grace
+- Grace Period
+- Grace Period (min)
+- Name
+- New Shift Template
+- Save
+- Save Changes
+- Shift Templates
+- Start
+- Start Time
+- Unpaid Break
+- Unpaid Break (min)
+route_helpers:
+- company_shift_template_path
+- company_shift_templates_path
+- create_company_shift_templates_path
+- edit_company_shift_template_path
+- new_company_shift_template_path
+urls:
+- "${Helpers.company_shift_template_path(currentCompany().id, st.id)}"
+- "${Helpers.company_shift_template_path(currentCompany().id, this.templateId)}"
+- "${Helpers.company_shift_templates_path(currentCompany().id)}"
+- "${Helpers.edit_company_shift_template_path(currentCompany().id, st.id)}"
+- "${Helpers.new_company_shift_template_path(currentCompany().id)}"
+actions:
+  opens_dialog: 0
+  calls:
+    fetchJson: 3
+    form: 2
