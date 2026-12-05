@@ -3614,5 +3614,7 @@ export const dictionary = () => {
     "Support tickets will appear here.": { vi: "Phiếu hỗ trợ sẽ xuất hiện tại đây." },
     "Unknown company": { vi: "Công ty không xác định" },
     "Super admin": { vi: "Quản trị viên cấp cao" },
+    "Staff account": { vi: "Tài khoản nội bộ" },
+    "Profile editing is available on desktop.": { vi: "Chỉnh sửa hồ sơ chỉ có trên máy tính." },
   }
 }
