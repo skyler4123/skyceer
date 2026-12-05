@@ -1,6 +1,6 @@
 # Skyceer Mobile Feature Matrix
 
-> **Last verified:** 2026-11-26
+> **Last verified:** 2026-12-05
 > **Scope:** Android Hotwire Native app + the Shell-First
 > `/mobile/companies/:company_id/*` pages (HTML shell + same-URL `.json`).
 > **Purpose:** the single place to compare mobile with web, track what works,
@@ -11,15 +11,16 @@
 
 ## 0. How to read this
 
-Mobile is an **employee self-service companion**, not a full ERP client. It
-currently mirrors the web **My Profile** group (Profile, Attendance, Payroll),
-adds a Home dashboard and an attendance-request form, and exposes the company's
+Mobile is **two personas in one app**. The employee self-service companion
+mirrors the web **My Profile** group (Profile, Attendance, Payroll), adds a Home
+dashboard and an attendance-request form, and exposes the company's
 **Operations** list with Shell-First POS cashier, Booking, Reception, Store
-Manager and Inventory console pages for POS, Booking, Reception, Store Manager
-and Inventory operations.
-Payroll is a stack page behind a password gate, not a bottom tab. Everything else
-in the web sidebar is classified as web-only unless it is explicitly listed as a
-mobile backlog item.
+Manager and Inventory console pages. Skyceer staff (`super_admin`/`admin`) sign
+in through a second format and get a 3-tab workspace: system overview, staff
+profile, and the cross-company support ticket pool with live replies. Payroll is
+a stack page behind a password gate, not a bottom tab. Everything else in the
+web sidebar is classified as web-only unless it is explicitly listed as a mobile
+backlog item.
 
 | Badge | Meaning |
 |---|---|
@@ -56,16 +57,15 @@ Source files for the inventory:
 | Leave | 🟡 | Paid-leave balance and pending days on Home, seeded leave requests | No leave request form or history |
 | Schedule | 🟡 | Today/next shift read | No roster, shift list, or swap |
 | Documents and help desk | ⛔ | — | Web-only; future candidates |
-| Native shell | 🟡 | Five tabs, pull-to-refresh, edge-to-edge safe area, dark mode, EN/VI language switch, WebView GPS | No camera, biometrics, push, offline, or deep links |
+| Staff workspace | ✅ | Staff sign-in, system overview counts, staff profile, cross-company ticket pool, ticket detail with replies/attachments, pick up/resolve/close/reopen, live comment/status refresh | No ticket search, no live pool list, no push, no ticket creation |
+| Native shell | 🟡 | Five employee tabs or three staff tabs, pull-to-refresh, edge-to-edge safe area, dark mode, EN/VI language switch, WebView GPS | No camera, biometrics, push, offline, or deep links |
 
-**Headline:** 13 mobile screens (including the payroll password gate, Operations,
-the POS cashier, the Booking console, the Reception console, the Store Manager
-console, and the Inventory console), every page Shell-First (HTML shell plus a
-same-URL `.json` payload; form pages still submit natively), 5 native tabs, 6
-write surfaces (check-in, request create, sign-out, POS checkout/pay, booking
-reservation, reception walk-in/pre-register/advance/parcel/notify), and 6 read surfaces (profile, attendance
-month, payroll, operations, store manager, inventory). The web has **69 sidebar
-items** across 16 active groups plus 3 coming-soon groups.
+**Headline:** 18 mobile screens (including the staff sign-in, system overview,
+staff profile, ticket pool and ticket detail), every page Shell-First (HTML
+shell plus a same-URL `.json` payload, except the two admin ticket pages which
+hydrate from the admin ticket API), 5 employee tabs / 3 staff tabs, and the
+existing write surfaces plus staff replies and ticket transitions. The web has
+**69 sidebar items** across 16 active groups plus 3 coming-soon groups.
 
 **Biggest blockers**
 
@@ -98,16 +98,23 @@ items** across 16 active groups plus 3 coming-soon groups.
 | 11 | Store Manager | `GET /mobile/companies/:company_id/operations/store_manager/:operation_id` | `Mobile::Companies::Operations::StoreManagerController#show` | `Operation`, `BranchOperationAppointment`, `Order`, `Invoice`, `Transaction`, `Stock`, `ReorderRule`, `ScheduledShift`, `AttendanceLog`, `ShiftClose` | — | Shell-First; reuses web store manager Stimulus controller; invoice sales, 50-row server queue with mark ready/hand over, transfer/purchase, real shift/roster, date/polling, close sheet with print; responsive phone/tablet portrait and landscape; footfall sensor not modelled |
 | 12 | Inventory | `GET /mobile/companies/:company_id/operations/inventory/:operation_id` | `Mobile::Companies::Operations::InventoryController#show` | `Operation`, `OperationWarehouseAppointment`, `Warehouse`, `Stock`, `StockImport`, `StockExport`, `StockTransfer`, `StockCount`, `Purchase` | Receive, transfer/export, adjust, reorder and cycle-count actions via the web inventory endpoints | Shell-First; reuses web inventory Stimulus controller; responsive phone/tablet portrait and landscape; 50-row ledger pages and a 1,000-ID search cap |
 | 13 | New request | `GET/POST /mobile/companies/:company_id/attendance_requests` | `Mobile::Companies::AttendanceRequestsController#new/create` | `Employee` (group managers), `AttendanceRequest` | Create request | No attachments |
+| 14 | Staff sign-in | `GET/POST /mobile/admin/sign_in` | `Mobile::Admin::SessionsController#new/create` | `User`, session | Staff sign in | Non-staff accounts rejected with 422 |
+| 15 | System overview | `GET /mobile/admin/home` | `Mobile::Admin::HomeController#index` | `CompanyTicket`, `Company` | — | Counts + 5 latest tickets; no charts or analytics |
+| 16 | Staff profile | `GET /mobile/admin/profile` | `Mobile::Admin::ProfilesController#show` | `User` | Avatar via `PATCH /users/update_avatar` | Read-only fields; no password/name editing |
+| 17 | Ticket pool | `GET /mobile/admin/tickets` | `Mobile::Admin::TicketsController#index` | `CompanyTicket` through the admin JSON API | — | Filters + pager; no text search; pull-to-refresh only |
+| 18 | Ticket detail | `GET /mobile/admin/tickets/:id` | `Mobile::Admin::TicketsController#show` | `CompanyTicket`, comments, logs, attachments | Pick up, resolve, close, reopen, reply with one attachment via the admin API | Live comment/status refresh; no ticket creation |
 
 `GET /mobile/home` remains the signed-in no-employee fallback and renders
 without a company id. Every tenant page asserts membership through
-`current_user.employees`; cross-tenant requests return `404`.
+`current_user.employees`; cross-tenant requests return `404`. Staff pages assert
+`User#platform_staff?`; signed-in non-staff gets `404`, signed-out visitors go to
+`/mobile/admin/sign_in`.
 
 Cross-cutting mobile behavior:
 
 | Capability | Status | Notes |
 |---|---|---|
-| Native bottom tabs | ✅ | Home, Notifications, Profile, Attendance, Operations; hidden on sign-in; roots use the stored company id. Payroll is a Profile stack page behind a password gate. |
+| Native bottom tabs | ✅ | Five employee tabs (Home, Notifications, Profile, Attendance, Operations) or three staff tabs (Home, Profile, Tickets); the persona is chosen at sign-in and stored natively. Payroll is a Profile stack page behind a password gate. |
 | Theme toggle + persistence | ✅ | `localStorage["darkmode"]`, same key as desktop |
 | Pull-to-refresh | ✅ | Enabled by the Android path configuration, except sign-in/new |
 | Safe area | ✅ | HTML emits `env(safe-area-inset-top)` |
@@ -338,7 +345,7 @@ status.
 | Passwordless sign-in, password reset, email verification | ✅ | ⛔ | Mobile has email/password sign-in only |
 | Invitation | ❓ | ⛔ | Route only; no controller |
 | Marketing homepage | ✅ | ⛔ | Public web |
-| Admin namespace: companies, payment methods, company credits, promo campaigns, company tickets | ✅ | ⛔ | Platform admin |
+| Admin namespace: companies, payment methods, company credits, promo campaigns, company tickets | ✅ | 🟡 | Company tickets only: staff sign-in, system overview, profile, ticket pool and live detail. Companies/payment methods/credits/promo campaigns remain web-only. |
 | Notification config | ✅ | ⛔ | Web settings; mobile has no preferences |
 | Subscription plan appointments | ❓ | ⛔ | Route only; no controller |
 | Policy appointments | ❓ | ⛔ | Route only; no controller |
@@ -389,6 +396,7 @@ status.
 | M-21 | Release readiness | `minifyEnabled false`, no signing config, version 1.0, default `BASE_URL` | Release signing + versioning | Signed release build, production base URL, versioning policy | S |
 | M-22 | Attendance PDF/audit export | No PDF endpoint | PDF service | Download own attendance audit PDF | M |
 | M-23 | Documents, calendar, help desk | Web-only today | Separate product decisions | Employee document list, event calendar, own tickets | L |
+| M-24 | Staff ticket pool live updates + search | The pool list is pull-to-refresh only and has no text search | Staff-wide broadcast channel + Meilisearch query | New tickets/comments surface without pull; search by ticket/company | M |
 
 > **M-17 shipped:** every Shell-First mobile screen renders copy through
 > `translate()`, and the signed-in header now has the same EN/VI switch as web.
@@ -408,7 +416,7 @@ preferences, and dynamic employee profiles.
 
 | Area | Current | Gap / next |
 |---|---|---|
-| Navigation | 5 tabs: Home, Notifications, Profile, Attendance, Operations | Payroll is deliberately absent from the tab bar; it opens from Profile through the password gate. Profile stack clears on tab exit/background. Notifications/Requests could later gain an inbox workflow. |
+| Navigation | 5 employee tabs or 3 staff tabs (Home, Profile, Tickets) | The persona comes from the sign-in redirect and is stored natively. Payroll is deliberately absent from the employee tab bar; it opens from Profile through the password gate. The employee Profile stack clears on tab exit/background. The staff workspace has no gated stack. |
 | Hotwire Native | 1.3.2, fragments, lazy tabs | Keep version current |
 | Path configuration | Asset `json/path-configuration.json`; pull-to-refresh on; off for sign-in/new | Remote `configurations/android_v1.json` URL has no server route; add it or drop it |
 | Tabs/back | Native bottom nav; HTML sticky header | No native toolbar; HTML back link on stack pages |

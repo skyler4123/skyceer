@@ -68,4 +68,37 @@ RSpec.feature "Mobile admin tickets", type: :feature, js: true do
     expect(page).to have_content("Only PNG/JPEG images or Excel files are allowed", wait: 10)
     expect(ticket.ticket_comments.count).to eq(0)
   end
+
+  scenario "clears the reply box after posting" do
+    visit mobile_admin_ticket_path(ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    fill_in "company_ticket_comment[message]", with: "Done here"
+    click_button "Post Reply"
+
+    expect(page).to have_content("Done here", wait: 10)
+    expect(page).to have_field("company_ticket_comment[message]", with: "")
+  end
+
+  scenario "keeps the reply draft when the detail refreshes" do
+    visit mobile_admin_ticket_path(ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    fill_in "company_ticket_comment[message]", with: "Draft reply"
+    click_button "Refresh"
+
+    expect(page).to have_field("company_ticket_comment[message]", with: "Draft reply", wait: 10)
+  end
+
+  scenario "shows readable activity entries" do
+    ticket.transition_to!("resolved", actor: admin)
+
+    visit mobile_admin_ticket_path(ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    find("details summary").click
+
+    expect(page).to have_content("Status changed", wait: 10)
+    expect(page).not_to have_content("status_changed")
+  end
 end

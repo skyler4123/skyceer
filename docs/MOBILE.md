@@ -3,8 +3,10 @@
 Shell-First mobile pages inside the Android Hotwire Native shell. Every page
 response is only a mount `<div>`; a mobile Stimulus controller hydrates it from
 the same URL as `.json`. Tenant pages are scoped to the company in the URL
-(`/mobile/companies/:company_id/*`); the native app owns the five-tab bottom
-navigation and shows it only after authentication.
+(`/mobile/companies/:company_id/*`); the staff workspace lives at
+`/mobile/admin/*` with no company scope. The native app owns the bottom
+navigation: five employee tabs after an employee sign-in, three staff tabs
+after a staff sign-in.
 
 > Feature parity, pending work, and the Android shell audit live in
 > [`docs/MOBILE_FEATURE_MATRIX.md`](MOBILE_FEATURE_MATRIX.md).
@@ -33,9 +35,15 @@ navigation and shows it only after authentication.
 | `GET /mobile/companies/:company_id/attendance_requests/new` | `Mobile::Companies::AttendanceRequestsController#new` | `Mobile_Companies_AttendanceRequests_NewController` |
 | `POST /mobile/companies/:company_id/attendance_requests` | `Mobile::Companies::AttendanceRequestsController#create` | native POST → redirect / 422 shell |
 | `POST /mobile/companies/:company_id/attendances` | `Mobile::Companies::AttendancesController#create` | native POST → redirect |
+| `GET/POST /mobile/admin/sign_in` | `Mobile::Admin::SessionsController#new/create` | `Mobile_Admin_Sessions_NewController` |
+| `GET /mobile/admin/home` | `Mobile::Admin::HomeController#index` | `Mobile_Admin_Home_IndexController` |
+| `GET /mobile/admin/profile` | `Mobile::Admin::ProfilesController#show` | `Mobile_Admin_Profiles_ShowController` |
+| `GET /mobile/admin/tickets` | `Mobile::Admin::TicketsController#index` | `Mobile_Admin_Tickets_IndexController` |
+| `GET /mobile/admin/tickets/:id` | `Mobile::Admin::TicketsController#show` | `Mobile_Admin_Tickets_ShowController` |
 
-Every GET route above also accepts `.json`, which returns the page payload. The
-HTML response contains no screen content.
+Every GET route above also accepts `.json`, which returns the page payload —
+except the two admin ticket routes, which render only the HTML shell and hydrate
+from the existing `/admin/company_tickets(.json)` API (one ticket serializer).
 
 > **Adding a new operation console?** Follow `docs/OPERATION_PAGES.md` §8. The
 > mobile route, policy, `shell_html`, Operations-list link, and orientation tests
@@ -66,6 +74,14 @@ Existing companies seeded before the `Operation` grant was added need a re-seed 
 a policy-appointment backfill) before staff roles can open the Operations tab;
 new companies receive it from their init service.
 
+The staff workspace (`/mobile/admin/*`) is not company-scoped. It requires
+`User#platform_staff?` (`system_role` `super_admin` or `admin`); signed-out
+visitors are redirected to `/mobile/admin/sign_in`, signed-in non-staff users get
+`404`. Staff tickets are the cross-company pool from
+`Admin::CompanyTicketsController`, so staff see every company's tickets
+regardless of the tenant visibility rule. `SuspendedCompanyConcern` does not run
+on admin pages.
+
 ### Suspended company block
 
 `Mobile::Companies::SuspendedCompanyConcern` runs after mobile authorization on
@@ -78,21 +94,29 @@ stays reachable. See
 ### Native auth gate
 
 `android/.../SignInActivity` is the launcher and has no bottom navigation. It
-loads `/mobile/sign_in`. After a successful sign-in, Rails redirects to
-`/mobile/companies/:company_id/home`; the activity extracts that id, stores it
-in `SharedPreferences` (`CompanyStore`), and starts `MainActivity`.
+loads `/mobile/sign_in`. After a successful employee sign-in, Rails redirects to
+`/mobile/companies/:company_id/home`; after a staff sign-in it redirects to
+`/mobile/admin/home`. The activity stores the persona (`mode`) plus the company
+id for employees in `SharedPreferences` (`MobileSessionStore`) and starts
+`MainActivity`.
 
-`MainActivity` builds the five tab roots from the stored id:
+`MainActivity` builds the tab roots from the stored persona:
 
 ```
-/mobile/companies/<company_id>/home
-/mobile/companies/<company_id>/notifications
-/mobile/companies/<company_id>/employee        (Profile)
-/mobile/companies/<company_id>/attendance_month
-/mobile/companies/<company_id>/operations
+client mode (5 tabs)                     admin mode (3 tabs)
+/mobile/companies/<id>/home              /mobile/admin/home
+/mobile/companies/<id>/notifications     /mobile/admin/profile
+/mobile/companies/<id>/employee          /mobile/admin/tickets
+/mobile/companies/<id>/attendance_month
+/mobile/companies/<id>/operations
 ```
 
-Payroll is no longer a tab. It is opened from Profile through the
+The tab bar is visible when the URL has a company id or a non-sign-in
+`/mobile/admin/*` path. A persona change reloads the tabs at index 0 and resets
+the navigators. Either sign-in URL or `/mobile/home` returns to `SignInActivity`
+and clears the stored values.
+
+Payroll is no longer a tab. It is opened from the employee Profile through the
 password gate and is protected server-side by a five-minute unlock.
 
 Leaving the Profile tab, or putting the app in the background, clears the
@@ -111,10 +135,12 @@ Native activities:
 
 | Activity | Purpose |
 |---|---|
-| `SignInActivity` | Launcher; loads `/mobile/sign_in`; no bottom navigation; stores the company id from the post-login redirect. |
-| `MainActivity` | Authenticated shell; builds the five company-scoped tab roots (Home, Notifications, Profile, Attendance, Operations) from the stored id; clears the Profile stack on tab exit/background; returns to sign-in on auth loss. |
+| `SignInActivity` | Launcher; loads `/mobile/sign_in`; no bottom navigation; stores the persona (employee company id or staff mode) from the post-login redirect. |
+| `MainActivity` | Authenticated shell; builds 5 employee tabs or 3 staff tabs from the stored persona; clears the employee Profile stack on tab exit/background; returns to sign-in on auth loss. |
 
-`app/views/layouts/mobile.html.erb`:
+`app/views/layouts/mobile.html.erb` (employees) and
+`app/views/layouts/mobile_admin.html.erb` (staff) share
+`app/views/mobile/shared/_head.html.erb`:
 
 - `viewport-fit=cover` + `pt-[env(safe-area-inset-top)]` on the sticky header.
 - `data-user-avatar` on `<body>` (from `current_user.avatar`); the sticky header
@@ -123,6 +149,9 @@ Native activities:
 - Dark-mode pre-paint from `localStorage["darkmode"]` (same key as desktop).
 - Inter (body) / Plus Jakarta Sans (headings) and Material Symbols Outlined, loaded from Google Fonts.
 - Global flash rendering (`mobile/shared/_flash`) before `yield`.
+- WebSocket data attributes when `@channels` is present. The staff layout does
+  **not** mount `client-cache`: a super_admin's client cache payload contains
+  every company with all nested configuration. Staff pages show UTC.
 
 **Shell-First contract.** Every mobile page action responds to two formats:
 
@@ -224,6 +253,10 @@ same screen. Errors use `{ errors: [...] }` (plural array) per
 | Payroll unlock | signed-in user's password; success sets a five-minute server-side unlock for the current company |
 | Payroll | month, status/step, period start/end/days, disbursement date, month options, worked hours, present days, overtime minutes, salary/allowance/overtime/deductions/net amounts, currency, tax percent; only after password confirmation |
 | New request | employee/branch, defaults, business types, group managers listed from `EmployeeGroup#manager` (owner fallback), errors and submitted values after a failed POST |
+| Staff sign-in | `email` (kept after a failed attempt), errors |
+| Admin Home | staff name/role, open/unassigned/urgent ticket counts, company count, five latest tickets (id, name, company, requester, status, priority, updated_at) |
+| Admin Profile | name, email, phone, username, system_role, avatar, errors |
+| Admin tickets | Reused `/admin/company_tickets(.json)`: pool list with filters/pagination/open_count; detail with description, comments, logs, attachments; assign/resolve/close/reopen/comment actions |
 
 Rules:
 
@@ -243,6 +276,11 @@ Rules:
   shipping dead controls.
 - Activity feeds show real `AttendanceLog` rows only; use the empty state
   instead of fabricated leave/payslip events.
+- Admin Home counts are live queries (open count reuses
+  `CacheKeyService.admin_open_ticket_count`). Staff ticket data is never
+  re-serialized for mobile; the admin ticket API is the single owner.
+- Staff pages render times with `Helpers.utcTime`; `mobileTime` /
+  `currentCompany()` belong to company-scoped pages only.
 
 ---
 
@@ -313,6 +351,26 @@ preserve the company id. Payroll uses a `<select>` whose option values are full
 company-scoped URLs (`mobile--select-nav` navigates on change). If the unlock
 has expired, the next payroll request returns to the password gate with the
 selected month preserved.
+
+**Staff sign-in** — `/mobile/admin/sign_in` uses the same shell and native POST
+as the employee form with staff copy. Valid staff credentials create the session
+and redirect to `/mobile/admin/home`; a valid employee account returns `422`
+“This account does not have Skyceer staff access.”; invalid credentials return
+`422` “Invalid email or password”. The employee form links to it, and the staff
+form links back. `/mobile/sign_in` renders the employee form (instead of
+redirecting) when a signed-in user has no employee record, so staff can switch.
+
+**Admin tickets** — the list hydrates from
+`/admin/company_tickets.json?status=&unassigned=1&page=` and is refreshed by
+native pull-to-refresh (no polling, no search). Opening a ticket renders the
+shell with the ticket's company channel authorized in the WebSocket token; the
+page subscribes to `company_ticket_commented` and
+`company_ticket_status_changed`, matches the envelope's ticket id, and refetches
+the admin detail JSON. Comments, pick up, resolve, close, reopen and reply with
+one PNG/JPEG (≤2MB) or Excel (≤1MB) file post to the existing admin endpoints.
+The client mirrors the attachment rule through `ticket_helpers.js`; the server
+remains authoritative. A deleted ticket renders the shell plus the inline error
+state (never `404`) so the native shell does not treat it as auth loss.
 
 **POS** — `GET /mobile/companies/:company_id/operations/pos/:operation_id`
 is Shell-First: the response contains only a mount `<div>` with
@@ -428,6 +486,15 @@ Coverage:
 | `spec/features/mobile/inventory_spec.rb` | Shell-First hydration, Operations link, phone portrait/landscape, tablet portrait/landscape layouts, real stock ledger data |
 | `spec/features/mobile/payroll_spec.rb` | password gate, every-entry prompt, wrong password, status, real money amounts, timesheet link, disabled payslip, month switch |
 | `spec/features/mobile/attendance_request_spec.rb` | valid submit, group managers, validation errors, future date, auth |
+| `spec/features/mobile/admin/sign_in_spec.rb` | staff link, non-staff rejection, no-employee employee-form error |
+| `spec/features/mobile/admin/home_spec.rb` | staff sign-in landing, real counts, recent tickets, empty state |
+| `spec/features/mobile/admin/profile_spec.rb` | account fields, role label, sign out |
+| `spec/features/mobile/admin/tickets_spec.rb` | cross-company pool, unassigned filter, detail navigation, reply, pick up, resolve, attachment rejection |
+| `spec/features/mobile/admin/ticket_websocket_spec.rb` | live comment refresh through the ticket company channel |
+| `spec/requests/mobile/admin/sessions_controller_spec.rb` | shell/JSON, staff redirect, non-staff 422, invalid credentials, signed-in staff |
+| `spec/requests/mobile/admin/home_controller_spec.rb` | shell + payload, open counts, non-staff 404, signed-out redirect |
+| `spec/requests/mobile/admin/profiles_controller_spec.rb` | shell + payload, non-staff 404, signed-out redirect |
+| `spec/requests/mobile/admin/tickets_controller_spec.rb` | list/detail shells, reuse of the admin JSON URL, missing ticket shell 200, gates |
 | `spec/requests/mobile/attendances_controller_spec.rb` | check-in, multiple check-ins, cross-tenant 404 |
 | `spec/requests/mobile/home_controller_spec.rb` | shell-only response, company-local check-in state and UTC offset |
 | `spec/requests/mobile/payrolls_controller_spec.rb` | gate redirect, correct/incorrect password, five-minute expiry, no data leak |
@@ -489,8 +556,15 @@ request feature spec sets them through the DOM with `set_native_field`.
 - No HTML tab bar; browser-only users navigate through Home quick actions.
 - Payroll is deliberately absent from Home and the bottom tabs. The only entry
   point is Profile, followed by the password gate.
-- The Android shell stores the last company id in `SharedPreferences`. It is a
-  routing hint only; the server checks membership on every request.
+- The Android shell stores the last company id (and persona) in
+  `SharedPreferences`. They are routing hints only; the server checks
+  membership/role on every request.
+- The staff workspace is v1 triage: no ticket search, no staff-wide live channel
+  for the pool list (pull-to-refresh only), no push, no ticket creation from
+  mobile, and no profile editing beyond the avatar. The ticket detail is the
+  live surface.
+- Staff pages are not translated by a separate dictionary; every new string uses
+  the same `translate()` entries as web.
 
 ---
 
@@ -498,20 +572,27 @@ request feature spec sets them through the DOM with `set_native_field`.
 
 ```
 app/views/layouts/mobile.html.erb
+app/views/layouts/mobile_admin.html.erb
+app/views/mobile/shared/_head.html.erb
 app/views/mobile/shared/_flash.html.erb
 app/views/mobile/shared/suspended.html.erb
 app/controllers/mobile/{base,sessions}_controller.rb
 app/controllers/mobile/companies/
 app/controllers/mobile/companies/operations/{pos,booking,reception,store_manager,inventory}_controller.rb
+app/controllers/mobile/admin/{base,sessions,home,profiles,tickets}_controller.rb
+app/controllers/concerns/application_controller/staff_websocket_concern.rb
 app/javascript/controllers/helpers/mobile_helpers.js
+app/javascript/controllers/helpers/mobile_admin_helpers.js
+app/javascript/controllers/helpers/ticket_helpers.js
 app/javascript/controllers/mobile/companies/{home,notifications,employees,attendance_months,operations,payrolls,payroll_unlocks,attendance_requests}/
+app/javascript/controllers/mobile/admin/{sessions,home,profiles,tickets}/
 app/javascript/controllers/mobile/sessions/new_controller.js
 app/javascript/controllers/mobile/{theme,flash,password_visibility,clock,copy,character_counter,select_nav}_controller.js
 android/.../SignInActivity.kt
 android/.../MainActivity.kt
 android/.../SkyceerWebFragment.kt
 android/.../SkyceerMobileBridge.kt
-android/.../CompanyStore.kt
+android/.../MobileSessionStore.kt
 android/.../CompanyUrl.kt
 spec/features/mobile/
 spec/requests/mobile/
