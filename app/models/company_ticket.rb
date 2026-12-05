@@ -155,7 +155,7 @@ class CompanyTicket < ApplicationRecord
 
   def assignee_must_be_staff
     return if assigned_user.nil?
-    return if assigned_user.system_role_admin? || assigned_user.system_role_super_admin?
+    return if assigned_user.platform_staff?
 
     errors.add(:assigned_user, "must be Skyceer staff")
   end

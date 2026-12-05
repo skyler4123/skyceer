@@ -102,6 +102,15 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
 
   private
 
+  # Authorizes the ticket's company channel on the detail page so the open
+  # detail receives live comment/status events. The shell (mobile) and the
+  # detail page (web) share this rule through StaffWebsocketConcern.
+  def staff_ticket_company_id
+    return unless action_name == "show"
+
+    CompanyTicket.where(id: params[:id]).pick(:company_id)
+  end
+
   def transition(id, to_status)
     ticket = CompanyTicket.find(id)
     ticket.transition_to!(to_status, actor: current_user)
