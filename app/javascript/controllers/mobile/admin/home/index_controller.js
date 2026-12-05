@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { escapeHtml, translate, statusBadge } from "controllers/helpers/ui_helpers"
+import { escapeHtml, translate } from "controllers/helpers/ui_helpers"
 import { utcTime } from "controllers/helpers/time_helpers"
 import {
   mobileMain,
@@ -9,7 +9,11 @@ import {
   mobileEmptyState,
   renderMobileError
 } from "controllers/helpers/mobile_helpers"
-import { mobileAdminRoleLabel } from "controllers/helpers/mobile_admin_helpers"
+import {
+  mobileAdminRoleLabel,
+  mobileAdminPriorityBadge,
+  mobileAdminStatusBadge
+} from "controllers/helpers/mobile_admin_helpers"
 
 // Staff system overview — real ticket counts plus the five latest tickets.
 // Every value arrives from /mobile/admin/home.json; nothing is fabricated.
@@ -81,7 +85,7 @@ export default class Mobile_Admin_Home_IndexController extends Controller {
         class="flex flex-col gap-1.5 rounded-lg border border-line bg-background p-3 transition-colors hover:bg-muted/40 cursor-pointer">
         <div class="flex items-start justify-between gap-2">
           <span class="min-w-0 truncate text-sm font-semibold text-foreground">${escapeHtml(ticket.name)}</span>
-          <span class="shrink-0">${statusBadge(ticket.priority)}</span>
+          <span class="shrink-0">${mobileAdminPriorityBadge(ticket.priority)}</span>
         </div>
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span class="truncate">${escapeHtml(ticket.company_name || translate("Unknown company"))}</span>
@@ -91,7 +95,7 @@ export default class Mobile_Admin_Home_IndexController extends Controller {
           <span>${utcTime(ticket.updated_at)}</span>
         </div>
         <div class="flex items-center justify-between gap-2">
-          ${statusBadge(ticket.status)}
+          ${mobileAdminStatusBadge(ticket.status)}
           <span class="text-xs font-medium text-primary">${translate("View")}</span>
         </div>
       </a>
