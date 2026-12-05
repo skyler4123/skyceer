@@ -112,9 +112,10 @@ client mode (5 tabs)                     admin mode (3 tabs)
 ```
 
 The tab bar is visible when the URL has a company id or a non-sign-in
-`/mobile/admin/*` path. A persona change reloads the tabs at index 0 and resets
-the navigators. Either sign-in URL or `/mobile/home` returns to `SignInActivity`
-and clears the stored values.
+`/mobile/admin/*` path. `MainActivity` shows it as soon as its tabs load (the
+activity only exists for an authenticated persona). A persona change restarts
+the shell with a cleared task. Either sign-in URL or `/mobile/home` returns to
+`SignInActivity` and clears the stored values.
 
 Payroll is no longer a tab. It is opened from the employee Profile through the
 password gate and is protected server-side by a five-minute unlock.
@@ -137,6 +138,15 @@ Native activities:
 |---|---|
 | `SignInActivity` | Launcher; loads `/mobile/sign_in`; no bottom navigation; stores the persona (employee company id or staff mode) from the post-login redirect. |
 | `MainActivity` | Authenticated shell; builds 5 employee tabs or 3 staff tabs from the stored persona; clears the employee Profile stack on tab exit/background; returns to sign-in on auth loss. |
+
+Each persona inflates its own host layout: `res/layout/activity_main.xml`
+(five employee `NavigatorHost`s) and `res/layout/activity_main_admin.xml`
+(three staff hosts). Hotwire Native resolves every inflated host by id and
+throws `IllegalStateException("No configuration found for NavigatorHost")` when
+one has no tab, so the layouts and `MobileTabs` must stay in sync
+(`MobileTabsLayoutTest`). A persona change restarts the shell with a cleared
+task, so the other layout is inflated and no host is restored from the old
+persona's state.
 
 `app/views/layouts/mobile.html.erb` (employees) and
 `app/views/layouts/mobile_admin.html.erb` (staff) share
@@ -507,6 +517,12 @@ Coverage:
 | `spec/requests/mobile/shell_first_spec.rb` | shell-only HTML plus JSON payload for notifications, operations, attendance month and profile |
 | `spec/requests/mobile/sessions_controller_spec.rb` | sign-in shell, empty JSON payload, invalid credentials (errors + email), valid redirect |
 
+The native shell has its own JVM tests (`cd android && ./gradlew :app:testDebugUnitTest`):
+`CompanyUrlTest` covers URL parsing, and `MobileTabsLayoutTest` asserts that
+each persona layout declares exactly its tab hosts — the invariant whose
+violation crashes `MainActivity` with
+`IllegalStateException: No configuration found for NavigatorHost`.
+
 Native date/time inputs are unreliable through Selenium `send_keys`; the
 request feature spec sets them through the DOM with `set_native_field`.
 
@@ -590,10 +606,14 @@ app/javascript/controllers/mobile/sessions/new_controller.js
 app/javascript/controllers/mobile/{theme,flash,password_visibility,clock,copy,character_counter,select_nav}_controller.js
 android/.../SignInActivity.kt
 android/.../MainActivity.kt
+android/.../MobileTabs.kt
 android/.../SkyceerWebFragment.kt
 android/.../SkyceerMobileBridge.kt
 android/.../MobileSessionStore.kt
 android/.../CompanyUrl.kt
+android/app/src/main/res/layout/activity_main.xml
+android/app/src/main/res/layout/activity_main_admin.xml
+android/app/src/test/java/com/example/skyceerandroid/MobileTabsLayoutTest.kt
 spec/features/mobile/
 spec/requests/mobile/
 ```

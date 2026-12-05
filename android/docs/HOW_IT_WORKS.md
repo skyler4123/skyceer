@@ -170,7 +170,8 @@ version as the library.
 
 | File | Purpose |
 |---|---|
-| `android/app/src/main/res/layout/activity_main.xml` | `ConstraintLayout` root (`@id/root`), six `FragmentContainerView`s with `android:name="dev.hotwire.navigation.navigator.NavigatorHost"` (home, employee, attendance, operations, notifications, tickets), and a `BottomNavigationView` (`@id/bottom_nav`). |
+| `android/app/src/main/res/layout/activity_main.xml` | Employee authenticated shell: `ConstraintLayout` root (`@id/root`), five `FragmentContainerView`s with `android:name="dev.hotwire.navigation.navigator.NavigatorHost"` (home, notifications, employee, attendance, operations), and a `BottomNavigationView` (`@id/bottom_nav`). |
+| `android/app/src/main/res/layout/activity_main_admin.xml` | Staff authenticated shell: the same chrome with three hosts (home, employee, tickets). |
 | `android/app/src/main/res/values/strings.xml` | App name (`Skyceer`) and tab titles. |
 | `android/app/src/main/res/values/themes.xml` | `Theme.SkyceerAndroid`, parent `Theme.MaterialComponents.DayNight.NoActionBar`. Transparent system bars. |
 | `android/app/src/main/res/values/colors.xml` | Skyceer green (`#16A34A`), dark green, white. |
@@ -282,7 +283,7 @@ companyId = intent.getStringExtra(EXTRA_COMPANY_ID)
 enableEdgeToEdge()
 super.onCreate(savedInstanceState)
 
-setContentView(R.layout.activity_main)
+setContentView(if (isClientMode()) MobileTabs.clientLayout else MobileTabs.adminLayout)
 findViewById<View>(R.id.root).applyDefaultImeWindowInsets()
 
 bottomNavigationController = HotwireBottomNavigationController(
@@ -345,6 +346,29 @@ clears the stored persona, and returns to `SignInActivity` with a cleared task.
 The app has two tab sets. The persona is chosen at sign-in and stored in
 `MobileSessionStore`; the server authorizes every page.
 
+### 5.0 One layout per persona
+
+`MainActivity` inflates exactly the persona's `NavigatorHost`s:
+
+| Persona | Layout | Hosts |
+|---|---|---|
+| Employee | `res/layout/activity_main.xml` | home, notifications, employee, attendance, operations |
+| Staff | `res/layout/activity_main_admin.xml` | home, employee, tickets |
+
+`NavigatorHost.onCreate` looks up its configuration in
+`activity.navigatorConfigurations()` and throws
+`IllegalStateException("No configuration found for NavigatorHost")` when no tab
+matches. A single layout with every host therefore crashes both personas — the
+employee layout would carry the staff `tickets` host and the staff layout would
+carry `notifications`/`attendance`/`operations`. The fix is structural: inflate
+only the hosts the persona configures.
+
+`MobileTabs` is the single source of truth for the tab list, and
+`MobileTabsLayoutTest` (JVM) parses both layouts and asserts their hosts match
+`MobileTabs.client()` / `MobileTabs.admin()`. A persona change restarts
+`MainActivity` with `CLEAR_TASK`, so the new layout is inflated and no
+`NavigatorHost` is restored from the other persona's state.
+
 ### 5.1 Employee (client) tabs
 
 | Tab | Title string | Host ID | Start location |
@@ -402,9 +426,9 @@ list is used twice:
 - `bottomNavigationController.load(buildTabs(), ...)` renders the menu and
   switches hosts.
 
-The `navigatorHostId` must match a `FragmentContainerView` ID in
-`activity_main.xml`. If they do not match, navigation will crash or show a
-blank host.
+The `navigatorHostId` must match a `FragmentContainerView` ID in the persona's
+layout (`activity_main.xml` for employees, `activity_main_admin.xml` for staff).
+If they do not match, navigation will crash or show a blank host.
 
 ### 5.4 What happens when you tap a tab
 
@@ -763,11 +787,11 @@ SignInActivity.onCreate
   → start MainActivity, finish SignInActivity
 MainActivity.onCreate
   → HotwireActivityDelegate (reads buildTabs())
-  → inflate layout (6 NavigatorHosts, tab bar hidden)
+  → inflate the persona layout (5 employee hosts or 3 staff hosts)
   → create HotwireBottomNavigationController
   → load(buildTabs(), clampedSelectedTabIndex)
   → first tab loads the persona home
-  → authenticated URL observed → show tab bar
+  → show the tab bar
 ```
 
 ### 9.2 Tab switch
@@ -1149,13 +1173,64 @@ Also: do not run the same AVD from both the host and the container at the same
 time. That can produce this unauthorized/offline loop; it is what we observed
 during development.
 
+### 12.16 The app closes right after launch or sign-in
+
+**Cause:** a `NavigatorHost` was inflated without a matching
+`NavigatorConfiguration`. Hotwire resolves every host created by the activity
+layout, so a persona layout that still contains the other persona's tabs throws
+`IllegalStateException: No configuration found for NavigatorHost` inside
+`setContentView`, before the first page loads. The symptom is the app
+disappearing (Run appears to do nothing, or the icon tap bounces back).
+
+**Fix:** every host in `activity_main.xml` must be in `MobileTabs.client()`, and
+every host in `activity_main_admin.xml` must be in `MobileTabs.admin()`.
+`MobileTabsLayoutTest` fails on drift:
+
+```bash
+JAVA_HOME=/path/to/android-studio/jbr ./gradlew :app:testDebugUnitTest
+```
+
+The logcat signature is:
+
+```
+FATAL EXCEPTION: main
+Process: com.example.skyceerandroid, PID: …
+java.lang.IllegalStateException: No configuration found for NavigatorHost
+    at dev.hotwire.navigation.navigator.NavigatorHost.getConfiguration(NavigatorHost.kt)
+```
+
+### 12.17 `Timeout waiting to lock journal cache` after a container build
+
+**Cause:** the dev container and Android Studio share `~/.gradle` (the same
+home directory). A Gradle daemon started inside the container keeps the cache
+lock after its build finishes, so the IDE's next build waits and then fails:
+
+```
+> Timeout waiting to lock journal cache (/home/<user>/.gradle/caches/journal-1).
+  It is currently in use by another Gradle instance.
+  Owner PID: <pid>  Our PID: <pid>
+```
+
+**Fix:** stop the daemon that owns the lock, then build again in the IDE:
+
+```bash
+cd ~/Documents/skyceer/android
+./gradlew --stop
+```
+
+Run container builds with `--no-daemon`, or run `./gradlew --stop` when they
+finish, so the lock is released as soon as the command exits.
+
 ---
 
 ## 13. How to extend the app
 
 ### 13.1 Add a bottom tab
 
-1. Add a `FragmentContainerView` to `activity_main.xml`:
+1. Add a `TabSpec` to `MobileTabs.client()` (employee) or `MobileTabs.admin()`
+   (staff) with the title resource, icon, navigator name, host id, and path.
+2. Add the matching `FragmentContainerView` to that persona's layout —
+   `activity_main.xml` for employees, `activity_main_admin.xml` for staff:
    ```xml
    <androidx.fragment.app.FragmentContainerView
        android:id="@+id/reports_navigator_host"
@@ -1166,8 +1241,8 @@ during development.
        app:layout_constraintBottom_toTopOf="@id/bottom_nav"
        app:layout_constraintTop_toTopOf="parent" />
    ```
-2. Add a `HotwireBottomTab` in `MainActivity.clientTabs()` or `adminTabs()` with
-   the title, icon, host ID, and path.
+   The layout and `MobileTabs` must agree in both directions; run
+   `./gradlew :app:testDebugUnitTest` (`MobileTabsLayoutTest` fails on drift).
 3. Add the title to `strings.xml` and a vector icon to `res/drawable/`.
 4. Add the Rails route/controller/view under `namespace :mobile` (use the
    `/mobile/companies/:company_id/*` scope for tenant pages).

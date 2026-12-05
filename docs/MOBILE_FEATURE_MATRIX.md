@@ -417,6 +417,7 @@ preferences, and dynamic employee profiles.
 | Area | Current | Gap / next |
 |---|---|---|
 | Navigation | 5 employee tabs or 3 staff tabs (Home, Profile, Tickets) | The persona comes from the sign-in redirect and is stored natively. Payroll is deliberately absent from the employee tab bar; it opens from Profile through the password gate. The employee Profile stack clears on tab exit/background. The staff workspace has no gated stack. |
+| Persona layouts | `activity_main.xml` (5 employee hosts) + `activity_main_admin.xml` (3 staff hosts) | Every inflated `NavigatorHost` needs a tab configuration, or Hotwire throws `No configuration found for NavigatorHost`; `MobileTabsLayoutTest` guards the pairing. A persona change restarts the shell with a cleared task. |
 | Hotwire Native | 1.3.2, fragments, lazy tabs | Keep version current |
 | Path configuration | Asset `json/path-configuration.json`; pull-to-refresh on; off for sign-in/new | Remote `configurations/android_v1.json` URL has no server route; add it or drop it |
 | Tabs/back | Native bottom nav; HTML sticky header | No native toolbar; HTML back link on stack pages |
@@ -431,7 +432,7 @@ preferences, and dynamic employee profiles.
 | Deep links | Launcher only | Intent filters + path configuration |
 | Branding | Native theme primary `#16A34A` green; HTML primary blue-600 | Align native tab/theme accent with the web blue palette |
 | Release build | `minifyEnabled false`, no signing, `versionCode 1`, default `BASE_URL` | Signing config, minify/proguard, production URL, versioning |
-| Tests | Placeholder unit/instrumented tests only | Add smoke UI test for the five tabs and sign-in |
+| Tests | `CompanyUrlTest` + `MobileTabsLayoutTest` (JVM) | Add smoke UI test for the five tabs and sign-in |
 | Auth | WebView cookie session | Refresh/expiry handling and sign-out cleanup |
 | Dark mode | HTML controlled | Native status/navigation bars follow the app theme, not the HTML dark class |
 
@@ -454,7 +455,7 @@ preferences, and dynamic employee profiles.
 | `docs/HR.md` §9 | Lists several already-built items as future | Misleading planning | Refresh the doc or link to this matrix |
 | Native theme | Green native accent vs blue HTML primary | Visual mismatch in the tab bar/status bar | Align the palette |
 | Android package/version | `com.example.skyceerandroid`, version 1.0 | Not a production identity | Rename before release |
-| Android tests | Placeholder `2 + 2` and package-name tests | No mobile regression coverage | Add tab/sign-in smoke tests |
+| Android tests | Placeholder `2 + 2` and package-name tests | `CompanyUrl` + persona-layout pairing only | Add tab/sign-in smoke tests |
 
 ---
 
