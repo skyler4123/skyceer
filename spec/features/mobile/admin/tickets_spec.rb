@@ -36,4 +36,36 @@ RSpec.feature "Mobile admin tickets", type: :feature, js: true do
     visit mobile_admin_tickets_path
     expect(page).to have_link("VPN broken", href: mobile_admin_ticket_path(ticket), wait: 10)
   end
+
+  scenario "replies as support, picks up, and resolves the ticket" do
+    visit mobile_admin_ticket_path(ticket)
+
+    expect(page).to have_content("VPN broken", wait: 10)
+    expect(page).to have_content(company.name)
+
+    click_button "Pick Up"
+    expect(page).to have_content(admin.name, wait: 10)
+
+    fill_in "company_ticket_comment[message]", with: "Fixed in v2"
+    click_button "Post Reply"
+    expect(page).to have_content("Fixed in v2", wait: 10)
+    expect(page).to have_content("Skyceer Support")
+
+    click_button "Resolve"
+    expect(page).to have_content("Resolved", wait: 10)
+  end
+
+  scenario "rejects an unsupported attachment before posting" do
+    visit mobile_admin_ticket_path(ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    note = Tempfile.new([ "note", ".txt" ]).tap { |file| file.write("not allowed"); file.rewind }
+    fill_in "company_ticket_comment[message]", with: "See attached"
+    attach_file "company_ticket_comment[file_attachments][]", note.path
+
+    click_button "Post Reply"
+
+    expect(page).to have_content("Only PNG/JPEG images or Excel files are allowed", wait: 10)
+    expect(ticket.ticket_comments.count).to eq(0)
+  end
 end

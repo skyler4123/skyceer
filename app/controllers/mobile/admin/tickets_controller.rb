@@ -16,4 +16,25 @@ class Mobile::Admin::TicketsController < Mobile::Admin::BaseController
       data: { admin_name: admin_name }
     )
   end
+
+  # The shell deliberately does not find the ticket: a missing/deleted ticket
+  # must still answer 200 so MainActivity does not treat it as auth loss. The
+  # page hydrates the admin JSON and shows its inline error state instead.
+  def show
+    @page_title = "Ticket"
+    render_mobile_shell(
+      json_url: admin_company_ticket_path(params[:id], format: :json),
+      data: { admin_name: admin_name }
+    )
+  end
+
+  private
+
+  # Authorizes the ticket's company channel in the connection token so the
+  # open detail receives live comment/status events (see StaffWebsocketConcern).
+  def staff_ticket_company_id
+    return unless action_name == "show"
+
+    CompanyTicket.where(id: params[:id]).pick(:company_id)
+  end
 end
