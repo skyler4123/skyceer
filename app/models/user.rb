@@ -32,6 +32,9 @@ class User < ApplicationRecord
   attribute :verified, :boolean, default: false
 
   normalizes :email, with: -> { _1.strip.downcase }
+  # Personas are grouped by system_role; the mobile sign-in branch reads this:
+  #   staff portal    → :super_admin, :admin
+  #   employee portal → :company_owner, :company_employee, :company_customer
   enum :system_role, {
     super_admin: 0,
     admin: 1,
@@ -110,6 +113,11 @@ class User < ApplicationRecord
     else
       []
     end
+  end
+
+  # Platform staff: admin portal, ticket assignment, and cross-company access.
+  def platform_staff?
+    system_role_admin? || system_role_super_admin?
   end
 
   # Version aggregate for the mobile company switcher cache. The employee count

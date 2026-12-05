@@ -16,5 +16,11 @@ FactoryBot.define do
         Seed::UserService.new(system_role: :admin)
       end
     end
+
+    trait :super_admin do
+      initialize_with do
+        Seed::UserService.new(system_role: :super_admin)
+      end
+    end
   end
 end
