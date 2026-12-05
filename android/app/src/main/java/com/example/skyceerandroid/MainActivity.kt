@@ -22,6 +22,9 @@ import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
  *  - admin:  3 staff tabs rooted at /mobile/admin
  * The persona and company id are routing hints stored at sign-in; the server
  * authorizes every page. A 404 or either sign-in page returns to sign-in.
+ *
+ * Each persona inflates its own host layout (see [MobileTabs]) because Hotwire
+ * Native requires a NavigatorConfiguration for every inflated NavigatorHost.
  */
 class MainActivity : HotwireActivity(), MobileWebListener {
     private val viewModel: MainActivityViewModel by viewModels()
@@ -52,7 +55,7 @@ class MainActivity : HotwireActivity(), MobileWebListener {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        setContentView(R.layout.activity_main)
+        setContentView(if (isClientMode()) MobileTabs.clientLayout else MobileTabs.adminLayout)
         findViewById<View>(R.id.root).applyDefaultImeWindowInsets()
 
         bottomNavigationController = HotwireBottomNavigationController(
@@ -61,11 +64,14 @@ class MainActivity : HotwireActivity(), MobileWebListener {
             lazyLoadTabs = true,
             initialVisibility = HotwireBottomNavigationController.Visibility.HIDDEN
         )
-        // Hide immediately; the first authenticated visit will reveal it.
+        // Hide immediately; the shell reveals the bar below once its tabs load.
         bottomNavigationController.view.visibility = View.GONE
         val initialTabIndex = viewModel.selectedTabIndex
             .coerceIn(0, (buildTabs().size - 1).coerceAtLeast(0))
         bottomNavigationController.load(buildTabs(), initialTabIndex)
+        // MainActivity only exists for an authenticated persona, so the bar does
+        // not need to wait for a WebView callback. Sign-in/404 still hides it.
+        showTabs()
         bottomNavigationController.setOnTabSelectedListener { index, _ ->
             if (isClientMode() &&
                 viewModel.selectedTabIndex == CLIENT_PROFILE_TAB_INDEX &&
@@ -93,7 +99,7 @@ class MainActivity : HotwireActivity(), MobileWebListener {
             )
         }
 
-        return buildTabs().map { it.configuration }
+        return specs().map { it.configuration(BuildConfig.BASE_URL) }
     }
 
     override fun onNavigatorReady(navigator: Navigator) {
@@ -167,17 +173,24 @@ class MainActivity : HotwireActivity(), MobileWebListener {
         }
     }
 
+    /**
+     * The URL belongs to the other persona (e.g. a staff account followed a
+     * company link). Each persona has its own host layout, so restart the shell
+     * instead of reloading tabs in place. CLEAR_TASK drops the previous
+     * NavigatorHosts so no fragment is restored against the other tab set.
+     */
     private fun switchMode(nextMode: String, nextCompanyId: String?) {
-        mode = nextMode
-        companyId = nextCompanyId
+        if (transitioning) return
+        transitioning = true
         MobileSessionStore.save(this, nextMode, nextCompanyId)
-        viewModel.selectedTabIndex = 0
 
-        if (::bottomNavigationController.isInitialized) {
-            bottomNavigationController.load(buildTabs(), 0)
-            showTabs()
-        }
-        delegate.resetNavigators()
+        val intent = Intent(this, MainActivity::class.java)
+            .putExtra(EXTRA_MODE, nextMode)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        if (nextCompanyId != null) intent.putExtra(EXTRA_COMPANY_ID, nextCompanyId)
+
+        startActivity(intent)
+        finish()
     }
 
     private fun updateTabsVisibility(url: String?) {
@@ -217,92 +230,17 @@ class MainActivity : HotwireActivity(), MobileWebListener {
 
     private fun isClientMode(): Boolean = mode == MobileSessionStore.MODE_CLIENT
 
+    private fun specs(): List<MobileTabs.TabSpec> =
+        if (isClientMode()) MobileTabs.client(companyId.orEmpty()) else MobileTabs.admin()
+
     private fun buildTabs(): List<HotwireBottomTab> =
-        if (isClientMode()) clientTabs(companyId.orEmpty()) else adminTabs()
-
-    private fun clientTabs(id: String): List<HotwireBottomTab> {
-        val root = "/mobile/companies/$id"
-        return listOf(
-            hotwireTab(
-                titleResId = R.string.tab_home,
-                iconResId = R.drawable.ic_tab_home,
-                name = "home",
-                navigatorHostId = R.id.home_navigator_host,
-                path = "$root/home"
-            ),
-            hotwireTab(
-                titleResId = R.string.tab_notifications,
-                iconResId = R.drawable.ic_tab_notifications,
-                name = "notifications",
-                navigatorHostId = R.id.notifications_navigator_host,
-                path = "$root/notifications"
-            ),
-            hotwireTab(
-                titleResId = R.string.tab_profile,
-                iconResId = R.drawable.ic_tab_employee,
-                name = "employee",
-                navigatorHostId = R.id.employee_navigator_host,
-                path = "$root/employee"
-            ),
-            hotwireTab(
-                titleResId = R.string.tab_attendance,
-                iconResId = R.drawable.ic_tab_attendance,
-                name = "attendance",
-                navigatorHostId = R.id.attendance_navigator_host,
-                path = "$root/attendance_month"
-            ),
-            hotwireTab(
-                titleResId = R.string.tab_operations,
-                iconResId = R.drawable.ic_tab_operations,
-                name = "operations",
-                navigatorHostId = R.id.operations_navigator_host,
-                path = "$root/operations"
+        specs().map { spec ->
+            HotwireBottomTab(
+                title = getString(spec.titleResId),
+                iconResId = spec.iconResId,
+                configuration = spec.configuration(BuildConfig.BASE_URL)
             )
-        )
-    }
-
-    private fun adminTabs(): List<HotwireBottomTab> {
-        val root = "/mobile/admin"
-        return listOf(
-            hotwireTab(
-                titleResId = R.string.tab_home,
-                iconResId = R.drawable.ic_tab_home,
-                name = "admin_home",
-                navigatorHostId = R.id.home_navigator_host,
-                path = "$root/home"
-            ),
-            hotwireTab(
-                titleResId = R.string.tab_profile,
-                iconResId = R.drawable.ic_tab_employee,
-                name = "admin_profile",
-                navigatorHostId = R.id.employee_navigator_host,
-                path = "$root/profile"
-            ),
-            hotwireTab(
-                titleResId = R.string.tab_tickets,
-                iconResId = R.drawable.ic_tab_tickets,
-                name = "admin_tickets",
-                navigatorHostId = R.id.tickets_navigator_host,
-                path = "$root/tickets"
-            )
-        )
-    }
-
-    private fun hotwireTab(
-        titleResId: Int,
-        iconResId: Int,
-        name: String,
-        navigatorHostId: Int,
-        path: String
-    ) = HotwireBottomTab(
-        title = getString(titleResId),
-        iconResId = iconResId,
-        configuration = NavigatorConfiguration(
-            name = name,
-            navigatorHostId = navigatorHostId,
-            startLocation = "${BuildConfig.BASE_URL}$path"
-        )
-    )
+        }
 
     companion object {
         const val EXTRA_COMPANY_ID = "company_id"

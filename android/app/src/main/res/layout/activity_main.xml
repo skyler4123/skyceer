@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Employee (client) authenticated shell. Staff use activity_main_admin.xml.
+     Every NavigatorHost below must have a tab in MobileTabs.client(); Hotwire
+     Native throws "No configuration found for NavigatorHost" otherwise.
+     MobileTabsLayoutTest enforces the pairing. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,6 +13,15 @@
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/home_navigator_host"
+        android:name="dev.hotwire.navigation.navigator.NavigatorHost"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:defaultNavHost="false"
+        app:layout_constraintBottom_toTopOf="@id/bottom_nav"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/notifications_navigator_host"
         android:name="dev.hotwire.navigation.navigator.NavigatorHost"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -36,24 +49,6 @@
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/operations_navigator_host"
-        android:name="dev.hotwire.navigation.navigator.NavigatorHost"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        app:defaultNavHost="false"
-        app:layout_constraintBottom_toTopOf="@id/bottom_nav"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/notifications_navigator_host"
-        android:name="dev.hotwire.navigation.navigator.NavigatorHost"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        app:defaultNavHost="false"
-        app:layout_constraintBottom_toTopOf="@id/bottom_nav"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/tickets_navigator_host"
         android:name="dev.hotwire.navigation.navigator.NavigatorHost"
         android:layout_width="match_parent"
         android:layout_height="0dp"

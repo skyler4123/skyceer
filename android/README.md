@@ -129,6 +129,15 @@ stored persona; the tab bar is hidden on both sign-in pages.
 
 Each tab owns a `NavigatorHost` and keeps its own back stack. Tabs are loaded lazily on first selection.
 
+The hosts are not shared between personas: `MainActivity` inflates
+`res/layout/activity_main.xml` (employee, five hosts) or
+`res/layout/activity_main_admin.xml` (staff, three hosts). Hotwire Native needs a
+tab configuration for **every** inflated `NavigatorHost`, so a host without a
+tab crashes the shell with `IllegalStateException: No configuration found for
+NavigatorHost`. `MobileTabs` owns the tab list; `MobileTabsLayoutTest` fails if a
+layout drifts from it. A persona change restarts the activity with a cleared
+task so the other layout is inflated.
+
 Payroll is deliberately **not** a tab. It opens from the employee Profile through
 `/mobile/companies/<company_id>/payroll/unlock`, which verifies the signed-in
 user's password and grants a five-minute unlock. The Profile back stack is
