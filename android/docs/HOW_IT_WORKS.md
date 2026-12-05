@@ -22,9 +22,11 @@
 - Start URL: `${BASE_URL}/mobile/sign_in`, default
   `http://10.88.0.2:3000/mobile/sign_in`.
 - Signed-out visitors stay in `SignInActivity`, which has **no bottom tabs**.
-- After sign-in, Rails redirects to
+- After an employee sign-in, Rails redirects to
   `/mobile/companies/<company_id>/home`; the app stores that id and starts
-  `MainActivity`, which builds company-scoped tab roots.
+  `MainActivity`, which builds the five company-scoped tab roots.
+- After a staff sign-in, Rails redirects to `/mobile/admin/home`; the app stores
+  `mode = admin` and builds the three staff tabs (Home, Profile, Tickets).
 - Build with `./gradlew :app:assembleDebug`. **Build ≠ install**: use Android
   Studio's **Run** button (or `adb install`) to put it on a device.
 
@@ -37,7 +39,7 @@
 - [2. Stack and versions](#2-stack-and-versions)
 - [3. File map](#3-file-map)
 - [4. Startup sequence](#4-startup-sequence)
-- [5. The five tabs](#5-the-five-tabs)
+- [5. The tabs](#5-the-tabs)
 - [6. Path configuration](#6-path-configuration)
 - [7. Networking](#7-networking)
 - [8. Authentication and cookies](#8-authentication-and-cookies)
@@ -156,11 +158,11 @@ version as the library.
 | File | Purpose |
 |---|---|
 | `android/app/src/main/java/com/example/skyceerandroid/SkyceerApplication.kt` | Runs before any Activity. Enables WebView debugging in debug, sets Hotwire log level, and loads the path configuration from the bundled asset + remote URL. |
-| `android/app/src/main/java/com/example/skyceerandroid/SignInActivity.kt` | Unauthenticated gate. Loads `/mobile/sign_in`, has no bottom tabs, stores the company id from the post-login redirect, and starts `MainActivity`. |
-| `android/app/src/main/java/com/example/skyceerandroid/MainActivity.kt` | Authenticated shell. Builds five `HotwireBottomTab`s (Home, Notifications, Profile, Attendance, Operations) from the stored company id, wires the `HotwireBottomNavigationController`, clears the Profile stack when leaving the tab or backgrounding, and returns to sign-in on auth loss. |
+| `android/app/src/main/java/com/example/skyceerandroid/SignInActivity.kt` | Unauthenticated gate. Loads `/mobile/sign_in`, has no bottom tabs, and stores the persona from the post-login redirect (employee company id or staff admin mode) before starting `MainActivity`. |
+| `android/app/src/main/java/com/example/skyceerandroid/MainActivity.kt` | Authenticated shell. Builds five employee `HotwireBottomTab`s or three staff tabs (Home, Profile, Tickets) from the stored persona, wires the `HotwireBottomNavigationController`, resets tabs/navigators on a persona change, clears the employee Profile stack when leaving the tab or backgrounding, and returns to sign-in on auth loss. |
 | `android/app/src/main/java/com/example/skyceerandroid/SkyceerWebFragment.kt` | Custom `HotwireWebFragment` that reports the final WebView URL and HTTP errors to the active activity. |
-| `android/app/src/main/java/com/example/skyceerandroid/CompanyStore.kt` | `SharedPreferences` wrapper for the last company id. |
-| `android/app/src/main/java/com/example/skyceerandroid/CompanyUrl.kt` | Parses `/mobile/companies/<uuid>/...`, `/mobile/sign_in`, and `/mobile/home`. |
+| `android/app/src/main/java/com/example/skyceerandroid/MobileSessionStore.kt` | `SharedPreferences` wrapper for the persona (`mode`) and the last company id. A company id without a mode reads as a client session. |
+| `android/app/src/main/java/com/example/skyceerandroid/CompanyUrl.kt` | Parses `/mobile/companies/<uuid>/...`, `/mobile/admin/...`, both sign-in pages, and `/mobile/home`. |
 | `android/app/src/main/java/com/example/skyceerandroid/MobileWebListener.kt` | URL/error callback contract shared by both activities. |
 | `android/app/src/main/java/com/example/skyceerandroid/MainActivityViewModel.kt` | Keeps `selectedTabIndex` across Activity recreation/process recreation. |
 
@@ -168,7 +170,7 @@ version as the library.
 
 | File | Purpose |
 |---|---|
-| `android/app/src/main/res/layout/activity_main.xml` | `ConstraintLayout` root (`@id/root`), five `FragmentContainerView`s with `android:name="dev.hotwire.navigation.navigator.NavigatorHost"`, and a `BottomNavigationView` (`@id/bottom_nav`). |
+| `android/app/src/main/res/layout/activity_main.xml` | `ConstraintLayout` root (`@id/root`), six `FragmentContainerView`s with `android:name="dev.hotwire.navigation.navigator.NavigatorHost"` (home, employee, attendance, operations, notifications, tickets), and a `BottomNavigationView` (`@id/bottom_nav`). |
 | `android/app/src/main/res/values/strings.xml` | App name (`Skyceer`) and tab titles. |
 | `android/app/src/main/res/values/themes.xml` | `Theme.SkyceerAndroid`, parent `Theme.MaterialComponents.DayNight.NoActionBar`. Transparent system bars. |
 | `android/app/src/main/res/values/colors.xml` | Skyceer green (`#16A34A`), dark green, white. |
@@ -253,23 +255,29 @@ and has no `BottomNavigationView`.
 1. `enableEdgeToEdge()` lets the page draw behind the system bars.
 2. `super.onCreate()` creates a `HotwireActivityDelegate` with one navigator
    configuration (`sign_in_navigator_host`).
-3. If `CompanyStore` already has a company id, the activity immediately starts
-   `MainActivity` and finishes. `MainActivity` validates the session by loading
-   the company home; if Rails redirects to sign-in, it returns here.
+3. If `MobileSessionStore` already has a persona, the activity immediately starts
+   `MainActivity` and finishes (staff mode needs no company id). `MainActivity`
+   validates the session by loading the persona's home; if Rails redirects to a
+   sign-in page, it returns here.
 4. Otherwise it inflates `activity_sign_in.xml` and the WebView loads
    `/mobile/sign_in`.
 5. `SkyceerWebFragment` reports the final WebView URL. When it becomes
-   `/mobile/companies/<uuid>/...`, `SignInActivity`:
-   - writes the company id to `SharedPreferences`;
-   - starts `MainActivity` with that id;
+   `/mobile/companies/<uuid>/...` or `/mobile/admin/home`, `SignInActivity`:
+   - writes the mode (and company id for employees) to `SharedPreferences`;
+   - starts `MainActivity` with those values;
    - finishes, so the sign-in WebView is not left underneath the tabs.
 
 ### 4.3 `MainActivity.onCreate()` — authenticated shell
 
-`MainActivity` is only started with a stored company id.
+`MainActivity` is started with a stored persona; employees also carry a company
+id, staff do not.
 
 ```kotlin
-companyId = intent.getStringExtra(EXTRA_COMPANY_ID) ?: CompanyStore.read(this)
+mode = intent.getStringExtra(EXTRA_MODE)
+    ?: MobileSessionStore.mode(this)
+    ?: MobileSessionStore.MODE_CLIENT
+companyId = intent.getStringExtra(EXTRA_COMPANY_ID)
+    ?: MobileSessionStore.companyId(this)
 
 enableEdgeToEdge()
 super.onCreate(savedInstanceState)
@@ -279,12 +287,12 @@ findViewById<View>(R.id.root).applyDefaultImeWindowInsets()
 
 bottomNavigationController = HotwireBottomNavigationController(
     activity = this,
-    view = findViewById<BottomNavigationView>(R.id.bottom_nav),
+    view = findViewById(R.id.bottom_nav),
     lazyLoadTabs = true,
     initialVisibility = HotwireBottomNavigationController.Visibility.HIDDEN
 )
 bottomNavigationController.view.visibility = View.GONE
-bottomNavigationController.load(buildTabs(companyId), viewModel.selectedTabIndex)
+bottomNavigationController.load(buildTabs(), viewModel.selectedTabIndex)
 ```
 
 What happens under the hood:
@@ -292,44 +300,52 @@ What happens under the hood:
 1. `super.onCreate()` calls `HotwireActivity.onCreate()`, which creates a
    `HotwireActivityDelegate`.
 2. The delegate's initializer calls `navigatorConfigurations().first()`. The
-   list is built from the stored company id.
+   list is built from the stored persona.
 3. `setContentView(...)` inflates the five `NavigatorHost` fragments.
 4. The bottom navigation starts hidden. `SkyceerWebFragment` reports a
-   company-scoped URL after the first page loads, and the bar becomes visible.
+   company-scoped or non-sign-in admin URL after the first page loads, and the
+   bar becomes visible.
 5. `HotwireBottomNavigationController.load(...)` marks the hosts lazy, builds
-   the menu, selects Home, and applies insets.
-6. If the URL becomes `/mobile/sign_in`, `/mobile/home`, or a `404`,
-   `MainActivity` clears the stored id and starts `SignInActivity` with
+   the menu, selects the stored tab index (clamped to the tab count), and
+   applies insets.
+6. If the URL becomes either sign-in page, `/mobile/home`, or a `404`,
+   `MainActivity` clears the stored persona and starts `SignInActivity` with
    `CLEAR_TASK`, so no authenticated tab stack survives sign-out.
 
 ### 4.4 Signing in
 
-1. The user enters email/password and submits the `form_tag` to
-   `/mobile/sign_in` (POST).
-2. `Mobile::SessionsController#create` calls
-   `User.authenticate_by(email:, password:)`.
+1. The user enters email/password and submits the native form to
+   `/mobile/sign_in` (POST), or opens the staff form at `/mobile/admin/sign_in`.
+2. `Mobile::SessionsController#create` (or
+   `Mobile::Admin::SessionsController#create`) calls
+   `User.authenticate_by(email:, password:)` and checks the persona:
+   employees need an `Employee` record; staff need `User#platform_staff?`.
 3. On success it creates a `Session`, stores the token in a signed HttpOnly
    cookie, sets `is_signed_in` + `client_cache_version`, and redirects to the
-   employee's company home, e.g. `/mobile/companies/<uuid>/home`.
+   persona home (`/mobile/companies/<uuid>/home` or `/mobile/admin/home`).
 4. `SkyceerWebFragment` reads the final WebView URL, `SignInActivity` stores the
-   company id, and `MainActivity` starts with company-scoped tabs.
+   persona, and `MainActivity` starts with 5 employee or 3 staff tabs.
 5. The WebView keeps the session cookies (Android `CookieManager`); every later
    request is authenticated.
 
-On failure it renders `:new` with HTTP 422; Turbo displays the response with
-the "Invalid email or password" alert.
+On failure it renders the same shell with HTTP 422; the page shows the inline
+error (invalid credentials, non-staff account, or no employee profile).
 
 ### 4.5 Signing out
 
 `button_to "Sign Out", mobile_sign_out_path, method: :delete` sends a DELETE via
 Turbo. `Mobile::SessionsController#destroy` destroys the session, clears
 cookies, and redirects to `/mobile/sign_in`. `MainActivity` observes that URL,
-clears the stored company id, and returns to `SignInActivity` with a cleared
-task.
+clears the stored persona, and returns to `SignInActivity` with a cleared task.
 
 ---
 
-## 5. The five tabs
+## 5. The tabs
+
+The app has two tab sets. The persona is chosen at sign-in and stored in
+`MobileSessionStore`; the server authorizes every page.
+
+### 5.1 Employee (client) tabs
 
 | Tab | Title string | Host ID | Start location |
 |---|---|---|---|
@@ -340,44 +356,57 @@ task.
 | Operations | `tab_operations` | `operations_navigator_host` | `/mobile/companies/<id>/operations` |
 
 `<id>` is the UUID extracted from the post-login redirect and stored in
-`CompanyStore`. The bar is hidden on `SignInActivity`; it appears in
-`MainActivity` only after a company-scoped page loads.
+`MobileSessionStore`. The bar is hidden on `SignInActivity`; it appears in
+`MainActivity` only after an authenticated page loads.
 
-Payroll is not a tab. It is pushed onto the Profile stack from the Profile page
-and sits behind `/payroll/unlock`. The shell clears the Profile stack when the
-user leaves the tab or backgrounds the app, so returning cannot reveal an
-already-open payroll screen without a fresh password entry. **Check In** is a
+### 5.2 Staff (admin) tabs
+
+| Tab | Title string | Host ID | Start location |
+|---|---|---|---|
+| Home | `tab_home` | `home_navigator_host` | `/mobile/admin/home` |
+| Profile | `tab_profile` | `employee_navigator_host` | `/mobile/admin/profile` |
+| Tickets | `tab_tickets` | `tickets_navigator_host` | `/mobile/admin/tickets` |
+
+Staff have no company id. The tab bar appears when the current URL is a
+non-sign-in `/mobile/admin/*` path; either sign-in page hides it and returns to
+`SignInActivity`.
+
+Payroll is not a tab. It is pushed onto the employee Profile stack from the
+Profile page and sits behind `/payroll/unlock`. The shell clears the employee
+Profile stack when the user leaves the tab or backgrounds the app, so returning
+cannot reveal an already-open payroll screen without a fresh password entry.
+The staff Profile has no gated stack, so it is not cleared. **Check In** is a
 POST action (`/mobile/companies/<id>/attendances`), not a page, so it stays a
-button on the Home page rather than a tab.
+button on the employee Home page rather than a tab.
 
-### 5.1 How a tab is defined
+### 5.3 How a tab is defined
 
 Each tab is a `HotwireBottomTab`:
 
 ```kotlin
 HotwireBottomTab(
-    title = getString(R.string.tab_home),
-    iconResId = R.drawable.ic_tab_home,
+    title = getString(R.string.tab_tickets),
+    iconResId = R.drawable.ic_tab_tickets,
     configuration = NavigatorConfiguration(
-        name = "home",
-        navigatorHostId = R.id.home_navigator_host,
-        startLocation = "${BuildConfig.BASE_URL}/mobile/companies/$companyId/home"
+        name = "admin_tickets",
+        navigatorHostId = R.id.tickets_navigator_host,
+        startLocation = "${BuildConfig.BASE_URL}/mobile/admin/tickets"
     )
 )
 ```
 
-`MainActivity.buildTabs(companyId)` returns the list. The same list is used
-twice:
+`MainActivity.buildTabs()` returns the list for the stored persona. The same
+list is used twice:
 
 - `navigatorConfigurations()` returns the configs for the delegate.
-- `bottomNavigationController.load(buildTabs(companyId), ...)` renders the
-  menu and switches hosts.
+- `bottomNavigationController.load(buildTabs(), ...)` renders the menu and
+  switches hosts.
 
 The `navigatorHostId` must match a `FragmentContainerView` ID in
 `activity_main.xml`. If they do not match, navigation will crash or show a
 blank host.
 
-### 5.2 What happens when you tap a tab
+### 5.4 What happens when you tap a tab
 
 `HotwireBottomNavigationController`:
 
@@ -727,18 +756,18 @@ SignInActivity.onCreate
   → HotwireActivityDelegate (one navigator: /mobile/sign_in)
   → inflate activity_sign_in (no bottom nav)
   → WebView loads /mobile/sign_in
-  → user signs in
-  → Rails redirects to /mobile/companies/<uuid>/home
+  → user signs in (employee or staff form)
+  → Rails redirects to /mobile/companies/<uuid>/home or /mobile/admin/home
   → SkyceerWebFragment reports the URL
-  → CompanyStore.write(company_id)
+  → MobileSessionStore.save(mode, company_id?)
   → start MainActivity, finish SignInActivity
 MainActivity.onCreate
-  → HotwireActivityDelegate (reads buildTabs(company_id))
-  → inflate layout (5 NavigatorHosts, tab bar hidden)
+  → HotwireActivityDelegate (reads buildTabs())
+  → inflate layout (6 NavigatorHosts, tab bar hidden)
   → create HotwireBottomNavigationController
-  → load(buildTabs(company_id), selectedTabIndex = 0)
-  → Home Navigator loads /mobile/companies/<uuid>/home
-  → company URL observed → show tab bar
+  → load(buildTabs(), clampedSelectedTabIndex)
+  → first tab loads the persona home
+  → authenticated URL observed → show tab bar
 ```
 
 ### 9.2 Tab switch
@@ -1137,8 +1166,8 @@ during development.
        app:layout_constraintBottom_toTopOf="@id/bottom_nav"
        app:layout_constraintTop_toTopOf="parent" />
    ```
-2. Add a `HotwireBottomTab` in `MainActivity.buildTabs(companyId)` with the
-   title, icon, host ID, and company-scoped URL path.
+2. Add a `HotwireBottomTab` in `MainActivity.clientTabs()` or `adminTabs()` with
+   the title, icon, host ID, and path.
 3. Add the title to `strings.xml` and a vector icon to `res/drawable/`.
 4. Add the Rails route/controller/view under `namespace :mobile` (use the
    `/mobile/companies/:company_id/*` scope for tenant pages).
@@ -1223,9 +1252,10 @@ the translated tab titles. This is not set up yet.
 - **No bridge components or native screens** yet.
 - **No Android UI tests/CI:** only unit tests for URL parsing exist; the Rails
   mobile feature specs cover the web pages.
-- **Stored company id:** `MainActivity` trusts the last stored company id for
-  routing. The server still authorizes every request; an invalid/stale id gets
-  a `404` and returns the app to sign-in.
+- **Stored persona:** `MainActivity` trusts the last stored mode (and company id
+  for employees) for routing. The server still authorizes every request; an
+  invalid/stale value gets a `404` or a sign-in redirect and returns the app to
+  sign-in.
 - **Company switching:** not built yet. The stored id is the last company used;
   a future picker would update it and rebuild the tab roots.
 - **English-only native labels.**

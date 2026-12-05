@@ -4,6 +4,7 @@ import { utcTime } from "controllers/helpers/time_helpers"
 import {
   mobileMain,
   mobileHeader,
+  mobileHumanize,
   renderMobileError
 } from "controllers/helpers/mobile_helpers"
 import {
@@ -76,8 +77,19 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
     this.refresh()
   }
 
-  render() {
+  render({ preserveDraft = true } = {}) {
+    // Socket refreshes and the Refresh button replace the page content; keep a
+    // reply the staff member is still typing instead of discarding it. A
+    // successful post clears the box instead of restoring the sent text.
+    const draft = preserveDraft
+      ? this.element.querySelector("#ticket-reply")?.value || ""
+      : ""
+
     this.element.innerHTML = this.contentHTML()
+
+    if (!draft) return
+    const textarea = this.element.querySelector("#ticket-reply")
+    if (textarea) textarea.value = draft
   }
 
   contentHTML() {
@@ -182,7 +194,9 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
           ${logs.map((log) => `
             <div class="flex items-center gap-2 text-xs text-muted-foreground">
               <span class="material-symbols-outlined text-base">history</span>
-              <span>${escapeHtml(log.action)}${log.from_status ? ` (${escapeHtml(log.from_status)} → ${escapeHtml(log.to_status)})` : ""}</span>
+              <span>${escapeHtml(translate(mobileHumanize(log.action)))}${log.from_status
+                ? ` (${escapeHtml(translate(mobileHumanize(log.from_status)))} → ${escapeHtml(translate(mobileHumanize(log.to_status)))})`
+                : ""}</span>
               <span class="ml-auto shrink-0">${log.created_at ? utcTime(log.created_at) : ""}</span>
             </div>
           `).join("")}
@@ -308,6 +322,6 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
 
     this.ticket.comments = [ ...comments, comment ]
       .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
-    this.render()
+    this.render({ preserveDraft: false })
   }
 }

@@ -3648,5 +3648,7 @@ export const dictionary = () => {
     "Only PNG/JPEG images or Excel files are allowed": { vi: "Chỉ cho phép ảnh PNG/JPEG hoặc tệp Excel" },
     "File is too big (images up to 2MB, Excel up to 1MB)": { vi: "Tệp quá lớn (ảnh tối đa 2MB, Excel tối đa 1MB)" },
     "1 image (PNG/JPEG, up to 2MB) or 1 Excel file (up to 1MB)": { vi: "1 ảnh (PNG/JPEG, tối đa 2MB) hoặc 1 tệp Excel (tối đa 1MB)" },
+    "Status changed": { vi: "Đổi trạng thái" },
+    "Rated": { vi: "Đã đánh giá" },
   }
 }
