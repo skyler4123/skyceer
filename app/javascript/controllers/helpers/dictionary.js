@@ -3603,5 +3603,16 @@ export const dictionary = () => {
     "Employee sign-in": { vi: "Đăng nhập nhân viên" },
     "This account does not have Skyceer staff access.": { vi: "Tài khoản này không có quyền truy cập nội bộ Skyceer." },
     "No employee profile is linked to this account.": { vi: "Tài khoản này chưa được liên kết với hồ sơ nhân viên." },
+    "System overview": { vi: "Tổng quan hệ thống" },
+    "Open tickets": { vi: "Phiếu đang mở" },
+    "Urgent": { vi: "Khẩn cấp" },
+    "Companies": { vi: "Công ty" },
+    "Recent tickets": { vi: "Phiếu gần đây" },
+    "View all": { vi: "Xem tất cả" },
+    "View": { vi: "Xem" },
+    "No tickets yet": { vi: "Chưa có phiếu nào" },
+    "Support tickets will appear here.": { vi: "Phiếu hỗ trợ sẽ xuất hiện tại đây." },
+    "Unknown company": { vi: "Công ty không xác định" },
+    "Super admin": { vi: "Quản trị viên cấp cao" },
   }
 }
