@@ -206,8 +206,15 @@ RSpec.feature "Sidebar favourites", type: :feature, js: true do
       expect(page).to have_no_selector("button[data-sidebar-star='faq']", visible: :all)
       expect(page).to have_selector("details[data-sidebar-group='chat_help_desk']", visible: :all, wait: 10)
       expect(page).to have_no_selector("details[data-sidebar-group='chat_help_desk'] button[data-sidebar-star]", visible: :all)
+    end
+  end
+
+  scenario "AI Assistant is a regular starrable item" do
+    visit company_dashboards_path(company)
+
+    within("aside", visible: :all) do
       expect(page).to have_selector("details[data-sidebar-group='ai_assistant']", visible: :all, wait: 10)
-      expect(page).to have_no_selector("details[data-sidebar-group='ai_assistant'] button[data-sidebar-star]", visible: :all)
+      expect(page).to have_selector("button[data-sidebar-star='ai_assistant']", visible: :all, wait: 10)
     end
   end
 
