@@ -137,6 +137,20 @@ RSpec.feature "Companies::AiAssistants Show", :webmock, type: :feature, js: true
     expect(page).to have_content("Second answer", wait: 10)
   end
 
+  scenario "shows the not-configured message" do
+    stub_const("GEMINI_API_KEY", nil)
+
+    visit company_ai_assistant_path(company)
+    fill_in "ai-assistant-input", with: "Hello"
+    find("[data-ai-assistant-send]").click
+
+    expect(page).to have_content(
+      "The AI assistant is not configured. Ask an administrator to add the Gemini API key.",
+      wait: 10
+    )
+    expect(page).to have_button("Retry")
+  end
+
   scenario "shows a retry bubble when the provider is busy" do
     stub_request(:post, generate_url).to_return(
       {
