@@ -101,6 +101,39 @@ RSpec.feature "Browser reminders", type: :feature, js: true do
     expect(reminder_run(late, "demo_nine_am")).to eq(0)
   end
 
+  scenario "greets the workday at 9am on the company clock" do
+    visit company_brands_path(company)
+    expect(page).to have_selector("header", wait: 10)
+    clear_toasts
+
+    before_nine = Time.utc(2032, 1, 15, 1, 59).to_i * 1000 # 08:59 at UTC+7
+    late = Time.utc(2032, 1, 15, 2, 30).to_i * 1000       # 09:30 at UTC+7
+
+    expect(reminder_run(before_nine, "workday_greeting")).to eq(0)
+    expect(reminder_run(late, "workday_greeting")).to eq(1)
+    expect(page).to have_selector(
+      ".toastify", text: "Good morning. Welcome to a new workday. Have a nice day.", wait: 5
+    )
+    expect(page.evaluate_script("getComputedStyle(document.querySelector('.toastify')).pointerEvents")).to eq("none")
+    expect(reminder_run(late, "workday_greeting")).to eq(0)
+  end
+
+  scenario "greets the workday in the selected language" do
+    page.execute_script("localStorage.setItem('languageCode', 'vi')")
+    page.execute_script("document.cookie = 'language_code=vi; path=/'")
+
+    visit company_brands_path(company)
+    expect(page).to have_selector("header", wait: 10)
+    clear_toasts
+
+    late = Time.utc(2032, 1, 16, 2, 30).to_i * 1000 # 09:30 at UTC+7
+
+    expect(reminder_run(late, "workday_greeting")).to eq(1)
+    expect(page).to have_selector(
+      ".toastify", text: "Chào buổi sáng. Chào mừng ngày làm việc mới. Chúc bạn một ngày tốt lành.", wait: 5
+    )
+  end
+
   scenario "skips a broken registration instead of breaking the page" do
     visit company_brands_path(company)
     expect(page).to have_selector("header", wait: 10)

@@ -3656,5 +3656,8 @@ export const dictionary = () => {
     "Demo reminder: the 9am company-clock reminder fired.": {
       vi: "Nhắc nhở demo: nhắc nhở 9 giờ theo giờ công ty đã chạy.",
     },
+    "Good morning. Welcome to a new workday. Have a nice day.": {
+      vi: "Chào buổi sáng. Chào mừng ngày làm việc mới. Chúc bạn một ngày tốt lành.",
+    },
   }
 }

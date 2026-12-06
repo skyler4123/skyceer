@@ -34,6 +34,7 @@ export default class ReminderController extends Controller {
   // Surface: web | mobile | both. Clock: local (company clock) | utc.
   // ---------------------------------------------------------------------------
   static triggers = [
+    { key: "workday_greeting", at: "09:00", method: "workdayGreeting", surface: "both", clock: "local" },
     // { key: "access_reminder", every: { hours: 4 }, method: "accessReminder", surface: "both", clock: "local" },
     // { key: "morning_reminder", at: "09:00", method: "morningReminder", surface: "web", clock: "utc" },
   ]
@@ -198,6 +199,13 @@ export default class ReminderController extends Controller {
   // ---------------------------------------------------------------------------
   // METHODS — the functions triggers run. Add one method per reminder.
   // ---------------------------------------------------------------------------
+  workdayGreeting() {
+    toast({
+      type: "info",
+      message: translate("Good morning. Welcome to a new workday. Have a nice day.")
+    })
+  }
+
   demoNotify() {
     toast({
       type: "info",
