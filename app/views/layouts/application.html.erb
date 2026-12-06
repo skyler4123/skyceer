@@ -44,7 +44,9 @@
   </head>
 
   <body
-    data-controller="responsive language svg img link open notification darkmode modal toasts client-cache authentication websocket"
+    data-controller="responsive language svg img link open notification darkmode modal toasts client-cache authentication websocket reminder"
+    data-reminder-surface-value="web"
+    <% if Rails.env.local? && is_signed_in? %>data-reminder-demo-value="true"<% end %>
     <% if is_signed_in? && @channels.present? %>
       data-websocket-url-value="<%= CENTRIFUGO_WS_URL %>"
       data-websocket-token-value="<%= WEBSOCKET.token(sub: current_user.id.to_s, channels: @channels) %>"

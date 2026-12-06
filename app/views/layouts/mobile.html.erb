@@ -6,7 +6,9 @@
   </head>
   <body
   class="min-h-dvh bg-background font-sans text-foreground antialiased "
-  data-controller="websocket client-cache language"
+  data-controller="websocket client-cache language reminder"
+  data-reminder-surface-value="mobile"
+  <% if Rails.env.local? && is_signed_in? %>data-reminder-demo-value="true"<% end %>
   data-user-avatar="<%= current_user&.avatar %>"
   <% if is_signed_in? && @channels.present? %>
     data-websocket-url-value="<%= CENTRIFUGO_WS_URL %>"
