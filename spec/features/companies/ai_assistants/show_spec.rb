@@ -91,6 +91,41 @@ RSpec.feature "Companies::AiAssistants Show", :webmock, type: :feature, js: true
     expect(page).to have_button("New chat")
   end
 
+  scenario "keeps working after a long assistant answer" do
+    long_answer = "Long answer. " * 400
+
+    stub_request(:post, generate_url).to_return(
+      {
+        status: 200,
+        body: {
+          "candidates" => [
+            { "content" => { "parts" => [ { "text" => long_answer } ] }, "finishReason" => "STOP" }
+          ]
+        }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      },
+      {
+        status: 200,
+        body: {
+          "candidates" => [
+            { "content" => { "parts" => [ { "text" => "Second answer" } ] }, "finishReason" => "STOP" }
+          ]
+        }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      }
+    )
+
+    visit company_ai_assistant_path(company)
+    fill_in "ai-assistant-input", with: "First question"
+    find("[data-ai-assistant-send]").click
+    expect(page).to have_content("Long answer.", wait: 10)
+
+    fill_in "ai-assistant-input", with: "Follow-up"
+    find("[data-ai-assistant-send]").click
+
+    expect(page).to have_content("Second answer", wait: 10)
+  end
+
   scenario "shows a retry bubble when the provider is busy" do
     stub_request(:post, generate_url).to_return(
       {

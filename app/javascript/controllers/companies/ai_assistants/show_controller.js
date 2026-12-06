@@ -14,6 +14,8 @@ export default class Companies_AiAssistants_ShowController extends Companies_Lay
   pending = false
   /** @type {string | null} */
   lastError = null
+  /** @type {number} */
+  requestSequence = 0
 
   connect() {
     super.connect()
@@ -32,7 +34,7 @@ export default class Companies_AiAssistants_ShowController extends Companies_Lay
     return `
       <div class="mx-auto flex w-full max-w-3xl flex-col px-4 py-6 md:px-8">
         ${this.headerHTML()}
-        <div data-ai-assistant-messages class="mt-4 flex flex-col gap-3">${this.messagesHTML()}</div>
+        <div data-ai-assistant-messages aria-live="polite" class="mt-4 flex flex-col gap-3">${this.messagesHTML()}</div>
         <div class="sticky bottom-0 mt-4 border-t border-line bg-card py-3">
           ${this.composerHTML()}
         </div>
@@ -240,6 +242,7 @@ export default class Companies_AiAssistants_ShowController extends Companies_Lay
   }
 
   async requestAnswer() {
+    const sequence = ++this.requestSequence
     this.pending = true
     this.renderMessages()
     this.syncComposer()
@@ -250,12 +253,15 @@ export default class Companies_AiAssistants_ShowController extends Companies_Lay
         body: { messages: this.messages.map(({ role, content }) => ({ role, content })) }
       })
 
+      if (sequence !== this.requestSequence) return
       this.messages.push({ role: "assistant", content: response.message?.content || "" })
       this.lastError = null
     } catch (error) {
+      if (sequence !== this.requestSequence) return
       this.lastError = error.errors?.join(", ") || translate("The assistant could not answer. Please try again.")
       toast({ type: "error", message: this.lastError })
     } finally {
+      if (sequence !== this.requestSequence) return
       this.pending = false
       this.renderMessages()
       this.syncComposer()
@@ -264,6 +270,7 @@ export default class Companies_AiAssistants_ShowController extends Companies_Lay
   }
 
   newChat() {
+    this.requestSequence += 1
     this.messages = []
     this.lastError = null
     this.pending = false

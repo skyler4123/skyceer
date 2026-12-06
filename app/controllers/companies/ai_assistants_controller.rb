@@ -6,13 +6,14 @@
 # (Ai::GeminiService) and returns the answer. Nothing is stored.
 #
 # Serves Stimulus: Companies_AiAssistants_ShowController
-# Endpoints: GET  /companies/:company_id/ai_assistant(.json) -> show
+# Endpoints: GET  /companies/:company_id/ai_assistant -> show (HTML shell)
 #            POST /companies/:company_id/ai_assistant(.json) -> create
 # Docs: docs/AI_ASSISTANT.md
 class Companies::AiAssistantsController < Companies::ApplicationController
   SYSTEM_PROMPT = "You are Skyceer's AI assistant. Answer clearly and concisely."
   MAX_MESSAGES = 20
   MAX_CONTENT_LENGTH = 4_000
+  MAX_HISTORY_CONTENT_LENGTH = 20_000
   ALLOWED_ROLES = %w[user assistant].freeze
 
   class InvalidMessageError < StandardError; end
@@ -53,8 +54,14 @@ class Companies::AiAssistantsController < Companies::ApplicationController
         raise InvalidMessageError, "Each message needs a role (user or assistant) and text."
       end
 
-      if content.length > MAX_CONTENT_LENGTH
-        raise InvalidMessageError, "Each message must be #{MAX_CONTENT_LENGTH} characters or fewer."
+      # A user's input is capped tightly; a previous assistant answer is
+      # replayed as history and is often longer than 4,000 characters.
+      if role == "user" && content.length > MAX_CONTENT_LENGTH
+        raise InvalidMessageError, "Your message must be #{MAX_CONTENT_LENGTH} characters or fewer."
+      end
+
+      if role == "assistant" && content.length > MAX_HISTORY_CONTENT_LENGTH
+        raise InvalidMessageError, "The conversation history is too long."
       end
 
       { role: role, content: content.strip }
