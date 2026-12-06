@@ -36,6 +36,11 @@ Rails.application.routes.draw do
   namespace :admin do
     resources :companies
     resources :payment_methods
+    resources :ai_providers, only: %i[index] do
+      member do
+        post :check
+      end
+    end
     resources :company_credits, only: %i[index]
     resources :promo_campaigns do
       member do

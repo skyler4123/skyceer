@@ -109,6 +109,8 @@ development:
 | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `centrifugo_token_hmac_secret_key` | `skyceer_jwt_hmac_secret_token_key_2026` | `websocket.rb` |
 | `GOOGLE_CLIENT_ID` | `GOOGLE_CLIENT_ID` | `google_client_id` | `nil` | `omniauth.rb` |
 | `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | `nil` | `omniauth.rb` |
+| `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | `nil` | `app/services/ai/gemini_service.rb` |
+| `GEMINI_API_BASE_URL` | `GEMINI_API_BASE_URL` | `gemini_api_base_url` | `https://generativelanguage.googleapis.com/v1beta` | `app/services/ai/gemini_service.rb` |
 | `MOCK_QR_GATEWAY_URL` | `MOCK_QR_GATEWAY_URL` | `mock_qr_gateway_url` | `http://localhost:4000/api/v1/bank/qr-generate` | `mock_qr_gateway.rb` |
 | `MOCK_QR_WEBHOOK_URL` | `MOCK_QR_WEBHOOK_URL` | `mock_qr_webhook_url` | `http://192.168.0.100:3000/webhooks/payments/mock_qr_gateway` | `mock_qr_gateway.rb` |
 | `MOCK_REDIRECT_GATEWAY_URL` | `MOCK_REDIRECT_GATEWAY_URL` | `mock_redirect_gateway_url` | `http://localhost:4000/api/v1/bank/redirect-session` | `mock_redirect_gateway.rb` |
@@ -188,6 +190,10 @@ Secrets covered: `MEILISEARCH_API_KEY`, `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_
 `WEBHOOK_BANK_PAYMENT_SECRET`, `WEBHOOK_REDIRECT_PAYMENT_SECRET`, `AWS_SECRET_ACCESS_KEY`,
 `MISSION_CONTROL_PASSWORD`.
 
+`GEMINI_API_KEY` is deliberately absent: its default is `nil`, so an unset key is a
+valid "not configured" state. The adapter reports it (and the admin page shows it)
+instead of warning at boot.
+
 The Postgres password lives in `database.yml` (inline exception) and is not covered — set
 `DATABASE_URL` or `POSTGRES_PASSWORD` in production.
 
@@ -254,6 +260,7 @@ ActiveStorage::Blob.service.class                                         # S3 f
 | `config/initializers/mission_control.rb` | Consumes Mission Control constants |
 | `app/services/payments/mock_qr_gateway.rb` | Consumes mock QR URLs |
 | `app/services/payments/mock_redirect_gateway.rb` | Consumes mock redirect URLs |
+| `app/services/ai/gemini_service.rb` | Consumes Gemini key + base URL |
 | `config/storage.yml` | S3/RustFS from constants |
 | `config/redis/shared.yml` | Redis URLs from constants |
 | `config/queue.yml` | Solid Queue concurrency from the constant |

@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2040
-last_verified: 2026-12-05
+labels: 2055
+last_verified: 2026-12-06
 ---
 
 # UI labels
@@ -81,6 +81,7 @@ Never invent a translation for a label that is not here.
 | Advanced | Nâng cao |
 | Afternoon (12:00 - 21:00) | Chiều (12:00 - 21:00) |
 | AI Assistant | Trợ lý AI |
+| AI Providers | Nhà Cung Cấp AI |
 | Align | Căn chỉnh |
 | All | Tất cả |
 | All Branches | Tất cả chi nhánh |
@@ -115,6 +116,7 @@ Never invent a translation for a label that is not here.
 | Another warehouse | Kho khác |
 | Answer | Câu trả lời |
 | Answered | Đã trả lời |
+| API key | Khóa API |
 | Apparel | Thời trang |
 | Apply | Áp dụng |
 | Appointment | Chỉ định |
@@ -288,6 +290,7 @@ Never invent a translation for a label that is not here.
 | Channel | Kênh |
 | Channel Type | Kênh bán |
 | Chat & Help Desk | Chat & Hỗ trợ |
+| Check connection | Kiểm Tra Kết Nối |
 | Check In | Giờ vào |
 | Check In Again | Chấm công lại |
 | Check In Now | Check-in ngay |
@@ -295,6 +298,7 @@ Never invent a translation for a label that is not here.
 | Check Out | Giờ ra |
 | Check out | Check-out |
 | Check-In Room | Check-in phòng |
+| Checked | Đã Kiểm Tra |
 | Checked at | Kiểm tra lúc |
 | Checked In | Đã chấm công |
 | Checked in | Đã điểm danh |
@@ -372,6 +376,7 @@ Never invent a translation for a label that is not here.
 | Confirm & Lock Booking | Xác nhận & Khóa đặt phòng |
 | Confirm Top Up | Xác Nhận Nạp Tiền |
 | Confirmed | Đã xác nhận |
+| Connected | Đã Kết Nối |
 | Continue count | Tiếp tục kiểm kê |
 | Contract Renewal | Gia hạn hợp đồng |
 | Contractor | Nhà thầu |
@@ -461,6 +466,7 @@ Never invent a translation for a label that is not here.
 | Default | Mặc Định |
 | Default choice | Lựa chọn mặc định |
 | Default minimum: | Mức tối thiểu mặc định: |
+| Default model | Mô Hình Mặc Định |
 | Default tax code | Mã thuế mặc định |
 | Default value | Giá trị mặc định |
 | Delete | Xóa |
@@ -593,6 +599,7 @@ Never invent a translation for a label that is not here.
 | End At | Kết Thúc |
 | End Time | Giờ kết thúc |
 | End time (optional) | Giờ kết thúc (không bắt buộc) |
+| Endpoint | Điểm Cuối |
 | Enter your password | Nhập mật khẩu của bạn |
 | Enter your password to unlock | Nhập mật khẩu để mở khóa |
 | Entered in | Nhập bằng |
@@ -899,6 +906,7 @@ Never invent a translation for a label that is not here.
 | Individual | Cá nhân |
 | Info | Thông Tin |
 | Inherit Operation roles | Kế thừa vai trò của vận hành |
+| Input limit | Giới Hạn Đầu Vào |
 | Inside | Bên trong |
 | Inside the building | Đang trong tòa nhà |
 | Instant Lock | Khóa tức thì |
@@ -929,6 +937,7 @@ Never invent a translation for a label that is not here.
 | Key | Khóa |
 | Key metrics | Chỉ số chính |
 | Key pillars | Chỉ số trụ cột |
+| Key rejected | Khóa Bị Từ Chối |
 | Keyword search across searchable columns | Tìm kiếm từ khóa trên các cột có thể tìm |
 | Kitchen | Bếp |
 | KPI | KPI |
@@ -1036,7 +1045,9 @@ Never invent a translation for a label that is not here.
 | Missing Vital Parts | Thiếu linh kiện quan trọng |
 | Mobile | Di động |
 | Mode | Phương thức |
+| Model | Mô Hình |
 | Model Answer | Đáp án mẫu |
+| Models available | Mô Hình Khả Dụng |
 | Month | Tháng |
 | Monthly allowance | Phụ cấp hàng tháng |
 | Monthly Base Salary | Lương cơ bản hàng tháng |
@@ -1190,13 +1201,16 @@ Never invent a translation for a label that is not here.
 | Not available | Không khả dụng |
 | Not available in the mobile app yet | Chưa khả dụng trong ứng dụng di động |
 | Not available yet | Chưa khả dụng |
+| Not checked | Chưa Kiểm Tra |
 | Not Checked In | Chưa chấm công |
 | Not computed yet | Chưa tính |
+| Not configured | Chưa Cấu Hình |
 | Not enough paid order history yet | Chưa đủ lịch sử đơn hàng đã thanh toán |
 | Not invoiced | Chưa có hóa đơn |
 | Not recorded | Chưa ghi nhận |
 | Not requested | Chưa yêu cầu |
 | Not Set | Chưa thiết lập |
+| Not set | Chưa Đặt |
 | Not stocked at this branch | Chi nhánh này không có tồn kho |
 | Note | Ghi chú |
 | Note (optional) | Ghi Chú (Tùy Chọn) |
@@ -1294,6 +1308,7 @@ Never invent a translation for a label that is not here.
 | Outbound Freight | Hàng xuất |
 | Outbound open | Hàng ra đang mở |
 | Outbound Transfer | Chuyển kho đi |
+| Output limit | Giới Hạn Đầu Ra |
 | Overall margin | Biên lợi nhuận tổng thể |
 | Overdue invoices | Hóa đơn quá hạn |
 | Overtime | Làm thêm |
