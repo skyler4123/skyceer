@@ -16,7 +16,8 @@
 - **Find the doc by screen.** Run `bin/chatbot_docs_for <changed path>...` (or `--changed`) to map the files you touched to page ids and doc files. If a screen has no mapping, add one to `docs/chatbot/_meta/sources.yml` in the same change.
 - **Bump `last_verified`** in the doc front matter to the change date.
 - **Regenerate what is derived:** label change → `bin/build_chatbot_labels`; FAQ copy → `bin/build_chatbot_faq`; sidebar, route, console, or mobile change → `bin/build_chatbot_index`.
-- **Definition of done:** `bin/check_chatbot_docs --strict --verify-index` passes and the doc's claims still match the code. A passing request or model spec does not prove this.
+- **Bump the corpus version.** Any change that adds, edits, regenerates, or deletes an ingested file under `docs/chatbot/` increments the `version` field in `docs/chatbot/_meta/ingest.yml` by 1 — one bump per work item, not per file. Ingested files are the `include` list in that same file: the `00`–`04` root docs, page docs, FAQ, concepts, tasks, errors, mobile, consoles, and coming-soon. `_meta/` and the chatbot README are not ingested and need no bump. This number invalidates the chatbot's system prompt. There is no automated guard yet: the agent is responsible, and a forgotten human bump is accepted.
+- **Definition of done:** `bin/check_chatbot_docs --strict --verify-index` passes, the corpus version was bumped when an ingested file changed, and the doc's claims still match the code. A passing request or model spec does not prove this.
 - **Not user-visible?** Refactors, query tuning, and internal renames need no doc change — say so instead of silently skipping.
 
 ## UI/UX Golden Rules (mandatory for UI refactors)
@@ -138,7 +139,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 ## Pre-Commit Checklist
 - **Credit deduction is controller-only** — never call `CompanyCreditDeduction::*`, `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!` from a background job, import, seed, or migration. Background jobs are free-credit and may still process suspended companies. See `docs/CREDIT_DEDUCTION.md`.
 - **Update** `docs/MODEL_CALLBACKS.md` if model/concern callbacks were added or modified
-- **Chatbot corpus** — any user-visible change updates its page doc; see “Chatbot docs follow the feature” above, then run `bin/check_chatbot_docs --strict`.
+- **Chatbot corpus** — any user-visible change updates its page doc; see “Chatbot docs follow the feature” above, bump `version` in `docs/chatbot/_meta/ingest.yml` when an ingested file changed, then run `bin/check_chatbot_docs --strict`.
 - **Constants** — All app-wide constants must be in `config/initializers/constants.rb`, never hardcoded inline. See `docs/CONSTANTS.md`.
 - **Environment variables** — Declare every env-backed value once in `config/initializers/constants.rb` through `resolve_env.("NAME", default)` (`ENV` → credentials → default); `IS_LOCAL=true` pins all of them to their defaults. Consumers use only the constant. Run `bin/check_env`. See `docs/ENVIRONMENT.md`.
 - **Client cache** — If any mutation affects data stored in `currentCompany()` (branches, roles, categories, permissions, features, etc.), call `clearClientCacheAndReload()` after the server confirms the change, OR call `clearClientCache()` followed by a page reload.

@@ -44,6 +44,10 @@ RSpec.feature "Employee My Exams", type: :feature, js: true do
     page.execute_script("localStorage.setItem('client_cache_data', arguments[0])", payload.to_json)
     page.execute_script("localStorage.setItem('client_cache_version', 'forced')")
     page.execute_script("document.cookie = 'client_cache_version=forced; path=/'")
+
+    # The real 9am greeting is app-wide. Suppress it so the "no toast"
+    # assertions below still mean "autosave produced no error".
+    page.execute_script("localStorage.setItem('reminder:workday_greeting', 'day:suppressed')")
   end
 
   scenario "shows the assigned exam in To Do" do

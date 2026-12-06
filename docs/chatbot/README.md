@@ -123,10 +123,12 @@ A page doc that describes an old screen is a wrong answer, not a missing one.
    change.
 3. Update the page doc — controls, destinations, rules, permissions, errors, mobile parity —
    and set `last_verified` to the change date.
-4. Regenerate what is derived: `bin/build_chatbot_labels` for labels,
+4. Bump the corpus version: increment `version` by 1 in `_meta/ingest.yml`. One bump per
+   change, not per file. The chatbot uses this number to invalidate a cached system prompt.
+5. Regenerate what is derived: `bin/build_chatbot_labels` for labels,
    `bin/build_chatbot_faq` for FAQ copy, `bin/build_chatbot_index` for sidebar, route,
    console, or mobile changes.
-5. Run `bin/check_chatbot_docs --strict --verify-index`.
+6. Run `bin/check_chatbot_docs --strict --verify-index`.
 
 A refactor or an internal rename needs no doc change, but say so rather than skipping
 silently.
@@ -140,4 +142,6 @@ silently.
 - No promises, dates, or roadmap items.
 - Do not edit `_meta/page-index.yml`, `_meta/route-map.yml`, `_meta/coverage.md`, or
   `01-navigation-map.md` by hand — regenerate them.
+- `_meta/ingest.yml`'s `version` is the corpus version. Bump it whenever an ingested file
+  changes; it is metadata and stays out of the ingested text.
 - Do not modify `docs/business_analysis/`; it is the audit record.

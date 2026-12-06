@@ -451,6 +451,8 @@ export const toast = ({ type = "normal", message = "", duration = 3000 }) => {
 
   const themeClasses = themes[type] || themes.normal
 
+  // Toasts are informational. Let clicks pass through so a visible toast never
+  // blocks the page (or a spec) underneath it.
   Toastify({
     text: message || (type === "success" ? "Success!" : "Notice"),
     duration: duration,
@@ -459,7 +461,7 @@ export const toast = ({ type = "normal", message = "", duration = 3000 }) => {
     stopOnFocus: true,
     // Inject Tailwind classes here. Note: we reset 'style' to empty 
     // to prevent Toastify's default vanilla styles from interfering.
-    className: `!rounded-lg px-4 py-3 !bg-none border font-medium ${themeClasses}`,
+    className: `!rounded-lg px-4 py-3 !bg-none border font-medium pointer-events-none ${themeClasses}`,
     // style: { background: "unset" } 
   }).showToast();
 }

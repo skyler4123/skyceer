@@ -3650,5 +3650,14 @@ export const dictionary = () => {
     "1 image (PNG/JPEG, up to 2MB) or 1 Excel file (up to 1MB)": { vi: "1 ảnh (PNG/JPEG, tối đa 2MB) hoặc 1 tệp Excel (tối đa 1MB)" },
     "Status changed": { vi: "Đổi trạng thái" },
     "Rated": { vi: "Đã đánh giá" },
+    "Demo reminder: this message appears on the browser schedule.": {
+      vi: "Nhắc nhở demo: tin nhắn này xuất hiện theo lịch trình của trình duyệt.",
+    },
+    "Demo reminder: the 9am company-clock reminder fired.": {
+      vi: "Nhắc nhở demo: nhắc nhở 9 giờ theo giờ công ty đã chạy.",
+    },
+    "Good morning. Welcome to a new workday. Have a nice day.": {
+      vi: "Chào buổi sáng. Chào mừng ngày làm việc mới. Chúc bạn một ngày tốt lành.",
+    },
   }
 }

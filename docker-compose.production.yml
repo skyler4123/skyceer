@@ -2,9 +2,14 @@
 
 # RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
 #
-# The web and job images are built from Dockerfile.production (no Chromium, which
-# only the rspec-test stack needs). Keep the shared &rails-build block below as
-# the single place that names the Dockerfile.
+# The web image (and the optional job service, commented out below) is built from
+# Dockerfile.production (no Chromium, which only the rspec-test stack needs).
+# Keep the shared &rails-build block below as the single place that names the
+# Dockerfile.
+#
+# Background jobs run inside Puma via Solid Queue (SOLID_QUEUE_IN_PUMA=1), so
+# this stack is web + infrastructure only. To run jobs in their own container
+# again, uncomment the `job` service and remove SOLID_QUEUE_IN_PUMA from `web`.
 #
 # Traefik front door: http://<host> and https://<host> both reach web:3000.
 # HTTPS uses Traefik's built-in self-signed certificate unless real certs are mounted.
@@ -20,10 +25,18 @@ x-rails-build: &rails-build
 services:
   web:
     build: *rails-build
-    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:create && bundle exec rails db:migrate && bundle exec rails assets:precompile && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
+    # db:prepare creates every configured database (primary, queue, cache,
+    # cable) and loads its schema when empty; db:create + db:migrate alone would
+    # leave the queue database without Solid Queue tables once `job` is off.
+    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails assets:precompile && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      # Run the Solid Queue supervisor inside Puma (single-server deployment).
+      SOLID_QUEUE_IN_PUMA: "1"
+      # db:prepare seeds a newly created database; db/seeds.rb refuses to run
+      # outside development/test, so skip it on production boot.
+      SKIP_DB_SEED: "true"
     volumes:
       - .:/rails:z
       - sqlite_storage:/rails/storage
@@ -76,19 +89,21 @@ services:
       # Read-only Docker API access so Traefik can discover the web container.
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
-  job:
-    build: *rails-build
-    command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
-    environment:
-      RAILS_ENV: production
-      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-    volumes:
-      - .:/rails:z
-      - sqlite_storage:/rails/storage
-    depends_on:
-      - web
-      - websocket
-      - meilisearch
+  # Background jobs run inside `web` via SOLID_QUEUE_IN_PUMA. Uncomment this
+  # service and remove SOLID_QUEUE_IN_PUMA from `web` to split jobs out again.
+  # job:
+  #   build: *rails-build
+  #   command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
+  #   environment:
+  #     RAILS_ENV: production
+  #     RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+  #   volumes:
+  #     - .:/rails:z
+  #     - sqlite_storage:/rails/storage
+  #   depends_on:
+  #     - web
+  #     - websocket
+  #     - meilisearch
 
   postgres:
     image: postgres:18.3
