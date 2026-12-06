@@ -84,7 +84,7 @@ document exists, it owns the detail.
 | **Authorization** | Roles, policies, permissions, logs | Built | ABAC is the only permission system |
 | **Chat & Help Desk** | Support conversations | 💤 Coming soon | Group marked coming soon |
 | **Email Marketing** | Campaigns | 💤 Coming soon | Group marked coming soon |
-| **AI Assistant** | Assistant | 💤 Coming soon | Group marked coming soon |
+| **AI Assistant** | Assistant | Built (MVP) | Chat page backed by Gemini; no company context or credit metering |
 | **Settings** | Company, quick links, dashboard config, analytics config | Built | Configuration only |
 | **System** | Usage, top up, billing, help center | Built | Commercial surfaces |
 
@@ -135,8 +135,8 @@ A short honest list, without repeating `docs/TODO.md`:
    about it.
 6. **Production/BOM** — not modelled; the Inventory panel is not honest about it.
 7. **Notifications on mobile** — no inbox, no unread badge, no push.
-8. **Chat & Help Desk, Email Marketing, AI Assistant** — sidebar groups marked
-   coming soon, no screens.
+8. **Chat & Help Desk, Email Marketing** — sidebar groups marked coming soon, no
+   screens.
 9. **Accounting core** — no general ledger, AP/AR automation, budgets, or assets
    (documented in the 100-item roadmap).
 10. **Public API** — no supported REST/GraphQL surface for integrations.

@@ -8,7 +8,7 @@ mobile: none
 audience: [employee]
 permissions: not-available
 depth: quick
-related: [system-help-center, coming-soon-ai-assistant]
+related: [system-help-center, ai-assistant]
 last_verified: 2026-12-05
 ---
 
@@ -61,7 +61,7 @@ Not available on mobile.
 ## Related pages
 
 - [Help Center](../system/help-center.md) — the support channel that exists today.
-- [AI Assistant](ai-assistant.md) — the other reserved group.
+- [AI Assistant](../ai/assistant.md) — the chat that is live today.
 
 ## Not available yet
 

@@ -313,13 +313,18 @@ status.
 | Permissions | ⛔ | Admin |
 | Permission Logs | ⛔ | Admin audit |
 
+### AI Assistant
+
+| Web item | Mobile | Reason / next |
+|---|---|---|
+| Chat | ⛔ | Web-only in v1; uses the platform Gemini key |
+
 ### Coming-soon groups
 
 | Web group | Mobile | Reason / next |
 |---|---|---|
 | Chat & Help Desk | 💤 | No web feature yet |
 | Email Marketing | 💤 | No web feature yet |
-| AI Assistant | 💤 | No web feature yet |
 
 ### Settings
 

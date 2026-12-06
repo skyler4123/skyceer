@@ -31,6 +31,7 @@ contracts:
 # Filled per screen as its page doc lands:
 #   authorization-roles: app/javascript/controllers/companies/roles
 screens:
+  ai-assistant: app/javascript/controllers/companies/ai_assistants
   authorization-roles: app/javascript/controllers/companies/roles
   authorization-policies: app/javascript/controllers/companies/policies
   authorization-permissions: app/javascript/controllers/companies/permissions
@@ -127,4 +128,3 @@ screens:
 static_screens:
   - coming-soon-chat-help-desk
   - coming-soon-email-marketing
-  - coming-soon-ai-assistant

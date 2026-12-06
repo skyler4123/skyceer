@@ -115,6 +115,13 @@ is disabled when no key is configured. A completed check is HTTP 200 even when
 the key is rejected; the payload carries `valid` and `message`. Unknown providers
 return 404 `{ errors: [...] }`.
 
+## 4.1 In-product caller: AI Assistant
+
+`Companies::AiAssistantsController#create` is the first in-product caller. It validates a
+conversation, calls `Ai::GeminiService.call(messages:, system:)`, and returns the answer as JSON.
+The browser never receives the key. The page, limits, and error mapping are documented in
+`docs/AI_ASSISTANT.md`.
+
 ## 5. Adding a provider
 
 1. Add the key/base URL constants with `resolve_env` in

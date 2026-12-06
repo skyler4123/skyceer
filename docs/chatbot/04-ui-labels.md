@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2055
+labels: 2066
 last_verified: 2026-12-06
 ---
 
@@ -128,6 +128,7 @@ Never invent a translation for a label that is not here.
 | Archived | Đã lưu trữ |
 | Arrival: | Đến lúc: |
 | Arrived 10:18 AM | Đến lúc 10:18 SA |
+| Ask anything… | Hỏi bất cứ điều gì… |
 | Assembly Hold | Tạm dừng lắp ráp |
 | Assign Selected | Giao cho người đã chọn |
 | Assigned | Đã giao |
@@ -289,6 +290,7 @@ Never invent a translation for a label that is not here.
 | Changed By | Người thay đổi |
 | Channel | Kênh |
 | Channel Type | Kênh bán |
+| Chat | Trò chuyện |
 | Chat & Help Desk | Chat & Hỗ trợ |
 | Check connection | Kiểm Tra Kết Nối |
 | Check In | Giờ vào |
@@ -513,6 +515,7 @@ Never invent a translation for a label that is not here.
 | Download problem rows | Tải các dòng có lỗi |
 | Download starter CSV | Tải tệp CSV mẫu |
 | Draft | Bản nháp |
+| Draft a short message to a customer | Soạn một tin nhắn ngắn cho khách hàng |
 | Draft Payslip | Phiếu lương nháp |
 | Draft — not visible to readers | Bản nháp — độc giả chưa thấy |
 | Drop files here or click to upload | Thả tệp vào đây hoặc nhấn để tải lên |
@@ -600,6 +603,7 @@ Never invent a translation for a label that is not here.
 | End Time | Giờ kết thúc |
 | End time (optional) | Giờ kết thúc (không bắt buộc) |
 | Endpoint | Điểm Cuối |
+| Enter to send · Shift+Enter for a new line | Enter để gửi · Shift+Enter để xuống dòng |
 | Enter your password | Nhập mật khẩu của bạn |
 | Enter your password to unlock | Nhập mật khẩu để mở khóa |
 | Entered in | Nhập bằng |
@@ -639,6 +643,7 @@ Never invent a translation for a label that is not here.
 | Expected on hand | Tồn kho dự kiến |
 | Expired | Hết hạn |
 | Expires on | Ngày hết hạn |
+| Explain a business term in simple words | Giải thích một thuật ngữ kinh doanh bằng từ đơn giản |
 | Export | Xuất kho |
 | Export CSV | Xuất CSV |
 | Express Kiosk | Kiosk nhanh |
@@ -817,6 +822,7 @@ Never invent a translation for a label that is not here.
 | General Reception | Lễ tân chung |
 | Generate Codes | Tạo Mã Giảm Giá |
 | Generate More Codes | Tạo Thêm Mã |
+| Give me ideas to improve customer service | Gợi ý ý tưởng cải thiện dịch vụ khách hàng |
 | Glasshouse Suite | Phòng Glasshouse |
 | Global Slot Utilization | Tỷ lệ sử dụng toàn kho |
 | Go back | Quay lại |
@@ -1071,6 +1077,7 @@ Never invent a translation for a label that is not here.
 | New Brand | Thương hiệu mới |
 | New Campaign | Chiến Dịch Mới |
 | New Category | Danh mục mới |
+| New chat | Cuộc trò chuyện mới |
 | New comment | Bình luận mới |
 | New Company | Công Ty Mới |
 | New Customer | Khách hàng mới |
@@ -1652,6 +1659,7 @@ Never invent a translation for a label that is not here.
 | Selected booking | Đặt phòng đã chọn |
 | Selected Questions | Câu hỏi đã chọn |
 | Selected Room Inspector | Chi tiết phòng đã chọn |
+| Send | Gửi |
 | Sensor connected | Cảm biến đã kết nối |
 | Sensor not connected | Cảm biến chưa kết nối |
 | Server Room B2 access granted · Key K-14 out | Đã cấp quyền phòng máy chủ B2 · Chìa K-14 đã lấy |
@@ -1737,6 +1745,7 @@ Never invent a translation for a label that is not here.
 | Standard columns | Cột chuẩn |
 | Star rating | Đánh giá sao |
 | Start | Bắt đầu |
+| Start a conversation | Bắt đầu trò chuyện |
 | Start At | Bắt Đầu |
 | Start count | Bắt đầu kiểm kê |
 | Start Exam | Bắt đầu làm bài |
@@ -1851,6 +1860,7 @@ Never invent a translation for a label that is not here.
 | Text answer | Trả lời tự luận |
 | Thanks for your rating | Cảm ơn đánh giá của bạn |
 | They've arrived | Họ đã đến |
+| Thinking… | Đang suy nghĩ… |
 | This deletes the | Thao tác này sẽ xóa |
 | This Month | Tháng này |
 | This month | Tháng này |
@@ -1908,6 +1918,7 @@ Never invent a translation for a label that is not here.
 | True | Đúng |
 | True / False | Đúng / Sai |
 | Try again | Thử lại |
+| Try asking | Thử hỏi |
 | Type | Loại |
 | Unassigned | Chưa phân công |
 | Unassigned bookings | Đặt phòng chưa gán |
