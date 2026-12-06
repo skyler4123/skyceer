@@ -91,6 +91,17 @@ RSpec.feature "Companies::AiAssistants Show", :webmock, type: :feature, js: true
     expect(page).to have_button("New chat")
   end
 
+  scenario "sends with Enter" do
+    stub_generate("Enter answer")
+
+    visit company_ai_assistant_path(company)
+    fill_in "ai-assistant-input", with: "Question"
+    find("[data-ai-assistant-input]").send_keys(:enter)
+
+    expect(page).to have_selector("[data-ai-assistant-message='user']", text: "Question", wait: 10)
+    expect(page).to have_content("Enter answer", wait: 10)
+  end
+
   scenario "keeps working after a long assistant answer" do
     long_answer = "Long answer. " * 400
 

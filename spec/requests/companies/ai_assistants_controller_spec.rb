@@ -89,6 +89,18 @@ RSpec.describe "Companies::AiAssistantsController", :webmock, type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "rejects assistant history over 20000 characters" do
+      get sign_in_for_test_path(email: owner.email)
+      post_messages([
+        { role: "user", content: "First question" },
+        { role: "assistant", content: "a" * 20_001 },
+        { role: "user", content: "Follow-up" }
+      ])
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to include("The conversation history is too long.")
+    end
+
     it "rejects an empty conversation" do
       get sign_in_for_test_path(email: owner.email)
       post_messages([])
