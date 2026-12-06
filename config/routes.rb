@@ -325,6 +325,7 @@ Rails.application.routes.draw do
       end
       resource :billing, only: :show, controller: :billing
       resource :faq, only: :show, controller: :faqs
+      resource :ai_assistant, only: %i[show create], controller: :ai_assistants
 
       post "order_processing/v1/checkout", to: "order_processing/v1#checkout"
       post "order_processing/v1/pay", to: "order_processing/v1#pay"
