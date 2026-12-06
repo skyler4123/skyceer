@@ -66,6 +66,14 @@ GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", nil)
 
 GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", nil)
 
+# --- AI providers (third-party) ---
+# Google Gemini API key. ENV wins, then the :gemini_api_key credential.
+# A nil key means "not configured": the adapter reports it through #mine,
+# it never crashes the boot. See docs/AI_PROVIDERS.md.
+GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", nil)
+
+GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
+
 # --- Payment webhook signatures ---
 WEBHOOK_BANK_PAYMENT_SECRET = resolve_env.("WEBHOOK_BANK_PAYMENT_SECRET", "local_secure_dev_secret")
 
