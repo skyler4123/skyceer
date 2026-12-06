@@ -64,8 +64,9 @@ RSpec.describe "Companies::AiAssistantsController", :webmock, type: :request do
 
       stub_request(:post, generate_url).to_return do |request|
         body = JSON.parse(request.body)
-        expect(body["contents"].size).to eq(20)
-        expect(body["contents"].first["parts"].first["text"]).to eq("m1")
+        expect(body["contents"].size).to eq(19)
+        expect(body["contents"].first["role"]).to eq("user")
+        expect(body["contents"].first["parts"].first["text"]).to eq("m2")
         expect(body["contents"].last["parts"].first["text"]).to eq("m20")
         json_response({ "candidates" => [ { "content" => { "parts" => [ { "text" => "ok" } ] }, "finishReason" => "STOP" } ] })
       end

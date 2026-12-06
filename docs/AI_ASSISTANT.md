@@ -58,7 +58,8 @@ It is never rendered.
 - Each `content` must be a non-blank string. A **user** message is capped at 4,000
   characters; a replayed **assistant** answer is capped at 20,000 characters (answers are
   regularly longer than the input cap).
-- Only the last 20 messages are forwarded to Gemini.
+- Only the last 20 messages are forwarded to Gemini. If trimming leaves an assistant answer
+  first, it is dropped as well, so the forwarded history always starts with the user.
 - Content is stripped before sending.
 
 Invalid input returns `422` with `{ errors: [...] }`; nothing reaches the provider.

@@ -42,6 +42,8 @@ class Companies::AiAssistantsController < Companies::ApplicationController
     raw = params[:messages]
     raise InvalidMessageError, "Send at least one message." unless raw.is_a?(Array) && raw.present?
 
+    raw = raw.last(MAX_MESSAGES)
+
     messages = raw.map do |entry|
       unless entry.is_a?(ActionController::Parameters) || entry.is_a?(Hash)
         raise InvalidMessageError, "Each message needs a role and text."
@@ -67,8 +69,13 @@ class Companies::AiAssistantsController < Companies::ApplicationController
       { role: role, content: content.strip }
     end
 
-    messages = messages.last(MAX_MESSAGES)
-    raise InvalidMessageError, "The last message must be yours." unless messages.last[:role] == "user"
+    # After trimming, the first kept turn can be an assistant answer. Drop those
+    # so the forwarded conversation always starts with the user.
+    messages.shift while messages.first&.dig(:role) == "assistant"
+
+    unless messages.last && messages.last[:role] == "user"
+      raise InvalidMessageError, "The last message must be yours."
+    end
 
     messages
   end
