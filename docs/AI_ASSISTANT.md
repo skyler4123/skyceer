@@ -46,7 +46,8 @@ Failure (`{ "errors": ["…"] }`):
 | Rejected key, network, empty answer, anything else | — | 502 | The AI assistant could not answer. Please try again. |
 
 Provider error text is logged with `Rails.logger.warn` after the adapter sanitizes the key.
-It is never rendered.
+It is never rendered. An unexpected adapter exception is logged with `Rails.logger.error` and
+returns the same 502 `{ errors: [...] }` contract, so the frontend never sees an HTML error page.
 
 ## 3. Validation
 

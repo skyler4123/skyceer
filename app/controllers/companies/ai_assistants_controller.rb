@@ -34,6 +34,10 @@ class Companies::AiAssistantsController < Companies::ApplicationController
   rescue Ai::Error => error
     Rails.logger.warn("[AiAssistants] #{error.provider} #{error.code}: #{error.message}")
     render json: { errors: [ user_message_for(error) ] }, status: http_status_for(error)
+  rescue StandardError => error
+    Rails.logger.error("[AiAssistants] #{error.class.name}: #{error.message}")
+    render json: { errors: [ "The AI assistant could not answer. Please try again." ] },
+      status: :bad_gateway
   end
 
   private

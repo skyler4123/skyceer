@@ -175,6 +175,15 @@ RSpec.describe "Companies::AiAssistantsController", :webmock, type: :request do
       expect(response.parsed_body["errors"].first).to include("could not answer")
     end
 
+    it "returns 502 when the provider adapter raises unexpectedly" do
+      allow(Ai::GeminiService).to receive(:call).and_raise(StandardError, "boom")
+      get sign_in_for_test_path(email: owner.email)
+      post_messages([ { role: "user", content: "Hello" } ])
+
+      expect(response).to have_http_status(:bad_gateway)
+      expect(response.parsed_body["errors"]).to be_present
+    end
+
     it "forbids a user from another company" do
       other_company = create(:company)
       get sign_in_for_test_path(email: other_company.user.email)
