@@ -36,9 +36,11 @@ Declared once in `config/initializers/constants.rb`:
 | `GEMINI_API_BASE_URL` | `ENV["GEMINI_API_BASE_URL"]` → credential `gemini_api_base_url` → default | `https://generativelanguage.googleapis.com/v1beta` |
 
 A nil key is a valid **not configured** state. It never crashes boot; `#mine`
-reports it and the admin page explains what to set. `IS_LOCAL=true` ignores
-credentials by design, so a local test run sees no key unless the constants are
-stubbed. See `docs/ENVIRONMENT.md`.
+reports it and the admin page explains what to set. In development,
+`IS_LOCAL=true` still uses the `:gemini_api_key` credential so the AI Assistant
+works locally. Test and production ignore credentials under `IS_LOCAL`, so a
+local test run sees no key unless the constants are stubbed. See
+`docs/ENVIRONMENT.md` §1.1.
 
 ## 3. Contract
 

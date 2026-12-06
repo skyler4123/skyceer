@@ -93,9 +93,10 @@ endpoint; add it then.
 ## 6. Configuration
 
 `GEMINI_API_KEY` is resolved in `config/initializers/constants.rb` (ENV → credential → nil).
-`IS_LOCAL=true` pins every env-backed constant to its local default, including a nil key, so a
-local test run needs `stub_const("GEMINI_API_KEY", ...)` (see the specs). A nil key is a valid
-"not configured" state: the page still renders and `POST` returns 503.
+In development, `IS_LOCAL=true` still uses the `:gemini_api_key` credential so the page works
+locally. Under `RAILS_ENV=test` the flag pins the key to nil, so specs stub it with
+`stub_const("GEMINI_API_KEY", ...)`. A nil key is a valid "not configured" state: the page still
+renders and `POST` returns 503.
 
 ## 7. Tests
 

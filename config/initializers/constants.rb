@@ -67,10 +67,29 @@ GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", nil)
 GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", nil)
 
 # --- AI providers (third-party) ---
+# AI provider keys are credentials, not local service endpoints. In development,
+# IS_LOCAL must not blank a key stored in development credentials: the AI
+# Assistant page is expected to work while the rest of the app uses local service
+# defaults. Test and production keep the defaults-only rule so specs stay offline
+# and an unset key remains a valid "not configured" state.
+#
+# Kept as a constant lambda so the environment spec can prove each branch with
+# fake credentials instead of depending on a developer's encrypted file.
+GEMINI_KEY_RESOLVER = lambda do |is_local:, development:, credentials:, fallback:|
+  next credentials.dig(:gemini_api_key) if is_local && development
+
+  fallback
+end
+
 # Google Gemini API key. ENV wins, then the :gemini_api_key credential.
 # A nil key means "not configured": the adapter reports it through #mine,
 # it never crashes the boot. See docs/AI_PROVIDERS.md.
-GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", nil)
+GEMINI_API_KEY = GEMINI_KEY_RESOLVER.call(
+  is_local: IS_LOCAL,
+  development: Rails.env.development?,
+  credentials: Rails.application.credentials,
+  fallback: resolve_env.("GEMINI_API_KEY", nil)
+)
 
 GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
 

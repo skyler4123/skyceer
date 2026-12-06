@@ -25,10 +25,17 @@ Accepted values are `1`, `t`, and `true` (case-insensitive); anything else is `f
 | `IS_LOCAL` | Resolution |
 |---|---|
 | unset / `false` | ENV → credentials → hardcoded default (the rule above) |
-| `true` | hardcoded default only; ENV and credentials are both ignored |
+| `true` | hardcoded default only; ENV and credentials are both ignored, except the Gemini key in development |
+
+**One exception:** in development, `GEMINI_API_KEY` reads the development credential even when
+`IS_LOCAL` is true, so the in-product AI Assistant works while the rest of the app uses local
+service defaults. Test and production keep the defaults-only rule (specs stay offline; an unset
+key remains a valid “not configured” state). AI provider keys are credentials, not local service
+endpoints; see §3.1.
 
 Use it per process when a machine has stray shell variables: `IS_LOCAL=true bin/dev`.
-Do not export it globally — it clears the Google OAuth credentials. `TEST_ENV_NUMBER`
+Do not export it globally — it clears the Google OAuth credentials (the Gemini key is the one
+development exception above). `TEST_ENV_NUMBER`
 is exempt: it always reads ENV, so parallel workers keep their own Redis DB, Meilisearch
 index, and retry state. Booting production with `IS_LOCAL=true` raises during initialization.
 
@@ -135,6 +142,10 @@ development:
 database. The rspec container sets it; the seed-test pipeline leaves it unset so
 seeding is exercised.
 
+`GEMINI_API_KEY` is the one development exception to `IS_LOCAL` (§1.1): a key in
+`config/credentials/development.yml.enc` is used even when the flag is true. Under
+`RAILS_ENV=test`, the flag still pins it to `nil`; specs stub it explicitly.
+
 ### 3.2 Inline-only (documented exceptions)
 
 These files are evaluated before `config/initializers/constants.rb`, outside the initializer
@@ -226,7 +237,7 @@ after initialization, so it resolves the constants. `config/database.yml` is del
 6. Run `bin/check_env`, `bin/rubocop`, and `IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/initializers/environment_configuration_spec.rb`.
 
 `IS_LOCAL` needs no per-variable work: the resolver applies it to every declaration
-automatically.
+automatically, except the development-only `GEMINI_API_KEY` exception in §1.1.
 
 ## 7. Verification
 

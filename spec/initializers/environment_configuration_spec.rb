@@ -116,6 +116,40 @@ RSpec.describe "Environment-backed constants" do
     end
   end
 
+  describe "Gemini key under IS_LOCAL" do
+    let(:credentials) { double(dig: "credential-key") }
+
+    it "uses the development credential in development" do
+      expect(
+        GEMINI_KEY_RESOLVER.call(
+          is_local: true, development: true, credentials: credentials, fallback: nil
+        )
+      ).to eq("credential-key")
+    end
+
+    it "keeps the fallback outside development" do
+      expect(
+        GEMINI_KEY_RESOLVER.call(
+          is_local: true, development: false, credentials: credentials, fallback: nil
+        )
+      ).to be_nil
+    end
+
+    it "uses the fallback when IS_LOCAL is false" do
+      expect(
+        GEMINI_KEY_RESOLVER.call(
+          is_local: false, development: true, credentials: credentials, fallback: "env-key"
+        )
+      ).to eq("env-key")
+    end
+
+    it "keeps the key nil in test under IS_LOCAL" do
+      expect(
+        constant_from_runner("print GEMINI_API_KEY.nil?", "IS_LOCAL" => "true")
+      ).to eq("true")
+    end
+  end
+
   describe "typed values" do
     it "coerces integer constants" do
       expect(
