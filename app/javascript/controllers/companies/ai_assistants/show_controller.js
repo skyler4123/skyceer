@@ -217,6 +217,65 @@ export default class Companies_AiAssistants_ShowController extends Companies_Lay
     last?.scrollIntoView({ behavior: "smooth", block: "nearest" })
   }
 
+  async sendMessage(event) {
+    event?.preventDefault()
+    if (this.pending) return
+
+    const input = this.contentTarget.querySelector("[data-ai-assistant-input]")
+    const content = input?.value.trim()
+    if (!content) return
+
+    this.messages.push({ role: "user", content })
+    this.lastError = null
+    input.value = ""
+    this.syncComposer()
+    await this.requestAnswer()
+  }
+
+  async retry() {
+    if (this.pending || this.messages.length === 0) return
+
+    this.lastError = null
+    await this.requestAnswer()
+  }
+
+  async requestAnswer() {
+    this.pending = true
+    this.renderMessages()
+    this.syncComposer()
+
+    try {
+      const response = await fetchJson(`${Helpers.company_ai_assistant_path(currentCompany().id)}.json`, {
+        method: "POST",
+        body: { messages: this.messages.map(({ role, content }) => ({ role, content })) }
+      })
+
+      this.messages.push({ role: "assistant", content: response.message?.content || "" })
+      this.lastError = null
+    } catch (error) {
+      this.lastError = error.errors?.join(", ") || translate("The assistant could not answer. Please try again.")
+      toast({ type: "error", message: this.lastError })
+    } finally {
+      this.pending = false
+      this.renderMessages()
+      this.syncComposer()
+      this.contentTarget.querySelector("[data-ai-assistant-input]")?.focus()
+    }
+  }
+
+  newChat() {
+    this.messages = []
+    this.lastError = null
+    this.pending = false
+
+    const input = this.contentTarget.querySelector("[data-ai-assistant-input]")
+    if (input) input.value = ""
+
+    this.renderMessages()
+    this.syncComposer()
+    input?.focus()
+  }
+
   useSuggestion(event) {
     const input = this.contentTarget.querySelector("[data-ai-assistant-input]")
     if (!input) return

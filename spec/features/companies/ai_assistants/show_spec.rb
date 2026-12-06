@@ -77,4 +77,63 @@ RSpec.feature "Companies::AiAssistants Show", :webmock, type: :feature, js: true
     expect(page).to have_content("Bắt đầu trò chuyện", wait: 10)
     expect(page).to have_selector("[data-ai-assistant-send][aria-label='Gửi'][disabled]", wait: 10)
   end
+
+  scenario "sends a question and renders the sanitized answer" do
+    stub_generate("Here is **the answer**.<script>alert('x')</script>")
+
+    visit company_ai_assistant_path(company)
+    fill_in "ai-assistant-input", with: "What is Skyceer?"
+    find("[data-ai-assistant-send]").click
+
+    expect(page).to have_selector("[data-ai-assistant-message='user']", text: "What is Skyceer?", wait: 10)
+    expect(page).to have_selector("[data-ai-assistant-message='assistant'] strong", text: "the answer", wait: 10)
+    expect(page).to have_no_selector("[data-ai-assistant-messages] script")
+    expect(page).to have_button("New chat")
+  end
+
+  scenario "shows a retry bubble when the provider is busy" do
+    stub_request(:post, generate_url).to_return(
+      {
+        status: 429,
+        body: { "error" => { "message" => "Quota exceeded" } }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      },
+      {
+        status: 200,
+        body: {
+          "candidates" => [
+            { "content" => { "parts" => [ { "text" => "Back online" } ] }, "finishReason" => "STOP" }
+          ]
+        }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      }
+    )
+
+    visit company_ai_assistant_path(company)
+    fill_in "ai-assistant-input", with: "Hello"
+    find("[data-ai-assistant-send]").click
+
+    expect(page).to have_selector("[data-ai-assistant-error]", wait: 10)
+    expect(page).to have_content("The AI assistant is busy right now. Please try again in a moment.")
+    expect(page).to have_button("Retry")
+
+    click_button "Retry"
+
+    expect(page).to have_content("Back online", wait: 10)
+    expect(page).to have_no_selector("[data-ai-assistant-error]")
+  end
+
+  scenario "New chat clears the conversation" do
+    stub_generate("First answer")
+
+    visit company_ai_assistant_path(company)
+    fill_in "ai-assistant-input", with: "Hello"
+    find("[data-ai-assistant-send]").click
+    expect(page).to have_content("First answer", wait: 10)
+
+    click_button "New chat"
+
+    expect(page).to have_no_content("First answer")
+    expect(page).to have_content("Start a conversation")
+  end
 end
