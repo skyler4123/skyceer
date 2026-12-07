@@ -5,5 +5,5 @@ class Companies::ChatsPolicy < ApplicationPolicy
   def show? = true
 
   # The session token is scoped to this employee and company by the controller.
-  def session? = true
+  def create_session? = true
 end

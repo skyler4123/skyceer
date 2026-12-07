@@ -17,3 +17,4 @@ pin "marked" # @18.1.0
 pin "dompurify" # @3.4.17
 pin "dayjs/plugin/timezone", to: "dayjs--plugin--timezone.js" # @1.11.19
 pin "dayjs/plugin/utc", to: "dayjs--plugin--utc.js" # @1.11.19
+pin "deep-chat" # @2.5.0

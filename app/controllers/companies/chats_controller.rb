@@ -18,7 +18,7 @@ class Companies::ChatsController < Companies::ApplicationController
     end
   end
 
-  def session
+  def create_session
     if params[:tab_id].blank?
       return render json: { errors: [ "Missing tab identifier." ] },
         status: :unprocessable_content

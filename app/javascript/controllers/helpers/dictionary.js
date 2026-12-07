@@ -3685,6 +3685,26 @@ export const dictionary = () => {
     "Good morning. Welcome to a new workday. Have a nice day.": {
       vi: "Chào buổi sáng. Chào mừng ngày làm việc mới. Chúc bạn một ngày tốt lành.",
     },
+    "Chat": { vi: "Trò chuyện" },
+    "Answers from the Skyceer product guide.": { vi: "Câu trả lời từ hướng dẫn sản phẩm Skyceer." },
+    "New chat": { vi: "Cuộc trò chuyện mới" },
+    "The assistant can't see your company's data and can't make changes. Don't paste passwords or customer details.": {
+      vi: "Trợ lý không thể xem dữ liệu công ty của bạn và không thể thực hiện thay đổi. Không dán mật khẩu hoặc thông tin khách hàng.",
+    },
+    "Where do I add a product?": { vi: "Tôi thêm sản phẩm ở đâu?" },
+    "Why can't I see Stock?": { vi: "Tại sao tôi không thấy Kho hàng?" },
+    "What does Launch do?": { vi: "Nút Khởi chạy dùng để làm gì?" },
+    "Sources": { vi: "Nguồn" },
+    "The assistant is open in another tab.": { vi: "Trợ lý đang mở ở tab khác." },
+    "Use here": { vi: "Dùng ở đây" },
+    "Loading the assistant…": { vi: "Đang tải trợ lý…" },
+    "The assistant could not load. Reload the page.": { vi: "Không thể tải trợ lý. Hãy tải lại trang." },
+    "Hi! I can help you find screens and explain what they do.": {
+      vi: "Xin chào! Tôi có thể giúp bạn tìm màn hình và giải thích chức năng của chúng.",
+    },
+    "Type your question…": { vi: "Nhập câu hỏi của bạn…" },
+    "The assistant is unavailable. Try again.": { vi: "Trợ lý hiện không khả dụng. Hãy thử lại." },
+    "Your session expired. Reload the page.": { vi: "Phiên của bạn đã hết hạn. Hãy tải lại trang." },
     "Product chatbot": { vi: "Trợ lý sản phẩm" },
     "The assistant answers from the chatbot guide. Sync uploads new and changed files to Google Gemini; unchanged files are skipped.": {
       vi: "Trợ lý trả lời từ hướng dẫn sản phẩm. Đồng bộ sẽ tải tệp mới và tệp đã thay đổi lên Google Gemini; tệp không đổi sẽ được bỏ qua.",

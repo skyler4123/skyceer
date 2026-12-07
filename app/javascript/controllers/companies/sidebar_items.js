@@ -30,7 +30,7 @@ export const sidebarGroups = (quickLinks = []) => [
   { key: "authorization", label: "Authorization" },
   { key: "chat_help_desk", label: "Chat & Help Desk", comingSoon: true },
   { key: "email_marketing", label: "Email Marketing", comingSoon: true },
-  { key: "ai_assistant", label: "AI Assistant", comingSoon: true },
+  { key: "ai_assistant", label: "AI Assistant" },
   { key: "settings", label: "Settings" },
   { key: "system", label: "System", locked: true }
 ]
@@ -113,5 +113,6 @@ export const SIDEBAR_ITEMS = [
   { key: "top_up", group: "system", icon: "account_balance_wallet", label: "Top Up", href: (cid) => Helpers.new_company_top_up_path(cid) },
   { key: "billing", group: "system", icon: "receipt_long", label: "Billing", href: (cid) => Helpers.company_billing_path(cid) },
   { key: "help_center", group: "system", icon: "help", label: "Help Center", href: (cid) => Helpers.company_company_tickets_path(cid) },
-  { key: "faq", group: "system", icon: "live_help", label: "FAQ", href: (cid) => Helpers.company_faq_path(cid) }
+  { key: "faq", group: "system", icon: "live_help", label: "FAQ", href: (cid) => Helpers.company_faq_path(cid) },
+  { key: "ai_assistant_chat", group: "ai_assistant", icon: "smart_toy", label: "Chat", href: (cid) => Helpers.company_chat_path(cid) }
 ]

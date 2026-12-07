@@ -582,6 +582,7 @@ DEPENDENCIES
   importmap-rails
   jbuilder
   json (= 2.21.2)
+  jwt
   kamal
   kredis
   meilisearch-rails

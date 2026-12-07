@@ -328,7 +328,7 @@ Rails.application.routes.draw do
       resource :billing, only: :show, controller: :billing
       resource :faq, only: :show, controller: :faqs
       resource :chat, only: [ :show ], controller: :chats do
-        post :session
+        post :session, action: :create_session
       end
 
       post "order_processing/v1/checkout", to: "order_processing/v1#checkout"
