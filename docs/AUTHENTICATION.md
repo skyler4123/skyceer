@@ -74,6 +74,16 @@ authenticate
 | Normal DB lookups | Session/User records loaded via `find_by` (no custom cached_* layer) |
 | TTL via local cache expiry | `CACHE_DEFAULT_EXPIRY` (1 hour) — stale entries are evicted automatically by Solid Cache |
 
+### Route guards
+
+Controllers add their own `before_action` on top of `authenticate`:
+
+| Route | Guard | Denied behavior |
+|-------|-------|-----------------|
+| `/jobs` (Mission Control dashboard) | `JobsController#require_super_admin` — signed-in `system_role: super_admin` only, then the engine's HTTP Basic auth (`MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD`) | Signed out → `/sign_in`; signed in without the role (including plain `admin`) → `/`; missing Basic credentials → `401` |
+
+`JobsController` skips `:authenticate` because that guard redirects to `root_path`, which inside the mounted engine resolves back to the dashboard. Its guard uses `main_app.root_path` / `main_app.sign_in_path` so the redirects leave the engine.
+
 ---
 
 ## 3. Session Lifecycle
