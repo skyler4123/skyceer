@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 # Gemini adapter for the Generative Language API.
 #
 # Usage (callers name the cloud explicitly — there is no provider default):
@@ -61,7 +63,231 @@ module Ai
       parse_response(response.body, model)
     end
 
+    # --- File Search control plane -------------------------------------------
+    # These methods are used by Ai::Chat::SyncService. They return normalized
+    # hashes and raise Ai::Error on provider failure, matching #call.
+
+    def create_file_search_store(display_name:, embedding_model:)
+      ensure_configured!
+
+      response = with_connection_errors do
+        connection.post("fileSearchStores") do |request|
+          request.body = {
+            displayName: display_name,
+            embeddingModel: embedding_model
+          }.compact
+        end
+      end
+
+      raise_for(response)
+      normalize_store(response.body)
+    end
+
+    def find_file_search_store(display_name:)
+      ensure_configured!
+
+      page_token = nil
+      10.times do
+        params = { pageSize: 1000 }
+        params[:pageToken] = page_token if page_token.present?
+        response = with_connection_errors { connection.get("fileSearchStores", params) }
+        raise_for(response)
+
+        body = response.body.is_a?(Hash) ? response.body : {}
+        stores = Array(body["fileSearchStores"]).select { |store| store.is_a?(Hash) }
+        match = stores.find { |store| store["displayName"] == display_name }
+        return normalize_store(match) if match
+
+        page_token = body["nextPageToken"]
+        break if page_token.blank?
+      end
+
+      nil
+    end
+
+    def create_or_find_file_search_store(display_name:, embedding_model:)
+      find_file_search_store(display_name: display_name) ||
+        create_file_search_store(display_name: display_name, embedding_model: embedding_model)
+    end
+
+    # Two-step resumable Files API upload. The display name is set here because
+    # importFile has no displayName field; it becomes the grounding title.
+    def upload_file(io:, mime_type:, display_name:)
+      ensure_configured!
+
+      bytes = io.read
+      start_response = with_connection_errors do
+        upload_connection.post("/upload/v1beta/files") do |request|
+          request.headers["Content-Type"] = "application/json"
+          request.headers["X-Goog-Upload-Protocol"] = "resumable"
+          request.headers["X-Goog-Upload-Command"] = "start"
+          request.headers["X-Goog-Upload-Header-Content-Length"] = bytes.bytesize.to_s
+          request.headers["X-Goog-Upload-Header-Content-Type"] = mime_type
+          request.body = { file: { displayName: display_name } }.to_json
+        end
+      end
+      raise_for(start_response)
+
+      upload_url = start_response.headers["x-goog-upload-url"]
+      if upload_url.blank?
+        raise Error.new("Gemini did not return an upload URL.", provider: PROVIDER_KEY, code: :invalid_response)
+      end
+
+      finish_response = with_connection_errors do
+        upload_connection.post(upload_url) do |request|
+          request.headers["Content-Length"] = bytes.bytesize.to_s
+          request.headers["X-Goog-Upload-Offset"] = "0"
+          request.headers["X-Goog-Upload-Command"] = "upload, finalize"
+          request.body = bytes
+        end
+      end
+      raise_for(finish_response)
+
+      file = parse_json(finish_response.body).fetch("file", {})
+      name = file["name"]
+      if name.blank?
+        raise Error.new("Gemini did not return an uploaded file.", provider: PROVIDER_KEY, code: :invalid_response)
+      end
+
+      name
+    end
+
+    def import_file(store_name:, file_name:, custom_metadata:, chunking_config: nil)
+      ensure_configured!
+
+      response = with_connection_errors do
+        connection.post("#{store_name}:importFile") do |request|
+          request.body = {
+            fileName: file_name,
+            customMetadata: custom_metadata,
+            chunkingConfig: chunking_config || {
+              whiteSpaceConfig: { maxTokensPerChunk: 400, maxOverlapTokens: 40 }
+            }
+          }.compact
+        end
+      end
+
+      raise_for(response)
+      normalize_operation(response.body)
+    end
+
+    def poll_operation(operation_name:, interval: 1.0, max_attempts: 120)
+      ensure_configured!
+
+      max_attempts.times do
+        response = with_connection_errors { connection.get(operation_name) }
+        raise_for(response)
+        operation = normalize_operation(response.body)
+        return operation if operation[:done]
+
+        sleep(interval) if interval.to_f.positive?
+      end
+
+      raise Error.new(
+        "Gemini operation did not finish in time.",
+        provider: PROVIDER_KEY,
+        code: :request_failed
+      )
+    end
+
+    def list_documents(store_name:)
+      ensure_configured!
+
+      documents = []
+      page_token = nil
+
+      10.times do
+        params = { pageSize: 100 }
+        params[:pageToken] = page_token if page_token.present?
+        response = with_connection_errors { connection.get("#{store_name}/documents", params) }
+        raise_for(response)
+
+        body = response.body.is_a?(Hash) ? response.body : {}
+        Array(body["documents"]).each do |document|
+          documents << normalize_document(document) if document.is_a?(Hash)
+        end
+        page_token = body["nextPageToken"]
+        break if page_token.blank?
+      end
+
+      documents
+    end
+
+    def delete_file(file_name:)
+      ensure_configured!
+
+      response = with_connection_errors { connection.delete(file_name) }
+      return if response.status == 404
+
+      raise_for(response)
+    end
+
+    def delete_document(document_name:)
+      ensure_configured!
+
+      response = with_connection_errors do
+        connection.delete(document_name, { force: true })
+      end
+      return if response.status == 404
+
+      raise_for(response)
+    end
+
     private
+
+    def upload_connection
+      @upload_connection ||= Faraday.new(
+        url: upload_origin,
+        headers: { "x-goog-api-key" => api_key }
+      ) do |faraday|
+        faraday.options.open_timeout = OPEN_TIMEOUT_SECONDS
+        faraday.options.timeout = READ_TIMEOUT_SECONDS
+      end
+    end
+
+    def upload_origin
+      uri = URI.parse(self.class.base_url)
+      "#{uri.scheme}://#{uri.host}"
+    end
+
+    def parse_json(body)
+      body.is_a?(Hash) ? body : JSON.parse(body.to_s)
+    rescue JSON::ParserError
+      raise Error.new("Gemini returned an unreadable response.", provider: PROVIDER_KEY, code: :invalid_response)
+    end
+
+    def normalize_store(store)
+      {
+        name: store["name"],
+        display_name: store["displayName"],
+        embedding_model: store["embeddingModel"]
+      }
+    end
+
+    def normalize_operation(operation)
+      {
+        name: operation["name"],
+        done: !!operation["done"],
+        response: operation["response"],
+        error: operation["error"]
+      }
+    end
+
+    def normalize_document(document)
+      metadata = Array(document["customMetadata"]).each_with_object({}) do |entry, result|
+        next unless entry.is_a?(Hash) && entry["key"].present?
+
+        value = entry["stringValue"] || entry["numericValue"] || entry["stringListValue"]
+        result[entry["key"]] = value
+      end
+
+      {
+        name: document["name"],
+        display_name: document["displayName"],
+        custom_metadata: metadata,
+        file_path: metadata["file_path"]
+      }
+    end
 
     def models
       results = []

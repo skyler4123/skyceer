@@ -43,6 +43,10 @@ default: &default
     class: Exams::ExpireAttemptsJob
     queue: default
     schedule: every 5 minutes
+  ai_chat_sync_job:
+    class: Ai::Chat::SyncCorpusJob
+    queue: default
+    schedule: every day at 4am
 
 
 development:

@@ -178,6 +178,215 @@ RSpec.describe Ai::GeminiService, :webmock, type: :service do
     end
   end
 
+  describe "file search" do
+    let(:store_name) { "fileSearchStores/test-store" }
+    let(:upload_url) { "https://generativelanguage.googleapis.com/upload/v1beta/files" }
+    let(:upload_session) { "https://upload.example/session-1" }
+
+    it "creates a file search store" do
+      request_stub = stub_request(:post, "#{base_url}/fileSearchStores")
+        .with(
+          headers: { "X-Goog-Api-Key" => api_key },
+          body: {
+            "displayName" => "skyceer-chatbot-test",
+            "embeddingModel" => "models/gemini-embedding-001"
+          }
+        )
+        .to_return(json_response({
+          name: store_name,
+          displayName: "skyceer-chatbot-test",
+          embeddingModel: "models/gemini-embedding-001"
+        }))
+
+      expect(
+        service.create_file_search_store(
+          display_name: "skyceer-chatbot-test",
+          embedding_model: "models/gemini-embedding-001"
+        )
+      ).to eq(
+        name: store_name,
+        display_name: "skyceer-chatbot-test",
+        embedding_model: "models/gemini-embedding-001"
+      )
+      expect(request_stub).to have_been_made.once
+    end
+
+    it "finds a store by display name" do
+      stub_request(:get, "#{base_url}/fileSearchStores")
+        .with(query: { "pageSize" => "1000" }, headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response({
+          "fileSearchStores" => [
+            { "name" => store_name, "displayName" => "skyceer-chatbot-test" },
+            { "name" => "fileSearchStores/other", "displayName" => "other" }
+          ]
+        }))
+
+      expect(service.find_file_search_store(display_name: "skyceer-chatbot-test")).to include(
+        name: store_name,
+        display_name: "skyceer-chatbot-test"
+      )
+    end
+
+    it "returns nil when no store matches" do
+      stub_request(:get, "#{base_url}/fileSearchStores")
+        .with(query: { "pageSize" => "1000" }, headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response({ "fileSearchStores" => [] }))
+
+      expect(service.find_file_search_store(display_name: "missing")).to be_nil
+    end
+
+    it "uploads a file with its display name through the resumable API" do
+      start_stub = stub_request(:post, upload_url)
+        .with(
+          headers: { "X-Goog-Api-Key" => api_key, "X-Goog-Upload-Command" => "start" },
+          body: { "file" => { "displayName" => "Catalog → Products" } }.to_json
+        )
+        .to_return(
+          status: 200,
+          headers: { "x-goog-upload-url" => upload_session },
+          body: "{}"
+        )
+      finish_stub = stub_request(:post, upload_session)
+        .with(
+          headers: {
+            "X-Goog-Upload-Command" => "upload, finalize",
+            "X-Goog-Upload-Offset" => "0"
+          },
+          body: "hello"
+        )
+        .to_return(json_response({ file: { name: "files/abc", displayName: "Catalog → Products" } }))
+
+      expect(
+        service.upload_file(
+          io: StringIO.new("hello"),
+          mime_type: "text/markdown",
+          display_name: "Catalog → Products"
+        )
+      ).to eq("files/abc")
+      expect(start_stub).to have_been_made.once
+      expect(finish_stub).to have_been_made.once
+    end
+
+    it "imports a file into the store with metadata and chunking" do
+      request_stub = stub_request(:post, "#{base_url}/#{store_name}:importFile")
+        .with(
+          headers: { "X-Goog-Api-Key" => api_key },
+          body: {
+            "fileName" => "files/abc",
+            "customMetadata" => [
+              { "key" => "file_path", "stringValue" => "pages/catalog/products.md" },
+              { "key" => "sha256", "stringValue" => "a" * 64 },
+              { "key" => "source_label", "stringValue" => "Catalog → Products" }
+            ],
+            "chunkingConfig" => {
+              "whiteSpaceConfig" => { "maxTokensPerChunk" => 400, "maxOverlapTokens" => 40 }
+            }
+          }
+        )
+        .to_return(json_response({ name: "operations/123", done: false }))
+
+      expect(
+        service.import_file(
+          store_name: store_name,
+          file_name: "files/abc",
+          custom_metadata: [
+            { key: "file_path", stringValue: "pages/catalog/products.md" },
+            { key: "sha256", stringValue: "a" * 64 },
+            { key: "source_label", stringValue: "Catalog → Products" }
+          ]
+        )
+      ).to include(name: "operations/123", done: false)
+      expect(request_stub).to have_been_made.once
+    end
+
+    it "polls an operation until it is done" do
+      stub_request(:get, "#{base_url}/operations/123")
+        .with(headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response({ name: "operations/123", done: false }))
+      done_stub = stub_request(:get, "#{base_url}/operations/123")
+        .with(headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response({
+          name: "operations/123",
+          done: true,
+          response: { documentName: "#{store_name}/documents/doc-1" }
+        }))
+
+      result = service.poll_operation(operation_name: "operations/123", interval: 0, max_attempts: 3)
+
+      expect(result).to include(done: true)
+      expect(done_stub).to have_been_made.once
+    end
+
+    it "lists documents across pages" do
+      stub_request(:get, "#{base_url}/#{store_name}/documents")
+        .with(query: { "pageSize" => "100" }, headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response({
+          "documents" => [
+            {
+              "name" => "#{store_name}/documents/doc-1",
+              "displayName" => "Catalog → Products",
+              "customMetadata" => [
+                { "key" => "file_path", "stringValue" => "pages/catalog/products.md" }
+              ]
+            }
+          ],
+          "nextPageToken" => "page-2"
+        }))
+      stub_request(:get, "#{base_url}/#{store_name}/documents")
+        .with(
+          query: { "pageSize" => "100", "pageToken" => "page-2" },
+          headers: { "X-Goog-Api-Key" => api_key }
+        )
+        .to_return(json_response({
+          "documents" => [
+            {
+              "name" => "#{store_name}/documents/doc-2",
+              "displayName" => "AI Assistant → Chat",
+              "customMetadata" => [
+                { "key" => "file_path", "stringValue" => "pages/ai-assistant/chat.md" }
+              ]
+            }
+          ]
+        }))
+
+      documents = service.list_documents(store_name: store_name)
+
+      expect(documents.map { |doc| doc[:file_path] }).to eq(
+        %w[pages/catalog/products.md pages/ai-assistant/chat.md]
+      )
+      expect(documents.first).to include(
+        name: "#{store_name}/documents/doc-1",
+        display_name: "Catalog → Products"
+      )
+    end
+
+    it "tolerates a 404 when deleting a document or uploaded file" do
+      stub_request(:delete, "#{base_url}/#{store_name}/documents/doc-1")
+        .with(query: { "force" => "true" }, headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response({ error: { message: "not found" } }, status: 404))
+      stub_request(:delete, "#{base_url}/files/abc")
+        .with(headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response({ error: { message: "not found" } }, status: 404))
+
+      expect { service.delete_document(document_name: "#{store_name}/documents/doc-1") }.not_to raise_error
+      expect { service.delete_file(file_name: "files/abc") }.not_to raise_error
+    end
+
+    it "maps a rate limit without leaking the key" do
+      stub_request(:get, "#{base_url}/#{store_name}/documents")
+        .with(query: { "pageSize" => "100" }, headers: { "X-Goog-Api-Key" => api_key })
+        .to_return(json_response(
+          { error: { message: "Quota exceeded for #{api_key}" } },
+          status: 429
+        ))
+
+      expect { service.list_documents(store_name: store_name) }.to raise_error(Ai::Error) do |error|
+        expect(error.code).to eq(:rate_limited)
+        expect(error.message).not_to include(api_key)
+      end
+    end
+  end
+
   describe "#call" do
     it "sends normalized contents and returns text and usage" do
       request_stub = stub_request(:post, generate_url)
