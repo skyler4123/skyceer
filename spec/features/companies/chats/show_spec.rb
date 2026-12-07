@@ -151,6 +151,26 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     expect(page).to have_content("The assistant is open in another tab.")
   end
 
+  scenario "works when crypto.randomUUID is unavailable" do
+    script_id = page.driver.browser.execute_cdp(
+      "Page.addScriptToEvaluateOnNewDocument",
+      source: "window.crypto.randomUUID = undefined"
+    )
+
+    visit company_chat_path(company)
+
+    expect(page).to have_css("deep-chat[data-chat-ready='true']", wait: 10)
+    page.execute_script(
+      "document.querySelector('deep-chat').submitUserMessage({text: 'Where do I add a product?'})"
+    )
+    expect(page).to have_content("Catalog → Products", wait: 10)
+  ensure
+    page.driver.browser.execute_cdp(
+      "Page.removeScriptToEvaluateOnNewDocument",
+      identifier: script_id.is_a?(Hash) ? script_id["identifier"] : script_id
+    ) if script_id
+  end
+
   scenario "refreshes an expired session token transparently" do
     visit company_chat_path(company)
     expect(page).to have_css("deep-chat[data-chat-ready='true']", wait: 10)

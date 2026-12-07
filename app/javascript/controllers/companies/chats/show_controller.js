@@ -32,7 +32,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
   async connect() {
     super.connect()
 
-    this.tabId = this.tabId || crypto.randomUUID()
+    this.tabId = this.tabId || randomId()
     this.element.dataset.chatState = "idle"
     this.setupLock()
     this.loadDeepChat()
