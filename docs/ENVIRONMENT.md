@@ -158,6 +158,11 @@ development:
 | `TEST_RUN_INSIDE_DOCKER` | `TEST_RUN_INSIDE_DOCKER` | `test_run_inside_docker` | `false` | `spec/selenium_helper.rb` |
 | `SKIP_DB_SEED` | `SKIP_DB_SEED` | `skip_db_seed` | `false` | `db/seeds.rb` |
 
+`AI_CHAT_STREAM_URL` is browser-facing, not server-facing. If development is opened through the
+distrobox address instead of `localhost`, set it to `http://10.88.0.2:4100/api/v1/chat/stream` so
+the browser can reach the published Go port. `RAILS_INTERNAL_URL` is the opposite direction and
+stays `http://host.docker.internal:3000` for the Go container.
+
 `SKIP_DB_SEED=true` skips the seed that `db:prepare` runs on a freshly created
 database. The rspec container sets it; the seed-test pipeline leaves it unset so
 seeding is exercised.
