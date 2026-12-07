@@ -2,7 +2,7 @@
 #
 # DEV WORKFLOW (services only): web + job run locally via `bin/dev` for fast
 # iteration — do NOT start the `web`/`job` containers in dev. Start infra only:
-#   docker compose up -d postgres redis stograge websocket meilisearch mock-api
+#   docker compose up -d postgres redis stograge websocket meilisearch mock-api ai-streamer
 #   bin/dev
 # Full-stack compose (web/job containers) is for seed-test / rspec-test files only.
 #
@@ -160,6 +160,31 @@ services:
     # Allows the mock to reach a Rails app running on the host (bin/dev)
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+
+  # Product chatbot SSE data plane. Rails remains the control plane; this
+  # service is stateless and calls the Rails internal setup endpoint.
+  ai-streamer:
+    image: golang:1.22-alpine
+    working_dir: /go/src/app
+    volumes:
+      - ./ai_streamer:/go/src/app:z
+    command: go run ./cmd/streamer
+    ports:
+      - "4100:4100"
+    environment:
+      PORT: "4100"
+      ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000,http://10.88.0.2:3000"
+      RAILS_INTERNAL_URL: "http://host.docker.internal:3000"
+      STREAM_JWT_SECRET: "skyceer_ai_stream_dev_secret_2026"
+      INTERNAL_SERVICE_SECRET: "skyceer_ai_internal_dev_secret_2026"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4100/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
 volumes:
   postgres_data:
