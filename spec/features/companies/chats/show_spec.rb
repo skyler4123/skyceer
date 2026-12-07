@@ -129,6 +129,27 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     expect(text).to include("Open **Catalog** → **Products**.")
   end
 
+  scenario "a second tab takes over and locks the first tab" do
+    visit company_chat_path(company)
+    expect(page).to have_css("deep-chat[data-chat-ready='true']", wait: 10)
+    expect(page).to have_css("[data-chat-state='idle']")
+
+    second = open_new_window
+    within_window(second) do
+      visit company_chat_path(company)
+      expect(page).to have_css("deep-chat[data-chat-ready='true']", wait: 10)
+      expect(page).to have_css("[data-chat-state='locked']")
+      expect(page).to have_content("The assistant is open in another tab.")
+
+      click_button "Use here"
+
+      expect(page).to have_css("[data-chat-state='idle']", wait: 10)
+    end
+
+    expect(page).to have_css("[data-chat-state='locked']", wait: 10)
+    expect(page).to have_content("The assistant is open in another tab.")
+  end
+
   scenario "New chat clears the conversation" do
     visit company_chat_path(company)
     expect(page).to have_css("deep-chat[data-chat-ready='true']", wait: 10)

@@ -20,12 +20,21 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
   /** @type {string|null} */ sessionError = null
   /** @type {Promise|null} */ sessionPromise = null
   /** @type {boolean} */ mounted = false
+  /** @type {boolean} */ locked = false
+  /** @type {BroadcastChannel|null} */ lockChannel = null
+  /** @type {number|null} */ lockHeartbeat = null
+
+  static LOCK_KEY = "skyceer-ai-chat-tab"
+  static LOCK_CHANNEL = "skyceer-ai-chat-lock"
+  static LOCK_STALE_MS = 15_000
+  static HEARTBEAT_MS = 5_000
 
   async connect() {
     super.connect()
 
     this.tabId = this.tabId || crypto.randomUUID()
     this.element.dataset.chatState = "idle"
+    this.setupLock()
     this.loadDeepChat()
     this.fetchSession().catch((error) => {
       this.sessionError = error.errors?.join(", ") || error.message
@@ -43,6 +52,9 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
 
   disconnect() {
     this.abortStream()
+    this.releaseLock()
+    if (this.lockHeartbeat) window.clearInterval(this.lockHeartbeat)
+    this.lockChannel?.close()
     super.disconnect?.()
   }
 
@@ -96,7 +108,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
           <div data-${this.identifier}-target="sourceList" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <div data-${this.identifier}-target="lock" hidden class="rounded-xl border border-warning/30 bg-warning/10 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div data-${this.identifier}-target="lock" ${this.locked ? "" : "hidden"} class="rounded-xl border border-warning/30 bg-warning/10 p-4 flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm text-foreground">${translate("The assistant is open in another tab.")}</p>
           <button type="button"
             data-action="click->${this.identifier}#takeOver"
@@ -175,6 +187,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
 
     this.mounted = true
     this.chatTarget.dataset.chatReady = "true"
+    if (this.locked) this.chatTarget.disableSubmitButton?.(true)
     if (this.sessionError) this.showError(this.sessionError)
   }
 
@@ -325,8 +338,97 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
     this.hideSuggestions()
   }
 
+  setupLock() {
+    this.lockChannel = new BroadcastChannel(this.constructor.LOCK_CHANNEL)
+    this.lockChannel.onmessage = (event) => this.handleLockMessage(event.data)
+    this.boundPageHide = () => this.releaseLock()
+    window.addEventListener("pagehide", this.boundPageHide)
+
+    const stored = this.readLock()
+    if (stored && stored.tabId !== this.tabId && this.lockIsFresh(stored)) {
+      this.lockChat()
+    } else {
+      this.claimLock()
+    }
+
+    this.lockHeartbeat = window.setInterval(() => this.heartbeatLock(), this.constructor.HEARTBEAT_MS)
+  }
+
+  handleLockMessage(message) {
+    if (!message || message.tabId === this.tabId) return
+
+    if (message.type === "CLAIM") {
+      this.lockChat()
+    } else if (message.type === "RELEASE" && this.locked) {
+      const stored = this.readLock()
+      if (!stored || !this.lockIsFresh(stored)) this.claimLock()
+    }
+  }
+
+  heartbeatLock() {
+    const stored = this.readLock()
+    if (this.locked) {
+      if (!stored || !this.lockIsFresh(stored)) this.claimLock()
+      return
+    }
+    if (stored && stored.tabId !== this.tabId && this.lockIsFresh(stored)) {
+      this.lockChat()
+      return
+    }
+    this.writeLock()
+  }
+
+  claimLock() {
+    this.writeLock()
+    this.lockChannel?.postMessage({ type: "CLAIM", tabId: this.tabId })
+    this.unlockChat()
+  }
+
+  releaseLock() {
+    const stored = this.readLock()
+    if (stored?.tabId === this.tabId) {
+      localStorage.removeItem(this.constructor.LOCK_KEY)
+      this.lockChannel?.postMessage({ type: "RELEASE", tabId: this.tabId })
+    }
+  }
+
+  lockChat() {
+    this.abortStream()
+    this.locked = true
+    this.element.dataset.chatState = "locked"
+    if (this.hasLockTarget) this.lockTarget.hidden = false
+    if (this.hasChatTarget) this.chatTarget.disableSubmitButton?.(true)
+  }
+
+  unlockChat() {
+    this.locked = false
+    this.element.dataset.chatState = "idle"
+    if (this.hasLockTarget) this.lockTarget.hidden = true
+    if (this.hasChatTarget) this.chatTarget.disableSubmitButton?.(false)
+  }
+
   takeOver() {
-    // Implemented with the single-tab lock in the next task.
+    this.claimLock()
+    this.chatTarget?.focusInput?.()
+  }
+
+  readLock() {
+    try {
+      return JSON.parse(localStorage.getItem(this.constructor.LOCK_KEY) || "null")
+    } catch {
+      return null
+    }
+  }
+
+  writeLock() {
+    localStorage.setItem(
+      this.constructor.LOCK_KEY,
+      JSON.stringify({ tabId: this.tabId, ts: Date.now() })
+    )
+  }
+
+  lockIsFresh(stored) {
+    return stored?.ts && Date.now() - stored.ts < this.constructor.LOCK_STALE_MS
   }
 
   sanitizeAnswer(text) {
