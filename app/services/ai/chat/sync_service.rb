@@ -19,6 +19,10 @@ module Ai
       def call
         manifest = CorpusManifest.entries(root: @root)
         store = find_or_initialize_store
+        if store.persisted? && store.status == "syncing" && store.updated_at > 15.minutes.ago
+          return Result.new(uploaded: 0, deleted: 0, skipped: 0, failed: 0, errors: [ "Sync already running." ])
+        end
+
         remote_store = create_or_find_remote_store
         store.remote_id = remote_store[:name]
         store.embedding_model = remote_store[:embedding_model]
@@ -36,10 +40,12 @@ module Ai
             upsert_document(store, entry, remote[:name], "synced")
             counts[:skipped] += 1
             remote_by_path.delete(entry.path)
+            store.touch
             next
           end
 
           sync_entry(store, entry, remote, remote_by_path, counts)
+          store.touch
         end
 
         remote_by_path.each_value do |document|

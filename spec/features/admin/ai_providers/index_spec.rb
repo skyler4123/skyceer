@@ -3,6 +3,17 @@
 require "rails_helper"
 
 RSpec.feature "Admin::AiProviders", :webmock, type: :feature, js: true do
+  include ActiveJob::TestHelper
+
+  around do |example|
+    original = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    AiChatStore.delete_all
+    example.run
+  ensure
+    ActiveJob::Base.queue_adapter = original
+  end
+
   let(:admin) { create(:user, :admin) }
   let(:company_owner) { create(:user, :company_owner) }
   let(:api_key) { "test-gemini-key" }
@@ -89,6 +100,61 @@ RSpec.feature "Admin::AiProviders", :webmock, type: :feature, js: true do
     expect(page).to have_content("Key rejected", wait: 10)
     expect(page).to have_content("API key not valid", wait: 5)
     expect(page).to have_current_path(admin_ai_providers_path)
+  end
+
+  scenario "admin sees the product chatbot card before the first sync" do
+    stub_const("GEMINI_API_KEY", api_key)
+    sign_in(admin)
+
+    visit admin_ai_providers_path
+
+    expect(page).to have_content("Product chatbot", wait: 10)
+    expect(page).to have_content("Not uploaded yet")
+    expect(page).to have_button("Sync knowledge base")
+  end
+
+  scenario "admin syncs the knowledge base and sees the ready count" do
+    stub_const("GEMINI_API_KEY", api_key)
+    AiChatStore.create!(
+      provider: "gemini",
+      remote_id: "fileSearchStores/test-store",
+      display_name: AI_CHAT_STORE_DISPLAY_NAME,
+      status: "ready",
+      documents_count: 119,
+      corpus_version: Ai::Chat::CorpusManifest.version,
+      last_synced_at: Time.utc(2026, 12, 7, 7, 0, 0)
+    )
+    sign_in(admin)
+
+    visit admin_ai_providers_path
+
+    expect(page).to have_content("Product chatbot", wait: 10)
+    expect(page).to have_content("119")
+    expect(page).to have_content("Ready")
+
+    click_button "Sync knowledge base"
+
+    expect(page).to have_content("Knowledge sync started.", wait: 10)
+    expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job[:job] }).to include(
+      Ai::Chat::SyncCorpusJob
+    )
+  end
+
+  scenario "admin cannot sync while a recent sync is running" do
+    stub_const("GEMINI_API_KEY", api_key)
+    AiChatStore.create!(
+      provider: "gemini",
+      remote_id: "fileSearchStores/test-store",
+      display_name: AI_CHAT_STORE_DISPLAY_NAME,
+      status: "syncing",
+      corpus_version: Ai::Chat::CorpusManifest.version
+    )
+    sign_in(admin)
+
+    visit admin_ai_providers_path
+
+    expect(page).to have_content("Syncing…", wait: 10)
+    expect(page).to have_button("Syncing…", disabled: true)
   end
 
   scenario "non-admin user is redirected to root" do

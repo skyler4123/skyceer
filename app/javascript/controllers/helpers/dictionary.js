@@ -3685,5 +3685,29 @@ export const dictionary = () => {
     "Good morning. Welcome to a new workday. Have a nice day.": {
       vi: "Chào buổi sáng. Chào mừng ngày làm việc mới. Chúc bạn một ngày tốt lành.",
     },
+    "Product chatbot": { vi: "Trợ lý sản phẩm" },
+    "The assistant answers from the chatbot guide. Sync uploads new and changed files to Google Gemini; unchanged files are skipped.": {
+      vi: "Trợ lý trả lời từ hướng dẫn sản phẩm. Đồng bộ sẽ tải tệp mới và tệp đã thay đổi lên Google Gemini; tệp không đổi sẽ được bỏ qua.",
+    },
+    "Last synced": { vi: "Đồng bộ lần cuối" },
+    "Corpus version": { vi: "Phiên bản nội dung" },
+    "Never": { vi: "Chưa bao giờ" },
+    "The guide changed since the last sync. Sync to update the answers.": {
+      vi: "Hướng dẫn đã thay đổi kể từ lần đồng bộ trước. Đồng bộ để cập nhật câu trả lời.",
+    },
+    "The last sync stopped responding. You can start it again.": {
+      vi: "Lần đồng bộ trước không phản hồi. Bạn có thể bắt đầu lại.",
+    },
+    "Configure the Gemini API key before syncing the chatbot guide.": {
+      vi: "Cấu hình khóa API Gemini trước khi đồng bộ hướng dẫn sản phẩm.",
+    },
+    "Syncing…": { vi: "Đang đồng bộ…" },
+    "Sync knowledge base": { vi: "Đồng bộ cơ sở kiến thức" },
+    "Only the chatbot guide is uploaded; no company records are sent.": {
+      vi: "Chỉ hướng dẫn sản phẩm được tải lên; không có dữ liệu công ty nào được gửi.",
+    },
+    "Not uploaded yet": { vi: "Chưa tải lên" },
+    "Knowledge sync started.": { vi: "Đã bắt đầu đồng bộ cơ sở kiến thức." },
+    "Could not start the knowledge sync.": { vi: "Không thể bắt đầu đồng bộ cơ sở kiến thức." },
   }
 }

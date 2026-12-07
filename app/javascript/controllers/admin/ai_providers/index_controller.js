@@ -3,8 +3,10 @@ import Admin_LayoutController from "controllers/admin/layout_controller"
 // Depends on BE: Admin::AiProvidersController#index, #check
 export default class Admin_AiProviders_IndexController extends Admin_LayoutController {
   /** @type {Array} */ providers = []
+  /** @type {Object|null} */ chatbot = null
   /** @type {Object} */ checking = {}
   /** @type {string|null} */ loadError = null
+  /** @type {number|null} */ syncPollTimer = null
 
   async connect() {
     super.connect()
@@ -12,6 +14,7 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
     try {
       const response = await fetchJson(`${pathname()}.json`)
       this.providers = response.providers || []
+      this.chatbot = response.chatbot || null
     } catch (error) {
       this.loadError = error.errors?.join(", ") || error.message
       toast({ type: "error", message: translate("Could not load AI providers.") })
@@ -26,6 +29,11 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
     })
   }
 
+  disconnect() {
+    this.stopSyncPolling()
+    super.disconnect?.()
+  }
+
   contentHTML() {
     return `
       <div class="p-6 space-y-4">
@@ -38,11 +46,151 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
           ? `<div class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm text-danger">${escapeHtml(this.loadError)}</div>`
           : ""}
 
+        ${this.chatbotCardHTML()}
+
         ${this.providers.length === 0 && !this.loadError
           ? `<div class="rounded-xl border border-line bg-card p-6 text-sm text-muted-foreground">${translate("No AI providers available.")}</div>`
           : this.providers.map((provider) => this.providerCardHTML(provider)).join("")}
       </div>
     `
+  }
+
+  chatbotCardHTML() {
+    if (!this.chatbot) return ""
+
+    const store = this.chatbot.store || { status: "pending" }
+    const configured = this.chatbot.configured === true
+    const syncing = store.status === "syncing"
+    const staleSync = store.stale_sync === true
+    const disabled = !configured || (syncing && !staleSync)
+    const documents = Number(store.documents_count || 0)
+    const lastSynced = store.last_synced_at
+      ? `${Helpers.utcTime(store.last_synced_at)} (UTC)`
+      : translate("Never")
+    const status = this.chatbotStatusLabel(store)
+
+    return `
+      <div class="bg-card rounded-xl border border-line">
+        <div class="flex items-center justify-between gap-3 px-6 py-4 border-b border-line">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-primary text-[22px]!">menu_book</span>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-base font-bold text-foreground truncate">${translate("Product chatbot")}</h3>
+              <p class="text-xs text-muted-foreground truncate">${escapeHtml(this.chatbot.label || "")} · ${escapeHtml(this.chatbot.model || "")}</p>
+            </div>
+          </div>
+          ${status}
+        </div>
+
+        <div class="p-6 space-y-4">
+          <p class="text-sm text-muted-foreground">${translate("The assistant answers from the chatbot guide. Sync uploads new and changed files to Google Gemini; unchanged files are skipped.")}</p>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${this.detailRowHTML("Documents", documents.toLocaleString())}
+            ${this.detailRowHTML("Last synced", lastSynced)}
+            ${this.detailRowHTML("Corpus version", store.corpus_version == null ? "—" : String(store.corpus_version))}
+          </dl>
+
+          ${store.stale
+            ? `<p class="text-sm text-warning">${translate("The guide changed since the last sync. Sync to update the answers.")}</p>`
+            : ""}
+          ${syncing && staleSync
+            ? `<p class="text-sm text-warning">${translate("The last sync stopped responding. You can start it again.")}</p>`
+            : ""}
+          ${store.status === "failed" && store.error_message
+            ? `<p class="text-sm text-danger">${escapeHtml(store.error_message)}</p>`
+            : ""}
+          ${!configured
+            ? `<p class="text-sm text-muted-foreground">${translate("Configure the Gemini API key before syncing the chatbot guide.")}</p>`
+            : ""}
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button"
+              data-action="click->${this.identifier}#syncKnowledge"
+              ${disabled ? "disabled" : ""}
+              class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-[18px]!">${syncing ? "progress_activity" : "sync"}</span>
+              ${syncing ? translate("Syncing…") : translate("Sync knowledge base")}
+            </button>
+            <span class="text-xs text-muted-foreground">${translate("Only the chatbot guide is uploaded; no company records are sent.")}</span>
+          </div>
+        </div>
+      </div>
+    `
+  }
+
+  chatbotStatusLabel(store) {
+    const status = store.status || "pending"
+    const labels = {
+      pending: translate("Not uploaded yet"),
+      syncing: translate("Syncing…"),
+      ready: translate("Ready"),
+      failed: translate("Failed")
+    }
+    const classes = {
+      pending: "bg-muted text-muted-foreground",
+      syncing: "bg-info/10 text-info",
+      ready: "bg-success/10 text-success",
+      failed: "bg-danger/10 text-danger"
+    }
+    return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${classes[status] || classes.pending}">${labels[status] || escapeHtml(status)}</span>`
+  }
+
+  async syncKnowledge() {
+    if (!this.chatbot) return
+
+    try {
+      const response = await fetchJson(
+        Helpers.sync_knowledge_admin_ai_provider_path(this.chatbot.provider),
+        { method: "POST" }
+      )
+      this.chatbot.store = {
+        ...(this.chatbot.store || {}),
+        status: "syncing",
+        stale_sync: false,
+        error_message: null
+      }
+      this.renderContent()
+      this.startSyncPolling()
+
+      toast({ type: "success", message: response.message || translate("Knowledge sync started.") })
+    } catch (error) {
+      const detail = error.errors?.join(", ") || error.message
+      toast({
+        type: "error",
+        message: `${translate("Could not start the knowledge sync.")}${detail ? `: ${detail}` : ""}`
+      })
+    }
+  }
+
+  startSyncPolling() {
+    if (this.syncPollTimer) return
+
+    const pollStatus = async () => {
+      try {
+        const response = await fetchJson(
+          Helpers.knowledge_status_admin_ai_provider_path(this.chatbot.provider)
+        )
+        this.chatbot = response.chatbot
+        this.renderContent()
+
+        if (["ready", "failed"].includes(this.chatbot.store?.status)) {
+          this.stopSyncPolling()
+        }
+      } catch (error) {
+        this.stopSyncPolling()
+      }
+    }
+
+    this.syncPollTimer = window.setInterval(pollStatus, 3000)
+  }
+
+  stopSyncPolling() {
+    if (!this.syncPollTimer) return
+    window.clearInterval(this.syncPollTimer)
+    this.syncPollTimer = null
   }
 
   providerCardHTML(provider) {

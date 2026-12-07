@@ -51,7 +51,7 @@ RSpec.describe Ai::Chat::AdminStatusService do
       documents_count: 0,
       corpus_version: nil,
       last_synced_at: nil,
-      stale: true,
+      stale: false,
       stale_sync: false
     )
   end

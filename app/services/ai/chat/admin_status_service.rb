@@ -43,7 +43,7 @@ module Ai
       def store_payload(store)
         return {
           status: "pending", documents_count: 0, corpus_version: nil,
-          last_synced_at: nil, stale: true, stale_sync: false, error_message: nil
+          last_synced_at: nil, stale: false, stale_sync: false, error_message: nil
         } if store.nil?
 
         {
