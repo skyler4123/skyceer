@@ -8,18 +8,47 @@
 # and this page lists the same classes. Adding a cloud = add the service and
 # add it to #provider_classes.
 #
-# Serves Stimulus: Admin_AiProviders_IndexController (provider list + check)
+# Serves Stimulus: Admin_AiProviders_IndexController (provider list, check,
+# knowledge card and sync trigger)
 # Endpoints: GET /admin/ai_providers(.json),
-#            POST /admin/ai_providers/:id/check(.json)
-# Docs: docs/AI_PROVIDERS.md
+#            POST /admin/ai_providers/:id/check(.json),
+#            POST /admin/ai_providers/:id/sync_knowledge(.json),
+#            GET /admin/ai_providers/:id/knowledge_status(.json)
+# Docs: docs/AI_PROVIDERS.md, docs/AI_CHATBOT.md
 class Admin::AiProvidersController < Admin::ApplicationController
   def index
     respond_to do |format|
       format.html { render html: "", layout: true }
       format.json do
-        render json: { providers: provider_classes.map { |klass| provider_summary(klass) } }
+        render json: {
+          providers: provider_classes.map { |klass| provider_summary(klass) },
+          chatbot: chatbot_status
+        }
       end
     end
+  end
+
+  def sync_knowledge
+    provider_class = find_provider
+    return render json: { errors: [ "Unknown AI provider" ] }, status: :not_found unless provider_class
+
+    unless provider_class.configured?
+      return render json: { errors: [ "The AI provider is not configured." ] },
+        status: :unprocessable_content
+    end
+
+    Ai::Chat::SyncCorpusJob.perform_later(provider_class.provider_key.to_s)
+    render json: { message: "Knowledge sync started." }
+  end
+
+  def knowledge_status
+    provider_class = find_provider
+    return render json: { errors: [ "Unknown AI provider" ] }, status: :not_found unless provider_class
+
+    render json: { chatbot: Ai::Chat::AdminStatusService.call(provider: provider_class.provider_key.to_s) }
+  rescue Ai::Chat::NotConfigured => error
+    Rails.logger.warn("[Admin::AiProvidersController#knowledge_status] #{error.message}")
+    render json: { errors: [ "The chatbot is not configured." ] }, status: :unprocessable_content
   end
 
   def check
@@ -59,5 +88,12 @@ class Admin::AiProvidersController < Admin::ApplicationController
       default_model: klass.default_model,
       base_url: klass.base_url
     }
+  end
+
+  def chatbot_status
+    Ai::Chat::AdminStatusService.call
+  rescue Ai::Chat::NotConfigured => error
+    Rails.logger.warn("[Admin::AiProvidersController#index] #{error.message}")
+    { provider: AI_CHAT_PROVIDER, label: nil, configured: false, model: nil, store: nil }
   end
 end

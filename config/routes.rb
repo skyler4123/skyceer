@@ -39,6 +39,8 @@ Rails.application.routes.draw do
     resources :ai_providers, only: %i[index] do
       member do
         post :check
+        post :sync_knowledge
+        get :knowledge_status
       end
     end
     resources :company_credits, only: %i[index]

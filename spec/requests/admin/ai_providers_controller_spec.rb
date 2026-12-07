@@ -104,6 +104,75 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
     end
   end
 
+  describe "POST /admin/ai_providers/:id/sync_knowledge" do
+    include ActiveJob::TestHelper
+
+    around do |example|
+      original = ActiveJob::Base.queue_adapter
+      ActiveJob::Base.queue_adapter = :test
+      example.run
+    ensure
+      ActiveJob::Base.queue_adapter = original
+    end
+
+    before { get sign_in_for_test_path(email: admin.email) }
+
+    it "enqueues the sync job and returns the message" do
+      stub_const("GEMINI_API_KEY", api_key)
+
+      expect do
+        post "/admin/ai_providers/gemini/sync_knowledge", headers: json_headers
+      end.to have_enqueued_job(Ai::Chat::SyncCorpusJob).with("gemini")
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["message"]).to eq("Knowledge sync started.")
+    end
+
+    it "returns 404 for an unknown provider" do
+      post "/admin/ai_providers/unknown/sync_knowledge", headers: json_headers
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns 422 when the provider key is not configured" do
+      stub_const("GEMINI_API_KEY", nil)
+
+      post "/admin/ai_providers/gemini/sync_knowledge", headers: json_headers
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(JSON.parse(response.body)["errors"]).to be_present
+    end
+  end
+
+  describe "GET /admin/ai_providers/:id/knowledge_status" do
+    before { get sign_in_for_test_path(email: admin.email) }
+
+    it "returns the chatbot status payload" do
+      stub_const("GEMINI_API_KEY", api_key)
+      AiChatStore.create!(
+        provider: "gemini",
+        remote_id: "fileSearchStores/test-store",
+        display_name: AI_CHAT_STORE_DISPLAY_NAME,
+        status: "ready",
+        documents_count: 119,
+        corpus_version: Ai::Chat::CorpusManifest.version
+      )
+
+      get "/admin/ai_providers/gemini/knowledge_status", headers: json_headers
+
+      expect(response).to have_http_status(:ok)
+      chatbot = JSON.parse(response.body)["chatbot"]
+      expect(chatbot).to include("provider" => "gemini", "configured" => true)
+      expect(chatbot["store"]).to include("status" => "ready", "documents_count" => 119)
+    end
+
+    it "returns 404 for an unknown provider" do
+      get "/admin/ai_providers/unknown/knowledge_status", headers: json_headers
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "POST /admin/ai_providers/:id/check" do
     before { get sign_in_for_test_path(email: admin.email) }
 
