@@ -27,6 +27,10 @@ Accepted values are `1`, `t`, and `true` (case-insensitive); anything else is `f
 | unset / `false` | ENV → credentials → hardcoded default (the rule above) |
 | `true` | hardcoded default only; ENV and credentials are both ignored |
 
+**One exception:** `GEMINI_API_KEY` uses the `:gemini_api_key` credential as its
+compiled-in default, so `IS_LOCAL=true` reads the credential instead of pinning
+the key to `nil` (see §2). ENV is still ignored in local mode.
+
 Use it per process when a machine has stray shell variables: `IS_LOCAL=true bin/dev`.
 Do not export it globally — it clears the Google OAuth credentials. `TEST_ENV_NUMBER`
 is exempt: it always reads ENV, so parallel workers keep their own Redis DB, Meilisearch
@@ -59,6 +63,18 @@ passes the ENV name and the hardcoded default once.
 ```ruby
 AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://10.88.0.2:9000", :aws_endpoint)
 ```
+
+- **One secret defaults to its credential:** `GEMINI_API_KEY` passes the credential as the
+  default so the key survives `IS_LOCAL=true`. Without it, local mode would pin the key to
+  `nil` and the AI status page would report "not configured" on a machine that already has it:
+
+```ruby
+GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.dig(:gemini_api_key))
+```
+
+  ENV still wins when `IS_LOCAL` is not set, and a missing credential stays `nil`
+  ("not configured"). Do not copy this shape to other secrets without the same reasoning:
+  the Google OAuth keys are deliberately cleared in local mode.
 
 - Typed values coerce at declaration:
 
@@ -109,7 +125,7 @@ development:
 | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `centrifugo_token_hmac_secret_key` | `skyceer_jwt_hmac_secret_token_key_2026` | `websocket.rb` |
 | `GOOGLE_CLIENT_ID` | `GOOGLE_CLIENT_ID` | `google_client_id` | `nil` | `omniauth.rb` |
 | `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | `nil` | `omniauth.rb` |
-| `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | `nil` | `app/services/ai/gemini_service.rb` |
+| `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | credential `gemini_api_key` (nil when absent) | `app/services/ai/gemini_service.rb` |
 | `GEMINI_API_BASE_URL` | `GEMINI_API_BASE_URL` | `gemini_api_base_url` | `https://generativelanguage.googleapis.com/v1beta` | `app/services/ai/gemini_service.rb` |
 | `MOCK_QR_GATEWAY_URL` | `MOCK_QR_GATEWAY_URL` | `mock_qr_gateway_url` | `http://localhost:4000/api/v1/bank/qr-generate` | `mock_qr_gateway.rb` |
 | `MOCK_QR_WEBHOOK_URL` | `MOCK_QR_WEBHOOK_URL` | `mock_qr_webhook_url` | `http://192.168.0.100:3000/webhooks/payments/mock_qr_gateway` | `mock_qr_gateway.rb` |
@@ -190,9 +206,10 @@ Secrets covered: `MEILISEARCH_API_KEY`, `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_
 `WEBHOOK_BANK_PAYMENT_SECRET`, `WEBHOOK_REDIRECT_PAYMENT_SECRET`, `AWS_SECRET_ACCESS_KEY`,
 `MISSION_CONTROL_PASSWORD`.
 
-`GEMINI_API_KEY` is deliberately absent: its default is `nil`, so an unset key is a
-valid "not configured" state. The adapter reports it (and the admin page shows it)
-instead of warning at boot.
+`GEMINI_API_KEY` is deliberately absent: its default is the `gemini_api_key`
+credential, which may itself be missing, so an unset key is a valid "not
+configured" state. The adapter reports it (and the admin page shows it) instead
+of warning at boot.
 
 The Postgres password lives in `database.yml` (inline exception) and is not covered — set
 `DATABASE_URL` or `POSTGRES_PASSWORD` in production.
