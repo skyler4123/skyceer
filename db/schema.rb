@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_094131) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -286,6 +286,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_000002) do
     t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_addresses_on_external_id"
     t.index ["fingerprint"], name: "index_addresses_on_fingerprint", unique: true
+  end
+
+  create_table "ai_chat_stores", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.string "provider", null: false
+    t.string "remote_id", null: false
+    t.string "display_name", null: false
+    t.string "embedding_model"
+    t.string "status", default: "pending", null: false
+    t.integer "corpus_version"
+    t.integer "documents_count", default: 0, null: false
+    t.datetime "last_synced_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "display_name"], name: "index_ai_chat_stores_on_provider_and_display_name", unique: true
+  end
+
+  create_table "ai_knowledge_documents", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "ai_chat_store_id", null: false
+    t.string "file_path", null: false
+    t.string "sha256", null: false
+    t.string "remote_document_id"
+    t.bigint "byte_size"
+    t.string "status", default: "pending", null: false
+    t.datetime "synced_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_chat_store_id", "file_path"], name: "index_ai_knowledge_documents_on_ai_chat_store_id_and_file_path", unique: true
+    t.index ["ai_chat_store_id"], name: "index_ai_knowledge_documents_on_ai_chat_store_id"
   end
 
   create_table "analytics", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -10413,6 +10443,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_000002) do
   add_foreign_key "address_user_appointments", "addresses"
   add_foreign_key "address_user_appointments", "companies"
   add_foreign_key "address_user_appointments", "users"
+  add_foreign_key "ai_knowledge_documents", "ai_chat_stores"
   add_foreign_key "analytics", "companies"
   add_foreign_key "api_keys", "companies"
   add_foreign_key "api_keys", "employees", column: "created_by_employee_id"
