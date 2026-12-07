@@ -32,13 +32,13 @@ Declared once in `config/initializers/constants.rb`:
 
 | Constant | Resolution | Default |
 |---|---|---|
-| `GEMINI_API_KEY` | `ENV["GEMINI_API_KEY"]` → `Rails.application.credentials.gemini_api_key` → nil | nil |
+| `GEMINI_API_KEY` | `ENV["GEMINI_API_KEY"]` → `Rails.application.credentials.gemini_api_key` | credential `gemini_api_key` (nil when absent) |
 | `GEMINI_API_BASE_URL` | `ENV["GEMINI_API_BASE_URL"]` → credential `gemini_api_base_url` → default | `https://generativelanguage.googleapis.com/v1beta` |
 
 A nil key is a valid **not configured** state. It never crashes boot; `#mine`
-reports it and the admin page explains what to set. `IS_LOCAL=true` ignores
-credentials by design, so a local test run sees no key unless the constants are
-stubbed. See `docs/ENVIRONMENT.md`.
+reports it and the admin page explains what to set. Gemini is the one secret
+whose default is the credential itself, so `IS_LOCAL=true` still finds the key
+(ENV stays ignored in local mode). See `docs/ENVIRONMENT.md`.
 
 ## 3. Contract
 
