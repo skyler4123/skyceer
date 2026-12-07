@@ -78,6 +78,29 @@ GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.di
 
 GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
 
+# --- AI chatbot (Gemini File Search + Go SSE streamer) ---
+# The one chat provider. Unknown values fail closed; there is no fallback.
+AI_CHAT_PROVIDER = resolve_env.("AI_CHAT_PROVIDER", "gemini")
+# Optional model override; nil means Ai::GeminiService::DEFAULT_MODEL.
+AI_CHAT_MODEL = resolve_env.("AI_CHAT_MODEL", nil)
+# Browser-facing streaming endpoint; must match the Go listener.
+AI_CHAT_STREAM_URL = resolve_env.("AI_CHAT_STREAM_URL", "http://localhost:4100/api/v1/chat/stream")
+# Short-lived JWT lifetime for one chat request.
+AI_CHAT_TOKEN_TTL = resolve_env.("AI_CHAT_TOKEN_TTL", 90).to_i
+# Provider generation limits.
+AI_CHAT_MAX_OUTPUT_TOKENS = resolve_env.("AI_CHAT_MAX_OUTPUT_TOKENS", 2048).to_i
+AI_CHAT_TEMPERATURE = resolve_env.("AI_CHAT_TEMPERATURE", 0.2).to_f
+# Shared with the Go streamer (STREAM_JWT_SECRET there). A mismatch fails closed.
+AI_STREAM_JWT_SECRET = resolve_env.("AI_STREAM_JWT_SECRET", "skyceer_ai_stream_dev_secret_2026")
+# HMAC secret for Go -> Rails internal setup calls (INTERNAL_SERVICE_SECRET there).
+AI_STREAM_INTERNAL_SECRET = resolve_env.("AI_STREAM_INTERNAL_SECRET", "skyceer_ai_internal_dev_secret_2026")
+# Gemini File Search store per environment; never share dev and production.
+AI_CHAT_STORE_DISPLAY_NAME = resolve_env.("AI_CHAT_STORE_DISPLAY_NAME", "skyceer-chatbot-#{Rails.env}")
+# Embedding model is fixed when the store is created.
+AI_CHAT_EMBEDDING_MODEL = resolve_env.("AI_CHAT_EMBEDDING_MODEL", "models/gemini-embedding-001")
+# Pause between document imports so the provider is not hammered.
+AI_CHAT_SYNC_INTERVAL_SECONDS = resolve_env.("AI_CHAT_SYNC_INTERVAL_SECONDS", 0.5).to_f
+
 # --- Payment webhook signatures ---
 WEBHOOK_BANK_PAYMENT_SECRET = resolve_env.("WEBHOOK_BANK_PAYMENT_SECRET", "local_secure_dev_secret")
 

@@ -325,6 +325,9 @@ Rails.application.routes.draw do
       end
       resource :billing, only: :show, controller: :billing
       resource :faq, only: :show, controller: :faqs
+      resource :chat, only: [ :show ], controller: :chats do
+        post :session
+      end
 
       post "order_processing/v1/checkout", to: "order_processing/v1#checkout"
       post "order_processing/v1/pay", to: "order_processing/v1#pay"
@@ -332,6 +335,14 @@ Rails.application.routes.draw do
       post "order_processing/v1/apply_discount", to: "order_processing/v1#apply_discount"
       post "order_processing/v1/remove_discount", to: "order_processing/v1#remove_discount"
       post "order_processing/v1/cancel", to: "order_processing/v1#cancel"
+    end
+  end
+
+  # Internal service-to-service endpoints (Go streamer -> Rails). Protected by
+  # the HMAC in Internal::BaseController; never exposed through the public ingress.
+  namespace :internal do
+    namespace :ai do
+      resources :sessions, only: [ :show ]
     end
   end
 

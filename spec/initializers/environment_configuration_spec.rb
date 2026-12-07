@@ -16,6 +16,10 @@ RSpec.describe "Environment-backed constants" do
     MOCK_QR_GATEWAY_URL MOCK_QR_WEBHOOK_URL
     MOCK_REDIRECT_GATEWAY_URL MOCK_REDIRECT_WEBHOOK_URL MOCK_API_PING_URL
     GEMINI_API_KEY GEMINI_API_BASE_URL
+    AI_CHAT_PROVIDER AI_CHAT_MODEL AI_CHAT_STREAM_URL AI_CHAT_TOKEN_TTL
+    AI_CHAT_MAX_OUTPUT_TOKENS AI_CHAT_TEMPERATURE AI_STREAM_JWT_SECRET
+    AI_STREAM_INTERNAL_SECRET AI_CHAT_STORE_DISPLAY_NAME AI_CHAT_EMBEDDING_MODEL
+    AI_CHAT_SYNC_INTERVAL_SECONDS
     WEBHOOK_BANK_PAYMENT_SECRET WEBHOOK_REDIRECT_PAYMENT_SECRET
     JOB_CONCURRENCY
     REDIS_URL_PRODUCTION REDIS_URL_DEVELOPMENT REDIS_URL_TEST
@@ -68,6 +72,25 @@ RSpec.describe "Environment-backed constants" do
       expect(
         constant_from_runner("print GEMINI_API_KEY", "GEMINI_API_KEY" => "env-key")
       ).to eq("env-key")
+    end
+  end
+
+  describe "AI_CHAT_STREAM_URL" do
+    it "prefers ENV when IS_LOCAL is false" do
+      expect(
+        constant_from_runner(
+          "print AI_CHAT_STREAM_URL", "AI_CHAT_STREAM_URL" => "http://stream.test/chat"
+        )
+      ).to eq("http://stream.test/chat")
+    end
+
+    it "uses the local default when IS_LOCAL is true" do
+      expect(
+        constant_from_runner(
+          "print AI_CHAT_STREAM_URL",
+          "IS_LOCAL" => "true", "AI_CHAT_STREAM_URL" => "http://stream.test/chat"
+        )
+      ).to eq("http://localhost:4100/api/v1/chat/stream")
     end
   end
 
