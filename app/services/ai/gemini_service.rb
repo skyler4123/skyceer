@@ -247,7 +247,9 @@ module Ai
 
     def upload_origin
       uri = URI.parse(self.class.base_url)
-      "#{uri.scheme}://#{uri.host}"
+      origin = "#{uri.scheme}://#{uri.host}"
+      origin += ":#{uri.port}" if uri.port && uri.port != uri.default_port
+      origin
     end
 
     def parse_json(body)
