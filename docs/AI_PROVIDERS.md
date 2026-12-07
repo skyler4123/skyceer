@@ -24,7 +24,10 @@ Ai::GeminiService.mine
 | `app/services/ai/gemini_service.rb` | Gemini mapping: `generateContent`, roles, system instruction, usage, `/models` pagination |
 | `app/services/ai/error.rb` | `Ai::Error` with `provider`, `code`, `status` |
 | `app/controllers/admin/ai_providers_controller.rb` | Read-only status page backend; provider list is hardcoded to `[Ai::GeminiService]` |
-| `app/javascript/controllers/admin/ai_providers/index_controller.js` | Status cards, explicit "Check connection", model list |
+| `app/javascript/controllers/admin/ai_providers/index_controller.js` | Status cards, explicit "Check connection", model list, knowledge-sync card |
+| `app/services/ai/chat/sync_service.rb` | Reconciles `docs/chatbot/` with the File Search store |
+| `app/services/ai/chat/setup_service.rb` | Builds the HMAC-protected Go setup payload |
+| `ai_streamer/` | Stateless Go SSE data plane and Gemini adapter |
 
 ## 2. Configuration
 
@@ -114,6 +117,25 @@ default model, endpoint, and an explicit **Check connection** button. The button
 is disabled when no key is configured. A completed check is HTTP 200 even when
 the key is rejected; the payload carries `valid` and `message`. Unknown providers
 return 404 `{ errors: [...] }`.
+
+## 4.1 Product chatbot (Gemini File Search)
+
+The product assistant uses the same Gemini adapter plus a provider-managed
+File Search store. The chatbot does not keep a corpus in the prompt; Rails
+uploads `docs/chatbot/` to the store, and the Go streamer passes only the store
+name and the user's messages to Gemini.
+
+- **Store:** `AI_CHAT_STORE_DISPLAY_NAME` (one per environment), embedding model
+  `AI_CHAT_EMBEDDING_MODEL` fixed at creation.
+- **Sync:** `Ai::Chat::SyncService` scans `_meta/ingest.yml`, uploads new/changed
+  files with `source_label` metadata, deletes orphans, and stores per-file
+  checksums. Admin → AI Providers has a **Sync knowledge base** button; the
+  `Ai::Chat::SyncCorpusJob` also runs daily at 4am.
+- **Runtime:** `GET /internal/ai/sessions/:id` (HMAC) returns the key, store,
+  prompt, and generation limits to the Go streamer. The browser receives only a
+  90-second JWT and an SSE endpoint.
+- **Docs:** `docs/AI_CHATBOT.md` has the full contracts, file map, and local
+  runbook.
 
 ## 5. Adding a provider
 

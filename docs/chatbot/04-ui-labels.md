@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2055
-last_verified: 2026-12-06
+labels: 2068
+last_verified: 2026-12-07
 ---
 
 # UI labels
@@ -289,6 +289,7 @@ Never invent a translation for a label that is not here.
 | Changed By | Người thay đổi |
 | Channel | Kênh |
 | Channel Type | Kênh bán |
+| Chat | Trò chuyện |
 | Chat & Help Desk | Chat & Hỗ trợ |
 | Check connection | Kiểm Tra Kết Nối |
 | Check In | Giờ vào |
@@ -389,6 +390,7 @@ Never invent a translation for a label that is not here.
 | Copy headers | Sao chép tên cột |
 | Copy link | Sao chép liên kết |
 | Copy link to this question | Sao chép liên kết câu hỏi này |
+| Corpus version | Phiên bản nội dung |
 | Correct | Đúng |
 | Correct Answer | Đáp án đúng |
 | Cost | Chi phí |
@@ -956,6 +958,7 @@ Never invent a translation for a label that is not here.
 | Last quarter | Quý trước |
 | Last refreshed | Làm mới lần cuối |
 | Last reviewed: November 2026 | Cập nhật lần cuối: Tháng 11, 2026 |
+| Last synced | Đồng bộ lần cuối |
 | Late | Đi muộn |
 | Latest Hour Usage | Mức Dùng Giờ Gần Nhất |
 | Launch | Khởi chạy |
@@ -975,6 +978,7 @@ Never invent a translation for a label that is not here.
 | Live Scheduling Engine | Bộ lập lịch trực tiếp |
 | Live Status • Assignment | Trạng thái trực tiếp • Phụ trách |
 | Loading tax codes… | Đang tải mã thuế… |
+| Loading the assistant… | Đang tải trợ lý… |
 | Lobby | Sảnh |
 | Lobby & Conference Center | Sảnh & Trung tâm hội nghị |
 | Local Delivery | Giao hàng nội bộ |
@@ -1065,12 +1069,14 @@ Never invent a translation for a label that is not here.
 | Net revenue | Doanh thu thuần |
 | Net variance | Chênh lệch ròng |
 | Neutral | Trung Tính |
+| Never | Chưa bao giờ |
 | New | Mới |
 | New Attendance Request | Yêu cầu chấm công mới |
 | New Branch | Chi nhánh mới |
 | New Brand | Thương hiệu mới |
 | New Campaign | Chiến Dịch Mới |
 | New Category | Danh mục mới |
+| New chat | Cuộc trò chuyện mới |
 | New comment | Bình luận mới |
 | New Company | Công Ty Mới |
 | New Customer | Khách hàng mới |
@@ -1212,6 +1218,7 @@ Never invent a translation for a label that is not here.
 | Not Set | Chưa thiết lập |
 | Not set | Chưa Đặt |
 | Not stocked at this branch | Chi nhánh này không có tồn kho |
+| Not uploaded yet | Chưa tải lên |
 | Note | Ghi chú |
 | Note (optional) | Ghi Chú (Tùy Chọn) |
 | Note (required for Other) | Ghi chú (bắt buộc với Khác) |
@@ -1414,6 +1421,7 @@ Never invent a translation for a label that is not here.
 | Process | Quy Trình |
 | Processing | Đang xử lý |
 | Product | Sản phẩm |
+| Product chatbot | Trợ lý sản phẩm |
 | Product Code | Mã sản phẩm |
 | Product default | Mặc định của sản phẩm |
 | Product Name | Tên sản phẩm |
@@ -1722,6 +1730,7 @@ Never invent a translation for a label that is not here.
 | Slider | Thanh trượt |
 | Small Business | Doanh nghiệp nhỏ |
 | Source | Nguồn |
+| Sources | Nguồn |
 | Space | Không gian |
 | Spaces by type | Không gian theo loại |
 | Spaces in use | Không gian đang dùng |
@@ -1810,10 +1819,12 @@ Never invent a translation for a label that is not here.
 | Support Tickets | Phiếu Hỗ Trợ |
 | Support tickets | Phiếu hỗ trợ |
 | Switch company | Chuyển công ty |
+| Sync knowledge base | Đồng bộ cơ sở kiến thức |
 | Sync: Real-time | Đồng bộ: Thời gian thực |
 | Synced | Đã đồng bộ |
 | Synced with | Đồng bộ với |
 | Synced with live Event reservations | Đồng bộ với đặt phòng Event trực tiếp |
+| Syncing… | Đang đồng bộ… |
 | System | Hệ Thống |
 | System overview | Tổng quan hệ thống |
 | System Role | Vai trò hệ thống |
@@ -1909,6 +1920,7 @@ Never invent a translation for a label that is not here.
 | True / False | Đúng / Sai |
 | Try again | Thử lại |
 | Type | Loại |
+| Type your question… | Nhập câu hỏi của bạn… |
 | Unassigned | Chưa phân công |
 | Unassigned bookings | Đặt phòng chưa gán |
 | Unassigned items use | Mục chưa gán dùng |
@@ -1974,6 +1986,7 @@ Never invent a translation for a label that is not here.
 | Usage logging stopped | Đã dừng ghi nhật ký sử dụng |
 | Usage Logs | Nhật Ký Sử Dụng |
 | Use company default | Dùng mặc định công ty |
+| Use here | Dùng ở đây |
 | Used | Đã dùng |
 | Used At | Dùng Lúc |
 | Used by | Đang dùng bởi |

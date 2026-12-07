@@ -76,7 +76,8 @@ end
 RSpec.feature "Companies::Chats Show", type: :feature, js: true do
   let(:company) { create(:company) }
   let(:owner) { company.user }
-  let!(:stub_server) { ChatSseStub.new }
+  let(:chat_text) { "Open **Catalog** → **Products**." }
+  let!(:stub_server) { ChatSseStub.new(text: chat_text) }
 
   around do |example|
     example.run
@@ -148,6 +149,59 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
 
     expect(page).to have_css("[data-chat-state='locked']", wait: 10)
     expect(page).to have_content("The assistant is open in another tab.")
+  end
+
+  scenario "refreshes an expired session token transparently" do
+    visit company_chat_path(company)
+    expect(page).to have_css("deep-chat[data-chat-ready='true']", wait: 10)
+
+    page.execute_script(<<~JS)
+      const element = document.querySelector('[data-controller="companies--chats--show"]')
+      const controller = window.Stimulus.getControllerForElementAndIdentifier(
+        element, "companies--chats--show"
+      )
+      controller.session.expiresAt = Date.now() - 1
+    JS
+
+    page.execute_script(
+      "document.querySelector('deep-chat').submitUserMessage({text: 'Where do I add a product?'})"
+    )
+
+    expect(page).to have_content("Catalog → Products", wait: 10)
+    text = page.evaluate_script(
+      "document.querySelector('deep-chat').getMessages().map((message) => message.text || '').join(' ')"
+    )
+    expect(text).to include("Open **Catalog** → **Products**.")
+  end
+
+  scenario "removes provider URLs from the final answer" do
+    custom_server = ChatSseStub.new(
+      text: "Read [this page](https://example.com/secret) or https://example.com/raw."
+    )
+    stub_const("AI_CHAT_STREAM_URL", "http://127.0.0.1:#{custom_server.port}")
+
+    visit company_chat_path(company)
+    expect(page).to have_css("deep-chat[data-chat-ready='true']", wait: 10)
+
+    page.execute_script(
+      "document.querySelector('deep-chat').submitUserMessage({text: 'Where do I add a product?'})"
+    )
+
+    expect(page).to have_content("Catalog → Products", wait: 10)
+    text = page.evaluate_script(
+      "document.querySelector('deep-chat').getMessages().map((message) => message.text || '').join(' ')"
+    )
+    expect(text).not_to include("https://example.com")
+  ensure
+    custom_server&.stop
+  end
+
+  scenario "shows the unavailable state when the assistant is not configured" do
+    stub_const("GEMINI_API_KEY", nil)
+
+    visit company_chat_path(company)
+
+    expect(page).to have_content("The assistant is not available right now.", wait: 10)
   end
 
   scenario "New chat clears the conversation" do

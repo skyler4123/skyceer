@@ -38,6 +38,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
     this.loadDeepChat()
     this.fetchSession().catch((error) => {
       this.sessionError = error.errors?.join(", ") || error.message
+      this.showError(this.sessionError)
     })
 
     poll(() => {
@@ -259,14 +260,19 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
         }
         if (event.sources) this.setSources(event.sources)
         if (event.error) {
-          this.showError(event.error)
-          await signals.onResponse({ error: event.error })
+          const message = translate(event.error)
+          this.showError(message)
+          await signals.onResponse({ error: message })
         }
       })
 
       const safe = this.sanitizeAnswer(this.streamedText)
       if (safe !== this.streamedText) {
         await signals.onResponse({ text: safe, overwrite: true })
+        const messages = this.chatTarget?.getMessages?.() || []
+        if (messages.length > 0) {
+          this.chatTarget.updateMessage({ text: safe }, messages.length - 1)
+        }
       }
       signals.onClose()
       this.element.dataset.chatState = "idle"
@@ -441,10 +447,11 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
   }
 
   showError(message) {
-    this.sessionError = message
+    const translated = translate(message)
+    this.sessionError = translated
     if (!this.hasErrorTarget) return
     this.errorTarget.hidden = false
-    this.errorTarget.textContent = message
+    this.errorTarget.textContent = translated
   }
 
   clearError() {

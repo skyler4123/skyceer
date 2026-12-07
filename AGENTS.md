@@ -119,6 +119,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | Search | `docs/MEILISEARCH.md` — sync architecture + making a model searchable |
 | External API integration (dev/test) | `docs/MOCK_API.md` — mock server routes + add-new-API template |
 | Calling a third-party AI provider (Gemini, future clouds) | `docs/AI_PROVIDERS.md` — plain-service contract (`call`, `mine`), credentials, adding a provider, admin status page |
+| Product chatbot (Gemini File Search, Go SSE, Deep Chat) | `docs/AI_CHATBOT.md` — contracts, corpus sync, token/HMAC flow, local run, security |
 | Backlog / future work | `docs/TODO.md` — performance backlog conventions + payroll client-calculation tasks |
 | Dev environment on an immutable OS | `docs/IMMUTABLE_OS_SETUP.md` — distrobox + docker + VS Code |
 | Re-enabling Lograge / OpenTelemetry (removed 2026-11-28) | `docs/OBSERVABILITY.md` — verbatim restore recipe, partial restores, verification |

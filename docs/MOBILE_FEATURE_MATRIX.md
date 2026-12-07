@@ -1,6 +1,6 @@
 # Skyceer Mobile Feature Matrix
 
-> **Last verified:** 2026-12-05
+> **Last verified:** 2026-12-07
 > **Scope:** Android Hotwire Native app + the Shell-First
 > `/mobile/companies/:company_id/*` pages (HTML shell + same-URL `.json`).
 > **Purpose:** the single place to compare mobile with web, track what works,
@@ -319,7 +319,12 @@ status.
 |---|---|---|
 | Chat & Help Desk | 💤 | No web feature yet |
 | Email Marketing | 💤 | No web feature yet |
-| AI Assistant | 💤 | No web feature yet |
+
+### AI Assistant
+
+| Web item | Mobile | Reason / next |
+|---|---|---|
+| Chat | ⛔ | Web-only responsive page; no native mobile screen |
 
 ### Settings
 

@@ -101,6 +101,7 @@ screens:
   system-billing: app/javascript/controllers/companies/billing
   system-help-center: app/javascript/controllers/companies/company_tickets
   system-faq: app/javascript/controllers/companies/faqs
+  ai-assistant-chat: app/javascript/controllers/companies/chats
   storage-folders: app/javascript/controllers/companies/folders
   storage-statistics: app/javascript/controllers/companies/storage_statistics
   exams: app/javascript/controllers/companies/exams
@@ -127,4 +128,3 @@ screens:
 static_screens:
   - coming-soon-chat-help-desk
   - coming-soon-email-marketing
-  - coming-soon-ai-assistant

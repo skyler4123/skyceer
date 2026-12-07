@@ -8,8 +8,8 @@ mobile: none
 audience: [employee]
 permissions: not-available
 depth: quick
-related: [system-help-center, coming-soon-ai-assistant]
-last_verified: 2026-12-05
+related: [system-help-center, ai-assistant-chat]
+last_verified: 2026-12-07
 ---
 
 # Chat & Help Desk
@@ -61,7 +61,7 @@ Not available on mobile.
 ## Related pages
 
 - [Help Center](../system/help-center.md) — the support channel that exists today.
-- [AI Assistant](ai-assistant.md) — the other reserved group.
+- [AI Assistant → Chat](../ai-assistant/chat.md) — the product assistant that is available today.
 
 ## Not available yet
 

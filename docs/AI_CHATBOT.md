@@ -146,7 +146,50 @@ If the browser opens Rails through a non-local host (for example the distrobox
 address), set `AI_CHAT_STREAM_URL` to that host's port 4100 so the browser can
 reach the published Go port.
 
-## 5. Not built yet
+## 5. Knowledge sync
+
+`Ai::Chat::SyncService` reads `docs/chatbot/_meta/ingest.yml`, then reconciles the
+File Search store:
+
+1. Find or create the store (`AI_CHAT_STORE_DISPLAY_NAME`,
+   `AI_CHAT_EMBEDDING_MODEL`).
+2. List remote documents and match them by the `file_path` custom metadata.
+3. Skip a file whose remote SHA-256 matches; otherwise upload it, import it, and
+   delete the replaced remote document.
+4. Delete remote documents (and DB rows) whose file is no longer in the
+   manifest.
+5. Record per-file state in `ai_knowledge_documents` and store status in
+   `ai_chat_stores`.
+
+The admin **Sync knowledge base** button queues `Ai::Chat::SyncCorpusJob`; the
+daily recurring entry runs at 4am. A second run with an unchanged corpus uploads
+nothing. The store row is touched while the sync runs, and a recent `syncing`
+row blocks a duplicate job.
+
+## 6. Security
+
+- The Gemini key is server-side only. The browser never receives it.
+- The browser receives a 90-second HS256 JWT (`aud=ai-stream`) that Go verifies
+  before reading a request body.
+- Go calls Rails with an HMAC over timestamp, method, path, and body digest;
+  signatures older than 30 seconds are rejected.
+- The internal setup response contains the key, so `/internal/*` must stay off
+  the public ingress. The HMAC is not a replacement for network isolation.
+- Provider errors are sanitized; the API key is never logged or returned to the
+  browser. Source chips are document display names (sidebar labels), not
+  provider URIs.
+
+## 7. Tests
+
+```bash
+docker compose run --rm --no-deps ai-streamer go test ./...
+IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/features/companies/chats/show_spec.rb
+IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/features/admin/ai_providers/index_spec.rb
+IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/services/ai/chat spec/services/ai/gemini_service_spec.rb
+IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/requests/companies/chats_controller_spec.rb spec/requests/internal/ai/sessions_controller_spec.rb
+```
+
+## 8. Not built yet
 
 - DeepSeek/OpenAI adapters (the Go `providers.Adapter` and the Rails setup
   branch are the extension points).

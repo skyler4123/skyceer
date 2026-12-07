@@ -3704,6 +3704,17 @@ export const dictionary = () => {
     },
     "Type your question…": { vi: "Nhập câu hỏi của bạn…" },
     "The assistant is unavailable. Try again.": { vi: "Trợ lý hiện không khả dụng. Hãy thử lại." },
+    "The assistant is not available right now.": { vi: "Trợ lý hiện không khả dụng." },
+    "The assistant is unavailable right now.": { vi: "Trợ lý hiện không khả dụng." },
+    "That message could not be answered. Try rephrasing it.": {
+      vi: "Không thể trả lời tin nhắn đó. Hãy thử diễn đạt lại.",
+    },
+    "The assistant is busy right now. Please try again in a moment.": {
+      vi: "Trợ lý đang bận. Vui lòng thử lại sau một chút.",
+    },
+    "The assistant could not be authenticated. Please try again.": {
+      vi: "Không thể xác thực trợ lý. Hãy thử lại.",
+    },
     "Your session expired. Reload the page.": { vi: "Phiên của bạn đã hết hạn. Hãy tải lại trang." },
     "Product chatbot": { vi: "Trợ lý sản phẩm" },
     "The assistant answers from the chatbot guide. Sync uploads new and changed files to Google Gemini; unchanged files are skipped.": {

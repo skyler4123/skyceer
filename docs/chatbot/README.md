@@ -28,10 +28,10 @@ docs/chatbot/
   02-glossary.md            product terms
   03-answer-patterns.md     answer shapes for where/what/error/missing
   04-ui-labels.md           generated: English -> Vietnamese label map
-  pages/<group>/*.md        one doc per sidebar screen (80)
+  pages/<group>/*.md        one doc per sidebar screen (81)
   pages/operations/*.md     one doc per operation console (5)
   pages/mobile/*.md         one doc per mobile-only screen (6)
-  pages/coming-soon/*.md    the three unavailable groups (3)
+  pages/coming-soon/*.md    the two unavailable groups (2)
   concepts/                 cross-cutting ideas (stock, access control, ...)
   tasks/                    step-by-step jobs
   errors/                   error patterns shared across pages
@@ -39,8 +39,8 @@ docs/chatbot/
   _meta/                    generated and audit data — never ingested
 ```
 
-The 94 screens are derived, not listed by hand: 80 sidebar items + 5 consoles +
-3 coming-soon groups + 6 mobile screens. `_meta/coverage.md` tracks which have docs.
+The 94 screens are derived, not listed by hand: 81 sidebar items + 5 consoles +
+2 coming-soon groups + 6 mobile screens. `_meta/coverage.md` tracks which have docs.
 
 ## Page doc contract
 
@@ -100,7 +100,7 @@ the server disagree about a route, when a mobile route is undocumented, or when 
 expected counts change. That is intentional: a new screen needs a doc, not a guess.
 
 **Trap:** line 78 of the sidebar registry packs three items onto one line, so counting
-lines reports 78 items instead of 80. The generator parses entries; keep it that way.
+lines reports 79 items instead of 81. The generator parses entries; keep it that way.
 
 ## Writing a page doc
 

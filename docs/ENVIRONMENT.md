@@ -127,6 +127,17 @@ development:
 | `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | `nil` | `omniauth.rb` |
 | `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | credential `gemini_api_key` (nil when absent) | `app/services/ai/gemini_service.rb` |
 | `GEMINI_API_BASE_URL` | `GEMINI_API_BASE_URL` | `gemini_api_base_url` | `https://generativelanguage.googleapis.com/v1beta` | `app/services/ai/gemini_service.rb` |
+| `AI_CHAT_PROVIDER` | `AI_CHAT_PROVIDER` | `ai_chat_provider` | `gemini` | `Ai::Chat::SetupService` |
+| `AI_CHAT_MODEL` | `AI_CHAT_MODEL` | `ai_chat_model` | nil → Gemini default | `Ai::Chat::SetupService` |
+| `AI_CHAT_STREAM_URL` | `AI_CHAT_STREAM_URL` | `ai_chat_stream_url` | `http://localhost:4100/api/v1/chat/stream` | `Companies::ChatsController#create_session` |
+| `AI_CHAT_TOKEN_TTL` | `AI_CHAT_TOKEN_TTL` | `ai_chat_token_ttl` | `90` | `Ai::Chat::TokenService` |
+| `AI_CHAT_MAX_OUTPUT_TOKENS` | `AI_CHAT_MAX_OUTPUT_TOKENS` | `ai_chat_max_output_tokens` | `2048` | `Ai::Chat::SetupService` |
+| `AI_CHAT_TEMPERATURE` | `AI_CHAT_TEMPERATURE` | `ai_chat_temperature` | `0.2` | `Ai::Chat::SetupService` |
+| `AI_STREAM_JWT_SECRET` | `AI_STREAM_JWT_SECRET` | `ai_stream_jwt_secret` | dev secret; must match Go `STREAM_JWT_SECRET` | `Ai::Chat::TokenService` |
+| `AI_STREAM_INTERNAL_SECRET` | `AI_STREAM_INTERNAL_SECRET` | `ai_stream_internal_secret` | dev secret; must match Go `INTERNAL_SERVICE_SECRET` | `Internal::BaseController` |
+| `AI_CHAT_STORE_DISPLAY_NAME` | `AI_CHAT_STORE_DISPLAY_NAME` | `ai_chat_store_display_name` | `skyceer-chatbot-<env>` | `Ai::Chat::SyncService` |
+| `AI_CHAT_EMBEDDING_MODEL` | `AI_CHAT_EMBEDDING_MODEL` | `ai_chat_embedding_model` | `models/gemini-embedding-001` | `Ai::Chat::SyncService` |
+| `AI_CHAT_SYNC_INTERVAL_SECONDS` | `AI_CHAT_SYNC_INTERVAL_SECONDS` | `ai_chat_sync_interval_seconds` | `0.5` | `Ai::Chat::SyncService` |
 | `MOCK_QR_GATEWAY_URL` | `MOCK_QR_GATEWAY_URL` | `mock_qr_gateway_url` | `http://localhost:4000/api/v1/bank/qr-generate` | `mock_qr_gateway.rb` |
 | `MOCK_QR_WEBHOOK_URL` | `MOCK_QR_WEBHOOK_URL` | `mock_qr_webhook_url` | `http://192.168.0.100:3000/webhooks/payments/mock_qr_gateway` | `mock_qr_gateway.rb` |
 | `MOCK_REDIRECT_GATEWAY_URL` | `MOCK_REDIRECT_GATEWAY_URL` | `mock_redirect_gateway_url` | `http://localhost:4000/api/v1/bank/redirect-session` | `mock_redirect_gateway.rb` |
