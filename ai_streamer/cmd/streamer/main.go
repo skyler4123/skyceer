@@ -6,7 +6,9 @@ import (
 	"time"
 
 	"skyceer/ai_streamer/internal/config"
+	"skyceer/ai_streamer/internal/controlplane"
 	"skyceer/ai_streamer/internal/httpapi"
+	"skyceer/ai_streamer/internal/providers"
 )
 
 func main() {
@@ -15,7 +17,8 @@ func main() {
 		log.Fatal(err)
 	}
 
-	server := httpapi.New(cfg, nil, nil)
+	control := controlplane.New(cfg.RailsInternalURL, cfg.InternalServiceSecret, cfg.SetupCacheTTL)
+	server := httpapi.New(cfg, control, providers.New)
 	httpServer := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           server.Routes(),
