@@ -52,6 +52,25 @@ RSpec.describe "Environment-backed constants" do
     end
   end
 
+  describe "GEMINI_API_KEY" do
+    # The one documented exception: its compiled-in default is the credential
+    # itself, so IS_LOCAL=true still finds the key while ENV stays ignored.
+    it "uses the credential as its default when IS_LOCAL is true" do
+      expect(
+        constant_from_runner(
+          "print GEMINI_API_KEY",
+          "IS_LOCAL" => "true", "GEMINI_API_KEY" => "env-key"
+        )
+      ).to eq("test-gemini-key")
+    end
+
+    it "keeps ENV precedence when IS_LOCAL is false" do
+      expect(
+        constant_from_runner("print GEMINI_API_KEY", "GEMINI_API_KEY" => "env-key")
+      ).to eq("env-key")
+    end
+  end
+
   describe "IS_LOCAL" do
     it "defaults to false" do
       expect(constant_from_runner("print IS_LOCAL")).to eq("false")
