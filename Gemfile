@@ -95,6 +95,7 @@ gem "aws-sdk-s3", require: false
 gem "mission_control-jobs"
 gem "pundit"
 gem "pagy"
+gem "jwt"
 gem "money-rails"
 gem "discard"
 gem "paper_trail"
