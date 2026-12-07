@@ -416,6 +416,8 @@ export const company_billing_path = (companyId) => `/companies/${companyId}/bill
 
 export const company_usage_path = (companyId) => `/companies/${companyId}/usage`
 export const company_faq_path = (companyId) => `/companies/${companyId}/faq`
+export const company_chat_path = (companyId) => `/companies/${companyId}/chat`
+export const session_company_chat_path = (companyId) => `/companies/${companyId}/chat/session`
 export const company_usage_enable_logging_path = (companyId) => `/companies/${companyId}/usage/enable_logging`
 export const company_usage_disable_logging_path = (companyId) => `/companies/${companyId}/usage/disable_logging`
 export const new_company_top_up_path = (companyId) => `/companies/${companyId}/top_ups/new`
