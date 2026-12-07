@@ -42,6 +42,8 @@ export const new_admin_payment_method_path = () => `/admin/payment_methods/new`
 export const admin_payment_method_path = (id) => `/admin/payment_methods/${id}`
 export const edit_admin_payment_method_path = (id) => `/admin/payment_methods/${id}/edit`
 export const create_admin_payment_methods_path = () => `/admin/payment_methods`
+export const admin_ai_providers_path = () => `/admin/ai_providers`
+export const check_admin_ai_provider_path = (key) => `/admin/ai_providers/${key}/check`
 // Company support tickets pool (docs/superpowers/plans/2026-11-26-company-ticket-visibility.md)
 export const admin_company_tickets_path = () => `/admin/company_tickets`
 export const admin_company_ticket_path = (id) => `/admin/company_tickets/${id}`

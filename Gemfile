@@ -80,6 +80,7 @@ group :test do
   gem "simplecov", require: false
   gem "rack-test"
   gem "vcr"
+  gem "webmock", require: false
   gem "rspec-retry"
   gem "parallel_tests"
 end
