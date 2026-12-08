@@ -13,7 +13,7 @@ class CompanyUrlTest {
     fun extractsCompanyIdFromScopedPath() {
         assertEquals(
             companyId,
-            CompanyUrl.companyId("http://10.88.0.2:3000/mobile/companies/$companyId/home")
+            CompanyUrl.companyId("http://localhost:3000/mobile/companies/$companyId/home")
         )
     }
 
@@ -27,35 +27,35 @@ class CompanyUrlTest {
 
     @Test
     fun ignoresNonCompanyPaths() {
-        assertNull(CompanyUrl.companyId("http://10.88.0.2:3000/mobile/sign_in"))
-        assertNull(CompanyUrl.companyId("http://10.88.0.2:3000/mobile/home"))
-        assertNull(CompanyUrl.companyId("http://10.88.0.2:3000/mobile/companies/current/home"))
+        assertNull(CompanyUrl.companyId("http://localhost:3000/mobile/sign_in"))
+        assertNull(CompanyUrl.companyId("http://localhost:3000/mobile/home"))
+        assertNull(CompanyUrl.companyId("http://localhost:3000/mobile/companies/current/home"))
         assertNull(CompanyUrl.companyId(null))
     }
 
     @Test
     fun detectsSignInAndFallbackHome() {
-        assertTrue(CompanyUrl.isSignIn("http://10.88.0.2:3000/mobile/sign_in"))
-        assertTrue(CompanyUrl.isMobileHome("http://10.88.0.2:3000/mobile/home"))
-        assertFalse(CompanyUrl.isSignIn("http://10.88.0.2:3000/mobile/companies/$companyId/home"))
+        assertTrue(CompanyUrl.isSignIn("http://localhost:3000/mobile/sign_in"))
+        assertTrue(CompanyUrl.isMobileHome("http://localhost:3000/mobile/home"))
+        assertFalse(CompanyUrl.isSignIn("http://localhost:3000/mobile/companies/$companyId/home"))
     }
 
     @Test
     fun acceptsUrlsOnTheConfiguredAppOrigin() {
         assertTrue(
             CompanyUrl.isAppOrigin(
-                "http://10.88.0.2:3000/mobile/companies/$companyId/home",
-                "http://10.88.0.2:3000"
+                "http://localhost:3000/mobile/companies/$companyId/home",
+                "http://localhost:3000"
             )
         )
     }
 
     @Test
     fun rejectsOtherOriginsAndBlankUrls() {
-        assertFalse(CompanyUrl.isAppOrigin("https://evil.example/mobile", "http://10.88.0.2:3000"))
-        assertFalse(CompanyUrl.isAppOrigin("http://10.88.0.2:4000/mobile", "http://10.88.0.2:3000"))
-        assertFalse(CompanyUrl.isAppOrigin("http://10.88.0.2:3001/mobile", "http://10.88.0.2:3000"))
-        assertFalse(CompanyUrl.isAppOrigin(null, "http://10.88.0.2:3000"))
-        assertFalse(CompanyUrl.isAppOrigin("http://10.88.0.2:3000/mobile", ""))
+        assertFalse(CompanyUrl.isAppOrigin("https://evil.example/mobile", "http://localhost:3000"))
+        assertFalse(CompanyUrl.isAppOrigin("http://localhost:4000/mobile", "http://localhost:3000"))
+        assertFalse(CompanyUrl.isAppOrigin("http://localhost:3001/mobile", "http://localhost:3000"))
+        assertFalse(CompanyUrl.isAppOrigin(null, "http://localhost:3000"))
+        assertFalse(CompanyUrl.isAppOrigin("http://localhost:3000/mobile", ""))
     }
 }

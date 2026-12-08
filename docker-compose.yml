@@ -102,10 +102,9 @@ services:
     command: centrifugo --client_insecure=false --api_insecure=false
     environment:
       # 🚀 Include "null" to allow SharedWorker Data URLs
-      # localhost/127.0.0.1 = host-native dev. 10.88.0.2 = current Distrobox
-      # container IP — needed only when developing inside distrobox (host browser
-      # reaches services via the container IP). Container IPs change per box;
-      # run `ip addr` inside the box and update this line if yours differs.
+      # localhost/127.0.0.1 = the only dev origin (the Distrobox box shares the
+      # host network). 10.88.0.2 is the legacy container IP kept for a box
+      # created with --unshare-all; remove it once the box is recreated.
       CENTRIFUGO_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 null"
       # Administrative Backend API Token (Matches Rails CENTRIFUGO_API_KEY)
       CENTRIFUGO_API_KEY: "skyceer_super_secret_api_key_2026"

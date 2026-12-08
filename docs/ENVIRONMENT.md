@@ -40,6 +40,23 @@ On a local host, run tests as `IS_LOCAL=true bundle exec parallel_rspec -n 14 [p
 so Postgres resolves to `localhost` instead of the Docker service name in the test
 credentials. See `docs/PARALLEL_TESTS.md`.
 
+### 1.2 Development host is `localhost`
+
+Every development service — Postgres, Redis, Meilisearch, Centrifugo, MinIO/RustFS, the
+mock API — is addressed as `localhost` from Rails, the browser, and the test runner.
+Never put a container IP in dev credentials or ENV: it is machine-specific, breaks on the
+next machine, and contradicts every developer doc.
+
+That only holds when the dev box shares the host network namespace. A Distrobox created
+with `--unshare-all` or `--unshare-netns` gets its own namespace, and the host can then
+reach Rails only through the container IP. Create it without those flags — see
+`docs/IMMUTABLE_OS_SETUP.md` §2.2 and §0.1.
+
+The one exception is a **container calling back to Rails**: the mock API runs in Docker,
+so its webhook target is `http://host.docker.internal:3000` (mapped by `extra_hosts` in
+`docker-compose.yml`). `localhost` there would mean the mock container itself. The mock's
+browser-facing hosted-checkout URL stays on `localhost:4000` (`docs/MOCK_API.md`).
+
 ## 2. Where declarations live
 
 All ENV reads happen in `config/initializers/constants.rb`, in the
@@ -61,7 +78,7 @@ passes the ENV name and the hardcoded default once.
 - **One exception:** `AWS_ENDPOINT_URL` passes the legacy credential key explicitly:
 
 ```ruby
-AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://10.88.0.2:9000", :aws_endpoint)
+AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
 ```
 
 - **One secret defaults to its credential:** `GEMINI_API_KEY` passes the credential as the
@@ -128,9 +145,9 @@ development:
 | `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | credential `gemini_api_key` (nil when absent) | `app/services/ai/gemini_service.rb` |
 | `GEMINI_API_BASE_URL` | `GEMINI_API_BASE_URL` | `gemini_api_base_url` | `https://generativelanguage.googleapis.com/v1beta` | `app/services/ai/gemini_service.rb` |
 | `MOCK_QR_GATEWAY_URL` | `MOCK_QR_GATEWAY_URL` | `mock_qr_gateway_url` | `http://localhost:4000/api/v1/bank/qr-generate` | `mock_qr_gateway.rb` |
-| `MOCK_QR_WEBHOOK_URL` | `MOCK_QR_WEBHOOK_URL` | `mock_qr_webhook_url` | `http://192.168.0.100:3000/webhooks/payments/mock_qr_gateway` | `mock_qr_gateway.rb` |
+| `MOCK_QR_WEBHOOK_URL` | `MOCK_QR_WEBHOOK_URL` | `mock_qr_webhook_url` | `http://host.docker.internal:3000/webhooks/payments/mock_qr_gateway` | `mock_qr_gateway.rb` |
 | `MOCK_REDIRECT_GATEWAY_URL` | `MOCK_REDIRECT_GATEWAY_URL` | `mock_redirect_gateway_url` | `http://localhost:4000/api/v1/bank/redirect-session` | `mock_redirect_gateway.rb` |
-| `MOCK_REDIRECT_WEBHOOK_URL` | `MOCK_REDIRECT_WEBHOOK_URL` | `mock_redirect_webhook_url` | `http://192.168.0.100:3000/webhooks/payments/mock_redirect_gateway` | `mock_redirect_gateway.rb` |
+| `MOCK_REDIRECT_WEBHOOK_URL` | `MOCK_REDIRECT_WEBHOOK_URL` | `mock_redirect_webhook_url` | `http://host.docker.internal:3000/webhooks/payments/mock_redirect_gateway` | `mock_redirect_gateway.rb` |
 | `MOCK_API_PING_URL` | `MOCK_API_PING_URL` | `mock_api_ping_url` | `http://localhost:4000/api/v1/ping` | `spec/system/mock_api_connection_spec.rb` |
 | `WEBHOOK_BANK_PAYMENT_SECRET` | `WEBHOOK_BANK_PAYMENT_SECRET` | `webhook_bank_payment_secret` | `local_secure_dev_secret` | `Webhooks::Payments::*Controller` |
 | `WEBHOOK_REDIRECT_PAYMENT_SECRET` | `WEBHOOK_REDIRECT_PAYMENT_SECRET` | `webhook_redirect_payment_secret` | `local_secure_dev_secret` | `Webhooks::Payments::*Controller` |
@@ -140,7 +157,7 @@ development:
 | `REDIS_URL_TEST` | `REDIS_URL_TEST` | `redis_url_test` | `redis://127.0.0.1:6379/0` | `config/redis/shared.yml` |
 | `AWS_ACCESS_KEY_ID` | `AWS_ACCESS_KEY_ID` | `aws_access_key_id` | `admin` | `config/storage.yml` |
 | `AWS_SECRET_ACCESS_KEY` | `AWS_SECRET_ACCESS_KEY` | `aws_secret_access_key` | `password` | `config/storage.yml` |
-| `AWS_ENDPOINT_URL` | `AWS_ENDPOINT_URL` | `aws_endpoint` | `http://10.88.0.2:9000` | `config/storage.yml` |
+| `AWS_ENDPOINT_URL` | `AWS_ENDPOINT_URL` | `aws_endpoint` | `http://localhost:9000` | `config/storage.yml` |
 | `MISSION_CONTROL_USER` | `MISSION_CONTROL_USER` | `mission_control_user` | `dev` | `mission_control.rb` |
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
 | `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | `test_env_number` | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb`; always ENV-based, `IS_LOCAL` exempt |
@@ -183,7 +200,8 @@ Framework/gem-owned variables are configured with their standard names and are n
 
 ### 3.3 Out of scope
 
-- `mock_api/main.go` — Go dev server with its own port.
+- `mock_api/main.go` — Go dev server with its own port; reads `MOCK_PUBLIC_BASE_URL`
+  and `MOCK_RAILS_BASE_URL` from its container environment (`docs/MOCK_API.md`).
 - `android/` — `BuildConfig.BASE_URL` comes from the Gradle property `-PskyceerBaseUrl`.
 - `docker-compose*.yml`, `Dockerfile`, `Procfile.dev`, `config/deploy.yml`, `.kamal/secrets`,
   `.github/workflows/*` — these **set** ENV for containers/jobs; they are not readers.

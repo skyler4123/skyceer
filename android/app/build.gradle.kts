@@ -5,9 +5,12 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
-// Override with: ./gradlew :app:assembleDebug -PskyceerBaseUrl=http://10.0.2.2:3000
+// Override with: ./gradlew :app:assembleDebug -PskyceerBaseUrl=http://192.168.1.50:3000
+// 10.0.2.2 is the emulator's alias for the host loopback. For a physical device
+// on the same network, pass the machine's LAN IP. For GPS check-in (secure
+// origin) use `adb reverse tcp:3000 tcp:3000` with http://127.0.0.1:3000.
 val skyceerBaseUrl = providers.gradleProperty("skyceerBaseUrl")
-    .getOrElse("http://10.88.0.2:3000")
+    .getOrElse("http://10.0.2.2:3000")
     .trimEnd('/')
 
 android {

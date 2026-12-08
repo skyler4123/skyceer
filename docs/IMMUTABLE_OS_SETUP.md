@@ -11,7 +11,32 @@ All Skyceer development happens **inside a Distrobox container**:
 - Host stays clean (only Distrobox + exported VS Code launcher).
 - Container holds Ruby, Docker, system libs, gems.
 - `$HOME` is shared — the repo cloned on the host is visible in-box at the same path.
-- Docker runs nested (container-in-container), so the `vfs` storage-driver fix in §3 is mandatory.
+- Docker runs nested (container-in-container), so the `vfs` storage-driver fix in §2.5 is mandatory.
+- The box **shares the host network** (no `--unshare-all`), so `localhost` means the
+  same host on the host, in the box, and in the browser. See §2.2.
+
+### 0.1 Golden rule: install every tool inside the box
+
+The box is only a perfect stand-in for a normal dev machine when it owns the whole
+toolchain. Install **everything** the project needs inside it — git, build tools,
+libpq, ImageMagick, the Postgres client, Chromium, Docker, Ruby, bundler, foreman,
+VS Code. Do not keep a host copy "just for one command".
+
+A tool that exists only on the host splits the environment: two Rubies, two database
+clients, two sets of credentials. That split is what pushes a setup onto a container
+IP instead of `localhost`, and `localhost` is the only development host this repo
+documents (`docs/ENVIRONMENT.md` §1.2). With every tool in the box, `bin/dev`,
+`bin/rails`, `bin/rubocop`, `IS_LOCAL=true bundle exec parallel_rspec`, `psql`,
+`docker compose`, and the browser all agree on the same host.
+
+| Layer | What must be installed **in the box** | Where |
+|---|---|---|
+| Container runtime | `docker.io`, systemd, `vfs` storage driver | §2.4–§2.5 |
+| Editor | VS Code (`code` on PATH) | §2.7 |
+| Build/runtime deps | build-essential, openssl/libpq/sqlite/xml/ffi headers, ImageMagick, `postgresql-client` | §3.2 |
+| Browser tests | `chromium` + `chromium-driver` | §3.2 |
+| Ruby | rbenv 4.0.7, bundler, foreman | §3.3 |
+| Repo | shared `$HOME`, no second clone | §3.1 |
 
 ## 1. Prerequisites (host)
 
@@ -22,6 +47,8 @@ All Skyceer development happens **inside a Distrobox container**:
 | All | Hardware virtualization enabled; ~20 GB free disk (images + gems + postgres data). |
 
 No host Ruby, Postgres, or Redis needed — everything lives in the box + `docker compose`.
+The same applies to every other app tool: no Ruby, database client, browser driver, or
+Docker command in this guide is a host install (§0.1).
 
 ## 2. Part A — Container + Docker + VS Code
 
@@ -42,7 +69,6 @@ distrobox create \
   --image ubuntu:22.04 \
   --name dev \
   --init \
-  --unshare-all \
   --additional-packages "systemd libpam-systemd" \
   --yes
 ```
@@ -50,7 +76,19 @@ distrobox create \
 Notes:
 
 - `--init` + `systemd` is what lets `systemctl enable docker` work inside the box.
+- **Do not add `--unshare-all` or `--unshare-netns`.** Either one gives the box its own
+  network namespace, so the host browser can only reach Rails at the container IP
+  (`10.88.0.2`) and every dev credential has to carry that IP. Without them the box
+  shares the host network: `localhost` is identical on the host, in the box, and in the
+  browser. Distrobox's own nested-Docker example uses `--unshare-all`; this guide
+  deliberately trades that isolation for `localhost` parity (`docs/ENVIRONMENT.md` §1.2).
+  `--init` already unshares the process namespace systemd needs, so systemd keeps working.
 - `--root` matches the rest of this guide (`distrobox enter --root dev`). Rootless also works but then drop `sudo` and fix socket paths — not covered here.
+
+> **Already created the box with `--unshare-all`?** Recreate it with the command above.
+> `$HOME` (repo, `config/credentials`, shell rc changes, a host-side `~/.rbenv`) is shared
+> and survives. Everything else is inside the container: apt packages, Docker, VS Code,
+> `/root/.rbenv`, images, and compose volumes. Redo §2.4–§3.7 after recreating.
 
 ### 2.3 Enter the container
 
@@ -123,7 +161,8 @@ distrobox-export --app code
 
 ## 3. Part B — Skyceer inside the box
 
-All commands below run **inside** `distrobox enter --root dev`.
+All commands below run **inside** `distrobox enter --root dev`. Every tool below is a
+box install, never a host install — that is what keeps `localhost` identical everywhere (§0.1).
 
 ### 3.1 Locate the repo (do not double-clone)
 
@@ -277,6 +316,15 @@ curl -f http://localhost:4000/api/v1/ping   # Mock API
 
 Browser checks: Rails `http://localhost:3000`, MinIO console `http://localhost:9001` (minioadmin/minioadmin).
 
+Then run the same health check **from a host terminal**, outside the box:
+
+```bash
+curl -f http://localhost:3000/up
+```
+
+It must answer. If only `http://10.88.0.2:3000/up` answers, the box was created with an
+isolated network namespace — recreate it per §2.2.
+
 ## 4. VS Code workflow
 
 - Launch the exported **VS Code** from the host app menu, then File → Open Folder → `/var/home/<you>/Documents/skyceer` (same path as `~/Documents/skyceer` in-box).
@@ -299,7 +347,7 @@ bin/dev
 ```
 
 - Run git inside the box so SSH/GPG and line endings stay consistent.
-- Host ports are shared with the box — open `http://localhost:3000` in the host browser.
+- The box shares the host network — `http://localhost:3000` works from the host browser and from inside the box.
 - Stop infra when done: `docker compose stop` (keeps data volumes).
 
 ## 6. Troubleshooting
@@ -309,6 +357,9 @@ bin/dev
 | `docker: permission denied` | Group change not applied → `exit`, then `distrobox enter --root dev` again (§2.4). |
 | Docker fails to start / overlay errors | `vfs` fix missing → redo §2.5, check `/etc/docker/daemon.json`. |
 | `connection refused` on `:4000` | Mock API container down → `docker compose restart mock-api` (`docs/MOCK_API.md` §8). |
+| `localhost:3000` refused from the host browser, but `10.88.0.2:3000` answers | Box was created with `--unshare-all`/`--unshare-netns` (own network namespace) → recreate per §2.2. |
+| Mock payment webhook never arrives | `MOCK_*_WEBHOOK_URL` points at `localhost` — inside the mock container that is the container itself → use `http://host.docker.internal:3000/...` (`docs/MOCK_API.md` §8). |
+| Docker images / in-box Ruby gone after recreating the box | Expected: apt packages, Docker, VS Code, `/root/.rbenv`, images, and volumes live inside the container. `$HOME` (repo, credentials) survives → redo §2.4–§3.7. |
 | `connection refused` on `:7700` | Meilisearch down → `docker compose up -d meilisearch` (`docs/MEILISEARCH.md` §10). |
 | `RAILS_MASTER_KEY` / credentials error | `config/master.key` missing or env prefix forgotten → redo §3.5. |
 | Port conflict (`:5432`, `:6379`) | A host-level postgres/redis is running → stop the host service or remap ports. |
@@ -333,6 +384,7 @@ bin/dev
 | `config/initializers/meilisearch.rb` | Consumes `MEILISEARCH_HOST` / `MEILISEARCH_API_KEY` (default `http://localhost:7700`); see `docs/ENVIRONMENT.md` |
 | `Procfile.dev` / `bin/dev` | foreman web + css + job |
 | `bin/setup` | bundle + `db:prepare` entry point |
+| `mock_api/main.go` | Mock bank API; `MOCK_PUBLIC_BASE_URL` / `MOCK_RAILS_BASE_URL` defaults (`docs/MOCK_API.md`) |
 | `COMMANDS.md` | canonical compose + credentials commands |
 | `docs/MOCK_API.md` §8 | mock-api troubleshooting |
 | `docs/MEILISEARCH.md` §10 | meilisearch pitfalls |

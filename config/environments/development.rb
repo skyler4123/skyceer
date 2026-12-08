@@ -15,6 +15,11 @@ Rails.application.configure do
   # Enable server timing.
   config.server_timing = true
 
+  # The mock API container calls back to Rails at http://host.docker.internal:3000
+  # (docs/MOCK_API.md). Rails' development allowlist covers localhost and IP
+  # hosts by default, so the Docker hostname needs an explicit entry.
+  config.hosts << "host.docker.internal"
+
   # Enable/disable Action Controller caching. By default Action Controller caching is disabled.
   # Run rails dev:cache to toggle Action Controller caching.
   if Rails.root.join("tmp/caching-dev.txt").exist?

@@ -20,7 +20,7 @@
 - Web parts: sign-in, home, employee info, attendance month, payroll, and the
   attendance-request form — all rendered by Rails + Turbo.
 - Start URL: `${BASE_URL}/mobile/sign_in`, default
-  `http://10.88.0.2:3000/mobile/sign_in`.
+  `http://10.0.2.2:3000/mobile/sign_in`.
 - Signed-out visitors stay in `SignInActivity`, which has **no bottom tabs**.
 - After an employee sign-in, Rails redirects to
   `/mobile/companies/<company_id>/home`; the app stores that id and starts
@@ -151,7 +151,7 @@ version as the library.
 | File | Purpose |
 |---|---|
 | `android/app/src/main/AndroidManifest.xml` | `INTERNET` + `ACCESS_FINE_LOCATION` + `ACCESS_COARSE_LOCATION` permissions, application class, Material theme, `SignInActivity` as the launcher, orientation/keyboard handling, predictive back. |
-| `android/app/src/debug/AndroidManifest.xml` | Adds `android:usesCleartextTraffic="true"` **for debug builds only**, so the app can talk to `http://10.88.0.2:3000`. Release builds do not get this. |
+| `android/app/src/debug/AndroidManifest.xml` | Adds `android:usesCleartextTraffic="true"` **for debug builds only**, so the app can talk to the plain-HTTP dev host (`10.0.2.2`, `127.0.0.1` via `adb reverse`, or a LAN IP). Release builds do not get this. |
 
 ### 3.3 Kotlin
 
@@ -569,7 +569,7 @@ is not presented as a bottom sheet in this pass.
    cache headers. To force a refresh, clear the app's storage
    (`adb shell pm clear com.example.skyceerandroid`) and relaunch.
 4. Verify the remote file is reachable:
-   `curl http://10.88.0.2:3000/configurations/android_v1.json`.
+   `curl http://localhost:3000/configurations/android_v1.json`.
 
 Rails serves `public/` files with `cache-control: public, max-age=2 days` in
 development (see `config/environments/development.rb`), so aggressive caching is
@@ -593,7 +593,7 @@ static-file middleware handles development).
 
 ```kotlin
 val skyceerBaseUrl = providers.gradleProperty("skyceerBaseUrl")
-    .getOrElse("http://10.88.0.2:3000")
+    .getOrElse("http://10.0.2.2:3000")
     .trimEnd('/')
 
 android {
@@ -607,7 +607,7 @@ android {
 Kotlin:
 
 ```bash
-./gradlew :app:assembleDebug -PskyceerBaseUrl=http://10.0.2.2:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://192.168.1.50:3000
 ```
 
 The value is used for:
@@ -621,23 +621,26 @@ The value is used for:
 
 No trailing slash is stored (`trimEnd('/')`), so paths can be appended safely.
 
-### 7.2 Why `10.88.0.2`
+### 7.2 Resolving the dev host
 
-In this development environment, `10.88.0.2` is the dev machine/container's
-`eth0` address. Rails binds to `0.0.0.0:3000` via `Procfile.dev`
-(`bin/rails server -b 0.0.0.0`), so the app can reach it from the emulator or a
-device on the same network.
+Rails binds to `0.0.0.0:3000` via `Procfile.dev` (`bin/rails server -b 0.0.0.0`),
+and the Distrobox box shares the host network, so the dev machine is always
+`localhost:3000` (`docs/IMMUTABLE_OS_SETUP.md` §2.2). The app needs a different
+address depending on where it runs:
 
-Standard Android emulators map the host loopback to `10.0.2.2`. If
-`10.88.0.2` is not routable from your emulator:
+| Where the app runs | `BASE_URL` | Why |
+|---|---|---|
+| Emulator (default) | `http://10.0.2.2:3000` | Standard emulator alias for the host loopback |
+| Emulator or device with `adb reverse` | `http://127.0.0.1:3000` | Loopback is a secure origin, which GPS check-in requires |
+| Physical device on the LAN | `http://<machine-lan-ip>:3000` | The device has no route to the host loopback |
+
+A physical device cannot use `127.0.0.1` unless `adb reverse tcp:3000 tcp:3000`
+is active. If the emulator cannot reach `10.0.2.2`, use the reverse-forward recipe:
 
 ```bash
 adb reverse tcp:3000 tcp:3000
 ./gradlew :app:assembleDebug -PskyceerBaseUrl=http://127.0.0.1:3000
 ```
-
-For a physical device, use the host's LAN IP (for example
-`http://192.168.1.50:3000`), not `127.0.0.1`.
 
 ### 7.3 Cleartext HTTP
 
@@ -651,12 +654,12 @@ merge `android/app/src/debug/AndroidManifest.xml`, which sets:
 Release builds do **not** get this attribute. If you ship a release build, the
 server must be HTTPS.
 
-The debug setting allows cleartext to **any** host, not just `10.88.0.2`. If you
+The debug setting allows cleartext to **any** host, not just the dev host. If you
 want tighter security, replace it with a `network_security_config.xml` that
 allowlists only the dev host.
 
 Cleartext also matters for GPS check-in: the WebView Geolocation API requires a
-**secure context**. `http://10.88.0.2:3000` and LAN-IP hosts are not secure
+**secure context**. `http://10.0.2.2:3000` and LAN-IP hosts are not secure
 contexts, so location check-in shows the fallback message instead of asking for
 permission. Use `adb reverse tcp:3000 tcp:3000` with
 `http://127.0.0.1:3000` (loopback is treated as secure) or an HTTPS host.
@@ -1057,8 +1060,8 @@ end
 Check with:
 
 ```bash
-curl -I http://10.88.0.2:3000/mobile/home
-# expect: location: http://10.88.0.2:3000/mobile/sign_in
+curl -I http://localhost:3000/mobile/home
+# expect: location: http://localhost:3000/mobile/sign_in
 ```
 
 ### 12.6 Blank/white screen
@@ -1073,7 +1076,7 @@ Possible causes:
 Fixes:
 
 ```bash
-curl http://10.88.0.2:3000/up          # from the machine running Rails
+curl http://localhost:3000/up          # from the machine running Rails
 adb reverse tcp:3000 tcp:3000          # emulator fallback
 ./gradlew :app:assembleDebug -PskyceerBaseUrl=http://127.0.0.1:3000
 ```
@@ -1164,10 +1167,11 @@ manifest contains `android:usesCleartextTraffic="true"`.
 ### 12.15 The container cannot see the host emulator
 
 This dev environment may run inside a distrobox/container while Android Studio
-runs on the host. They can have separate ADB servers. The container's
-`adb devices` may be empty even when the host's emulator is running. In that
-case, deploy from Android Studio on the host instead of running `adb` in the
-container.
+runs on the host. Sharing the host network (`docs/IMMUTABLE_OS_SETUP.md` §2.2)
+merges TCP ports, not ADB servers. They can have separate ADB servers. The
+container's `adb devices` may be empty even when the host's emulator is running.
+In that case, deploy from Android Studio on the host instead of running `adb` in
+the container.
 
 Also: do not run the same AVD from both the host and the container at the same
 time. That can produce this unauthorized/offline loop; it is what we observed
@@ -1407,11 +1411,11 @@ Expected: all examples pass.
 Manual:
 
 ```bash
-curl -I http://10.88.0.2:3000/mobile/home
+curl -I http://localhost:3000/mobile/home
 # expect 302 -> /mobile/sign_in
-curl -I http://10.88.0.2:3000/mobile/companies/00000000-0000-0000-0000-000000000000/home
+curl -I http://localhost:3000/mobile/companies/00000000-0000-0000-0000-000000000000/home
 # expect 302 -> /mobile/sign_in (signed out)
-curl http://10.88.0.2:3000/configurations/android_v1.json
+curl http://localhost:3000/configurations/android_v1.json
 # expect 200 JSON
 ```
 
