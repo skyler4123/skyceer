@@ -169,7 +169,8 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
   def format_log(log)
     log.as_json(only: [ :id, :action, :from_status, :to_status, :note, :created_at ]).merge(
       "actor_name" => log.actor.respond_to?(:name) && log.actor.name.present? ?
-        log.actor.name : log.actor.try(:email)
+        log.actor.name : log.actor.try(:email),
+      "actor_type" => log.actor_type
     )
   end
 

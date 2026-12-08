@@ -13,6 +13,10 @@ import {
   mobileAdminTicketCategoryLabel
 } from "controllers/helpers/mobile_admin_helpers"
 import { ticketAttachmentError } from "controllers/helpers/ticket_helpers"
+import {
+  companyTicketLogActorName,
+  companyTicketLogActorIsStaff
+} from "controllers/helpers/company_ticket_helpers"
 
 // Staff ticket detail — replies, pick up/resolve/close/reopen, attachments and
 // live comment/status updates through the ticket's company channel.
@@ -84,8 +88,13 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
     const draft = preserveDraft
       ? this.element.querySelector("#ticket-reply")?.value || ""
       : ""
+    const activityOpen = !!this.element.querySelector("[data-ticket-activity][open]")
 
     this.element.innerHTML = this.contentHTML()
+
+    if (activityOpen) {
+      this.element.querySelector("[data-ticket-activity]")?.setAttribute("open", "")
+    }
 
     if (!draft) return
     const textarea = this.element.querySelector("#ticket-reply")
@@ -188,12 +197,16 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
     if (!logs?.length) return ""
 
     return `
-      <details class="rounded-xl border border-line bg-card p-4 shadow-sm">
+      <details data-ticket-activity class="rounded-xl border border-line bg-card p-4 shadow-sm">
         <summary class="cursor-pointer text-sm font-bold uppercase text-muted-foreground">${translate("Activity")}</summary>
         <div class="mt-2 flex flex-col gap-1.5">
           ${logs.map((log) => `
-            <div class="flex items-center gap-2 text-xs text-muted-foreground">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span class="material-symbols-outlined text-base">history</span>
+              <span class="font-semibold text-foreground">${escapeHtml(companyTicketLogActorName(log))}</span>
+              ${companyTicketLogActorIsStaff(log)
+                ? `<span class="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">${translate("Skyceer Support")}</span>`
+                : ""}
               <span>${escapeHtml(translate(mobileHumanize(log.action)))}${log.from_status
                 ? ` (${escapeHtml(translate(mobileHumanize(log.from_status)))} → ${escapeHtml(translate(mobileHumanize(log.to_status)))})`
                 : ""}</span>

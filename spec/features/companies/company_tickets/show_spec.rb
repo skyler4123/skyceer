@@ -114,6 +114,80 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
     expect(page.evaluate_script("window.__xss")).to be_nil
   end
 
+  scenario "keeps the activity block closed until opened" do
+    visit company_company_ticket_path(company, ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    expect(page).to have_selector("details[data-ticket-activity] summary", text: /activity/i)
+    expect(page).to have_no_selector("details[data-ticket-activity][open]")
+
+    find("details[data-ticket-activity] summary").click
+    expect(page).to have_content("Created", wait: 10)
+  end
+
+  scenario "names who performed each activity entry" do
+    staff = create(:user, :admin)
+    CompanyTicketComment.create_for!(ticket: ticket, author: staff, message: "We are on it")
+
+    visit company_company_ticket_path(company, ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    find("details[data-ticket-activity] summary").click
+
+    expect(page).to have_content("Commented", wait: 10)
+    expect(page).to have_content("Skyceer Support", wait: 10)
+    expect(page).to have_content(owner_employee.name, wait: 10)
+  end
+
+  scenario "keeps the activity block open after posting a comment" do
+    visit company_company_ticket_path(company, ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    find("details[data-ticket-activity] summary").click
+    fill_in "company_ticket_comment[message]", with: "Any update?"
+    click_button "Post Comment"
+
+    expect(page).to have_selector("details[data-ticket-activity][open]", wait: 10)
+    expect(page).to have_content("Any update?", wait: 10)
+  end
+
+  scenario "renders a legacy log with no actor as System" do
+    CompanyTicketLog.record!(ticket: ticket, action: :status_changed,
+      from_status: "open", to_status: "in_progress")
+
+    visit company_company_ticket_path(company, ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    find("details[data-ticket-activity] summary").click
+
+    expect(page).to have_content("System", wait: 10)
+  end
+
+  scenario "shows an empty state when the ticket has no logs" do
+    ticket.ticket_logs.delete_all
+
+    visit company_company_ticket_path(company, ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    find("details[data-ticket-activity] summary").click
+
+    expect(page).to have_content("No activity yet", wait: 10)
+  end
+
+  scenario "renders a log note as text, never as markup" do
+    CompanyTicketLog.record!(ticket: ticket, action: :status_changed,
+      actor: owner_employee, from_status: "open", to_status: "in_progress",
+      note: '<img src=x onerror="window.__xss=3">')
+
+    visit company_company_ticket_path(company, ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    find("details[data-ticket-activity] summary").click
+    expect(page).to have_content("Status Changed", wait: 10)
+
+    expect(page.evaluate_script("window.__xss")).to be_nil
+  end
+
   scenario "lets the creator change visibility from the detail page" do
     visit company_company_ticket_path(company, ticket)
     expect(page).to have_content("VPN broken", wait: 10)
@@ -124,6 +198,7 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
 
     expect(page).to have_content("Visibility updated", wait: 10)
     expect(page).to have_content("Everyone", wait: 10)
+    find("details[data-ticket-activity] summary").click
     expect(page).to have_content("Visibility Changed", wait: 10)
     expect(page).to have_content("Only me → Everyone")
     expect(ticket.reload).to be_company_wide

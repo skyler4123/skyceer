@@ -1098,7 +1098,7 @@ screens:
   title: POS
   kind: console
   group: Operations
-  sidebar_item:
+  sidebar_item: 
   route: pos_company_operations_path
   url: "/companies/{company_id}/operations/pos/{operation_id}"
   mobile: both
@@ -1111,7 +1111,7 @@ screens:
   title: Booking
   kind: console
   group: Operations
-  sidebar_item:
+  sidebar_item: 
   route: booking_company_operations_path
   url: "/companies/{company_id}/operations/booking/{operation_id}"
   mobile: both
@@ -1124,7 +1124,7 @@ screens:
   title: Inventory
   kind: console
   group: Operations
-  sidebar_item:
+  sidebar_item: 
   route: inventory_company_operations_path
   url: "/companies/{company_id}/operations/inventory/{operation_id}"
   mobile: both
@@ -1137,7 +1137,7 @@ screens:
   title: Reception
   kind: console
   group: Operations
-  sidebar_item:
+  sidebar_item: 
   route: reception_company_operations_path
   url: "/companies/{company_id}/operations/reception/{operation_id}"
   mobile: both
@@ -1150,7 +1150,7 @@ screens:
   title: Store Manager
   kind: console
   group: Operations
-  sidebar_item:
+  sidebar_item: 
   route: store_manager_company_operations_path
   url: "/companies/{company_id}/operations/store_manager/{operation_id}"
   mobile: both
@@ -1163,9 +1163,9 @@ screens:
   title: Chat & Help Desk
   kind: coming-soon
   group: Chat & Help Desk
-  sidebar_item:
-  route:
-  url:
+  sidebar_item: 
+  route: 
+  url: 
   mobile: none
   audience:
   - employee
@@ -1176,9 +1176,9 @@ screens:
   title: Email Marketing
   kind: coming-soon
   group: Email Marketing
-  sidebar_item:
-  route:
-  url:
+  sidebar_item: 
+  route: 
+  url: 
   mobile: none
   audience:
   - employee
@@ -1189,9 +1189,9 @@ screens:
   title: AI Assistant
   kind: coming-soon
   group: AI Assistant
-  sidebar_item:
-  route:
-  url:
+  sidebar_item: 
+  route: 
+  url: 
   mobile: none
   audience:
   - employee
@@ -1202,7 +1202,7 @@ screens:
   title: Home
   kind: mobile
   group: Mobile
-  sidebar_item:
+  sidebar_item: 
   route: mobile_company_home_path
   url: "/mobile/companies/{company_id}/home"
   mobile: mobile-only
@@ -1215,7 +1215,7 @@ screens:
   title: Notifications
   kind: mobile
   group: Mobile
-  sidebar_item:
+  sidebar_item: 
   route: mobile_company_notifications_path
   url: "/mobile/companies/{company_id}/notifications"
   mobile: mobile-only
@@ -1228,7 +1228,7 @@ screens:
   title: Profile
   kind: mobile
   group: Mobile
-  sidebar_item:
+  sidebar_item: 
   route: mobile_company_employee_path
   url: "/mobile/companies/{company_id}/employee"
   mobile: mobile-only
@@ -1241,7 +1241,7 @@ screens:
   title: Attendance
   kind: mobile
   group: Mobile
-  sidebar_item:
+  sidebar_item: 
   route: mobile_company_attendance_month_path
   url: "/mobile/companies/{company_id}/attendance_month"
   mobile: mobile-only
@@ -1254,7 +1254,7 @@ screens:
   title: Operations
   kind: mobile
   group: Mobile
-  sidebar_item:
+  sidebar_item: 
   route: mobile_company_operations_path
   url: "/mobile/companies/{company_id}/operations"
   mobile: mobile-only
@@ -1267,7 +1267,7 @@ screens:
   title: Payroll
   kind: mobile
   group: Mobile
-  sidebar_item:
+  sidebar_item: 
   route: mobile_company_payroll_path
   url: "/mobile/companies/{company_id}/payroll"
   mobile: mobile-only

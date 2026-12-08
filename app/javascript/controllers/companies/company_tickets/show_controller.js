@@ -7,6 +7,8 @@ import Companies_LayoutController from "controllers/companies/layout_controller"
 // the page refreshes its own state instead of navigating. Company ticket
 // socket events carry only the ticket id, so the page refetches through the
 // scoped show endpoint — a private ticket's body never rides the broadcast.
+// The Activity block is collapsed by default and keeps its open state across
+// every re-render (this.activityOpen).
 // Depends on BE: Companies::CompanyTicketsController#show|rate|update,
 //               Companies::CompanyTicketCommentsController#create
 // Endpoints: GET <pathname>.json — ticket + comments + logs + attachments;
@@ -16,6 +18,9 @@ import Companies_LayoutController from "controllers/companies/layout_controller"
 export default class Companies_CompanyTickets_ShowController extends Companies_LayoutController {
   /** @type {any | null} */
   ticket = null
+
+  /** @type {boolean} */
+  activityOpen = false
 
   async connect() {
     super.connect()
@@ -146,12 +151,17 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
     return value.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
   }
 
-  logTransition(log) {
-    if (!log.from_status) return ""
-    const label = (value) => log.action === "visibility_changed"
-      ? Helpers.companyTicketVisibilityLabel(value)
-      : this.humanize(value)
-    return ` (${label(log.from_status)} → ${label(log.to_status)})`
+  handleActivityToggle(event) {
+    this.activityOpen = event.target.open
+  }
+
+  activityBlockHTML(ticket) {
+    return Helpers.companyTicketActivityHTML({
+      logs: ticket.logs || [],
+      open: this.activityOpen,
+      toggleAction: `toggle->${this.identifier}#handleActivityToggle`,
+      time: "company"
+    })
   }
 
   visibilityBlockHTML(ticket) {
@@ -223,14 +233,6 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
         ${(c.attachments || []).length > 0 ? `<div class="flex flex-wrap gap-2 mt-2">${c.attachments.map((a) => this.attachmentHTML(a)).join("")}</div>` : ""}
       </div>`).join("")
 
-    const logs = (t.logs || []).map((l) => `
-      <div class="flex items-center gap-2 py-1.5 text-xs text-muted-foreground">
-        <span class="material-symbols-outlined text-[16px]">history</span>
-        <span>${this.humanize(l.action)}${this.logTransition(l)}</span>
-        ${l.note ? `<span class="truncate">— ${escapeHtml(l.note)}</span>` : ""}
-        <span class="ml-auto shrink-0">${l.created_at ? Helpers.companyTime(l.created_at) : ""}</span>
-      </div>`).join("")
-
     const ratingBlock = t.rate
       ? `<p class="mt-6 pt-6 border-t border-line text-sm text-muted-foreground">${translate("Your rating")}: <span class="font-bold text-foreground">${t.rate} / 5</span></p>`
       : (t.can_rate
@@ -276,10 +278,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
               <div class="flex flex-wrap gap-2">${t.attachments.map((a) => this.attachmentHTML(a)).join("")}</div>
             </div>` : ""}
 
-          <div class="mt-6 pt-6 border-t border-line">
-            <h3 class="text-sm font-bold text-muted-foreground uppercase mb-2">${translate("Activity")}</h3>
-            ${logs}
-          </div>
+          ${this.activityBlockHTML(t)}
 
           <div class="mt-6 pt-6 border-t border-line">
             <h3 class="text-sm font-bold text-muted-foreground uppercase mb-2">${translate("Comments")}</h3>
