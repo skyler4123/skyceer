@@ -1,0 +1,116 @@
+---
+id: ai-assistant-chat
+title: Chat
+kind: sidebar
+group: AI Assistant
+sidebar_item: Chat
+mobile: web-only
+audience: [employee]
+permissions: permission-based
+depth: quick
+related: [system-faq, system-help-center, coming-soon-chat-help-desk]
+last_verified: 2026-12-08
+---
+
+# Chat
+
+## What is this page for?
+
+**Chat** lets you talk to an AI assistant in plain language. It is a general assistant for
+questions about using Skyceer and everyday work — not a view of your company's records.
+
+The assistant does not read your products, orders, employees, stock, invoices, or permissions.
+It also does not have Skyceer's product documentation in this version, so treat its answers as
+general guidance and check the **FAQ** or **Help Center** for a definitive product answer.
+
+## Where do I find it?
+
+Open **AI Assistant** → **Chat** in the sidebar.
+
+The page is web-only and open to every employee.
+
+## What do I see?
+
+A page titled **Chat** with a short description, an opening message from the assistant, and a
+message box at the bottom.
+
+Your messages appear on one side and the assistant's answers on the other. Answers stream in
+word by word and can contain headings, lists, and code blocks. The conversation lives only in
+this page: reloading or leaving the page clears it.
+
+## Buttons and destinations
+
+| Control | Exact label | What it does | Destination |
+|---|---|---|---|
+| Message box | Type your message... | Where you type a question or instruction | Stays on the page |
+| Send (paper-plane icon) | — | Sends the message and starts the answer | The answer streams into the conversation |
+| Stop (square icon, shown while an answer streams) | — | Stops the current answer | Stays on the page; the partial answer remains |
+| Reload button (only when the page cannot start) | Reload | Loads the page again | Same page |
+
+## Rules and consequences
+
+- The assistant cannot see or change company records, files, permissions, or account data.
+- It cannot perform actions for you — it only answers in the conversation.
+- There is one answer at a time. Sending a new message stops the previous answer.
+- Only one chat stream can run per user. A second tab or device is told to wait.
+- Conversations are not saved. Reloading the page starts a new chat.
+- File attachments are not supported.
+- The assistant can be wrong. For anything that affects money, stock, access, or a customer,
+  confirm on the real page before acting.
+- The model and provider are chosen by Skyceer; there is no model picker.
+
+## If something goes wrong
+
+**The answer stops midway.**
+Send the message again, or ask for a shorter answer.
+
+**"Another chat is already active. Wait for it to finish."**
+The same user already has an open answer in another tab or device. Wait for it to finish,
+then send the message again.
+
+**"The AI assistant is unavailable."**
+The assistant or its provider is not reachable right now. Wait a moment and try again. If the
+page itself shows a **Reload** button, use it.
+
+**"The AI is busy right now. Try again in a moment."**
+The AI provider is under heavy demand. The page retries a couple of times on its own, then
+asks you to try again. Wait a few seconds and send the message again.
+
+**"The AI has reached its usage limit. Try again later or ask your administrator."**
+The company's AI quota is used up or the provider is limiting the key. An owner or manager
+must check the AI provider's billing and quota; retrying immediately will not help.
+
+**"AI is not configured."**
+The assistant has not been set up for this environment. Ask your administrator to check the
+company's AI settings.
+
+**The page will not open.**
+A suspended company is sent to **Top Up**. Otherwise, ask an owner or manager to check your
+employee record.
+
+## Why can't I see it?
+
+The **AI Assistant** group appears for every company. If you do not see **Chat**, the company's
+sidebar arrangement may have hidden the item, or your employee record may be inactive.
+
+The assistant has no company-data permissions of its own, so there is no separate "AI" right to
+grant. Suspended companies cannot open the page until they top up.
+
+## Mobile
+
+Not available on mobile. Use the web app.
+
+## Related pages
+
+- [FAQ](../system/faq.md) — definitive answers about product screens and controls.
+- [Help Center](../system/help-center.md) — ask the support team.
+- [Chat & Help Desk](../coming-soon/chat-help-desk.md) — the separate team-inbox group, not this assistant.
+
+## Not available yet
+
+- Answers grounded in Skyceer's product documentation.
+- Citations or links to the page an answer came from.
+- Saved conversation history.
+- Choosing a model or provider.
+- File, image, or voice messages.
+- Mobile.

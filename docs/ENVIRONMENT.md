@@ -143,6 +143,9 @@ development:
 | `GOOGLE_CLIENT_ID` | `GOOGLE_CLIENT_ID` | `google_client_id` | `nil` | `omniauth.rb` |
 | `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | `nil` | `omniauth.rb` |
 | `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | credential `gemini_api_key` (nil when absent) | `app/services/ai/gemini_service.rb` |
+| `AI_STREAM_URL` | `AI_STREAM_URL` | `ai_stream_url` | `http://localhost:4100/api/v1/chat/stream` | `Companies::ChatsController`, `docs/AI_CHAT.md` |
+| `AI_STREAM_TOKEN_SECRET` | `AI_STREAM_TOKEN_SECRET` | `ai_stream_token_secret` | `local_ai_stream_token_secret_2026` | `Ai::Chat::Token`, Go `ai_stream` |
+| `AI_INTERNAL_SECRET` | `AI_INTERNAL_SECRET` | `ai_internal_secret` | `local_ai_internal_secret_2026` | `Internal::Ai::ChatConfigsController`, Go `ai_stream` |
 | `GEMINI_API_BASE_URL` | `GEMINI_API_BASE_URL` | `gemini_api_base_url` | `https://generativelanguage.googleapis.com/v1beta` | `app/services/ai/gemini_service.rb` |
 | `MOCK_QR_GATEWAY_URL` | `MOCK_QR_GATEWAY_URL` | `mock_qr_gateway_url` | `http://localhost:4000/api/v1/bank/qr-generate` | `mock_qr_gateway.rb` |
 | `MOCK_QR_WEBHOOK_URL` | `MOCK_QR_WEBHOOK_URL` | `mock_qr_webhook_url` | `http://host.docker.internal:3000/webhooks/payments/mock_qr_gateway` | `mock_qr_gateway.rb` |

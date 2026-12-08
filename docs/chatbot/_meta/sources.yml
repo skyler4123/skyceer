@@ -122,9 +122,9 @@ screens:
   mobile-attendance: app/javascript/controllers/mobile/companies/attendance_months
   mobile-operations: app/javascript/controllers/mobile/companies/operations
   mobile-payroll: app/javascript/controllers/mobile/companies/payrolls
+  ai-assistant-chat: app/javascript/controllers/companies/chats
 
 # Screens with no code source: the sidebar group exists, but there is no page behind it.
 static_screens:
   - coming-soon-chat-help-desk
   - coming-soon-email-marketing
-  - coming-soon-ai-assistant

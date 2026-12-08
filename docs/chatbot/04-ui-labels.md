@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2055
-last_verified: 2026-12-06
+labels: 2063
+last_verified: 2026-12-08
 ---
 
 # UI labels
@@ -289,6 +289,7 @@ Never invent a translation for a label that is not here.
 | Changed By | Người thay đổi |
 | Channel | Kênh |
 | Channel Type | Kênh bán |
+| Chat | Trò chuyện |
 | Chat & Help Desk | Chat & Hỗ trợ |
 | Check connection | Kiểm Tra Kết Nối |
 | Check In | Giờ vào |
@@ -348,6 +349,7 @@ Never invent a translation for a label that is not here.
 | Column header | Tên cột |
 | Coming soon | Sắp Ra Mắt |
 | Comment posted | Đã gửi bình luận |
+| Commented | Đã bình luận |
 | Comments | Bình luận |
 | Companies | Công ty |
 | Company | Công ty |
@@ -956,6 +958,7 @@ Never invent a translation for a label that is not here.
 | Last quarter | Quý trước |
 | Last refreshed | Làm mới lần cuối |
 | Last reviewed: November 2026 | Cập nhật lần cuối: Tháng 11, 2026 |
+| Last update | Cập nhật cuối |
 | Late | Đi muộn |
 | Latest Hour Usage | Mức Dùng Giờ Gần Nhất |
 | Launch | Khởi chạy |
@@ -1114,6 +1117,7 @@ Never invent a translation for a label that is not here.
 | Next Shift | Ca tiếp theo |
 | No | Không |
 | No activity captured yet | Chưa ghi nhận hoạt động nào |
+| No activity yet | Chưa có hoạt động |
 | No analytics data available | Chưa có dữ liệu phân tích |
 | No attempts found | Không tìm thấy lượt làm bài |
 | No attendance rollup yet | Chưa có bảng tổng hợp chấm công |
@@ -1502,6 +1506,7 @@ Never invent a translation for a label that is not here.
 | Release Room | Giải phóng phòng |
 | Release Unused | Giải phóng phòng trống |
 | Released At | Thời gian giải phóng |
+| Reload | Tải lại |
 | Reload page | Tải lại trang |
 | Remote Work | Làm việc từ xa |
 | Remove | Xóa |
@@ -1748,6 +1753,7 @@ Never invent a translation for a label that is not here.
 | Starts | Bắt đầu |
 | Starts at | Bắt đầu lúc |
 | Status | Trạng thái |
+| Status Changed | Đã đổi trạng thái |
 | Status changed | Đổi trạng thái |
 | Statutory | Theo luật định |
 | Step | Bước |
@@ -2011,6 +2017,7 @@ Never invent a translation for a label that is not here.
 | VIP guest | Khách VIP |
 | VIP Partner | Đối tác VIP |
 | Visibility | Quyền xem |
+| Visibility Changed | Đã đổi quyền xem |
 | Visibility updated | Đã cập nhật quyền xem |
 | Visible | Hiển thị |
 | Visit | Lượt thăm |
@@ -2021,6 +2028,7 @@ Never invent a translation for a label that is not here.
 | W | C |
 | Waiting | Đang chờ |
 | Waiting at reception | Đang chờ tại lễ tân |
+| Waiting Customer | Đang chờ khách hàng |
 | Waiting customer | Chờ khách hàng |
 | Waiting guests in lobby | Khách đang chờ tại sảnh |
 | Waiting in Main Atrium, sofa 3 | Đang chờ tại sảnh chính, ghế sofa 3 |

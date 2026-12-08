@@ -78,6 +78,17 @@ GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.di
 
 GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
 
+# --- AI chat streamer ---
+# The Go service (ai_stream/) is the SSE data plane. Its browser-facing URL is
+# public; the two secrets are shared with that service only. The provider key
+# never leaves Rails except through the internal config endpoint, which is
+# authenticated with AI_INTERNAL_SECRET. See docs/AI_CHAT.md.
+AI_STREAM_URL = resolve_env.("AI_STREAM_URL", "http://localhost:4100/api/v1/chat/stream")
+
+AI_STREAM_TOKEN_SECRET = resolve_env.("AI_STREAM_TOKEN_SECRET", "local_ai_stream_token_secret_2026")
+
+AI_INTERNAL_SECRET = resolve_env.("AI_INTERNAL_SECRET", "local_ai_internal_secret_2026")
+
 # --- Payment webhook signatures ---
 WEBHOOK_BANK_PAYMENT_SECRET = resolve_env.("WEBHOOK_BANK_PAYMENT_SECRET", "local_secure_dev_secret")
 

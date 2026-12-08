@@ -160,6 +160,27 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  # Stateless SSE data plane for the AI Assistant > Chat page. Rails owns the
+  # provider key; this service trades a short-lived token for it on
+  # /internal/ai/chat_config. See docs/AI_CHAT.md.
+  ai-stream:
+    image: golang:1.22-alpine
+    working_dir: /go/src/app
+    volumes:
+      - ./ai_stream:/go/src/app:z
+    command: go run .
+    ports:
+      - "4100:4100"
+    environment:
+      # Dev defaults match the constants.rb defaults (IS_LOCAL=true pins Rails
+      # to them). Production must set all four explicitly.
+      ALLOWED_ORIGIN: "http://localhost:3000"
+      RAILS_INTERNAL_URL: "http://host.docker.internal:3000"
+      AI_STREAM_TOKEN_SECRET: "local_ai_stream_token_secret_2026"
+      AI_INTERNAL_SECRET: "local_ai_internal_secret_2026"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 volumes:
   postgres_data:
   mongo_data:

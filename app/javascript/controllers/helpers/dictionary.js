@@ -1674,6 +1674,22 @@ export const dictionary = () => {
     "FAQ": { vi: "Câu hỏi thường gặp" },
     "Frequently asked questions": { vi: "Câu hỏi thường gặp" },
     "Answers to common questions about using Skyceer.": { vi: "Câu trả lời cho các câu hỏi thường gặp về cách dùng Skyceer." },
+    // === AI Assistant ===
+    "Chat": { vi: "Trò chuyện" },
+    "Ask anything about using Skyceer. The assistant cannot see your company data.": {
+      vi: "Hỏi bất cứ điều gì về cách dùng Skyceer. Trợ lý không thể xem dữ liệu công ty của bạn."
+    },
+    "Hi! I'm Skyceer's AI assistant. Ask me anything about using Skyceer. I can't see your company data.": {
+      vi: "Xin chào! Tôi là trợ lý AI của Skyceer. Hãy hỏi tôi bất cứ điều gì về cách dùng Skyceer. Tôi không thể xem dữ liệu công ty của bạn."
+    },
+    "Type your message...": { vi: "Nhập tin nhắn của bạn..." },
+    "Loading chat...": { vi: "Đang tải cuộc trò chuyện..." },
+    "Chat is unavailable right now. Reload the page to try again.": {
+      vi: "Trò chuyện hiện không khả dụng. Tải lại trang để thử lại."
+    },
+    "Reload": { vi: "Tải lại" },
+    "Each message needs text.": { vi: "Mỗi tin nhắn cần có nội dung." },
+    "The AI assistant is unavailable.": { vi: "Trợ lý AI hiện không khả dụng." },
     "Search questions and answers": { vi: "Tìm câu hỏi và câu trả lời" },
     "All groups": { vi: "Tất cả nhóm" },
     "groups": { vi: "nhóm" },

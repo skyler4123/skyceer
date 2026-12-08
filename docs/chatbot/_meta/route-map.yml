@@ -5,7 +5,7 @@
 # Regenerate: bin/build_chatbot_index
 # Drift check: bin/build_chatbot_index --check
 counts:
-  routes: 98
+  routes: 99
 routes:
 - helper: booking_company_operations_path
   verb: GET
@@ -112,6 +112,13 @@ routes:
   source: url_helpers.js
   page_ids:
   - platform-categories
+- helper: company_chat_path
+  verb: GET
+  url: "/companies/{company_id}/chat"
+  controller_action: companies/chats#show
+  source: url_helpers.js
+  page_ids:
+  - ai-assistant-chat
 - helper: company_company_tickets_path
   verb: GET
   url: "/companies/{company_id}/company_tickets"

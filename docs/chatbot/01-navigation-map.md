@@ -132,6 +132,10 @@ can add its own Quick Links groups after Operations.
 - **Permissions**
 - **Permission Logs**
 
+## AI Assistant
+
+- **Chat**
+
 ## Settings
 
 - **Company**
@@ -171,4 +175,4 @@ The mobile app has five tabs: **Home**, **Notifications**, **Profile**,
 
 ## Not available yet
 
-**Chat & Help Desk**, **Email Marketing**, **AI Assistant** appear in the sidebar with a badge, but there are no screens behind them.
+**Chat & Help Desk**, **Email Marketing** appear in the sidebar with a badge, but there are no screens behind them.
