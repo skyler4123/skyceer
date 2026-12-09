@@ -73,6 +73,10 @@ class CompanyWallet < ApplicationRecord
 
     with_lock do
       current = public_send(column)
+      if balance.to_sym == :subscription && amount > [ current, 0 ].max
+        raise ArgumentError, "subscription balance cannot go negative"
+      end
+
       update_columns(column => current - amount)
       CompanyWalletLog.create!(
         company: company, company_wallet: self, change_type: :debit,
@@ -83,6 +87,97 @@ class CompanyWallet < ApplicationRecord
       company.sync_credit_status!(total_credit_balance: total_credit_balance)
     end
     public_send(column)
+  end
+
+  # Takes up to `amount` from one balance and returns the taken amount. The
+  # available balance is re-read inside the row lock, so concurrent deductions
+  # serialize and cannot drive a bucket negative. Used for plan and promo
+  # credits; main keeps deduct_from! so it can absorb the remainder.
+  def deduct_up_to!(balance:, amount:, source: nil, description: nil, action_type: "deduction")
+    column = balance_column!(balance)
+    raise ArgumentError, "amount must be a positive integer" unless amount.is_a?(Integer) && amount.positive?
+
+    taken = 0
+    with_lock do
+      current = public_send(column)
+      taken = [ amount, [ current, 0 ].max ].min
+
+      if taken.positive?
+        update_columns(column => current - taken)
+        CompanyWalletLog.create!(
+          company: company, company_wallet: self, change_type: :debit,
+          change_amount: -taken, balance_before: current, balance_after: current - taken,
+          balance_type: balance, source: source, description: description
+        )
+        record_usage_log!(action_type: action_type, source: source, change_amount: -taken, description: description)
+        company.sync_credit_status!(total_credit_balance: total_credit_balance)
+      end
+    end
+    taken
+  end
+
+  # Forfeits the active plan's remaining credits when its term ends and there is
+  # no next plan to activate. Only CompanySubscriptions::AutoBalanceService may
+  # call this (a lifecycle write-off, not usage).
+  def expire_subscription_credits!(source: nil, description: nil)
+    expired = 0
+    with_lock do
+      current = subscription_credit_balance
+      raise ArgumentError, "subscription balance cannot be negative" if current.negative?
+
+      if current.positive?
+        expired = current
+        update_columns(subscription_credit_balance: 0)
+        CompanyWalletLog.create!(
+          company: company, company_wallet: self, change_type: :adjustment,
+          change_amount: -expired, balance_before: expired, balance_after: 0,
+          balance_type: :subscription, source: source,
+          description: description || "Subscription plan ended — unused plan credits forfeited"
+        )
+        company.sync_credit_status!(total_credit_balance: total_credit_balance)
+      end
+    end
+    expired
+  end
+
+  # Replaces the plan bucket with the next plan's full grant in one transaction:
+  # the old remainder is forfeited (adjustment log) and the new grant is added
+  # (credit log). Only the subscription services may call this.
+  def auto_balance_subscription!(next_amount:, expired_source:, activated_source:, description: nil)
+    unless next_amount.is_a?(Integer) && next_amount.positive?
+      raise ArgumentError, "next_amount must be a positive integer"
+    end
+
+    forfeited = 0
+    with_lock do
+      current = subscription_credit_balance
+      raise ArgumentError, "subscription balance cannot be negative" if current.negative?
+
+      if current.positive?
+        forfeited = current
+        update_columns(subscription_credit_balance: 0)
+        CompanyWalletLog.create!(
+          company: company, company_wallet: self, change_type: :adjustment,
+          change_amount: -forfeited, balance_before: forfeited, balance_after: 0,
+          balance_type: :subscription, source: expired_source,
+          description: "Previous plan ended — unused plan credits forfeited"
+        )
+      end
+
+      update_columns(subscription_credit_balance: next_amount)
+      CompanyWalletLog.create!(
+        company: company, company_wallet: self, change_type: :credit,
+        change_amount: next_amount, balance_before: 0, balance_after: next_amount,
+        balance_type: :subscription, source: activated_source,
+        description: description || "Next plan activated"
+      )
+      record_usage_log!(
+        action_type: "subscription_activation", source: activated_source,
+        change_amount: next_amount, description: description || "Next plan activated"
+      )
+      company.sync_credit_status!(total_credit_balance: total_credit_balance)
+    end
+    forfeited
   end
 
   def usage_logging_active?

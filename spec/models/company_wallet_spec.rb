@@ -93,6 +93,85 @@ RSpec.describe CompanyWallet, type: :model do
     end
   end
 
+  describe "subscription balance mutations" do
+    let(:company) { create(:company, :without_signup_promo, country: :us, currency: :usd) }
+    let(:wallet) { company.company_wallet }
+
+    it "takes only the available plan credits and never goes negative" do
+      wallet.add_to!(balance: :subscription, amount: 10)
+
+      taken = wallet.deduct_up_to!(balance: :subscription, amount: 25)
+
+      expect(taken).to eq(10)
+      expect(wallet.reload.subscription_credit_balance).to eq(0)
+      expect(CompanyWalletLog.last.balance_type).to eq("subscription")
+      expect(CompanyWalletLog.last.change_amount).to eq(-10)
+    end
+
+    it "returns zero and writes no log when the plan bucket is empty" do
+      expect {
+        expect(wallet.deduct_up_to!(balance: :subscription, amount: 5)).to eq(0)
+      }.not_to change(CompanyWalletLog, :count)
+    end
+
+    it "rejects a direct subscription overdraw" do
+      wallet.add_to!(balance: :subscription, amount: 10)
+
+      expect {
+        wallet.deduct_from!(balance: :subscription, amount: 11)
+      }.to raise_error(ArgumentError, "subscription balance cannot go negative")
+    end
+
+    it "expires the remaining plan credits and records an adjustment" do
+      wallet.add_to!(balance: :subscription, amount: 300)
+
+      expect {
+        expect(wallet.expire_subscription_credits!).to eq(300)
+      }.to change(CompanyWalletLog, :count).by(1)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(0)
+      log = CompanyWalletLog.last
+      expect(log.change_type).to eq("adjustment")
+      expect(log.change_amount).to eq(-300)
+      expect(log.balance_type).to eq("subscription")
+    end
+
+    it "expires a zero plan bucket without a log" do
+      expect {
+        expect(wallet.expire_subscription_credits!).to eq(0)
+      }.not_to change(CompanyWalletLog, :count)
+    end
+
+    it "replaces the bucket with the next grant and logs the forfeiture" do
+      wallet.add_to!(balance: :subscription, amount: 300)
+      expired_subscription = create(:company_subscription, :expired, company: company)
+      next_subscription = create(:company_subscription, :scheduled, company: company,
+        starts_at: 2.days.from_now, expiration_date: 32.days.from_now,
+        company_order: create(:company_order, :subscription, company: company))
+
+      expect {
+        expect(wallet.auto_balance_subscription!(
+          next_amount: 600_000,
+          expired_source: expired_subscription,
+          activated_source: next_subscription
+        )).to eq(300)
+      }.to change(CompanyWalletLog, :count).by(2)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(600_000)
+      expect(CompanyWalletLog.where(balance_type: :subscription).order(:id).last(2).pluck(:change_amount)).to eq([ -300, 600_000 ])
+    end
+
+    it "suspends on expiry and reactivates when the next plan is granted" do
+      wallet.add_to!(balance: :subscription, amount: 10)
+
+      wallet.expire_subscription_credits!
+      expect(company.reload.workflow_status).to eq("suspend")
+
+      wallet.add_to!(balance: :subscription, amount: 10)
+      expect(company.reload.workflow_status).to eq("active")
+    end
+  end
+
   describe "company credit status" do
     let(:company) { create(:company, :without_signup_promo) }
     let(:wallet) { company.company_wallet }
