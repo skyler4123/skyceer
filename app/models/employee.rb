@@ -132,6 +132,9 @@ class Employee < ApplicationRecord
   # for the company + admin pool). Soft-delete (discard) is unaffected.
   has_many :company_tickets, dependent: :restrict_with_error
   has_many :company_ticket_comments, as: :author, dependent: :restrict_with_error
+  # nullify: the question log keeps the row and employee_name snapshot after
+  # ex-employee cleanup.
+  has_many :ai_chat_messages, dependent: :nullify
   has_many :employee_manager_appointments, foreign_key: :employee_id, dependent: :destroy, inverse_of: :employee
   has_many :manager_appointments, class_name: "EmployeeManagerAppointment", foreign_key: :manager_employee_id, dependent: :destroy, inverse_of: :manager_employee
   has_many :course_enrollments, dependent: :destroy

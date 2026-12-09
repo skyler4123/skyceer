@@ -26,6 +26,17 @@ Callbacks defined directly in the model file (not inherited from a concern).
 
 ---
 
+### AiChatMessage (`app/models/ai_chat_message.rb`)
+
+| Callback | Line | Method | Description |
+|----------|------|--------|-------------|
+| `before_validation :trim_content` | 52 | `trim_content` | Strips leading/trailing whitespace from `content`; blank content then fails the presence validation. |
+| `before_validation :snapshot_names` | 53 | `snapshot_names` | Fills `company_name` / `employee_name` once when blank, so the internal question log keeps readable attribution after staff/company deletion. Never overwrites an existing snapshot. |
+| `before_validation :normalize_labels` | 54 | `normalize_labels` | Trims, downcases, drops blanks, dedupes, caps each label at 40 characters, and keeps at most 12 labels. |
+| `before_validation :compute_content_fingerprint` | 55 | `compute_content_fingerprint` | Writes the SHA256 of the normalized (case/punctuation-insensitive) question so duplicate analysis can group the same question later. |
+
+---
+
 ### Branch (`app/models/branch.rb`)
 
 | Callback | Line | Method | Description |
