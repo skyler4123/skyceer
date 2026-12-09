@@ -10,7 +10,7 @@
 # Corpus version: bump by 1 whenever a change adds, edits, regenerates, or
 # deletes an ingested file (see AGENTS.md). The manifest is never ingested, so
 # this number is for invalidating a cached system prompt, not product copy.
-version: 5
+version: 6
 
 include:
   - "00-ai-rules.md"

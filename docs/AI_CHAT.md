@@ -84,16 +84,41 @@ not configured, `200` otherwise. Errors use `{ "errors": [ ... ] }`.
   The `error` key is deep-chat's `Response` shape, not the API error contract.
 - One active stream per user per Go instance → `409` "Another chat is already active."
 
+### 2.4 Question capture (internal log)
+
+`POST /companies/:company_id/chat/messages` — best-effort, fired by the browser
+alongside the token request. One row per submitted question; answers are not
+stored in this version.
+
+```json
+{ "message": { "content": "How do I add a branch?", "conversation_id": "uuid" } }
+```
+
+- `201 { "message": "Question saved.", "id": "<uuid>" }`.
+- Blank content `422 { "errors": [...] }`.
+- A missing or malformed `conversation_id` is replaced with a server UUID.
+- `platform_staff?` returns `204` and stores nothing, so staff testing does not
+  pollute the log.
+- The row's company comes from `current_company`, the employee from
+  `current_employee`, and the language from the `language_code` cookie
+  restricted to `PUBLISHED_LOCALES` (default `DEFAULT_LOCALE`).
+- `metadata.model` records `Ai::Chat::Config::MODEL` at capture time.
+- The request is fire-and-forget on the client: a failure is logged to the
+  console and never blocks the answer stream.
+
 ## 3. Rails files
 
 | File | Role |
 |---|---|
-| `app/controllers/companies/chats_controller.rb` | `show` shell + `token` JSON |
+| `app/controllers/companies/chats_controller.rb` | `show` shell + `token` JSON + `record_message` question capture |
+| `app/controllers/admin/ai_chat_messages_controller.rb` | Admin-only question log index + triage PATCH |
+| `app/models/ai_chat_message.rb` | Question log model: validations, snapshots, label normalization/counts, fingerprint |
+| `app/models/concerns/ai_chat_message/search_concern.rb` | Meilisearch index (searchable `content`) |
 | `app/controllers/internal/ai/chat_configs_controller.rb` | Internal config, secret + token checks, suspension, key presence |
 | `app/services/ai/chat/config.rb` | Provider/model/prompt/limits/TTL, internal payload |
 | `app/services/ai/chat/token.rb` | HMAC issue/verify, audience and expiry |
-| `app/policies/companies/chats_policy.rb` | `show?`/`token?` for every employee |
-| `config/routes.rb` | `/companies/:id/chat`, `/chat/token`, `/internal/ai/chat_config`, test-only SSE routes |
+| `app/policies/companies/chats_policy.rb` | `show?`/`token?`/`record_message?` for every employee |
+| `config/routes.rb` | `/companies/:id/chat`, `/chat/token`, `/chat/messages`, `/internal/ai/chat_config`, `/admin/ai_chat_messages`, test-only SSE routes |
 | `config/initializers/constants.rb` | `AI_STREAM_URL`, `AI_STREAM_TOKEN_SECRET`, `AI_INTERNAL_SECRET` |
 
 The provider key comes from `GEMINI_API_KEY` through `Ai::GeminiService`, so the admin
@@ -152,7 +177,21 @@ Behavior:
 - File attachment buttons are never enabled.
 
 Sidebar: `AI Assistant` is no longer `comingSoon` and contains `Chat`
-(`smart_toy`). Helpers: `company_chat_path`, `company_chat_token_path`.
+(`smart_toy`). Helpers: `company_chat_path`, `company_chat_token_path`,
+`company_chat_message_path`.
+
+### 5.4 Notice and question capture
+
+The page header shows a static notice (no dismiss, no modal):
+
+> Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.
+
+The Stimulus controller generates one `conversationId` per page mount, extracts
+the last `user` message on each submission, and posts it to
+`/companies/:id/chat/messages` without awaiting. The capture promise only
+`console.warn`s on failure, so the answer always streams. The assistant's
+system prompt also says questions are recorded and answers are not stored, so
+it cannot deny the logging when asked.
 
 ## 6. Security
 
@@ -166,6 +205,13 @@ Sidebar: `AI Assistant` is no longer `comingSoon` and contains `Chat`
   tokens fail before Rails or Gemini is contacted.
 - Unknown CORS origins are rejected; request bodies are capped; one stream per user.
 - Rails and Go both sanitize errors: no key, token, or raw provider body to the browser.
+- The question log is readable only by `platform_staff?` through
+  `/admin/ai_chat_messages`; there is no company route, policy, sidebar item, or
+  page-help entry. Companies cannot see their employees' questions.
+- Raw question text may contain customer or order details. Only questions (not
+  answers) are stored, and the admin page escapes every user-written value.
+- `POST /companies/:id/chat/messages` derives the tenant from
+  `current_company`; the browser cannot choose another company.
 
 ## 7. Running it in development
 
@@ -176,6 +222,13 @@ IS_LOCAL=true bin/dev                 # Rails + CSS + jobs
 
 Open a company → **AI Assistant → Chat**. Requires `GEMINI_API_KEY` (credential or
 ENV) and the admin page `Admin → AI Providers` showing the key as configured.
+
+The question log needs its Meilisearch index once after deploy (or after a
+search-settings change):
+
+```bash
+bin/rails "meilisearch:reindex[AiChatMessage]"
+```
 
 After changing Go code, restart the service (it runs `go run .`):
 
@@ -199,21 +252,31 @@ Manual smoke test:
    with the "Another chat is already active" message.
 5. Remove the Gemini key; confirm `503` / "AI is not configured." rather than a crash.
 6. Suspend the company; confirm the page redirects to Top Up and the token is refused.
+7. Confirm the Chat page shows the question-recording notice.
+8. Open `/admin/ai_chat_messages`; confirm the asked question appears with its
+   company and employee, then set a status/label/note and reload.
+9. Sign in as a company owner and open `/admin/ai_chat_messages`; confirm the
+   redirect to root.
 
 ## 8. Testing
 
 | Layer | Spec |
 |---|---|
-| Feature (primary) | `spec/features/companies/chats/show_spec.rb` — sidebar link, mount, streamed answer, stream error |
-| Service | `spec/services/ai/chat/token_spec.rb` — roundtrip, tamper, expiry, audience, malformed |
-| Request | `spec/requests/companies/chats_controller_spec.rb`, `spec/requests/internal/ai/chat_configs_controller_spec.rb` |
+| Feature (primary) | `spec/features/companies/chats/show_spec.rb` — sidebar link, mount, streamed answer, stream error, notice, question capture, capture-failure isolation |
+| Feature (admin) | `spec/features/admin/ai_chat_messages/index_spec.rb` — list, company filter, triage save + reload, XSS, empty state, owner redirect |
+| Model | `spec/models/ai_chat_message_spec.rb` — validations, defaults, snapshots, labels, fingerprint, label counts |
+| Service | `spec/services/ai/chat/token_spec.rb`, `spec/services/ai/chat/config_spec.rb` — token matrix, prompt copy |
+| Request | `spec/requests/companies/chats_controller_spec.rb` — capture; `spec/requests/admin/ai_chat_messages_controller_spec.rb` — admin API; `spec/requests/internal/ai/chat_configs_controller_spec.rb` |
 | Go | `ai_stream/*_test.go` — token matrix, canonical SSE bytes, Gemini parsing, control-plane headers/errors |
 
 ```bash
 IS_LOCAL=true bundle exec parallel_rspec -n 14 \
   spec/features/companies/chats \
+  spec/features/admin/ai_chat_messages \
+  spec/models/ai_chat_message_spec.rb \
   spec/services/ai/chat \
   spec/requests/companies/chats_controller_spec.rb \
+  spec/requests/admin/ai_chat_messages_controller_spec.rb \
   spec/requests/internal/ai
 ```
 
@@ -278,13 +341,38 @@ the only source and its guard scripts are what keep answers true.
 - The one-stream lock is per Go instance. Multiple instances need Redis or a shared
   lock; the current design assumes one instance.
 - No conversation history; reload clears it.
+- Question capture is best-effort: a failed `POST /chat/messages` loses that row
+  from the log but never blocks the answer.
+- The log stores raw question text, which may contain customer or order details.
+  No retention/purge job, deletion UI, or export exists yet.
+- Platform staff do not record their questions (`204`), so staff testing stays
+  out of the log.
 - No model selection; changing the model is a Rails deploy.
 - `deep-chat`'s built-in UI strings are not translatable; page-supplied copy is.
 - Production wiring is not done: `docker-compose.production.yml` has no `ai-stream`
   service, HTTPS origin, Traefik route, or secrets yet. Add all four together.
-- Web-only; the Android shell has no Chat screen.
+- Web-only; the Android shell has no Chat screen and no AI Questions admin screen.
 
-## 11. Related docs
+## 11. AI Questions (Skyceer admin)
+
+`/admin/ai_chat_messages` is the internal triage page. `Admin::ApplicationController`
+already redirects non-`platform_staff?` users to root; there is no company-facing
+surface for the log.
+
+- Sidebar: **AI Questions** after **AI Providers** (`question_answer`).
+- Stats: total, unreviewed, last 7 days, top labels.
+- Filters: `q` (Meilisearch, capped at 1,000 ids), company, status, label (jsonb
+  containment), language, and a UTC date range. Invalid filters return
+  `422 { errors: [...] }`; Meilisearch failures return `503 { errors: [...] }`.
+- Table: asked (UTC), company (links to the admin company page), employee,
+  question (escaped + tooltip), labels, status, **Review**.
+- Triage modal: status, labels (free-form, normalized, max 12, suggestions from
+  existing labels), notes. PATCH stamps `reviewed_by` / `reviewed_at`; Save is
+  explicit and Cancel closes without saving.
+- `AiChatMessage.label_counts` powers the top labels and filter options;
+  `content_fingerprint` is stored for future duplicate/"most asked" analysis.
+
+## 12. Related docs
 
 - `docs/AI_PROVIDERS.md` — the provider adapter contract (`Ai::GeminiService`).
 - `docs/ENVIRONMENT.md` — the three new constants and precedence.

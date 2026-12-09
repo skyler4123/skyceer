@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-faq, system-help-center, coming-soon-chat-help-desk]
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 ---
 
 # Chat
@@ -34,6 +34,9 @@ The page is web-only and open to every employee.
 A page titled **Chat** with a short description, an opening message from the assistant, and a
 message box at the bottom.
 
+A short notice says questions are recorded and may be reviewed by Skyceer staff to improve the
+product, and that your company cannot see them.
+
 Your messages appear on one side and the assistant's answers on the other. Answers stream in
 word by word and can contain headings, lists, and code blocks. The conversation lives only in
 this page: reloading or leaving the page clears it.
@@ -53,7 +56,10 @@ this page: reloading or leaving the page clears it.
 - It cannot perform actions for you — it only answers in the conversation.
 - There is one answer at a time. Sending a new message stops the previous answer.
 - Only one chat stream can run per user. A second tab or device is told to wait.
-- Conversations are not saved. Reloading the page starts a new chat.
+- The questions you send are recorded by Skyceer and may be reviewed by Skyceer staff to
+  improve the product. Your company cannot see them.
+- Only your questions are stored in this version. The assistant's answers are not stored.
+- The conversation is not saved for you: reloading or leaving the page clears it.
 - File attachments are not supported.
 - The assistant can be wrong. For anything that affects money, stock, access, or a customer,
   confirm on the real page before acting.
