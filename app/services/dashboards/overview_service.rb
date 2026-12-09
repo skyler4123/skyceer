@@ -327,9 +327,13 @@ module Dashboards
     end
 
     def wallet_payload
+      subscription = company.company_subscriptions.status_active.order(:starts_at).last
       {
         main_credit_balance: wallet&.main_credit_balance || 0,
         promo_credit_balance: wallet&.promo_credit_balance || 0,
+        subscription_credit_balance: wallet&.subscription_credit_balance || 0,
+        subscription_expires_at: subscription&.expiration_date,
+        subscription_plan_code: subscription&.plan_code,
         total_credit_balance: wallet&.total_credit_balance || 0,
         used_this_month: company.company_wallet_logs
           .where(change_type: :debit, created_at: current_range)

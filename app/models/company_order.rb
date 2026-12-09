@@ -42,6 +42,10 @@ class CompanyOrder < ApplicationRecord
     return if %w[completed cancelled failed].include?(workflow_status)
 
     transaction do
+      if kind_subscription? && company_subscription.blank?
+        raise ActiveRecord::RecordNotFound, "Subscription order #{id} has no subscription"
+      end
+
       wallet = company.company_wallet
       wallet.update!(walletable: self)
 

@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-usage, system-top-up, system-faq]
-last_verified: 2026-12-05
+last_verified: 2026-12-09
 ---
 
 # Billing
@@ -27,8 +27,12 @@ The page is web-only. It needs permission to read company orders.
 
 ## What do I see?
 
-- **Credit Balance** — the credits available.
-- **Order History** — credit orders with **Order**, **Amount**, **Credits**, and their status.
+- **Credit Balance** — the total credits, split into **Plan**, **Promo**, and **Main**.
+- **Plan** — appears when a subscription plan has been applied to the company; the
+  card also shows the plan expiry. Plan credits are used first.
+- **Order History** — credit orders with **Order**, **Type**, **Amount**, **Credits**,
+  and their status. A plan order says **Plan**; a scheduled plan also shows its start
+  date.
 - **Transactions** — the movements that changed the balance.
 - **Invoice** — the document for an order, or “No invoice” when none exists.
 
@@ -48,10 +52,16 @@ System items.
 
 - The balance is company-wide and matches the wallet shown on **Usage**.
 - An order appears after a top-up is started; it completes when the payment succeeds.
-- Transactions record every balance movement, including promotional credits and spending.
+- A plan order is **Plan** type. A plan that starts later shows **Starts** and does not
+  add to the balance until its term begins.
+- Plan credits are used before promo and main because they expire when the plan term
+  ends. Unused plan credits are not carried over.
+- Transactions record every balance movement, including promotional credits, plan
+  credits, and spending.
 - An invoice exists only for an order that produced one. Cash or free promotional credits do
   not create an invoice.
 - Billing is read-only. Money is added from **Top Up**, and spent by using the product.
+  There is no self-serve way to buy a subscription plan yet.
 
 ## If something goes wrong
 
@@ -90,6 +100,7 @@ Billing is not part of the mobile app. Open the product in a desktop browser.
 
 ## Not available yet
 
+- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
 - Downloading an invoice as a PDF.
 - Billing contacts or a tax ID for invoices.
 - Billing from the mobile app.

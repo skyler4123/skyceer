@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-top-up, system-billing, system-faq]
-last_verified: 2026-12-05
+last_verified: 2026-12-09
 ---
 
 # Usage
@@ -29,8 +29,10 @@ logging needs update permission.
 
 ## What do I see?
 
-- **Credits Remaining** — the balance, split into the promotional credits (spent first,
-  automatically) and the purchased credits (used after the promotional ones run out).
+- **Credits Remaining** — the balance, split into **Plan**, **Promo**, and **Main** when a
+  plan is applied. Plan credits are spent first, then promotional, then purchased.
+- **Plan Credits** — appears only when a subscription plan has been applied to the company;
+  the tooltip shows the expiry.
 - **Daily Usage** — credits used per day over the last seven days.
 - Used today, including the amount from the latest hourly update.
 - **Credits** used since the last hourly system update. This is included in the daily figure and
@@ -50,12 +52,16 @@ The page has no top-up action of its own. Credits are bought from **System** →
 
 ## Rules and consequences
 
-- Promotional credits are always spent before purchased credits.
+- Plan credits are always spent before promotional and purchased credits because they expire
+  at the end of the plan term.
+- Promotional credits are spent after plan credits and before purchased credits.
+- Unused plan credits are not carried over when the plan term ends.
 - Usage is recorded per action; the log shows the action, the credits, and the change.
 - With logging off, the page shows no per-action rows and says “No activity captured yet”. The
   balances still update.
 - The hourly figure is a partial amount inside the daily figure, not an extra charge.
 - Balances are per company, not per employee.
+- There is no self-serve way to buy a subscription plan yet.
 
 ## If something goes wrong
 
@@ -93,6 +99,7 @@ Usage is not part of the mobile app. Open the product in a desktop browser.
 
 ## Not available yet
 
+- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
 - Back-filling a usage log.
 - Exporting usage.
 - A spend limit or alert threshold.

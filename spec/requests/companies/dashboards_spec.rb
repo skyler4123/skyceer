@@ -35,6 +35,21 @@ RSpec.describe "Companies::Dashboards", type: :request do
         expect(json).to include("wallet", "trend", "revenue_mix", "top_customers")
         expect(json).to include("company", "attention", "recent_orders", "staff_today", "upcoming_events")
       end
+
+      it "includes the active plan balance and expiry in the wallet" do
+        plan = create(:company_subscription, :vn, :active, company: company)
+        company.company_wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
+
+        get company_dashboards_path(company, format: :json)
+
+        wallet = response.parsed_body["wallet"]
+        expect(wallet["subscription_credit_balance"]).to eq(480_000)
+        expect(wallet["subscription_expires_at"]).to be_present
+        expect(wallet["subscription_plan_code"]).to eq("monthly")
+        expect(wallet["total_credit_balance"]).to eq(
+          wallet["main_credit_balance"] + wallet["promo_credit_balance"] + wallet["subscription_credit_balance"]
+        )
+      end
     end
 
     context "when signed in as an employee without Invoice read" do

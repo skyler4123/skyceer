@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-usage, system-billing, platform-payment-methods]
-last_verified: 2026-12-05
+last_verified: 2026-12-09
 ---
 
 # Top Up
@@ -18,7 +18,8 @@ last_verified: 2026-12-05
 
 Top Up buys credits for the company. You choose a credit package, choose a payment method, and
 confirm. The payment then goes through the method's gateway (a QR code or a redirect,
-depending on the method).
+depending on the method). Top Up sells prepaid credits only; it does not sell subscription
+plans.
 
 ## Where do I find it?
 
@@ -56,6 +57,8 @@ browser moves to the gateway page.
 - Top-ups are company-wide; the credits land in the company wallet.
 - The order and the transaction appear in **System** → **Billing** afterwards.
 - A method marked **Not available** cannot be used for a top-up yet.
+- Top Up does not sell subscription plans. A plan can only be applied by Skyceer for now; when
+  one is applied, its credits appear on **Billing** and **Usage**.
 
 ## If something goes wrong
 
@@ -95,6 +98,7 @@ Top Up is not part of the mobile app. Open the product in a desktop browser.
 
 ## Not available yet
 
+- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
 - Automatic top-up when the balance is low.
 - Storing a card for repeat purchases.
 - Top-up from the mobile app.

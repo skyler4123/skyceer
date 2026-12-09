@@ -115,6 +115,18 @@ The monthly summary of an employee's attendance days, used before payroll.
 The password step that opens mobile Payroll. It protects salary data when a phone is
 left unattended, and it expires after a short time.
 
+## Plan credits
+
+Credits from a subscription plan applied to a company. They are spent before
+promo and main credits because they expire at the end of the plan term. Unused
+plan credits are not carried over. Self-serve plan purchase is not available yet.
+
+## Subscription plan
+
+A prepaid credit plan for a fixed term, applied by Skyceer. It grants more credits
+than the matching top-up and replaces the plan balance with the next plan's grant
+at each term boundary. It is not a feature tier and not a self-serve purchase yet.
+
 ## Help Center
 
 The support screens in the System group where a company opens a support ticket.

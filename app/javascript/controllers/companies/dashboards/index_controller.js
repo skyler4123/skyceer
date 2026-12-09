@@ -521,6 +521,9 @@ export default class Companies_Dashboards_IndexController extends Companies_Layo
 
     const wallet = this.dashboardData.wallet || {}
     const companyId = currentCompany().id
+    const planBalance = Number(wallet.subscription_credit_balance || 0)
+    const hasPlan = planBalance > 0 || Boolean(wallet.subscription_expires_at)
+    const splitClass = hasPlan ? "grid-cols-3" : "grid-cols-2"
 
     return `
       <div data-dashboard-block="company_wallet" data-dashboard-section="wallet" class="bg-card border border-line rounded-xl p-4">
@@ -531,10 +534,12 @@ export default class Companies_Dashboards_IndexController extends Companies_Layo
         <div class="p-3 rounded-lg bg-muted">
           <p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">${translate("Available credits")}</p>
           <p class="text-3xl font-black text-primary mt-1">${this.number(wallet.total_credit_balance)}</p>
-          <div class="grid grid-cols-2 gap-2 mt-3 text-center">
-            <div><p class="text-xs font-bold text-foreground">${this.number(wallet.main_credit_balance)}</p><p class="text-[10px] text-muted-foreground">${translate("Main")}</p></div>
+          <div class="grid ${splitClass} gap-2 mt-3 text-center">
+            ${hasPlan ? `<div><p class="text-xs font-bold text-foreground">${this.number(planBalance)}</p><p class="text-[10px] text-muted-foreground">${translate("Plan")}</p></div>` : ""}
             <div><p class="text-xs font-bold text-foreground">${this.number(wallet.promo_credit_balance)}</p><p class="text-[10px] text-muted-foreground">${translate("Promo")}</p></div>
+            <div><p class="text-xs font-bold text-foreground">${this.number(wallet.main_credit_balance)}</p><p class="text-[10px] text-muted-foreground">${translate("Main")}</p></div>
           </div>
+          ${hasPlan ? `<p class="text-[10px] text-muted-foreground mt-2 text-center">${translate("Plan credits expire when the plan term ends.")}</p>` : ""}
         </div>
         <div class="flex items-center justify-between mt-3 text-[11px] text-muted-foreground">
           <span>${translate("Used this month")}: ${this.number(wallet.used_this_month)}</span>

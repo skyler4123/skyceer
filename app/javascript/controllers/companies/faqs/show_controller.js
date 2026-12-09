@@ -289,7 +289,7 @@ export default class Companies_Faqs_ShowController extends Companies_LayoutContr
         <div>
           <h2 class="text-sm font-semibold text-foreground">${translate("Still need help?")}</h2>
           <p class="mt-1 text-sm text-muted-foreground">${translate("Open a Help Center ticket and include the page, what you expected, and what happened.")}</p>
-          <p class="mt-2 text-xs text-muted-foreground">${translate("Last reviewed: November 2026")}</p>
+          <p class="mt-2 text-xs text-muted-foreground">${translate("Last reviewed: December 2026")}</p>
         </div>
         <a href="${Helpers.escapeHtml(Helpers.company_company_tickets_path(currentCompany().id))}"
           class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">

@@ -572,6 +572,12 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
 - [x] **98 · Usage metering & tenant billing portal** ✅ — wallet, usage logs,
       daily/monthly usage, credit deduction, top-ups (QR/redirect gateways),
       billing page, admin credits, promo campaigns (`docs/CREDIT_DEDUCTION.md`).
+  - [ ] **Company subscription self-serve** — backend shipped
+        (`CompanySubscription` queue, plan wallet bucket, Auto Balance job,
+        `+20%` monthly plan). Self-serve purchase/payment UI is intentionally
+        deferred; only read-only plan credits appear on Billing/Usage/Dashboard/
+        Admin. `auto_renew` is stored but inert. See
+        `docs/superpowers/specs/2026-12-09-company-subscriptions-design.md`.
 - [ ] **99 · In-app interactive walkthroughs** ❌ — nothing.
 - [ ] **100 · Document Management System (DMS)** 🟡 — nested `Folder` +
       `StoredFile` (Active Storage, MIME/size limits, polymorphic attachable) +

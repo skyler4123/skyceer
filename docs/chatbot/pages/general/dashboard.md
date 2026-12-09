@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [settings-dashboard-config, general-analytics, sales-orders]
-last_verified: 2026-12-05
+last_verified: 2026-12-09
 ---
 
 # Dashboard
@@ -47,6 +47,11 @@ Below the header, a set of blocks. The company chooses which appear:
 Blocks are stacked full-width. A block that is switched off in the configuration is hidden
 here, with its settings kept.
 
+The **Company wallet** block shows the total credits, split into **Plan**, **Promo**, and
+**Main**. The **Plan** figure appears only when a subscription plan has been applied and has
+credits; plan credits expire when the plan term ends. There is no self-serve way to buy a
+plan yet.
+
 ## Buttons and destinations
 
 | Control | Exact label | What it does | Destination |
@@ -54,6 +59,7 @@ here, with its settings kept.
 | Page help | info icon | Opens the help panel for this page | Opens a panel; no page change |
 | Config | **Config** | Opens the block configuration | Opens **Settings** → **Dashboard Config** |
 | Analytics | **Analytics** | Opens the financial analytics page | Opens **General** → **Analytics** |
+| Top up | **Top up** | Opens the prepaid credit purchase page | Opens **System** → **Top Up** |
 | Open a record | a row in a block | Opens the record it belongs to | Opens that record's page |
 
 ## Rules and consequences
@@ -65,6 +71,8 @@ here, with its settings kept.
 - **This month** is a fixed label on the header; the dashboard does not have a period
   selector. Use **Analytics** for other periods.
 - Hiding a block is a company setting, not a personal one.
+- Plan credits are spent before promo and main; unused plan credits expire at the end of the
+  plan term.
 
 ## If something goes wrong
 
@@ -102,6 +110,7 @@ employee-focused summary.
 
 ## Not available yet
 
+- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
 - Choosing a period on the dashboard.
 - A personal layout per employee.
 - Exporting the dashboard.

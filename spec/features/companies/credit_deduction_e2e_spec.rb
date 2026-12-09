@@ -150,4 +150,33 @@ RSpec.feature "Credit deduction E2E", type: :feature, js: true do
       travel_back
     end
   end
+
+  scenario "deducts plan credits before promo and main" do
+    plan = create(:company_subscription, :vn, :active, company: company)
+    wallet = company.company_wallet
+    wallet.update_columns(main_credit_balance: 0, promo_credit_balance: 0, subscription_credit_balance: 0)
+    wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
+    wallet.add_to!(balance: :promo, amount: 100)
+    wallet.add_to!(balance: :main, amount: 100)
+
+    travel_to(Time.zone.local(2026, 8, 18, 14, 5))
+    begin
+      visit company_dashboards_path(company)
+      expect(page).to have_content(company.name, wait: 10)
+      expect(page).to have_selector('[data-dashboard-section="kpis"]', wait: 10)
+
+      delta = nil
+      10.times do
+        delta = company.credit_usage_delta
+        break if delta == 2
+        sleep 0.2
+      end
+      expect(delta).to eq(2)
+      expect(wallet.reload.subscription_credit_balance).to eq(plan.credit_amount - 2)
+      expect(wallet.promo_credit_balance).to eq(100)
+      expect(wallet.main_credit_balance).to eq(100)
+    ensure
+      travel_back
+    end
+  end
 end

@@ -7,10 +7,33 @@ RSpec.describe CompanyOrder, type: :model do
     it { should belong_to(:company) }
     it { should belong_to(:user) }
     it { should have_one(:company_invoice).dependent(:destroy) }
+    it { should have_one(:company_subscription).dependent(:destroy) }
   end
 
   describe "enums" do
     it { should define_enum_for(:currency).with_values(usd: 840, vnd: 704).with_prefix(:currency) }
+    it { should define_enum_for(:kind).with_values(top_up: 0, subscription: 1).with_prefix(:kind) }
+  end
+
+  describe "subscription plan validation" do
+    it "accepts the US monthly plan snapshot" do
+      order = build(:company_order, :subscription, company: create(:company, country: :us))
+      expect(order).to be_valid
+    end
+
+    it "rejects a credit amount that does not match the plan bonus" do
+      order = build(:company_order, :subscription, company: create(:company, country: :us), credit_amount: 500_000)
+
+      expect(order).not_to be_valid
+      expect(order.errors[:credit_amount].first).to include("600000")
+    end
+
+    it "rejects a disabled longer plan" do
+      order = build(:company_order, :subscription, company: create(:company, country: :us), plan_code: :quarterly)
+
+      expect(order).not_to be_valid
+      expect(order.errors[:plan_code]).to include("is not enabled")
+    end
   end
 
   describe "rate tier validation" do
@@ -69,6 +92,13 @@ RSpec.describe CompanyOrder, type: :model do
 
       expect { order.complete! }.not_to change(CompanyWalletLog, :count)
       expect(company.company_wallet.main_credit_balance).to eq(0)
+    end
+
+    it "rejects a subscription order without its plan record" do
+      order = create(:company_order, :subscription, company: create(:company, :without_signup_promo, country: :us))
+
+      expect { order.complete! }.to raise_error(ActiveRecord::RecordNotFound, /has no subscription/)
+      expect(CompanyWalletLog.count).to eq(0)
     end
   end
 end

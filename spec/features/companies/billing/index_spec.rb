@@ -70,4 +70,25 @@ RSpec.feature "Companies::Billing", type: :feature, js: true do
     expect(page).to have_content("No invoice", wait: 10)
     expect(page).to have_content("1,000,000", wait: 10)
   end
+
+  context "with an active plan" do
+    let!(:active_plan) { create(:company_subscription, :active, company: company) }
+
+    before do
+      company.company_wallet.add_to!(balance: :subscription, amount: active_plan.credit_amount)
+    end
+
+    scenario "shows plan credits, expiry, and the combined balance without a purchase control" do
+      visit company_billing_path(company)
+
+      expect(page).to have_content("Plan credits are used first", wait: 10)
+      expect(page).to have_content("600,000", wait: 10)
+      expect(page).to have_content("Expires", wait: 10)
+      expect(page).to have_content("2,600,000", wait: 10)
+      expect(page).to have_content("Plan", wait: 10)
+      expect(page).to have_no_button("Subscribe")
+      expect(page).to have_no_link("Subscribe")
+      expect(page).to have_no_button("Buy plan")
+    end
+  end
 end

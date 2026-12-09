@@ -193,17 +193,32 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
   }
 
   contentHTML() {
+    const planBalance = Number(this.wallet?.subscription_credit_balance || 0)
+    const hasPlan = planBalance > 0 || Boolean(this.wallet?.subscription_expires_at)
+    const planExpiry = this.wallet?.subscription_expires_at
+      ? Helpers.companyTime(this.wallet.subscription_expires_at, Helpers.DATE_FORMAT)
+      : null
+    const planHint = [
+      translate("Plan credits are used first and expire when the plan term ends."),
+      planExpiry ? `${translate("Expires")} ${planExpiry}.` : null,
+      translate("Self-serve plans are not available yet.")
+    ].filter(Boolean).join(" ")
+
     const cards = [
-      { label: translate("Main Credits"), value: this.formatCredits(this.wallet?.main_credit_balance), icon: "savings", color: "bg-success/10 text-success ", hint: translate("Credits purchased through top-ups. Used after promotional credits run out.") },
-      { label: translate("Promo Credits"), value: this.formatCredits(this.wallet?.promo_credit_balance), icon: "redeem", color: "bg-danger/10 text-danger ", hint: translate("Free promotional credits. Spent first automatically.") },
+      ...(hasPlan
+        ? [ { label: translate("Plan Credits"), value: this.formatCredits(planBalance), icon: "workspace_premium", color: "bg-primary/10 text-primary", hint: planHint } ]
+        : []),
+      { label: translate("Promo Credits"), value: this.formatCredits(this.wallet?.promo_credit_balance), icon: "redeem", color: "bg-danger/10 text-danger ", hint: translate("Free promotional credits. Used after plan credits run out.") },
+      { label: translate("Main Credits"), value: this.formatCredits(this.wallet?.main_credit_balance), icon: "savings", color: "bg-success/10 text-success ", hint: translate("Credits purchased through top-ups. Used after plan and promotional credits run out.") },
       { label: translate("Used Today"), value: this.formatCredits(this.todayTotal), icon: "today", color: "bg-primary/10 text-primary", hint: translate("Credits consumed since midnight today — already includes the latest-hour amount shown beside it.") },
       { label: translate("Latest Hour Usage"), value: this.formatCredits(this.liveDelta), icon: "hourglass_top", color: "bg-warning/10 text-warning ", hint: translate("Credits used since the last hourly system update. Included in Used Today. Resets every hour.") },
       { label: translate("Used This Month"), value: this.formatCredits(this.monthlyTotal), icon: "calendar_month", color: "bg-primary/10 text-primary ", hint: translate("Total credits consumed this calendar month.") },
     ]
+    const gridCols = hasPlan ? "xl:grid-cols-6" : "xl:grid-cols-5"
 
     return `
       <div class="p-4 md:p-6 overflow-y-auto space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 ${gridCols} gap-4">
           ${cards.map(card => `
             <div class="bg-card rounded-xl border border-line p-5">
               <div class="flex items-center gap-3">

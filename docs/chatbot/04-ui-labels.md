@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2100
+labels: 2104
 last_verified: 2026-12-09
 ---
 
@@ -649,6 +649,7 @@ Never invent a translation for a label that is not here.
 | Expected CSV headers | Tên cột CSV cần có |
 | Expected on hand | Tồn kho dự kiến |
 | Expired | Hết hạn |
+| Expires | Hết Hạn |
 | Expires on | Ngày hết hạn |
 | Export | Xuất kho |
 | Export CSV | Xuất CSV |
@@ -975,7 +976,7 @@ Never invent a translation for a label that is not here.
 | Last month | Tháng trước |
 | Last quarter | Quý trước |
 | Last refreshed | Làm mới lần cuối |
-| Last reviewed: November 2026 | Cập nhật lần cuối: Tháng 11, 2026 |
+| Last reviewed: December 2026 | Cập nhật lần cuối: Tháng 12, 2026 |
 | Last update | Cập nhật cuối |
 | Late | Đi muộn |
 | Latest Hour Usage | Mức Dùng Giờ Gần Nhất |
@@ -1396,6 +1397,8 @@ Never invent a translation for a label that is not here.
 | Pickup Desk | Quầy nhận hàng |
 | Placed | Đặt lúc |
 | Placeholder | Văn bản gợi ý |
+| Plan | Gói |
+| Plan Credits | Tín Dụng Gói |
 | Planned | Đã lên kế hoạch |
 | Platform | Nền tảng |
 | Please fix the following: | Vui lòng sửa các lỗi sau: |
@@ -1926,6 +1929,7 @@ Never invent a translation for a label that is not here.
 | Top up | Nạp thêm |
 | Top Up Options | Các Gói Nạp |
 | Top Up Wallet | Nạp Tiền Ví |
+| Top-up | Nạp Tiền |
 | Top-up failed | Nạp tiền thất bại |
 | Top-up flow is not implemented yet | Luồng nạp tiền chưa được triển khai |
 | Total | Tổng |

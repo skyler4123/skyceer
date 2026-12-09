@@ -138,10 +138,11 @@ call(company:)
   ├── should_run?  ── no ──► return
   ├── cost = cost() ── zero ──► return
   ├── wallet = company.company_wallet ── missing ──► return
-  ├── balance_before = wallet.total_credit_balance
-  │
-  ├── deduct promo balance first   (while it is positive)
-  ├── deduct main balance second   (absorbs the whole remainder, even below zero)
+  ├── wallet.with_lock
+  │     ├── re-read the active CompanySubscription (inside the lock)
+  │     ├── deduct plan balance first (only when the plan is active + unexpired)
+  │     ├── deduct promo balance next (clamped under the lock)
+  │     └── deduct main balance last (absorbs the remainder, even below zero)
   │
   ├── if balance_before < 0:
   │     Rails.logger.warn("[CompanyCreditDeduction] deduction while negative ...")
@@ -155,38 +156,85 @@ call(company:)
 negative, the service logs a warning and rechecks `workflow_status` (which derives
 `suspend` for any total ≤ 0). There is no debt column and no debt absorption.
 
+**Plan credits are skipped when the active plan has expired**, even if the
+Auto Balance job has not closed it yet. This closes the window where expired
+credits could still be spent.
+
+**Atomic clamp:** plan and promo use `CompanyWallet#deduct_up_to!`, which
+re-reads the available amount inside `with_lock` and returns only what was
+taken. Two concurrent deductions can no longer drive those buckets negative.
+Main keeps `deduct_from!` so it can absorb the remainder.
+
 ---
 
-## 4. The Two-Balance Wallet
+## 4. The Three-Balance Wallet
 
 **File**: `app/models/company_wallet.rb`
 
-The wallet stores credit balance **numbers only** (atomic-purpose pattern — no business logic). The `CompanyCreditDeduction::*` services own the priority rules.
+The wallet stores credit balance **numbers only** (atomic-purpose pattern — no business logic). The `CompanyCreditDeduction::*` services own the priority rules; the `CompanySubscriptions::*` services own the plan lifecycle.
 
 ### Balances
 
 | Column | Purpose | Top-up target? | Deduct order |
 |--------|---------|----------------|--------------|
-| `main_credit_balance` | Purchased credits (top-ups land here) | ✅ Yes (`add_credits!`) | 2nd |
-| `promo_credit_balance` | Promotional credits (signup bonus, campaigns) | ❌ No | **1st** |
+| `subscription_credit_balance` | Expiring plan credits (Skyceer subscription) | ❌ No | **1st** (only while the plan is active) |
+| `promo_credit_balance` | Promotional credits (signup bonus, campaigns) | ❌ No | 2nd |
+| `main_credit_balance` | Purchased credits (top-ups land here) | ✅ Yes (`add_credits!`) | 3rd |
 
 - New companies get `SIGNUP_PROMO_CREDITS` (1,000,000) in the **promo** balance at
   creation, so they start active. System-owned companies receive the same grant;
   only their suspension exemption is special.
-- Both columns are BIGINT and may be **negative**. A negative total is allowed
+- `main_credit_balance` is BIGINT and may be **negative**. The plan and promo
+  buckets are clamped non-negative by `deduct_up_to!`. A negative total is allowed
   and derives `workflow_status: suspend`.
+- `CompanySubscription` is the plan term/audit record; the wallet stores the
+  active plan's remaining credits, not the grant history. Scheduled plans do not
+  enter the wallet until Auto Balance activates them.
+
+### Company Subscription Plans (Skyceer → company)
+
+- Plan catalog: `COMPANY_SUBSCRIPTION_PLANS` in `config/initializers/constants.rb`.
+  Monthly is enabled for US/VN; quarterly/semiannual are schema-ready, disabled
+  placeholders. `COMPANY_SUBSCRIPTION_BONUS_BASIS_POINTS = 2_000` means +20%
+  credits on the matching top-up tier (US $5 → 600,000; VN 100,000 VND → 480,000).
+  This is a credit bonus, not a price discount.
+- Purchase: `CompanySubscriptions::PurchaseService` creates the same chain as a
+  top-up (`CompanyOrder.kind = :subscription` → `CompanyInvoice` →
+  `CompanyTransaction`) plus a pending `CompanySubscription`. The subscription
+  stays **pending** until the invoice is paid.
+- Payment: `CompanyOrder#complete!` routes to
+  `CompanySubscriptions::PaymentService`, which activates the plan immediately
+  when the queue is empty or schedules it after the live queue tail. A scheduled
+  plan receives no wallet credits until Auto Balance activates it.
+- Queue: one `active` plan per company (partial unique index), any number of
+  paid `scheduled` plans. Only paid plans enter the queue; `pending` plans are
+  ignored. New plans append after the latest `expiration_date`.
+- Auto Balance: `CompanySubscriptions::AutoBalanceJob` runs every 5 minutes and
+  delegates to `AutoBalanceService`. It marks the expired active plan `expired`,
+  stores `credits_expired`, forfeits the remaining plan bucket, and either
+  replaces the bucket with the earliest due paid scheduled plan's full grant or
+  leaves it at 0. One transition per run; a backlog catches up over runs.
+- `auto_renew` is stored but inert. There is no self-serve purchase UI/route in
+  this release; the read-only plan balance appears on Billing, Usage, Dashboard,
+  and Admin credits.
 
 ### Low-Level API (the only wallet mutation entry points)
 
 ```ruby
 wallet.add_credits!(amount:, source:, description:)                    # top-up → main only
 wallet.add_to!(balance: :promo, amount:, source:, description:)        # grant promo credits
-wallet.deduct_from!(balance: :main, amount:, source:, description:)   # deduct (controller-only)
+wallet.add_to!(balance: :subscription, amount:, source:, description:) # activate/grant plan credits
+wallet.deduct_up_to!(balance: :subscription, amount:, source:, ...)    # clamped plan deduction
+wallet.deduct_up_to!(balance: :promo, amount:, source:, ...)           # clamped promo deduction
+wallet.deduct_from!(balance: :main, amount:, source:, description:)   # main absorbs the remainder
+wallet.expire_subscription_credits!(source:)                          # Auto Balance only
+wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_source:) # Auto Balance/Payment
 ```
 
 - Every mutation runs inside **`with_lock`** (transaction + row-level `FOR UPDATE`) — concurrent deductions serialize on the wallet row.
-- `deduct_from!` does **not** raise on a low balance; it subtracts the full amount and may make the balance negative. `add_to!` / `add_credits!` are allowed from jobs (money IN); `deduct_from!` is controller-only (money OUT).
-- Every mutation writes a `CompanyWalletLog` audit row with `balance_type` (`main` / `promo`) + before/after snapshots, then calls `company.sync_credit_status!` so the company status follows the new total.
+- `deduct_from!` does **not** raise on a low balance; it subtracts the full amount and may make the main balance negative. It raises for a subscription overdraw. `add_to!` / `add_credits!` are allowed from jobs (money IN); `deduct_from!` is controller-only (money OUT).
+- `expire_subscription_credits!` and `auto_balance_subscription!` are the only non-controller credit-out paths. They are lifecycle write-offs, not usage; only `CompanySubscriptions::AutoBalanceService` (and the activation path in `PaymentService`) may call them. They never call `record_credit_usage!`.
+- Every mutation writes a `CompanyWalletLog` audit row with `balance_type` (`main` / `promo` / `subscription`) + before/after snapshots, then calls `company.sync_credit_status!` so the company status follows the new total.
 - Balance keys are validated against `CompanyWallet::BALANCES` (single-file constant) — unknown keys raise `ArgumentError`.
 
 ### Company Credit Status (derived)
@@ -218,6 +266,9 @@ The deduction service **only cares about deducting**. It returns no warning mess
   "wallet": {
     "main_credit_balance": 98,
     "promo_credit_balance": 0,
+    "subscription_credit_balance": 600000,
+    "subscription_expires_at": "2027-01-08T10:00:00Z",
+    "subscription_plan_code": "monthly",
     "currency": "USD"
   }
 }
@@ -348,16 +399,21 @@ transition.
 | negative → positive (top-up/grant) | `active` | `company_credit_status_spec`, `company_wallet_spec` |
 | `disabled` → positive | `active` | `company_credit_status_spec` |
 | System company at `0` or negative | stays `active` | `company_credit_status_spec` |
+| Plan grant applied | `active` | `company_subscriptions/payment_service_spec` |
+| Plan expires, no next plan | `suspend` (total 0) | `company_subscriptions/auto_balance_service_spec` |
+| Plan expires, next plan activates | `active` | `company_subscriptions/auto_balance_service_spec` |
+| Expired plan with no Auto Balance run | plan bucket skipped | `company_credit_deduction/base_service_spec` |
 
 ### Reusable Helper
 
 **File**: `spec/support/credit_wallet_helper.rb:1`
 
 ```ruby
-# Clears the signup promo, then seeds promo-first priority.
-snapshot = seed_random_wallet!(company) # => { promo_start: 200..500, main_start: 200..500 }
-# or custom ranges:
-snapshot = seed_random_wallet!(company, promo_range: 300..600, main_range: 300..600)
+# Clears the signup promo, then seeds plan/promo/main priority.
+# Create an active CompanySubscription when you seed subscription_range.
+snapshot = seed_random_wallet!(company)
+# => { promo_start: 200..500, main_start: 200..500, subscription_start: 0 }
+snapshot = seed_random_wallet!(company, promo_range: 300..600, main_range: 300..600, subscription_range: 300..600)
 
 visit company_dashboards_path(company)
 expect(company.company_wallet.reload.promo_credit_balance).to eq(snapshot[:promo_start] - 2)
@@ -366,9 +422,14 @@ expect(company.credit_usage_delta).to eq(CREDIT_USAGE_RATES[:access_dashboard])
 ```
 
 For specs that need a zero wallet without the signup bonus:
-`create(:company, :without_signup_promo)`. The trait clears both balances and
+`create(:company, :without_signup_promo)`. The trait clears all three balances and
 sets the company to `suspend`; any subsequent `add_to!`/`add_credits!` returns it
 to `active`.
+
+Plan-focused specs live in
+`spec/services/company_subscriptions/`, `spec/models/company_subscription_spec.rb`,
+and the read-only feature scenarios in Billing/Usage/Dashboard. The Auto Balance
+job is covered by `spec/jobs/company_subscriptions/auto_balance_job_spec.rb`.
 
 Auto-loaded via `spec/rails_helper.rb:26` (`Rails.root.glob('spec/support/**/*.rb')`), so no per-file `require` needed — works for `type: :feature` (js), `:request`, and `:job`.
 
@@ -394,20 +455,28 @@ See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for the `kredis_counter :credit_us
 | `app/controllers/companies/application_controller.rb` | Includes the concern for all company controllers |
 | `app/services/company_credit_deduction/base_service.rb` | Epic service: priority deduction + metering, subclass contract |
 | `app/services/company_credit_deduction/companies/dashboards/index_service.rb` | Dashboard-access deduction (reference implementation) |
-| `app/models/company_wallet.rb` | Two-balance wallet: `add_to!` / `deduct_from!` / `add_credits!`; status sync |
-| `app/models/company_wallet_log.rb` | Audit log with `balance_type` enum (`main` / `promo`) |
-| `app/models/company.rb` | `COMPANY_WORKFLOW_STATUS`, `suspended?`, `sync_credit_status!`, signup promo, suspension cache |
+| `app/models/company_wallet.rb` | Three-balance wallet: `add_to!` / `deduct_up_to!` / `deduct_from!` / `add_credits!`; plan write-off + auto-balance; status sync |
+| `app/models/company_wallet_log.rb` | Audit log with `balance_type` enum (`main` / `promo` / `subscription`) |
+| `app/models/company_subscription.rb` | Plan term/grant/queue record; statuses, bonus math, plan catalog lookup |
+| `app/services/company_subscriptions/queue_service.rb` | Latest live active/scheduled tail; next start |
+| `app/services/company_subscriptions/purchase_service.rb` | Pending plan purchase chain + gateway initiation |
+| `app/services/company_subscriptions/payment_service.rb` | Activate now or schedule after the queue tail |
+| `app/services/company_subscriptions/auto_balance_service.rb` | Close expired plan, forfeit remainder, activate next grant |
+| `app/jobs/company_subscriptions/auto_balance_job.rb` | 5-minute boundary sweep |
+| `app/models/company.rb` | `COMPANY_WORKFLOW_STATUS`, `suspended?`, `sync_credit_status!`, `active_company_subscription`, signup promo, suspension cache |
 | `app/controllers/concerns/companies/suspended_company_concern.rb` | Web HTML redirect / JSON 403 |
 | `app/controllers/concerns/mobile/companies/suspended_company_concern.rb` | Mobile 403 page |
-| `config/initializers/constants.rb` | `CREDIT_USAGE_RATES`, `COMPANY_WORKFLOW_STATUS`, `SIGNUP_PROMO_CREDITS` |
-| `db/migrate/20261031000001_remove_debt_from_company_wallets.rb` | Drops the debt column and discards old debt log rows |
-| `spec/support/credit_wallet_helper.rb` | **Reusable `seed_random_wallet!` helper (clears signup promo + randomized seeding)** |
-| `spec/services/credit_deduction_boundary_spec.rb` | Mechanical guard: jobs/imports never call deduction |
+| `config/initializers/constants.rb` | `CREDIT_USAGE_RATES`, `COMPANY_WORKFLOW_STATUS`, `SIGNUP_PROMO_CREDITS`, `COMPANY_SUBSCRIPTION_PLANS` |
+| `db/migrate/20261209000003_create_company_subscriptions.rb` | Wallet plan balance, order plan snapshots, subscription table/indexes |
+| `spec/support/credit_wallet_helper.rb` | **Reusable `seed_random_wallet!` helper (plan/promo/main randomization)** |
+| `spec/services/credit_deduction_boundary_spec.rb` | Mechanical guard: jobs/imports/seeds never deduct or write off plan credits |
 | `spec/services/company_credit_deduction/base_service_spec.rb` | Priority/deduction/metering coverage |
 | `spec/services/company_credit_deduction/companies/dashboards/index_service_spec.rb` | Dashboard service contract |
+| `spec/services/company_credit_deduction/concurrency_spec.rb` | Concurrent plan deduction clamp |
 | `spec/requests/companies/credit_deduction_spec.rb` | after_action filter behavior (JSON-only, rescue, payload) |
+| `spec/features/companies/company_subscriptions/auto_balance_spec.rb` | Plan boundary E2E (read-only display) |
 | `app/controllers/companies/usage_controller.rb` | Usage page: wallet/daily/monthly JSON + opt-in `enable_logging` / `disable_logging` endpoints + window log feed |
-| `spec/features/companies/usages/show_spec.rb` | Usage-page toggle E2E (empty default layout → record → stop clears) |
+| `spec/features/companies/usages/show_spec.rb` | Usage-page toggle + plan-card E2E |
 | `spec/features/companies/dashboards/index_spec.rb` | End-to-end dashboard deduction scenarios |
 | `spec/features/companies/credit_deduction_e2e_spec.rb` | **E2E js:true — Kredis delta → SyncJob → Daily/Monthly DB** |
 
@@ -415,8 +484,9 @@ See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for the `kredis_counter :credit_us
 
 ## 9. See Also
 
-- `docs/ATOMIC_PURPOSE.md` — the credit chain (`CompanyTransaction → CompanyInvoice → CompanyOrder → CompanyWallet`) and the atomic-purpose pattern; the wallet's per-balance entry points are called by `CompanyCreditDeduction::*` services
-- `docs/CONSTANTS.md` — constant conventions (`CREDIT_USAGE_RATES` is the single source of action costs)
+- `docs/ATOMIC_PURPOSE.md` — the credit chain (`CompanyTransaction → CompanyInvoice → CompanyOrder → CompanySubscription → CompanyWallet`) and the atomic-purpose pattern; the wallet's per-balance entry points are called by `CompanyCreditDeduction::*` services
+- `docs/MONEY_FLOW.md` — the two money vocabularies and the company-paid credit chain
+- `docs/CONSTANTS.md` — constant conventions (`CREDIT_USAGE_RATES` is the single source of action costs; `COMPANY_SUBSCRIPTION_PLANS` is the plan catalog)
 
 ---
 
