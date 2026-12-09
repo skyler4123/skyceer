@@ -230,6 +230,13 @@ search-settings change):
 bin/rails "meilisearch:reindex[AiChatMessage]"
 ```
 
+The demo seed creates 40 questions across the four demo companies (every triage
+status, repeated labels, English and Vietnamese, dates spread over six weeks), so
+`/admin/ai_chat_messages` is populated after `db:seed`. Sign in as
+`super_admin_1@system.com`. The per-row index jobs run when the job worker starts
+with `bin/dev`; to sync immediately after a standalone seed, run
+`bin/rails "meilisearch:reindex[AiChatMessage]"`.
+
 After changing Go code, restart the service (it runs `go run .`):
 
 ```bash
@@ -267,6 +274,7 @@ Manual smoke test:
 | Model | `spec/models/ai_chat_message_spec.rb` — validations, defaults, snapshots, labels, fingerprint, label counts |
 | Service | `spec/services/ai/chat/token_spec.rb`, `spec/services/ai/chat/config_spec.rb` — token matrix, prompt copy |
 | Request | `spec/requests/companies/chats_controller_spec.rb` — capture; `spec/requests/admin/ai_chat_messages_controller_spec.rb` — admin API; `spec/requests/internal/ai/chat_configs_controller_spec.rb` |
+| Seed | `spec/services/seed/ai_chat_message_service_spec.rb` — demo log volume, statuses, languages, reviewed stamps, fingerprints, dates, conversations, metadata, employee fallback |
 | Go | `ai_stream/*_test.go` — token matrix, canonical SSE bytes, Gemini parsing, control-plane headers/errors |
 
 ```bash
