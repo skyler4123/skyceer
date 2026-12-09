@@ -68,6 +68,50 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     end
   end
 
+  scenario "shows the question-recording notice" do
+    open_chat
+
+    expect(page).to have_content(
+      "Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them."
+    )
+  end
+
+  scenario "records the submitted question for Skyceer" do
+    open_chat
+    submit_message("How do I create a branch?")
+
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      unless AiChatMessage.exists?(content: "How do I create a branch?")
+        raise Capybara::ExpectationNotMet, "question not recorded"
+      end
+    end
+
+    message = AiChatMessage.find_by(content: "How do I create a branch?")
+    expect(message.company).to eq(company)
+    expect(message.employee).to eq(company.employees.find_by(user: owner))
+    expect(message.language).to eq("en")
+    expect(message.conversation_id).to be_present
+  end
+
+  scenario "still streams the answer when question capture fails" do
+    open_chat
+    page.execute_script(<<~JS)
+      const originalFetchJson = window.fetchJson
+      window.fetchJson = (url, options) => {
+        const target = typeof url === "string" ? url : (url && url.url) || ""
+        if (target.includes("/chat/messages")) return Promise.reject(new Error("capture down"))
+        return originalFetchJson(url, options)
+      }
+    JS
+    submit_message("Hello")
+
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      messages = page.evaluate_script("document.querySelector('deep-chat').getMessages()")
+      found = messages.any? { |message| message["text"].to_s.include?("Hello from the test stream.") }
+      raise Capybara::ExpectationNotMet, "streamed answer not rendered" unless found
+    end
+  end
+
   scenario "surfaces a stream error without leaving the page" do
     stub_const("AI_STREAM_URL", "/test/ai_stream_error")
     open_chat

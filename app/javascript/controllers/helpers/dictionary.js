@@ -1690,6 +1690,9 @@ export const dictionary = () => {
     "Reload": { vi: "Tải lại" },
     "Each message needs text.": { vi: "Mỗi tin nhắn cần có nội dung." },
     "The AI assistant is unavailable.": { vi: "Trợ lý AI hiện không khả dụng." },
+    "Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.": {
+      vi: "Câu hỏi bạn gửi ở đây được ghi lại và có thể được nhân viên Skyceer xem xét để cải thiện sản phẩm. Công ty của bạn không thể xem những câu hỏi này."
+    },
     "Search questions and answers": { vi: "Tìm câu hỏi và câu trả lời" },
     "All groups": { vi: "Tất cả nhóm" },
     "groups": { vi: "nhóm" },

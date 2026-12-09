@@ -15,4 +15,11 @@ RSpec.describe Ai::Chat::Config do
     expect(payload[:provider]).to eq("gemini")
     expect(payload[:model]).to eq("gemini-3.5-flash-lite")
   end
+
+  it "tells the assistant how to answer recording questions" do
+    expect(described_class::SYSTEM_PROMPT).to include(
+      "questions are recorded",
+      "answers are not stored"
+    )
+  end
 end

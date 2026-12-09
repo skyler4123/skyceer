@@ -1,9 +1,10 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 
-// Depends on BE: Companies::ChatsController#show and #token
+// Depends on BE: Companies::ChatsController#show, #token, and #record_message
 // Endpoints:
-//   GET  /companies/:company_id/chat        (shell)
-//   POST /companies/:company_id/chat/token  (short-lived stream token)
+//   GET  /companies/:company_id/chat         (shell)
+//   POST /companies/:company_id/chat/token    (short-lived stream token)
+//   POST /companies/:company_id/chat/messages (question log, best-effort)
 // Calls: POST {AI_STREAM_URL} (Go ai_stream service) with a bearer token.
 // Docs: docs/AI_CHAT.md
 export default class Companies_Chats_ShowController extends Companies_LayoutController {
@@ -11,6 +12,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
   /** @type {HTMLElement | null} */ chatElement = null
   /** @type {boolean} */ chatMounted = false
   /** @type {boolean} */ loadError = false
+  /** @type {string} */ conversationId = crypto.randomUUID()
 
   async connect() {
     super.connect()
@@ -65,6 +67,10 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
       <div class="flex flex-col gap-1">
         <h2 class="text-lg font-semibold text-foreground">${translate("Chat")}</h2>
         <p class="text-sm text-muted-foreground">${translate("Ask anything about using Skyceer. The assistant cannot see your company data.")}</p>
+        <div class="mt-2 flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2">
+          <span class="material-symbols-outlined text-[18px]! text-muted-foreground">info</span>
+          <p class="text-xs text-muted-foreground">${translate("Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.")}</p>
+        </div>
       </div>
     `
   }
@@ -145,6 +151,8 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
         throw new Error(translate("Each message needs text."))
       }
 
+      this.captureQuestion(messages)
+
       const response = await fetch(credentials.stream_url, {
         method: "POST",
         headers: {
@@ -181,6 +189,21 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
     } finally {
       if (this.abortController === controller) this.abortController = null
     }
+  }
+
+  /**
+   * Best-effort: a capture failure must never block the answer stream.
+   * @param {Array<{ role: string, content: string }>} messages
+   */
+  captureQuestion(messages) {
+    const question = [ ...messages ].reverse().find((message) => message.role === "user")?.content
+    const company = currentCompany()
+    if (!question || !company?.id) return
+
+    fetchJson(Helpers.company_chat_message_path(company.id), {
+      method: "POST",
+      body: { message: { content: question, conversation_id: this.conversationId } }
+    }).catch((error) => console.warn("[AI Chat] question capture failed", error))
   }
 
   /**
