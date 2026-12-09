@@ -435,6 +435,73 @@ CREDIT_USAGE_RATES = {
   create_customer: 7
 }.freeze
 
+# Company subscription plans (Skyceer → company prepaid credit plans).
+#
+# A plan sells the same money tier as a top-up but grants more credits; the
+# grant lives in the subscription bucket and expires at the end of the term.
+# `discount_basis_points` is a CREDIT BONUS, not a price discount:
+#   credit_amount = base_credit_amount * (10_000 + basis_points) / 10_000
+# 2_000 = +20% credits (US $5 → 600,000; VN 100,000 VND → 480,000).
+#
+# Only monthly is enabled. Quarterly/semiannual are schema-ready placeholders;
+# enable them here when the business decides, then add UI in a later release.
+COMPANY_SUBSCRIPTION_PLAN_CODES = {
+  monthly: 0,
+  quarterly: 1,
+  semiannual: 2
+}.freeze
+
+COMPANY_SUBSCRIPTION_BONUS_BASIS_POINTS = 2_000
+
+COMPANY_SUBSCRIPTION_PLANS = {
+  us: {
+    monthly: {
+      base_money_amount_cents: 500,
+      base_credit_amount: 500_000,
+      duration_days: 30,
+      discount_basis_points: 2_000,
+      enabled: true
+    },
+    quarterly: {
+      base_money_amount_cents: 1_500,
+      base_credit_amount: 1_500_000,
+      duration_days: 90,
+      discount_basis_points: 2_000,
+      enabled: false
+    },
+    semiannual: {
+      base_money_amount_cents: 3_000,
+      base_credit_amount: 3_000_000,
+      duration_days: 180,
+      discount_basis_points: 2_000,
+      enabled: false
+    }
+  },
+  vn: {
+    monthly: {
+      base_money_amount_cents: 10_000_000,
+      base_credit_amount: 400_000,
+      duration_days: 30,
+      discount_basis_points: 2_000,
+      enabled: true
+    },
+    quarterly: {
+      base_money_amount_cents: 30_000_000,
+      base_credit_amount: 1_200_000,
+      duration_days: 90,
+      discount_basis_points: 2_000,
+      enabled: false
+    },
+    semiannual: {
+      base_money_amount_cents: 60_000_000,
+      base_credit_amount: 2_400_000,
+      duration_days: 180,
+      discount_basis_points: 2_000,
+      enabled: false
+    }
+  }
+}.freeze
+
 # Dashboard/analytics low-stock alert threshold. Stock is per warehouse; the
 # count is warehouse SKU rows whose available quantity (quantity - pending) is
 # below this value. Products do not carry a per-SKU reorder point yet.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -322,6 +322,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.index ["labels"], name: "index_ai_chat_messages_on_labels", using: :gin
     t.index ["reviewed_by_id"], name: "index_ai_chat_messages_on_reviewed_by_id"
     t.index ["triage_status", "created_at"], name: "index_ai_chat_messages_on_triage_status_and_created_at"
+  end
+
+  create_table "ai_chat_stores", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.string "provider", null: false
+    t.string "remote_id"
+    t.string "display_name", null: false
+    t.string "embedding_model"
+    t.string "status", default: "pending", null: false
+    t.integer "corpus_version"
+    t.integer "documents_count", default: 0, null: false
+    t.datetime "last_synced_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "display_name"], name: "index_ai_chat_stores_on_provider_and_display_name", unique: true
+  end
+
+  create_table "ai_knowledge_documents", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "ai_chat_store_id", null: false
+    t.string "file_path", null: false
+    t.string "sha256", null: false
+    t.string "remote_document_id"
+    t.bigint "byte_size"
+    t.string "status", default: "pending", null: false
+    t.datetime "synced_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_chat_store_id", "file_path"], name: "index_ai_knowledge_documents_on_ai_chat_store_id_and_file_path", unique: true
+    t.index ["ai_chat_store_id"], name: "index_ai_knowledge_documents_on_ai_chat_store_id"
   end
 
   create_table "analytics", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -1620,6 +1650,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "kind", default: 0, null: false
+    t.integer "plan_code"
+    t.integer "duration_days"
+    t.integer "discount_basis_points"
+    t.bigint "base_money_amount_cents"
+    t.bigint "base_credit_amount"
     t.index ["company_id", "created_at"], name: "index_company_orders_on_company_id_and_created_at"
     t.index ["company_id"], name: "index_company_orders_on_company_id"
     t.index ["discarded_at"], name: "index_company_orders_on_discarded_at"
@@ -1711,6 +1747,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.index ["company_id"], name: "index_company_settings_on_company_id"
     t.index ["discarded_at"], name: "index_company_settings_on_discarded_at"
     t.index ["external_id"], name: "index_company_settings_on_external_id"
+  end
+
+  create_table "company_subscriptions", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "company_id", null: false
+    t.uuid "company_order_id", null: false
+    t.uuid "renewed_from_id"
+    t.integer "plan_code", null: false
+    t.integer "duration_days", null: false
+    t.bigint "base_money_amount_cents", null: false
+    t.bigint "money_amount_cents", null: false
+    t.bigint "base_credit_amount", null: false
+    t.bigint "credit_amount", null: false
+    t.integer "discount_basis_points", default: 0, null: false
+    t.integer "currency", null: false
+    t.integer "country", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "expiration_date", null: false
+    t.datetime "activated_at"
+    t.datetime "expired_at"
+    t.boolean "auto_renew", default: false, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "credits_expired", default: 0, null: false
+    t.string "external_id"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "starts_at"], name: "index_company_subscriptions_on_company_id_and_starts_at"
+    t.index ["company_id", "status"], name: "index_company_subscriptions_on_company_id_and_status"
+    t.index ["company_id"], name: "index_company_subscriptions_on_company_id"
+    t.index ["company_id"], name: "index_company_subscriptions_one_active_per_company", unique: true, where: "((status = 2) AND (discarded_at IS NULL))"
+    t.index ["company_order_id"], name: "index_company_subscriptions_on_company_order_id", unique: true
+    t.index ["discarded_at"], name: "index_company_subscriptions_on_discarded_at"
+    t.index ["expiration_date"], name: "index_company_subscriptions_on_expiration_date"
+    t.index ["external_id"], name: "index_company_subscriptions_on_external_id"
+    t.index ["renewed_from_id"], name: "index_company_subscriptions_on_renewed_from_id"
   end
 
   create_table "company_tag_appointments", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -1940,6 +2016,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "subscription_credit_balance", default: 0, null: false
     t.index ["company_id"], name: "index_company_wallets_on_company_id", unique: true
     t.index ["discarded_at"], name: "index_company_wallets_on_discarded_at"
     t.index ["external_id"], name: "index_company_wallets_on_external_id"
@@ -10452,6 +10529,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
   add_foreign_key "ai_chat_messages", "companies"
   add_foreign_key "ai_chat_messages", "employees", on_delete: :nullify
   add_foreign_key "ai_chat_messages", "users", column: "reviewed_by_id", on_delete: :nullify
+  add_foreign_key "ai_knowledge_documents", "ai_chat_stores"
   add_foreign_key "analytics", "companies"
   add_foreign_key "api_keys", "companies"
   add_foreign_key "api_keys", "employees", column: "created_by_employee_id"

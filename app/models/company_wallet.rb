@@ -13,7 +13,8 @@
 # free-credit: they may grant credits and drain usage counters, but must never
 # call deduct_from! or CompanyCreditDeduction::*.
 # Balances: main — real purchased credits (top-ups land here via add_credits!);
-# promo — promotional credits (deducted FIRST by CompanyCreditDeduction::*).
+# promo — promotional credits (deducted after plan credits); subscription —
+# expiring plan credits (deducted FIRST by CompanyCreditDeduction::*).
 # Main associations: belongs_to :company, :walletable (polymorphic, required);
 # has_many :company_wallet_logs, :company_usage_logs (dependent: :destroy).
 class CompanyWallet < ApplicationRecord
@@ -22,7 +23,8 @@ class CompanyWallet < ApplicationRecord
   # Single-file constant: map balance key → column name.
   BALANCES = {
     main: "main_credit_balance",
-    promo: "promo_credit_balance"
+    promo: "promo_credit_balance",
+    subscription: "subscription_credit_balance"
   }.freeze
 
   attribute :permission_resource_name, :string, default: -> { self.name }
@@ -87,10 +89,10 @@ class CompanyWallet < ApplicationRecord
     usage_logging_until.present? && usage_logging_until > Time.current
   end
 
-  # Usable balance = purchased + promotional credits. May be negative when a
+  # Usable balance = plan + promo + purchased credits. May be negative when a
   # deduction exceeded the available credit.
   def total_credit_balance
-    main_credit_balance + promo_credit_balance
+    main_credit_balance + promo_credit_balance + subscription_credit_balance
   end
 
   def enable_usage_logging!(window: USAGE_LOGGING_WINDOW)

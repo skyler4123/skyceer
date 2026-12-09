@@ -16,6 +16,16 @@ RSpec.describe CompanyWallet, type: :model do
     let(:company) { create(:company, :without_signup_promo) }
     let(:wallet) { company.company_wallet }
 
+    it "includes the subscription bucket in the total and the balance map" do
+      expect(CompanyWallet::BALANCES[:subscription]).to eq("subscription_credit_balance")
+
+      wallet.add_to!(balance: :subscription, amount: 40)
+      wallet.add_to!(balance: :promo, amount: 30)
+      wallet.add_credits!(amount: 20)
+
+      expect(wallet.total_credit_balance).to eq(90)
+    end
+
     it "adds credits to the main balance and records an audit log with before/after snapshots" do
       expect {
         wallet.add_credits!(amount: 500_000, source: nil, description: "Top-up")
