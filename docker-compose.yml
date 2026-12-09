@@ -94,28 +94,29 @@ services:
 
   # Centrifugo Real-time Core WebSocket Engine
   websocket:
-    image: centrifugo/centrifugo:v5
+    image: centrifugo/centrifugo:v6
     volumes:
       - websocket_data:/centrifugo
     ports:
       - "8000:8000"
-    command: centrifugo --client_insecure=false --api_insecure=false
+    command: centrifugo
     environment:
       # 🚀 Include "null" to allow SharedWorker Data URLs
       # localhost/127.0.0.1 = the only dev origin (the Distrobox box shares the
       # host network). 10.88.0.2 is the legacy container IP kept for a box
       # created with --unshare-all; remove it once the box is recreated.
-      CENTRIFUGO_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 null"
+      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 null"
       # Administrative Backend API Token (Matches Rails CENTRIFUGO_API_KEY)
-      CENTRIFUGO_API_KEY: "skyceer_super_secret_api_key_2026"
+      CENTRIFUGO_HTTP_API_KEY: "skyceer_super_secret_api_key_2026"
       # Secure Verification Engine Token (Matches Rails CENTRIFUGO_TOKEN_HMAC_SECRET_KEY)
-      CENTRIFUGO_TOKEN_HMAC_SECRET_KEY: "skyceer_jwt_hmac_secret_token_key_2026"
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: "skyceer_jwt_hmac_secret_token_key_2026"
       # Enable Centrifugo Administrative Dashboard Interface
-      CENTRIFUGO_ADMIN: "true"
+      CENTRIFUGO_ADMIN_ENABLED: "true"
       CENTRIFUGO_ADMIN_PASSWORD: "Password@123"
       CENTRIFUGO_ADMIN_SECRET: "Password@123"
+      CENTRIFUGO_HEALTH_ENABLED: "true"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health"]
       interval: 10s
       timeout: 5s
       retries: 3

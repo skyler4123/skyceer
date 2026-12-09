@@ -580,7 +580,7 @@ DEPENDENCIES
   bootsnap
   brakeman
   capybara
-  cent
+  cent (~> 5.0)
   csv
   debug
   discard

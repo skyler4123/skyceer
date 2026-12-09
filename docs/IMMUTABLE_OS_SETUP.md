@@ -284,7 +284,7 @@ What comes up (`docker-compose.yml`):
 | postgres | `postgres:18.3` | 5432 | primary + queue DB (`config/database.yml`) |
 | redis (valkey) | `valkey/valkey:9.1-alpine` | 6379 | Kredis counters, cache pub/sub (`config/redis/shared.yml`) |
 | meilisearch | `getmeili/meilisearch:v1.53.1` | 7700 | dynamic search (`docs/MEILISEARCH.md`) |
-| websocket | `centrifugo/centrifugo:v5` | 8000 | realtime (`docs/WEBSOCKET.md`) |
+| websocket | `centrifugo/centrifugo:v6` | 8000 | realtime (`docs/WEBSOCKET.md`) |
 | minio | `minio/minio:latest` | 9000/9001 | S3-compatible storage + console |
 | mock-api | `golang:1.22-alpine` | 4000 | mock bank gateway (`docs/MOCK_API.md`) |
 

@@ -100,7 +100,7 @@ gem "discard"
 gem "paper_trail"
 gem "kredis"
 
-gem "cent"
+gem "cent", "~> 5.0"
 gem "mini_magick"
 gem "meilisearch-rails"
 
