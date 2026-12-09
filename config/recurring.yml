@@ -43,6 +43,10 @@ default: &default
     class: Exams::ExpireAttemptsJob
     queue: default
     schedule: every 5 minutes
+  company_subscription_auto_balance:
+    class: CompanySubscriptions::AutoBalanceJob
+    queue: default
+    schedule: every 5 minutes
 
 
 development:
