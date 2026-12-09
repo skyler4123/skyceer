@@ -15,10 +15,12 @@
 # deduction rules can differ between places even for the same action type
 # (cost, description, guards).
 #
-# Deduction priority: promo balance first (while positive), then main absorbs
-# the remainder. Main may go negative when the balance is insufficient. The
-# service never raises for a low balance. If the balance was already negative
-# before the deduction, it logs a warning and rechecks workflow_status.
+# Deduction priority: plan credits first (only while the active plan is
+# unexpired), then the promo balance, then main absorbs the remainder. Plan and
+# promo are clamped atomically so concurrent deductions cannot drive them
+# negative; main may go negative when the balance is insufficient. The service
+# never raises for a low balance. If the balance was already negative before the
+# deduction, it logs a warning and rechecks workflow_status.
 module CompanyCreditDeduction
   class BaseService
     def self.call(company:, **kwargs)
@@ -70,15 +72,19 @@ module CompanyCreditDeduction
     # -- Deduction core --------------------------------------------------------
 
     def deduct(wallet, amount)
-      balance_before = wallet.total_credit_balance
-      was_negative = balance_before.negative?
+      was_negative = false
 
-      remaining = deduct_from_balance(wallet, :promo, amount)
-      if remaining.positive?
-        wallet.deduct_from!(
-          balance: :main, amount: remaining,
-          source: @company, description: description, action_type: action_type
-        )
+      wallet.with_lock do
+        was_negative = wallet.total_credit_balance.negative?
+
+        remaining = deduct_plan(wallet, amount)
+        remaining = deduct_from_balance(wallet, :promo, remaining) if remaining.positive?
+        if remaining.positive?
+          wallet.deduct_from!(
+            balance: :main, amount: remaining,
+            source: @company, description: description, action_type: action_type
+          )
+        end
       end
 
       return unless was_negative
@@ -87,22 +93,33 @@ module CompanyCreditDeduction
       Rails.logger.warn(
         "[CompanyCreditDeduction] deduction while negative " \
         "company=#{@company.id} action=#{action_type} " \
-        "balance_before=#{balance_before} cost=#{amount} balance_after=#{balance_after}"
+        "balance_before=#{wallet.total_credit_balance + amount} cost=#{amount} balance_after=#{balance_after}"
       )
       @company.sync_credit_status!(total_credit_balance: balance_after)
     end
 
-    # Drains as much as possible from one balance; returns the remaining amount.
-    # A non-positive balance (already empty or negative) is left untouched.
+    # Plan credits expire, so they are spent before promo and main. An expired
+    # plan is skipped even when the Auto Balance job has not closed it yet.
+    def deduct_plan(wallet, amount)
+      return amount if amount.zero?
+
+      subscription = @company.active_company_subscription
+      return amount unless subscription&.live?
+
+      taken = wallet.deduct_up_to!(
+        balance: :subscription, amount: amount,
+        source: subscription, description: description, action_type: action_type
+      )
+      amount - taken
+    end
+
+    # Drains as much as possible from one non-main balance; returns the
+    # remaining amount. The wallet clamps the taken amount under its row lock.
     def deduct_from_balance(wallet, balance, amount)
       return amount if amount.zero?
 
-      available = wallet.public_send(CompanyWallet::BALANCES.fetch(balance))
-      return amount if available <= 0
-
-      taken = [ amount, available ].min
-      wallet.deduct_from!(
-        balance: balance, amount: taken,
+      taken = wallet.deduct_up_to!(
+        balance: balance, amount: amount,
         source: @company, description: description, action_type: action_type
       )
       amount - taken
