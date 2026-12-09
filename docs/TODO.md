@@ -67,6 +67,46 @@ Skyceer only stores and displays the result; it never applies rates or formulas.
 
 ---
 
+## AI chat — phase 2 RAG (deferred)
+
+**Idea**: ground the AI Assistant → Chat answers in `docs/chatbot/`, with citations,
+instead of the identity-only prompt that ships in phase 1.
+
+Phase 1 is a general proxy: no company data, no product corpus, no retrieval. It
+exists to prove the Rails token → Go SSE → deep-chat path. Do not start RAG until
+that path is stable and evaluated.
+
+**Non-negotiable source**: `docs/chatbot/_meta/ingest.yml` allowlist. The corpus is
+sidebar-only and must never expose web addresses or company data. See
+`docs/AI_CHAT.md` §9.
+
+- [ ] Decide the retrieval shape: provider-managed file store, local embeddings +
+      vector search, or whole-corpus context with provider caching.
+- [ ] `ai_knowledge_documents` table: `file_path`, `sha256_checksum`, `provider`,
+      `remote_document_id`, `status`, `synced_at`.
+- [ ] `Ai::SyncChatbotDocsJob`: incremental upload, orphan delete, call throttling.
+- [ ] Admin sync trigger + status surface.
+- [ ] Pass the RAG store id in the internal session config; attach the Gemini
+      `file_search` tool in `ai_stream/`.
+- [ ] Stream citations in the SSE `sources` field and render them in deep-chat.
+- [ ] Add the corpus rules + no-URL constraint to the system prompt.
+- [ ] Run `docs/chatbot/_meta/eval-questions.yml`; wrong answers block release.
+- [ ] Decide model/provider switching and admin ownership.
+- [ ] Add AI usage quota/credits (controller-only, per `docs/CREDIT_DEDUCTION.md`).
+- [ ] Wire the Go service into `docker-compose.production.yml` with HTTPS, Traefik,
+      and production secrets.
+- [ ] Add a shared per-user stream lock when the streamer runs more than one instance.
+
+**Provider operations follow-up**
+
+- [ ] Surface quota/availability in Admin → AI Providers. The current key check can
+      confirm validity and list models, but cannot report free-tier quota or a model
+      that is under high demand.
+- [ ] Decide whether an overloaded primary model should fall back to a second model
+      (today the streamer retries the same model twice, then shows "busy").
+
+---
+
 ## Operations — new operation_type backfill (out of scope for the operations refactor)
 
 Adding a value to `Operation.operation_type` / `OPERATION_TYPES` is not enough for existing
@@ -464,8 +504,10 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
 - [x] **69 · Role-based executive command center** ✅ — dashboard (10 blocks)
       plus analytics (9 blocks: pillars, margin, revenue mix, top items,
       cohorts, inventory, workforce, CLV), permission-gated per block.
-- [ ] **70 · Natural language AI data copilot** ❌ — the sidebar group exists
-      but is `comingSoon: true`.
+- [ ] **70 · Natural language AI data copilot** 🟡 — AI Assistant → Chat ships as
+      a general Gemini chat proxy: no company data, no product docs, no RAG, no
+      citations (see `docs/AI_CHAT.md`). The data-copilot half is not built; phase 2
+      checklist is above.
 - [ ] **71 · AI demand & inventory forecasting** ❌ — nothing.
 - [ ] **72 · Fraud & anomaly detection** ❌ — nothing.
 - [ ] **73 · What-if scenario simulator** ❌ — nothing.

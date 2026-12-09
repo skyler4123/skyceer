@@ -40,7 +40,7 @@ The app has two activities:
 
 | Setting | Default | Override |
 |---|---|---|
-| Base URL | `http://10.88.0.2:3000` | `-PskyceerBaseUrl=http://10.0.2.2:3000` |
+| Base URL | `http://10.0.2.2:3000` | `-PskyceerBaseUrl=http://192.168.1.50:3000` |
 | Sign-in location | `${BASE_URL}/mobile/sign_in` | `SignInActivity.navigatorConfigurations()` |
 | Stored session | `SharedPreferences` keys `mode` (`client`/`admin`) + `company_id` | cleared on sign-out / auth loss |
 | Path configuration | bundled `assets/json/path-configuration.json` + `${BASE_URL}/configurations/android_v1.json` | see `SkyceerApplication.kt` |
@@ -67,17 +67,22 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.example.skyceerandroid/.SignInActivity
 ```
 
-To point the app at a different host without editing Kotlin:
+To point the app at a different host without editing Kotlin (LAN IP for a physical
+device, or loopback after `adb reverse`):
 
 ```bash
-./gradlew :app:assembleDebug -PskyceerBaseUrl=http://10.0.2.2:3000
+./gradlew :app:assembleDebug -PskyceerBaseUrl=http://192.168.1.50:3000
 ```
 
 ## Emulator networking
 
-The default host is the dev machine's LAN address (`10.88.0.2:3000`), so it also works from a physical device on the same network.
+The default host is `10.0.2.2:3000`, the standard emulator alias for the host
+loopback, so `bin/dev` on the dev machine is enough. The dev machine itself uses
+`localhost:3000`: the Distrobox box shares the host network
+(`docs/IMMUTABLE_OS_SETUP.md`).
 
-If the emulator cannot reach that address, forward the Rails port and rebuild against loopback:
+A physical device on the same network needs the machine's LAN IP, or a reverse
+port forward:
 
 ```bash
 adb reverse tcp:3000 tcp:3000
@@ -96,9 +101,9 @@ Browser geolocation requires a secure origin:
 - **Production:** HTTPS (release builds do not allow cleartext).
 - **Development:** `adb reverse tcp:3000 tcp:3000` with
   `-PskyceerBaseUrl=http://127.0.0.1:3000`, or an HTTPS dev host.
-- The default `http://10.88.0.2:3000` is **not** a secure origin, so Chrome
-  refuses geolocation there and the check-in shows the "location unavailable"
-  message instead of submitting.
+- The defaults (`http://10.0.2.2:3000`, LAN IPs) are **not** secure origins, so
+  Chrome refuses geolocation there and the check-in shows the "location
+  unavailable" message instead of submitting.
 
 The first check-in asks for precise location. Choosing only approximate location
 is treated as denied by the WebView, so the employee must allow precise location
@@ -159,14 +164,14 @@ Quick checks:
 adb devices
 
 # Signed-out mobile home must redirect to mobile sign-in
-curl -I http://10.88.0.2:3000/mobile/home
+curl -I http://localhost:3000/mobile/home
 
 # Signed-out tenant page requires a real company uuid; expect 302 to sign-in when signed out
-curl -I http://10.88.0.2:3000/mobile/companies/00000000-0000-0000-0000-000000000000/home
+curl -I http://localhost:3000/mobile/companies/00000000-0000-0000-0000-000000000000/home
 
 # Staff sign-in shell (signed out)
-curl -I http://10.88.0.2:3000/mobile/admin/sign_in
+curl -I http://localhost:3000/mobile/admin/sign_in
 
 # Path configuration must be reachable
-curl http://10.88.0.2:3000/configurations/android_v1.json
+curl http://localhost:3000/configurations/android_v1.json
 ```

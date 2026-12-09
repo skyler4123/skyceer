@@ -330,10 +330,11 @@ the URL company and passes the coordinates to `Attendance::CheckInService`:
 
 The form warns when location is required and shows a red toast if permission is
 denied, location services are off, the fix times out, or the origin is not
-secure. Browser geolocation requires a secure origin, so dev over
-`http://10.88.0.2:3000` is refused; use `adb reverse tcp:3000 tcp:3000` with
-`-PskyceerBaseUrl=http://127.0.0.1:3000` or HTTPS. There is still no checkout or
-break action in this namespace.
+secure. Browser geolocation requires a secure origin: loopback and HTTPS qualify,
+a LAN IP or `http://10.0.2.2:3000` does not. For dev, run
+`adb reverse tcp:3000 tcp:3000` and build with `-PskyceerBaseUrl=http://127.0.0.1:3000`,
+or use an HTTPS dev host. There is still no checkout or break action in this
+namespace.
 
 **Attendance request** — the form posts `attendance_date`, `business_type`,
 `check_in_time`, `check_out_time`, and `reason` to

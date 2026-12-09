@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The dev Rails server runs over plain HTTP at 10.88.0.2:3000. -->
+    <!-- The dev Rails server runs over plain HTTP (10.0.2.2, 127.0.0.1 via
+         adb reverse, or a LAN IP). Never enabled in release builds. -->
     <application android:usesCleartextTraffic="true" />
 
 </manifest>

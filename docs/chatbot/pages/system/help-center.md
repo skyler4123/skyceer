@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-faq, system-billing, authorization-permission-logs]
-last_verified: 2026-12-05
+last_verified: 2026-12-08
 ---
 
 # Help Center
@@ -31,9 +31,14 @@ creating needs the create permission.
 
 A list of the company's support tickets with their status and a filter for **All**.
 
-The ticket page shows the subject, category, description, **Attachments**, the **Activity**
-thread, and the **Comments** box (“Add a comment” with a **Post** action). It also shows the
-assignee and who created it.
+The ticket page shows the subject, category, description, **Attachments**, a collapsed
+**Activity** block, and the **Comments** box (“Add a comment” with a **Post Comment**
+action). It also shows the assignee and who created it.
+
+**Activity** starts collapsed. Open it to see who did what — the person's name, a
+**Skyceer Support** badge when the action came from support, and the status change. It
+records the creation, comments, assignments, status changes, ratings, and visibility
+changes; it does not change the ticket.
 
 ## Buttons and destinations
 
@@ -42,7 +47,8 @@ assignee and who created it.
 | New ticket | **Add** | Opens the form for a new support ticket | Opens a separate form page |
 | Row name | the subject | Opens the ticket | Opens the ticket page |
 | Attach | **Attach files** | Adds a screenshot or spreadsheet | Saves with the ticket |
-| Comment | **Add a comment** with **Post** | Adds a reply to the thread | Posts the comment and refreshes |
+| Activity | **Activity** | Expands the history of who did what | Stays on the ticket page |
+| Comment | **Add a comment** with **Post Comment** | Adds a reply to the thread | Posts the comment and refreshes |
 | Back | **Back to Support Tickets** | Returns to the list | Opens Help Center |
 
 ## Rules and consequences
@@ -52,6 +58,8 @@ assignee and who created it.
 - Attachments allow one image (PNG or JPEG, up to 2MB) or one Excel file (up to 1MB). A larger
   file is refused with a message.
 - Comments are kept in order and cannot be edited or deleted after posting.
+- **Activity** starts collapsed and opens on click. Each entry names the person who acted
+  and marks support entries with a **Skyceer Support** badge.
 - A ticket's status changes as support works on it. You can add a comment at any status.
 - The thread is shared with the company, not private to the person who opened it.
 
@@ -64,13 +72,14 @@ Resize the image or reduce the spreadsheet, then attach again.
 The page did not load. Reload it.
 
 **“Failed to post comment.”**
-The comment was not saved. Type it again and press **Post**.
+The comment was not saved. Type it again and press **Post Comment**.
 
 **“Failed to save rating.”**
 The rating did not save. Reload the ticket and rate again.
 
 **A reply is expected but the ticket looks idle.**
-Support replies appear in the **Activity** thread. Open the ticket and check the latest entry.
+Support replies appear in the **Comments** block. Open the ticket and check the latest
+comment. The **Activity** block only records that a comment was posted.
 
 ## Why can't I see it?
 

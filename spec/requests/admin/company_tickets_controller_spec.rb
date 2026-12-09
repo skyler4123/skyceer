@@ -78,6 +78,7 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)["company_ticket"]
       expect(body["logs"].first["actor_name"]).to be_present
+      expect(body["logs"].first["actor_type"]).to eq("Employee")
       expect(body["comments"].first["attachments"].first["url"]).to include("disposition=attachment")
     end
   end

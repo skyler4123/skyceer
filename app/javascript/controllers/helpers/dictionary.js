@@ -1674,6 +1674,25 @@ export const dictionary = () => {
     "FAQ": { vi: "Câu hỏi thường gặp" },
     "Frequently asked questions": { vi: "Câu hỏi thường gặp" },
     "Answers to common questions about using Skyceer.": { vi: "Câu trả lời cho các câu hỏi thường gặp về cách dùng Skyceer." },
+    // === AI Assistant ===
+    "Chat": { vi: "Trò chuyện" },
+    "Ask anything about using Skyceer. The assistant cannot see your company data.": {
+      vi: "Hỏi bất cứ điều gì về cách dùng Skyceer. Trợ lý không thể xem dữ liệu công ty của bạn."
+    },
+    "Hi! I'm Skyceer's AI assistant. Ask me anything about using Skyceer. I can't see your company data.": {
+      vi: "Xin chào! Tôi là trợ lý AI của Skyceer. Hãy hỏi tôi bất cứ điều gì về cách dùng Skyceer. Tôi không thể xem dữ liệu công ty của bạn."
+    },
+    "Type your message...": { vi: "Nhập tin nhắn của bạn..." },
+    "Loading chat...": { vi: "Đang tải cuộc trò chuyện..." },
+    "Chat is unavailable right now. Reload the page to try again.": {
+      vi: "Trò chuyện hiện không khả dụng. Tải lại trang để thử lại."
+    },
+    "Reload": { vi: "Tải lại" },
+    "Each message needs text.": { vi: "Mỗi tin nhắn cần có nội dung." },
+    "The AI assistant is unavailable.": { vi: "Trợ lý AI hiện không khả dụng." },
+    "Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.": {
+      vi: "Câu hỏi bạn gửi ở đây được ghi lại và có thể được nhân viên Skyceer xem xét để cải thiện sản phẩm. Công ty của bạn không thể xem những câu hỏi này."
+    },
     "Search questions and answers": { vi: "Tìm câu hỏi và câu trả lời" },
     "All groups": { vi: "Tất cả nhóm" },
     "groups": { vi: "nhóm" },
@@ -1848,6 +1867,44 @@ export const dictionary = () => {
     "Could not load AI providers.": { vi: "Không thể tải nhà cung cấp AI." },
     "Could not check the provider.": { vi: "Không thể kiểm tra nhà cung cấp." },
     "No AI providers available.": { vi: "Không có nhà cung cấp AI." },
+    // === AI Questions (Admin) ===
+    "AI Questions": { vi: "Câu Hỏi AI" },
+    "Questions employees ask the AI assistant. Skyceer staff use this log to improve the product. Companies cannot see it.": {
+      vi: "Các câu hỏi nhân viên gửi cho trợ lý AI. Nhân viên Skyceer dùng nhật ký này để cải thiện sản phẩm. Công ty không thể xem."
+    },
+    "Total questions": { vi: "Tổng số câu hỏi" },
+    "Unreviewed": { vi: "Chưa xem xét" },
+    "Last 7 days": { vi: "7 ngày qua" },
+    "Top labels": { vi: "Nhãn phổ biến" },
+    "Filter by company": { vi: "Lọc theo công ty" },
+    "Filter by status": { vi: "Lọc theo trạng thái" },
+    "Filter by label": { vi: "Lọc theo nhãn" },
+    "Filter by language": { vi: "Lọc theo ngôn ngữ" },
+    "Labels": { vi: "Nhãn" },
+    "Language": { vi: "Ngôn ngữ" },
+    "English": { vi: "Tiếng Anh" },
+    "Vietnamese": { vi: "Tiếng Việt" },
+    "Asked": { vi: "Thời điểm hỏi" },
+    "Review": { vi: "Xem xét" },
+    "Reviewing": { vi: "Đang xem xét" },
+    "Planned": { vi: "Đã lên kế hoạch" },
+    "Dismissed": { vi: "Đã bỏ qua" },
+    "Review question": { vi: "Xem xét câu hỏi" },
+    "Asked by": { vi: "Người hỏi" },
+    "Add label": { vi: "Thêm nhãn" },
+    "Add": { vi: "Thêm" },
+    "Suggested labels": { vi: "Nhãn gợi ý" },
+    "Notes are internal to Skyceer.": { vi: "Ghi chú chỉ dành cho nội bộ Skyceer." },
+    "Reviewed by": { vi: "Người xem xét" },
+    "No AI questions yet.": { vi: "Chưa có câu hỏi AI nào." },
+    "Questions asked in AI Assistant → Chat will appear here.": {
+      vi: "Các câu hỏi gửi trong Trợ lý AI → Trò chuyện sẽ xuất hiện ở đây."
+    },
+    "No questions match these filters.": { vi: "Không có câu hỏi nào khớp với bộ lọc." },
+    "Could not load AI questions.": { vi: "Không thể tải câu hỏi AI." },
+    "Up to 12 labels.": { vi: "Tối đa 12 nhãn." },
+    "Failed to save question.": { vi: "Không thể lưu câu hỏi." },
+    "No labels yet.": { vi: "Chưa có nhãn." },
     "Favourites": { vi: "Yêu Thích" },
     "Click the star on any item to pin it here": { vi: "Nhấp vào ngôi sao trên bất kỳ mục nào để ghim nó tại đây" },
     "Click to favourite": { vi: "Nhấp để yêu thích" },
@@ -1928,6 +1985,12 @@ export const dictionary = () => {
     "Comment posted": { vi: "Đã gửi bình luận" },
     "Failed to post comment": { vi: "Không thể gửi bình luận" },
     "Activity": { vi: "Hoạt động" },
+    "Commented": { vi: "Đã bình luận" },
+    "Status Changed": { vi: "Đã đổi trạng thái" },
+    "Visibility Changed": { vi: "Đã đổi quyền xem" },
+    "Last update": { vi: "Cập nhật cuối" },
+    "No activity yet": { vi: "Chưa có hoạt động" },
+    "Waiting Customer": { vi: "Đang chờ khách hàng" },
     "Attachments": { vi: "Tệp đính kèm" },
     "Attach files": { vi: "Đính kèm tệp" },
     "Skyceer Support": { vi: "Hỗ trợ Skyceer" },

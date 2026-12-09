@@ -34,4 +34,22 @@ RSpec.feature "Admin::CompanyTickets Detail", type: :feature, js: true do
     click_button "Refresh"
     expect(page).to have_content("VPN broken", wait: 10)
   end
+
+  scenario "shows who acted in the activity timeline" do
+    visit admin_company_ticket_path(ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    click_button "Pick Up"
+    expect(page).to have_content(admin.email, wait: 10)
+
+    expect(page).to have_no_selector("details[data-ticket-activity][open]")
+    find("details[data-ticket-activity] summary").click
+
+    expect(page).to have_content("Assigned", wait: 10)
+    expect(page).to have_content(admin.name, wait: 10)
+    expect(page).to have_content("Skyceer Support", wait: 10)
+
+    click_button "Refresh"
+    expect(page).to have_selector("details[data-ticket-activity][open]", wait: 10)
+  end
 end

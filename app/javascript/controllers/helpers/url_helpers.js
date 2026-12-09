@@ -44,6 +44,8 @@ export const edit_admin_payment_method_path = (id) => `/admin/payment_methods/${
 export const create_admin_payment_methods_path = () => `/admin/payment_methods`
 export const admin_ai_providers_path = () => `/admin/ai_providers`
 export const check_admin_ai_provider_path = (key) => `/admin/ai_providers/${key}/check`
+export const admin_ai_chat_messages_path = () => `/admin/ai_chat_messages`
+export const admin_ai_chat_message_path = (id) => `/admin/ai_chat_messages/${id}`
 // Company support tickets pool (docs/superpowers/plans/2026-11-26-company-ticket-visibility.md)
 export const admin_company_tickets_path = () => `/admin/company_tickets`
 export const admin_company_ticket_path = (id) => `/admin/company_tickets/${id}`
@@ -416,6 +418,9 @@ export const company_billing_path = (companyId) => `/companies/${companyId}/bill
 
 export const company_usage_path = (companyId) => `/companies/${companyId}/usage`
 export const company_faq_path = (companyId) => `/companies/${companyId}/faq`
+export const company_chat_path = (companyId) => `/companies/${companyId}/chat`
+export const company_chat_token_path = (companyId) => `/companies/${companyId}/chat/token`
+export const company_chat_message_path = (companyId) => `/companies/${companyId}/chat/messages`
 export const company_usage_enable_logging_path = (companyId) => `/companies/${companyId}/usage/enable_logging`
 export const company_usage_disable_logging_path = (companyId) => `/companies/${companyId}/usage/disable_logging`
 export const new_company_top_up_path = (companyId) => `/companies/${companyId}/top_ups/new`

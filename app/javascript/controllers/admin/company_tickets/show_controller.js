@@ -13,6 +13,9 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
   /** @type {any | null} */
   ticket = null
 
+  /** @type {boolean} */
+  activityOpen = false
+
   async connect() {
     super.connect()
 
@@ -126,6 +129,19 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
     return value.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
   }
 
+  handleActivityToggle(event) {
+    this.activityOpen = event.target.open
+  }
+
+  activityBlockHTML(ticket) {
+    return Helpers.companyTicketActivityHTML({
+      logs: ticket.logs || [],
+      open: this.activityOpen,
+      toggleAction: `toggle->${this.identifier}#handleActivityToggle`,
+      time: "utc"
+    })
+  }
+
   attachmentHTML(a) {
     const filename = escapeHtml(a.filename)
     if (a.image) {
@@ -170,14 +186,6 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
         ${(c.attachments || []).length > 0 ? `<div class="flex flex-wrap gap-2 mt-2">${c.attachments.map((a) => this.attachmentHTML(a)).join("")}</div>` : ""}
       </div>`).join("")
 
-    const logs = (t.logs || []).map((l) => `
-      <div class="flex items-center gap-2 py-1.5 text-xs text-muted-foreground">
-        <span class="material-symbols-outlined text-[16px]">history</span>
-        <span>${this.humanize(l.action)}${l.from_status ? ` (${l.from_status} → ${l.to_status})` : ""}</span>
-        ${l.note ? `<span class="truncate">— ${escapeHtml(l.note)}</span>` : ""}
-        <span class="ml-auto shrink-0">${l.created_at ? Helpers.utcTime(l.created_at) : ""}</span>
-      </div>`).join("")
-
     return `
       <div class="p-4 overflow-y-auto">
         <div class="p-6 bg-card rounded-xl border border-line">
@@ -211,10 +219,7 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
             </button>
           </div>
 
-          <div class="mt-6 pt-6 border-t border-line">
-            <h3 class="text-sm font-bold text-muted-foreground uppercase mb-2">Activity</h3>
-            ${logs}
-          </div>
+          ${this.activityBlockHTML(t)}
 
           <div class="mt-6 pt-6 border-t border-line">
             <h3 class="text-sm font-bold text-muted-foreground uppercase mb-2">Comments</h3>

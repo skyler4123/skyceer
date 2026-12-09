@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -16,12 +17,32 @@ import (
 // =========================================================================
 const (
 	ServerPort = ":4000"
-	BaseIP     = "10.88.0.2"
+
+	// Two different audiences, so two different hosts:
+	//
+	// MOCK_PUBLIC_BASE_URL is what a browser opens for the hosted checkout
+	// page, so it must be reachable from the browser (localhost on the dev
+	// machine).
+	// MOCK_RAILS_BASE_URL is what this container uses to call back into Rails,
+	// so it must be a name Docker resolves to the host (host.docker.internal).
+	// localhost here would mean the mock container itself.
+	DefaultPublicBaseURL = "http://localhost:4000"
+	DefaultRailsBaseURL  = "http://host.docker.internal:3000"
 
 	WebhookSecureSecret  = "local_secure_dev_secret"
 	WebhookClientTimeout = 5 * time.Second
 	MockQRWebhookDelay   = 1 * time.Second
 )
+
+// envOrDefault reads an override and strips a trailing slash so callers can
+// append paths safely.
+func envOrDefault(key, fallback string) string {
+	if value := strings.TrimSpace(os.Getenv(key)); value != "" {
+		return strings.TrimRight(value, "/")
+	}
+
+	return fallback
+}
 
 // =========================================================================
 // STRUCTS & SCHEMAS FOR BANK SYSTEM 1: INSTANT QR PAYMENTS
@@ -75,7 +96,8 @@ var (
 // =========================================================================
 
 func main() {
-	hostedCheckoutBase := fmt.Sprintf("http://%s%s", BaseIP, ServerPort)
+	hostedCheckoutBase := envOrDefault("MOCK_PUBLIC_BASE_URL", DefaultPublicBaseURL)
+	railsBaseURL := envOrDefault("MOCK_RAILS_BASE_URL", DefaultRailsBaseURL)
 
 	// -------------------------------------------------------------------------
 	// ROUTE 0: DIAGNOSTICS
@@ -145,7 +167,7 @@ func main() {
 
 		targetURL := req.WebhookURL
 		if targetURL == "" {
-			targetURL = fmt.Sprintf("http://%s:3000/webhooks/bank_payment", BaseIP)
+			targetURL = railsBaseURL + "/webhooks/payments/mock_qr_gateway"
 			logAction("BANK_1_QR", fmt.Sprintf("No WebhookURL passed in payload. Defaulting to: %s", targetURL))
 		} else {
 			logAction("BANK_1_QR", fmt.Sprintf("Custom WebhookURL specified in request: %s", targetURL))
@@ -391,10 +413,16 @@ func executePostRequest(targetURL string, payload []byte, securityHeader string,
 // LOGGING UTILITIES
 // =========================================================================
 
-func logAction(context string, message string)  { fmt.Printf("📥 [%-14s] %s\n", context, message) }
-func logSuccess(context string, message string) { fmt.Printf("🟢 [%-14s] SUCCESS: %s\n", context, message) }
-func logWarn(context string, message string)    { fmt.Printf("⚠️  [%-14s] WARNING: %s\n", context, message) }
-func logError(context string, message string)   { fmt.Printf("❌ [%-14s] ERROR: %s\n", context, message) }
+func logAction(context string, message string) { fmt.Printf("📥 [%-14s] %s\n", context, message) }
+func logSuccess(context string, message string) {
+	fmt.Printf("🟢 [%-14s] SUCCESS: %s\n", context, message)
+}
+func logWarn(context string, message string) {
+	fmt.Printf("⚠️  [%-14s] WARNING: %s\n", context, message)
+}
+func logError(context string, message string) {
+	fmt.Printf("❌ [%-14s] ERROR: %s\n", context, message)
+}
 
 // Pretty prints structs, maps, or JSON payloads
 func logVerbose(context string, data interface{}) {

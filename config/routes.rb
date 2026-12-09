@@ -36,6 +36,7 @@ Rails.application.routes.draw do
   namespace :admin do
     resources :companies
     resources :payment_methods
+    resources :ai_chat_messages, only: %i[index update]
     resources :ai_providers, only: %i[index] do
       member do
         post :check
@@ -326,6 +327,12 @@ Rails.application.routes.draw do
       resource :billing, only: :show, controller: :billing
       resource :faq, only: :show, controller: :faqs
 
+      # AI Assistant > Chat. The token action issues a short-lived browser
+      # token for the Go SSE streamer; see docs/AI_CHAT.md.
+      resource :chat, only: :show, controller: :chats
+      post "chat/token", to: "chats#token", as: :chat_token
+      post "chat/messages", to: "chats#record_message", as: :chat_message
+
       post "order_processing/v1/checkout", to: "order_processing/v1#checkout"
       post "order_processing/v1/pay", to: "order_processing/v1#pay"
       post "order_processing/v1/pay_cancel", to: "order_processing/v1#pay_cancel"
@@ -335,12 +342,27 @@ Rails.application.routes.draw do
     end
   end
 
+  # Internal service-to-service endpoints. Authenticated by shared secrets,
+  # never by a browser session. See docs/AI_CHAT.md.
+  namespace :internal do
+    namespace :ai do
+      get "chat_config", to: "chat_configs#show"
+    end
+  end
+
   # Webhooks — payment API callbacks (placeholder for future Token implementation)
   namespace :webhooks do
     namespace :payments do
       post "mock_qr_gateway",       to: "mock_qr_gateway#create"
       post "mock_redirect_gateway", to: "mock_redirect_gateway#create"
     end
+  end
+
+  # Test seam for the chat feature spec: the real SSE stream is served by the
+  # Go ai_stream service, which the RSpec runner does not start.
+  if Rails.env.test?
+    post "/test/ai_stream", to: "test_only/ai_streams#create"
+    post "/test/ai_stream_error", to: "test_only/ai_streams#create_error"
   end
 
   resources :users do

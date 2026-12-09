@@ -102,10 +102,9 @@ services:
     command: centrifugo --client_insecure=false --api_insecure=false
     environment:
       # 🚀 Include "null" to allow SharedWorker Data URLs
-      # localhost/127.0.0.1 = host-native dev. 10.88.0.2 = current Distrobox
-      # container IP — needed only when developing inside distrobox (host browser
-      # reaches services via the container IP). Container IPs change per box;
-      # run `ip addr` inside the box and update this line if yours differs.
+      # localhost/127.0.0.1 = the only dev origin (the Distrobox box shares the
+      # host network). 10.88.0.2 is the legacy container IP kept for a box
+      # created with --unshare-all; remove it once the box is recreated.
       CENTRIFUGO_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 null"
       # Administrative Backend API Token (Matches Rails CENTRIFUGO_API_KEY)
       CENTRIFUGO_API_KEY: "skyceer_super_secret_api_key_2026"
@@ -158,6 +157,27 @@ services:
     ports:
       - "4000:4000"
     # Allows the mock to reach a Rails app running on the host (bin/dev)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Stateless SSE data plane for the AI Assistant > Chat page. Rails owns the
+  # provider key; this service trades a short-lived token for it on
+  # /internal/ai/chat_config. See docs/AI_CHAT.md.
+  ai-stream:
+    image: golang:1.22-alpine
+    working_dir: /go/src/app
+    volumes:
+      - ./ai_stream:/go/src/app:z
+    command: go run .
+    ports:
+      - "4100:4100"
+    environment:
+      # Dev defaults match the constants.rb defaults (IS_LOCAL=true pins Rails
+      # to them). Production must set all four explicitly.
+      ALLOWED_ORIGIN: "http://localhost:3000"
+      RAILS_INTERNAL_URL: "http://host.docker.internal:3000"
+      AI_STREAM_TOKEN_SECRET: "local_ai_stream_token_secret_2026"
+      AI_INTERNAL_SECRET: "local_ai_internal_secret_2026"
     extra_hosts:
       - "host.docker.internal:host-gateway"
 

@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2055
-last_verified: 2026-12-06
+labels: 2086
+last_verified: 2026-12-09
 ---
 
 # UI labels
@@ -61,6 +61,7 @@ Never invent a translation for a label that is not here.
 | Add Group | Thêm Nhóm |
 | Add Item | Thêm Hạng Mục |
 | Add KPI | Thêm KPI |
+| Add label | Thêm nhãn |
 | Add Option | Thêm lựa chọn |
 | Add option | Thêm lựa chọn |
 | Add Property | Thêm thuộc tính |
@@ -82,6 +83,7 @@ Never invent a translation for a label that is not here.
 | Afternoon (12:00 - 21:00) | Chiều (12:00 - 21:00) |
 | AI Assistant | Trợ lý AI |
 | AI Providers | Nhà Cung Cấp AI |
+| AI Questions | Câu Hỏi AI |
 | Align | Căn chỉnh |
 | All | Tất cả |
 | All Branches | Tất cả chi nhánh |
@@ -128,6 +130,8 @@ Never invent a translation for a label that is not here.
 | Archived | Đã lưu trữ |
 | Arrival: | Đến lúc: |
 | Arrived 10:18 AM | Đến lúc 10:18 SA |
+| Asked | Thời điểm hỏi |
+| Asked by | Người hỏi |
 | Assembly Hold | Tạm dừng lắp ráp |
 | Assign Selected | Giao cho người đã chọn |
 | Assigned | Đã giao |
@@ -289,6 +293,7 @@ Never invent a translation for a label that is not here.
 | Changed By | Người thay đổi |
 | Channel | Kênh |
 | Channel Type | Kênh bán |
+| Chat | Trò chuyện |
 | Chat & Help Desk | Chat & Hỗ trợ |
 | Check connection | Kiểm Tra Kết Nối |
 | Check In | Giờ vào |
@@ -348,6 +353,7 @@ Never invent a translation for a label that is not here.
 | Column header | Tên cột |
 | Coming soon | Sắp Ra Mắt |
 | Comment posted | Đã gửi bình luận |
+| Commented | Đã bình luận |
 | Comments | Bình luận |
 | Companies | Công ty |
 | Company | Công ty |
@@ -499,6 +505,7 @@ Never invent a translation for a label that is not here.
 | Discount code | Mã giảm giá |
 | Discount removed | Đã bỏ giảm giá |
 | Discounts | Giảm giá |
+| Dismissed | Đã bỏ qua |
 | Dispatches | Lô xuất |
 | Display format | Định dạng hiển thị |
 | Display Name | Tên hiển thị |
@@ -600,6 +607,7 @@ Never invent a translation for a label that is not here.
 | End Time | Giờ kết thúc |
 | End time (optional) | Giờ kết thúc (không bắt buộc) |
 | Endpoint | Điểm Cuối |
+| English | Tiếng Anh |
 | Enter your password | Nhập mật khẩu của bạn |
 | Enter your password to unlock | Nhập mật khẩu để mở khóa |
 | Entered in | Nhập bằng |
@@ -771,6 +779,10 @@ Never invent a translation for a label that is not here.
 | Files by Type | Số tệp theo loại |
 | Filter | Bộ lọc |
 | Filter by | Lọc theo |
+| Filter by company | Lọc theo công ty |
+| Filter by label | Lọc theo nhãn |
+| Filter by language | Lọc theo ngôn ngữ |
+| Filter by status | Lọc theo trạng thái |
 | Filter for | Bộ lọc cho |
 | Filter Type | Loại bộ lọc |
 | Filter type | Loại bộ lọc |
@@ -945,9 +957,12 @@ Never invent a translation for a label that is not here.
 | Kyocera Audit Team | Nhóm kiểm toán Kyocera |
 | Kyocera audit team | Nhóm kiểm toán Kyocera |
 | Label | Nhãn |
+| Labels | Nhãn |
 | Lanes | quầy |
+| Language | Ngôn ngữ |
 | Last 30 days | 30 ngày qua |
 | Last 6 Months | 6 tháng qua |
+| Last 7 days | 7 ngày qua |
 | Last comprehensive cycle audit completed | Lần kiểm toán chu kỳ toàn diện gần nhất hoàn thành |
 | Last computed | Tính lần cuối |
 | Last count | Lần kiểm kê gần nhất |
@@ -956,6 +971,7 @@ Never invent a translation for a label that is not here.
 | Last quarter | Quý trước |
 | Last refreshed | Làm mới lần cuối |
 | Last reviewed: November 2026 | Cập nhật lần cuối: Tháng 11, 2026 |
+| Last update | Cập nhật cuối |
 | Late | Đi muộn |
 | Latest Hour Usage | Mức Dùng Giờ Gần Nhất |
 | Launch | Khởi chạy |
@@ -1114,6 +1130,7 @@ Never invent a translation for a label that is not here.
 | Next Shift | Ca tiếp theo |
 | No | Không |
 | No activity captured yet | Chưa ghi nhận hoạt động nào |
+| No activity yet | Chưa có hoạt động |
 | No analytics data available | Chưa có dữ liệu phân tích |
 | No attempts found | Không tìm thấy lượt làm bài |
 | No attendance rollup yet | Chưa có bảng tổng hợp chấm công |
@@ -1369,6 +1386,7 @@ Never invent a translation for a label that is not here.
 | Pickup Desk | Quầy nhận hàng |
 | Placed | Đặt lúc |
 | Placeholder | Văn bản gợi ý |
+| Planned | Đã lên kế hoạch |
 | Platform | Nền tảng |
 | Please fix the following: | Vui lòng sửa các lỗi sau: |
 | PO Reorder | Đặt mua lại |
@@ -1502,6 +1520,7 @@ Never invent a translation for a label that is not here.
 | Release Room | Giải phóng phòng |
 | Release Unused | Giải phóng phòng trống |
 | Released At | Thời gian giải phóng |
+| Reload | Tải lại |
 | Reload page | Tải lại trang |
 | Remote Work | Làm việc từ xa |
 | Remove | Xóa |
@@ -1546,7 +1565,11 @@ Never invent a translation for a label that is not here.
 | Revenue mix this month | Cơ cấu doanh thu tháng này |
 | Revenue per worked hour | Doanh thu trên giờ làm việc |
 | Revenue vs tracked cost | Doanh thu so với giá vốn được theo dõi |
+| Review | Xem xét |
 | Review & import | Xem lại & nhập |
+| Review question | Xem xét câu hỏi |
+| Reviewed by | Người xem xét |
+| Reviewing | Đang xem xét |
 | Rework | Làm Lại |
 | RFID Live Mode | Chế độ RFID trực tiếp |
 | Ring Organizer | Gọi người tổ chức |
@@ -1748,6 +1771,7 @@ Never invent a translation for a label that is not here.
 | Starts | Bắt đầu |
 | Starts at | Bắt đầu lúc |
 | Status | Trạng thái |
+| Status Changed | Đã đổi trạng thái |
 | Status changed | Đổi trạng thái |
 | Statutory | Theo luật định |
 | Step | Bước |
@@ -1802,6 +1826,7 @@ Never invent a translation for a label that is not here.
 | Subtotal | Tạm tính |
 | Success | Thành Công |
 | Suffix | Hậu tố |
+| Suggested labels | Nhãn gợi ý |
 | Super admin | Quản trị viên cấp cao |
 | Supplier | Nhà cung cấp |
 | Supplier (optional) | Nhà cung cấp (không bắt buộc) |
@@ -1880,6 +1905,7 @@ Never invent a translation for a label that is not here.
 | Toggle dark mode | Bật/tắt chế độ tối |
 | Top customers | Khách hàng hàng đầu |
 | Top customers by lifetime value | Khách hàng hàng đầu theo giá trị trọn đời |
+| Top labels | Nhãn phổ biến |
 | Top mover | Mặt hàng bán chạy nhất |
 | Top products & services | Sản phẩm & dịch vụ hàng đầu |
 | Top Up | Nạp Tiền |
@@ -1896,6 +1922,7 @@ Never invent a translation for a label that is not here.
 | Total Folders | Tổng thư mục |
 | Total Payout (Net) | Tổng chi trả (ròng) |
 | Total Price | Tổng giá trị |
+| Total questions | Tổng số câu hỏi |
 | Total SKUs Active | Tổng SKU hoạt động |
 | Total Spent | Tổng chi tiêu |
 | Total Used | Tổng dung lượng |
@@ -1948,6 +1975,7 @@ Never invent a translation for a label that is not here.
 | Unnamed Supplier | Nhà Cung Cấp Không Tên |
 | Unnamed Warehouse | Kho Không Tên |
 | Unpaid | Chưa thanh toán |
+| Unreviewed | Chưa xem xét |
 | Untitled Document | Tài liệu chưa đặt tên |
 | Untitled notification | Thông báo không tên |
 | Untitled operation | Hoạt động chưa đặt tên |
@@ -1991,6 +2019,7 @@ Never invent a translation for a label that is not here.
 | Verify Packing | Kiểm tra đóng gói |
 | Version | Phiên bản |
 | Vietnam | Việt Nam |
+| Vietnamese | Tiếng Việt |
 | View | Xem |
 | View all | Xem tất cả |
 | View all orders | Xem tất cả đơn hàng |
@@ -2011,6 +2040,7 @@ Never invent a translation for a label that is not here.
 | VIP guest | Khách VIP |
 | VIP Partner | Đối tác VIP |
 | Visibility | Quyền xem |
+| Visibility Changed | Đã đổi quyền xem |
 | Visibility updated | Đã cập nhật quyền xem |
 | Visible | Hiển thị |
 | Visit | Lượt thăm |
@@ -2021,6 +2051,7 @@ Never invent a translation for a label that is not here.
 | W | C |
 | Waiting | Đang chờ |
 | Waiting at reception | Đang chờ tại lễ tân |
+| Waiting Customer | Đang chờ khách hàng |
 | Waiting customer | Chờ khách hàng |
 | Waiting guests in lobby | Khách đang chờ tại sảnh |
 | Waiting in Main Atrium, sofa 3 | Đang chờ tại sảnh chính, ghế sofa 3 |

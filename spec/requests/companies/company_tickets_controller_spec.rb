@@ -149,6 +149,22 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
       expect(body["logs"].map { |l| l["action"] }).to include("created", "commented")
     end
 
+    it "returns each log's actor name and actor type" do
+      staff = create(:user, :admin)
+      CompanyTicketComment.create_for!(ticket: ticket, author: staff, message: "on it")
+
+      get company_company_ticket_path(company, ticket), as: :json
+
+      logs = JSON.parse(response.body)["company_ticket"]["logs"]
+      created = logs.find { |l| l["action"] == "created" }
+      commented = logs.find { |l| l["action"] == "commented" }
+
+      expect(created["actor_name"]).to eq(owner_employee.name)
+      expect(created["actor_type"]).to eq("Employee")
+      expect(commented["actor_type"]).to eq("User")
+      expect(commented["actor_name"]).to be_present
+    end
+
     it "renders excel attachments with image false" do
       comment = CompanyTicketComment.create_for!(ticket: ticket,
         author: owner_employee, message: "doc")

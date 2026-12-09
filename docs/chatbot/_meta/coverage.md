@@ -84,6 +84,7 @@ One row per real screen; **missing** means the screen has no page doc yet.
 | Policies | Authorization | sidebar | documented (quick) | docs/chatbot/pages/authorization/policies.md |
 | Permissions | Authorization | sidebar | documented (quick) | docs/chatbot/pages/authorization/permissions.md |
 | Permission Logs | Authorization | sidebar | documented (quick) | docs/chatbot/pages/authorization/permission-logs.md |
+| Chat | AI Assistant | sidebar | documented (quick) | docs/chatbot/pages/ai-assistant/chat.md |
 | Company | Settings | sidebar | documented (quick) | docs/chatbot/pages/settings/company.md |
 | Quick Links | Settings | sidebar | documented (quick) | docs/chatbot/pages/settings/quick-links.md |
 | Dashboard Config | Settings | sidebar | documented (quick) | docs/chatbot/pages/settings/dashboard-config.md |
@@ -100,7 +101,6 @@ One row per real screen; **missing** means the screen has no page doc yet.
 | Store Manager | Operations | console | documented (quick) | docs/chatbot/pages/operations/store-manager.md |
 | Chat & Help Desk | Chat & Help Desk | coming-soon | documented (quick) | docs/chatbot/pages/coming-soon/chat-help-desk.md |
 | Email Marketing | Email Marketing | coming-soon | documented (quick) | docs/chatbot/pages/coming-soon/email-marketing.md |
-| AI Assistant | AI Assistant | coming-soon | documented (quick) | docs/chatbot/pages/coming-soon/ai-assistant.md |
 | Home | Mobile | mobile | documented (quick) | docs/chatbot/pages/mobile/home.md |
 | Notifications | Mobile | mobile | documented (quick) | docs/chatbot/pages/mobile/notifications.md |
 | Profile | Mobile | mobile | documented (quick) | docs/chatbot/pages/mobile/profile.md |

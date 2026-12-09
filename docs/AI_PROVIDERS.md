@@ -22,6 +22,8 @@ Ai::GeminiService.mine
 |---|---|
 | `app/services/ai/base_service.rb` | Shared contract: key resolution, `#call`/`#mine`, fingerprint, Faraday connection, timeouts, error mapping, key redaction |
 | `app/services/ai/gemini_service.rb` | Gemini mapping: `generateContent`, roles, system instruction, usage, `/models` pagination |
+| `app/services/ai/chat/config.rb` | Chat provider/model/prompt selection and the internal config payload |
+| `app/services/ai/chat/token.rb` | Short-lived HMAC token for the Go chat streamer |
 | `app/services/ai/error.rb` | `Ai::Error` with `provider`, `code`, `status` |
 | `app/controllers/admin/ai_providers_controller.rb` | Read-only status page backend; provider list is hardcoded to `[Ai::GeminiService]` |
 | `app/javascript/controllers/admin/ai_providers/index_controller.js` | Status cards, explicit "Check connection", model list |
@@ -201,3 +203,21 @@ IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/features/admin/ai_providers/
 - One key per provider, resolved from constants. Per-company keys are not
   supported yet; add them by resolving the key before `new` and passing
   `api_key:` — the base already accepts an override.
+
+## 8. Streaming chat consumer
+
+`AI Assistant → Chat` does not use `#call`. The Go service in `ai_stream/` calls
+Gemini's `streamGenerateContent` directly, but it receives the key, model, base URL,
+prompt, and limits from Rails on the internal `/internal/ai/chat_config` call. Rails
+is still the only owner of the credential; the Go service holds it only for one
+stream.
+
+- Provider choice lives in `Ai::Chat::Config` (currently Gemini, model
+  `gemini-3.5-flash-lite`). That constant is deliberately separate from
+  `Ai::GeminiService::DEFAULT_MODEL`; the chat model has its own free-tier
+  headroom.
+- Changing the chat model is a Rails change, not a browser setting.
+- Adding a second streaming provider means a new adapter in `ai_stream/` plus a
+  branch in `Ai::Chat::Config`; the browser contract does not change.
+
+Full architecture, security rules, and the deferred RAG plan: `docs/AI_CHAT.md`.

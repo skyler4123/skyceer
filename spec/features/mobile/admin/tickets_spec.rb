@@ -99,6 +99,18 @@ RSpec.feature "Mobile admin tickets", type: :feature, js: true do
     find("details summary").click
 
     expect(page).to have_content("Status changed", wait: 10)
+    expect(page).to have_content(admin.name, wait: 10)
+    expect(page).to have_content("Skyceer Support", wait: 10)
     expect(page).not_to have_content("status_changed")
+  end
+
+  scenario "keeps the activity block open across a refresh" do
+    visit mobile_admin_ticket_path(ticket)
+    expect(page).to have_content("VPN broken", wait: 10)
+
+    find("details summary").click
+    click_button "Refresh"
+
+    expect(page).to have_selector("details[data-ticket-activity][open]", wait: 10)
   end
 end

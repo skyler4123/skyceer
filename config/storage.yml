@@ -40,8 +40,8 @@ amazon:
   region: us-east-1
   bucket: skyceer-<%= Rails.env %>
   # Internal endpoint for Rails to connect to Storage.
-  # Set AWS_ENDPOINT_URL (or credentials aws_endpoint) to your host:
-  # http://localhost:9000 for host-native dev, http://10.88.0.2:9000 inside
-  # Distrobox (run `ip addr` in the box if its IP differs).
+  # Set AWS_ENDPOINT_URL (or credentials aws_endpoint) if your MinIO/RustFS
+  # port differs. Development is always localhost:9000, including inside a
+  # Distrobox box (it shares the host network — docs/IMMUTABLE_OS_SETUP.md §2.2).
   endpoint: <%= AWS_ENDPOINT_URL %>
   force_path_style: true

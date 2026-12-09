@@ -195,6 +195,8 @@ class Company < ApplicationRecord
   has_many :company_monthly_usages, dependent: :destroy
   has_many :company_usage_logs, dependent: :destroy
   has_many :company_tickets, dependent: :destroy
+  # Internal Skyceer question log; never exposed to the company UI.
+  has_many :ai_chat_messages, dependent: :destroy
   has_many :company_ticket_comments, dependent: :destroy
   has_many :company_ticket_logs, dependent: :destroy
   has_many :tickets, dependent: :destroy

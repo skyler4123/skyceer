@@ -268,7 +268,8 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
 
   def format_log(log)
     log.as_json(only: [ :id, :action, :from_status, :to_status, :note, :created_at ]).merge(
-      "actor_name" => log_actor_name(log)
+      "actor_name" => log_actor_name(log),
+      "actor_type" => log.actor_type
     )
   end
 

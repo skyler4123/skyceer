@@ -5,7 +5,7 @@
 # Regenerate: bin/build_chatbot_index
 # Drift check: bin/build_chatbot_index --check
 counts:
-  routes: 98
+  routes: 99
 routes:
 - helper: booking_company_operations_path
   verb: GET
@@ -59,7 +59,7 @@ routes:
 - helper: company_attendance_months_my_path
   verb: GET
   url: "/companies/{company_id}/attendance_months/my"
-  controller_action:
+  controller_action: 
   source: url_helpers.js
   page_ids:
   - my-profile-attendance
@@ -112,6 +112,13 @@ routes:
   source: url_helpers.js
   page_ids:
   - platform-categories
+- helper: company_chat_path
+  verb: GET
+  url: "/companies/{company_id}/chat"
+  controller_action: companies/chats#show
+  source: url_helpers.js
+  page_ids:
+  - ai-assistant-chat
 - helper: company_company_tickets_path
   verb: GET
   url: "/companies/{company_id}/company_tickets"
@@ -437,7 +444,7 @@ routes:
 - helper: company_settings_path
   verb: GET
   url: "/companies/{company_id}/company_settings"
-  controller_action:
+  controller_action: 
   source: url_helpers.js
   page_ids:
   - settings-quick-links
@@ -577,84 +584,84 @@ routes:
 - helper: mobile_company_attendance_month_path
   verb: GET
   url: "/mobile/companies/{company_id}/attendance_month"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-attendance
 - helper: mobile_company_booking_path
   verb: GET
   url: "/mobile/companies/{company_id}/operations/booking/{operation_id}"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - console-booking
 - helper: mobile_company_employee_path
   verb: GET
   url: "/mobile/companies/{company_id}/employee"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-profile
 - helper: mobile_company_home_path
   verb: GET
   url: "/mobile/companies/{company_id}/home"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-home
 - helper: mobile_company_inventory_path
   verb: GET
   url: "/mobile/companies/{company_id}/operations/inventory/{operation_id}"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - console-inventory
 - helper: mobile_company_notifications_path
   verb: GET
   url: "/mobile/companies/{company_id}/notifications"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-notifications
 - helper: mobile_company_operations_path
   verb: GET
   url: "/mobile/companies/{company_id}/operations"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-operations
 - helper: mobile_company_payroll_path
   verb: GET
   url: "/mobile/companies/{company_id}/payroll"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-payroll
 - helper: mobile_company_payroll_unlock_path
   verb: GET
   url: "/mobile/companies/{company_id}/payroll/unlock"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-payroll-unlock
 - helper: mobile_company_pos_path
   verb: GET
   url: "/mobile/companies/{company_id}/operations/pos/{operation_id}"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - console-pos
 - helper: mobile_company_reception_path
   verb: GET
   url: "/mobile/companies/{company_id}/operations/reception/{operation_id}"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - console-reception
 - helper: mobile_company_store_manager_path
   verb: GET
   url: "/mobile/companies/{company_id}/operations/store_manager/{operation_id}"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - console-store-manager
@@ -668,7 +675,7 @@ routes:
 - helper: new_mobile_company_attendance_request_path
   verb: GET
   url: "/mobile/companies/{company_id}/attendance_requests/new"
-  controller_action:
+  controller_action: 
   source: config/routes.rb
   page_ids:
   - mobile-requests

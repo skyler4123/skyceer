@@ -10,7 +10,8 @@ The Mock API Server is a lightweight Go HTTP server that simulates external APIs
 | **File** | `mock_api/main.go` |
 | **Port** | `4000` |
 | **Start method** | Docker Compose service (`mock-api`) |
-| **Hostname (from Rails)** | `mock-api:4000` inside the Docker network; `localhost:4000` from the host |
+| **Hostname (from Rails)** | `localhost:4000` — Rails and the browser run on the host (the Distrobox box shares the host network) |
+| **Hostname (to Rails)** | `host.docker.internal:3000` — the container's route to the host; `localhost` there would be the container itself |
 
 ---
 
@@ -27,6 +28,9 @@ mock-api:
   command: go run main.go
   ports:
     - "4000:4000"
+  # Lets the container call back to Rails on the host.
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
 ```
 
 It mounts `mock_api/main.go` into the container and runs it with `go run`. Any change to `main.go` requires a restart:
@@ -63,7 +67,7 @@ After certain actions (e.g., processing a payment), the mock server fires an asy
 
 ```
 mock_api
-  └─ goroutine: POST http://web:3000/webhooks/bank_payment
+  └─ goroutine: POST http://host.docker.internal:3000/webhooks/payments/mock_qr_gateway
        headers:
          X-Skyceer-Bank-Signature: local_secure_dev_secret
          Content-Type: application/json
@@ -72,9 +76,21 @@ mock_api
            "data": { "transaction_id": "...", "invoice_id": "...", ... } }
 ```
 
+The target is the `webhook_url` Rails sends (`MOCK_QR_WEBHOOK_URL` /
+`MOCK_REDIRECT_WEBHOOK_URL`, default `http://host.docker.internal:3000/...`).
+It must not be `localhost`: inside this container that is the mock server itself.
+Rails' development host allowlist includes `host.docker.internal`
+(`config/environments/development.rb`); any other container hostname needs the
+same `config.hosts` entry, otherwise Rails answers `403 Forbidden`.
+
+The hosted-checkout link the mock returns to a browser is the opposite case — it
+defaults to `http://localhost:4000` (`MOCK_PUBLIC_BASE_URL`) so the browser on
+the dev machine can open it. The two hosts are separate constants because a
+container's view of the host and a browser's view of the host are not the same.
+
 The `fireWebhookCallback` helper sends this with a 5-second timeout. It silently ignores errors (no retry) — the mock is best-effort.
 
-> **Important**: The inbound webhook endpoint (`/webhooks/bank_payment`) must exist in the Rails app for the webhook to be received. If the endpoint doesn't exist yet, it needs to be implemented alongside the mock route.
+> **Important**: The inbound webhook endpoint (`/webhooks/payments/mock_qr_gateway`) must exist in the Rails app for the webhook to be received. If the endpoint doesn't exist yet, it needs to be implemented alongside the mock route.
 
 ---
 
@@ -216,7 +232,8 @@ http.HandleFunc("/api/v1/external/process", func(w http.ResponseWriter, r *http.
 |---------|-------------|-----|
 | `connection refused` on port 4000 | Mock API container not running | `docker compose up -d mock-api` |
 | Changes not reflected | `go run main.go` doesn't auto-reload | `docker compose restart mock-api` |
-| Rails can't reach `mock-api:4000` | Wrong hostname in config | Inside Docker network, use `mock-api`; from host, use `localhost` |
+| Rails can't reach `mock-api:4000` | Wrong hostname in config | Rails runs on the host → `localhost:4000`; only a container in the same Docker network uses `mock-api:4000` |
+| Webhook never arrives, Rails log shows no request | `MOCK_*_WEBHOOK_URL` points at `localhost` | Inside the mock container that is the container itself → use `http://host.docker.internal:3000/...` and keep `extra_hosts` in `docker-compose.yml` |
 | Webhook not received by Rails | Inbound endpoint missing | Check Rails routes for the webhook path |
 
 ---
@@ -226,7 +243,7 @@ http.HandleFunc("/api/v1/external/process", func(w http.ResponseWriter, r *http.
 | File | Purpose |
 |------|---------|
 | `mock_api/main.go` | All mock server code (routes, structs, helpers) |
-| `docker-compose.yml:140-149` | Mock API Docker Compose service definition |
+| `docker-compose.yml` (`mock-api` service) | Mock API container definition, port `4000`, `extra_hosts` for `host.docker.internal` |
 
 ---
 

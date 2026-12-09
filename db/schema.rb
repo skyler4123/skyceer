@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -286,6 +286,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_000002) do
     t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_addresses_on_external_id"
     t.index ["fingerprint"], name: "index_addresses_on_fingerprint", unique: true
+  end
+
+  create_table "ai_chat_messages", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "company_id", null: false
+    t.uuid "employee_id"
+    t.uuid "reviewed_by_id"
+    t.string "company_name"
+    t.string "employee_name"
+    t.uuid "conversation_id", null: false
+    t.text "content", null: false
+    t.string "content_fingerprint", null: false
+    t.string "language", default: "en", null: false
+    t.integer "role", default: 0, null: false
+    t.integer "triage_status", default: 0, null: false
+    t.jsonb "labels", default: [], null: false
+    t.text "notes"
+    t.datetime "reviewed_at"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "created_at"], name: "index_ai_chat_messages_on_company_id_and_created_at"
+    t.index ["company_id"], name: "index_ai_chat_messages_on_company_id"
+    t.index ["content_fingerprint"], name: "index_ai_chat_messages_on_content_fingerprint"
+    t.index ["conversation_id", "created_at"], name: "index_ai_chat_messages_on_conversation_id_and_created_at"
+    t.index ["discarded_at"], name: "index_ai_chat_messages_on_discarded_at"
+    t.index ["employee_id", "created_at"], name: "index_ai_chat_messages_on_employee_id_and_created_at"
+    t.index ["employee_id"], name: "index_ai_chat_messages_on_employee_id"
+    t.index ["labels"], name: "index_ai_chat_messages_on_labels", using: :gin
+    t.index ["reviewed_by_id"], name: "index_ai_chat_messages_on_reviewed_by_id"
+    t.index ["triage_status", "created_at"], name: "index_ai_chat_messages_on_triage_status_and_created_at"
   end
 
   create_table "analytics", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -10413,6 +10449,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_000002) do
   add_foreign_key "address_user_appointments", "addresses"
   add_foreign_key "address_user_appointments", "companies"
   add_foreign_key "address_user_appointments", "users"
+  add_foreign_key "ai_chat_messages", "companies"
+  add_foreign_key "ai_chat_messages", "employees", on_delete: :nullify
+  add_foreign_key "ai_chat_messages", "users", column: "reviewed_by_id", on_delete: :nullify
   add_foreign_key "analytics", "companies"
   add_foreign_key "api_keys", "companies"
   add_foreign_key "api_keys", "employees", column: "created_by_employee_id"

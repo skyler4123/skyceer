@@ -78,6 +78,17 @@ GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.di
 
 GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
 
+# --- AI chat streamer ---
+# The Go service (ai_stream/) is the SSE data plane. Its browser-facing URL is
+# public; the two secrets are shared with that service only. The provider key
+# never leaves Rails except through the internal config endpoint, which is
+# authenticated with AI_INTERNAL_SECRET. See docs/AI_CHAT.md.
+AI_STREAM_URL = resolve_env.("AI_STREAM_URL", "http://localhost:4100/api/v1/chat/stream")
+
+AI_STREAM_TOKEN_SECRET = resolve_env.("AI_STREAM_TOKEN_SECRET", "local_ai_stream_token_secret_2026")
+
+AI_INTERNAL_SECRET = resolve_env.("AI_INTERNAL_SECRET", "local_ai_internal_secret_2026")
+
 # --- Payment webhook signatures ---
 WEBHOOK_BANK_PAYMENT_SECRET = resolve_env.("WEBHOOK_BANK_PAYMENT_SECRET", "local_secure_dev_secret")
 
@@ -86,11 +97,14 @@ WEBHOOK_REDIRECT_PAYMENT_SECRET = resolve_env.("WEBHOOK_REDIRECT_PAYMENT_SECRET"
 # --- Mock payment gateways + mock API server ---
 MOCK_QR_GATEWAY_URL = resolve_env.("MOCK_QR_GATEWAY_URL", "http://localhost:4000/api/v1/bank/qr-generate")
 
-MOCK_QR_WEBHOOK_URL = resolve_env.("MOCK_QR_WEBHOOK_URL", "http://192.168.0.100:3000/webhooks/payments/mock_qr_gateway")
+# The mock API runs in Docker, so its callback must not use localhost (that is
+# the mock container itself). host.docker.internal is mapped by extra_hosts in
+# docker-compose.yml; see docs/MOCK_API.md.
+MOCK_QR_WEBHOOK_URL = resolve_env.("MOCK_QR_WEBHOOK_URL", "http://host.docker.internal:3000/webhooks/payments/mock_qr_gateway")
 
 MOCK_REDIRECT_GATEWAY_URL = resolve_env.("MOCK_REDIRECT_GATEWAY_URL", "http://localhost:4000/api/v1/bank/redirect-session")
 
-MOCK_REDIRECT_WEBHOOK_URL = resolve_env.("MOCK_REDIRECT_WEBHOOK_URL", "http://192.168.0.100:3000/webhooks/payments/mock_redirect_gateway")
+MOCK_REDIRECT_WEBHOOK_URL = resolve_env.("MOCK_REDIRECT_WEBHOOK_URL", "http://host.docker.internal:3000/webhooks/payments/mock_redirect_gateway")
 
 MOCK_API_PING_URL = resolve_env.("MOCK_API_PING_URL", "http://localhost:4000/api/v1/ping")
 
@@ -110,8 +124,9 @@ AWS_ACCESS_KEY_ID = resolve_env.("AWS_ACCESS_KEY_ID", "admin")
 AWS_SECRET_ACCESS_KEY = resolve_env.("AWS_SECRET_ACCESS_KEY", "password")
 
 # Credential key stays :aws_endpoint (legacy name) while the ENV uses the
-# standard AWS SDK name.
-AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://10.88.0.2:9000", :aws_endpoint)
+# standard AWS SDK name. Dev always talks to MinIO/RustFS on localhost: the
+# Distrobox box shares the host network (docs/IMMUTABLE_OS_SETUP.md §2.2).
+AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
 
 # --- Mission Control (jobs dashboard) ---
 MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
