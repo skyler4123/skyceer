@@ -102,6 +102,15 @@ RSpec.describe "Companies::Chats", type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body["errors"]).to include("Content can't be blank")
       end
+
+      it "returns 422 for a malformed message payload" do
+        expect do
+          post company_chat_message_path(company), params: { message: "not-a-hash" }, headers: json_headers
+        end.not_to change(AiChatMessage, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to be_present
+      end
     end
 
     context "when signed in as platform staff with an employee record" do

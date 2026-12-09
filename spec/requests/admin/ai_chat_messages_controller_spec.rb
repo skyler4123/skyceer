@@ -193,6 +193,14 @@ RSpec.describe "Admin::AiChatMessages", type: :request do
       expect(response).to have_http_status(:ok)
       expect(question.reload.labels).to eq([ "docs-gap" ])
     end
+
+    it "returns 422 for a malformed update payload" do
+      patch admin_ai_chat_message_path(question), params: { ai_chat_message: "nope" }, headers: json_headers
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"]).to be_present
+      expect(question.reload.triage_status).to eq("unreviewed")
+    end
   end
 
   def contents(response)

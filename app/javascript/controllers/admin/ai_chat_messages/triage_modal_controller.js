@@ -103,11 +103,15 @@ export default class Admin_AiChatMessages_TriageModalController extends Controll
   }
 
   labelsHTML() {
+    // The empty sentinel makes "remove the last label" submit an empty list;
+    // without it FormData omits the key and the server keeps the old labels.
+    const sentinel = `<input type="hidden" name="ai_chat_message[labels][]" value="" />`
+
     if (this.labels.length === 0) {
-      return `<span class="text-sm text-muted-foreground">${translate("No labels yet.")}</span>`
+      return `${sentinel}<span class="text-sm text-muted-foreground">${translate("No labels yet.")}</span>`
     }
 
-    return this.labels.map((label) => `
+    return sentinel + this.labels.map((label) => `
       <span class="inline-flex items-center gap-1 rounded-full border border-line bg-muted px-2.5 py-1 text-xs text-foreground">
         <input type="hidden" name="ai_chat_message[labels][]" value="${escapeHtml(label)}" />
         ${escapeHtml(label)}

@@ -40,6 +40,7 @@ class Admin::AiChatMessagesController < Admin::ApplicationController
   end
 
   def update
+    return render json: { errors: [ "ai_chat_message is required" ] }, status: :unprocessable_content if invalid_update_payload?
     return render json: { errors: [ "unknown status" ] }, status: :unprocessable_content if invalid_update_status?
 
     message = AiChatMessage.find(params[:id])
@@ -52,14 +53,16 @@ class Admin::AiChatMessagesController < Admin::ApplicationController
     else
       render json: { errors: message.errors.full_messages }, status: :unprocessable_content
     end
-  rescue ActionController::ParameterMissing => error
-    render json: { errors: [ error.message ] }, status: :unprocessable_content
   end
 
   private
 
   def update_params
-    params.require(:ai_chat_message).permit(:triage_status, :notes, labels: [])
+    params[:ai_chat_message].permit(:triage_status, :notes, labels: [])
+  end
+
+  def invalid_update_payload?
+    !params[:ai_chat_message].respond_to?(:permit)
   end
 
   def invalid_update_status?

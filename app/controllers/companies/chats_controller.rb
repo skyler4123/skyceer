@@ -41,10 +41,11 @@ class Companies::ChatsController < Companies::ApplicationController
   def record_message
     return head :no_content if current_user.platform_staff?
 
+    attrs = capture_params
     message = current_company.ai_chat_messages.new(
       employee: current_employee,
-      content: params.dig(:message, :content),
-      conversation_id: conversation_uuid(params.dig(:message, :conversation_id)),
+      content: attrs[:content],
+      conversation_id: conversation_uuid(attrs[:conversation_id]),
       language: capture_language,
       role: :user,
       metadata: { "model" => ::Ai::Chat::Config::MODEL }
@@ -58,6 +59,15 @@ class Companies::ChatsController < Companies::ApplicationController
   end
 
   private
+
+  # Nested params are Parameters; anything else (a string, array, absent) is a
+  # malformed payload and falls through to the model's 422 instead of raising.
+  def capture_params
+    message = params[:message]
+    return ActionController::Parameters.new unless message.respond_to?(:permit)
+
+    message.permit(:content, :conversation_id)
+  end
 
   def conversation_uuid(value)
     candidate = value.to_s

@@ -79,6 +79,24 @@ RSpec.feature "Admin::AiChatMessages", type: :feature, js: true do
     end
   end
 
+  scenario "removes the last label and persists the empty list" do
+    visit admin_ai_chat_messages_path
+    expect(page).to have_content("Where is the invoice page?", wait: 10)
+
+    within("tr", text: "Where is the invoice page?") { click_button "Review" }
+    within(".swal2-popup") do
+      click_button "×"
+      expect(page).to have_content("No labels yet.")
+      click_button "Save"
+    end
+
+    expect(page).to have_content("Question updated.", wait: 10)
+    expect(question_b.reload.labels).to eq([])
+    within("tr", text: "Where is the invoice page?") do
+      expect(page).not_to have_content("docs-gap")
+    end
+  end
+
   scenario "renders a script-like question as text, not markup" do
     AiChatMessage.create!(
       company: company_a,
