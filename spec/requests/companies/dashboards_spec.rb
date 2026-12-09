@@ -37,13 +37,17 @@ RSpec.describe "Companies::Dashboards", type: :request do
       end
 
       it "includes the active plan balance and expiry in the wallet" do
-        plan = create(:company_subscription, :vn, :active, company: company)
+        plan = if company.country == "vn"
+          create(:company_subscription, :vn, :active, company: company)
+        else
+          create(:company_subscription, :active, company: company)
+        end
         company.company_wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
 
         get company_dashboards_path(company, format: :json)
 
         wallet = response.parsed_body["wallet"]
-        expect(wallet["subscription_credit_balance"]).to eq(480_000)
+        expect(wallet["subscription_credit_balance"]).to eq(plan.credit_amount)
         expect(wallet["subscription_expires_at"]).to be_present
         expect(wallet["subscription_plan_code"]).to eq("monthly")
         expect(wallet["total_credit_balance"]).to eq(

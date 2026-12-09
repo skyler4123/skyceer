@@ -152,7 +152,11 @@ RSpec.feature "Credit deduction E2E", type: :feature, js: true do
   end
 
   scenario "deducts plan credits before promo and main" do
-    plan = create(:company_subscription, :vn, :active, company: company)
+    plan = if company.country == "vn"
+      create(:company_subscription, :vn, :active, company: company)
+    else
+      create(:company_subscription, :active, company: company)
+    end
     wallet = company.company_wallet
     wallet.update_columns(main_credit_balance: 0, promo_credit_balance: 0, subscription_credit_balance: 0)
     wallet.add_to!(balance: :subscription, amount: plan.credit_amount)

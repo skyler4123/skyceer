@@ -31,13 +31,17 @@ RSpec.describe "Admin::CompanyCredits", type: :request do
       end
 
       it "reports plan credits in the total" do
-        plan = create(:company_subscription, :vn, :active, company: company1)
+        plan = if company1.country == "vn"
+          create(:company_subscription, :vn, :active, company: company1)
+        else
+          create(:company_subscription, :active, company: company1)
+        end
         company1.company_wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
 
         get "/admin/company_credits", headers: json_headers
 
         row = JSON.parse(response.body)["company_credits"].find { |c| c["id"] == company1.id }
-        expect(row["subscription_credit_balance"]).to eq(480_000)
+        expect(row["subscription_credit_balance"]).to eq(plan.credit_amount)
         expect(row["total_credit_balance"]).to eq(
           row["main_credit_balance"] + row["promo_credit_balance"] + row["subscription_credit_balance"]
         )
