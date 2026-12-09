@@ -8,6 +8,7 @@ require "rails_helper"
 # future job/import from quietly charging a company.
 RSpec.describe "Credit deduction boundary" do
   DEDUCTION_MARKERS = /CompanyCreditDeduction|deduct_company_credits_for|record_credit_usage!/
+  PLAN_WRITE_OFF_MARKERS = /expire_subscription_credits!|auto_balance_subscription!/
 
   def offending_files(glob)
     Dir[Rails.root.join(glob)].select { |path| File.read(path).match?(DEDUCTION_MARKERS) }
@@ -23,9 +24,22 @@ RSpec.describe "Credit deduction boundary" do
 
   it "is never called from seed services (seeds may meter demo usage, never deduct)" do
     offenders = Dir[Rails.root.join("app/services/seed/**/*.rb")].select do |path|
-      File.read(path).match?(/CompanyCreditDeduction|deduct_from!/)
+      File.read(path).match?(/CompanyCreditDeduction|deduct_from!|#{PLAN_WRITE_OFF_MARKERS}/)
     end
 
     expect(offenders).to be_empty
+  end
+
+  it "only the subscription services may write off plan credits" do
+    offenders = Dir[Rails.root.join("app/services/**/*.rb")].reject do |path|
+      path.include?("app/services/company_subscriptions/")
+    end.select { |path| File.read(path).match?(PLAN_WRITE_OFF_MARKERS) }
+
+    expect(offenders).to be_empty
+  end
+
+  it "keeps plan write-offs out of background jobs and imports" do
+    expect(Dir[Rails.root.join("app/jobs/**/*.rb")].select { |path| File.read(path).match?(PLAN_WRITE_OFF_MARKERS) }).to be_empty
+    expect(Dir[Rails.root.join("app/services/imports/**/*.rb")].select { |path| File.read(path).match?(PLAN_WRITE_OFF_MARKERS) }).to be_empty
   end
 end
