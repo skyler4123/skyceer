@@ -324,6 +324,17 @@ AVATAR_PROFILE_DIMENSIONS = [ 300, 300 ].freeze
 # TTL is a backstop: freshness comes from explicit deletes or record touches.
 CACHE_DEFAULT_EXPIRY = 1.hour
 
+# --- Authentication token lifetimes ---
+# Password reset and employee invitation links share this expiry. The reset
+# screen and invitation email both quote it, so change it here only.
+# See docs/AUTHENTICATION.md §8.
+PASSWORD_RESET_TOKEN_EXPIRY = 15.minutes
+
+# Length of the unguessable password generated for an owner-provisioned
+# employee login. The generated value is never returned or logged; the user
+# must set their own password through the reset link.
+INVITED_USER_PASSWORD_LENGTH = 24
+
 # The Operations and Operation Configs index payloads are company-level and
 # change rarely. Explicit deletes keep them fresh; the TTL is a backstop.
 OPERATIONS_CACHE_EXPIRY = 1.day

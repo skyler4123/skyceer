@@ -12,6 +12,8 @@ AttendanceLogs (raw check-in/out events)
 
 The system supports multiple business types (retail, hospital) through the same shift/attendance tables, with different shift templates per clinic/branch.
 
+**Employee logins are optional and owner-provisioned.** An Employee can exist without a User and cannot sign in. Only the company owner can create a login from the employee form or edit page; the employee sets their own password through a 15-minute reset link. A User belongs to one owner: the same owner may link that User to employee records in several of their companies, but a User is never shared across owners. See `docs/AUTHENTICATION.md` §8.
+
 ---
 
 ## 2. Tables

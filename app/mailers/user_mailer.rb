@@ -3,6 +3,7 @@ class UserMailer < ApplicationMailer
 
   def password_reset
     @user = params[:user]
+    @expiry_minutes = PASSWORD_RESET_TOKEN_EXPIRY.in_minutes.to_i
     @signed_id = @user.generate_token_for(:password_reset)
 
     mail to: @user.email, subject: "Reset your password"
@@ -22,10 +23,16 @@ class UserMailer < ApplicationMailer
     mail to: @user.email, subject: "Your sign in link"
   end
 
+  # Sent when an owner provisions a login for an employee (or resends it).
+  # The account already exists with an unguessable random password; this link
+  # is the only way for the employee to set a usable password.
   def invitation_instructions
     @user = params[:user]
+    @company = params[:company]
+    @expiry_minutes = PASSWORD_RESET_TOKEN_EXPIRY.in_minutes.to_i
     @signed_id = @user.generate_token_for(:password_reset)
 
-    mail to: @user.email, subject: "Invitation instructions"
+    subject = @company.present? ? "Set up your #{@company.name} account" : "Set up your Skyceer account"
+    mail to: @user.email, subject: subject
   end
 end

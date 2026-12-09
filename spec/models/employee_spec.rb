@@ -27,6 +27,61 @@ RSpec.describe Employee, type: :model do
     it { should validate_presence_of(:business_type) }
   end
 
+  describe "email" do
+    it "normalizes to stripped lowercase" do
+      company = create(:company)
+      employee = Employee.new(company: company, name: "Normalized Email", business_type: :full_time)
+      employee.email = "  Jane.Doe@Example.COM "
+
+      expect(employee.email).to eq("jane.doe@example.com")
+    end
+
+    it "allows the same email in two different companies" do
+      first = create(:company)
+      second = create(:company)
+
+      expect {
+        Employee.create!(company: first, name: "First Company Person", business_type: :full_time, email: "shared@example.com")
+        Employee.create!(company: second, name: "Second Company Person", business_type: :full_time, email: "shared@example.com")
+      }.to change(Employee, :count).by(2)
+    end
+
+    it "rejects the same email twice in one company" do
+      company = create(:company)
+      Employee.create!(company: company, name: "First Person", business_type: :full_time, email: "duplicate@example.com")
+
+      expect {
+        Employee.create!(company: company, name: "Second Person", business_type: :full_time, email: "duplicate@example.com")
+      }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
+    it "rejects an invalid email format" do
+      company = create(:company)
+      employee = Employee.new(company: company, name: "Bad Email", business_type: :full_time, email: "not-an-email")
+
+      expect(employee).not_to be_valid
+      expect(employee.errors[:email]).to include("is invalid")
+    end
+
+    it "allows multiple employees without an email in one company" do
+      company = create(:company)
+
+      expect {
+        Employee.create!(company: company, name: "No Email One", business_type: :full_time)
+        Employee.create!(company: company, name: "No Email Two", business_type: :full_time)
+      }.to change(Employee, :count).by(2)
+    end
+
+    it "treats blank email strings as no email" do
+      company = create(:company)
+      first = Employee.create!(company: company, name: "Blank Email One", business_type: :full_time, email: "")
+      second = Employee.create!(company: company, name: "Blank Email Two", business_type: :full_time, email: "   ")
+
+      expect(first.reload.email).to be_nil
+      expect(second.reload.email).to be_nil
+    end
+  end
+
   describe "enums" do
     it { should define_enum_for(:business_type).with_values(owner: 0, full_time: 1, part_time: 2, contractor: 3, intern: 4) }
     it { should define_enum_for(:lifecycle_status) }

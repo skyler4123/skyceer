@@ -106,7 +106,7 @@ RSpec.feature "Companies::Employees Permissions", type: :feature, js: true do
     expect(page).to have_content("#{action} permission updated", wait: 10)
   end
 
-  def seed_client_cache
+  def seed_client_cache(user: owner)
     page.execute_script("localStorage.clear()")
 
     company_data = JSON.parse(company.reload.to_json).merge(
@@ -119,7 +119,7 @@ RSpec.feature "Companies::Employees Permissions", type: :feature, js: true do
     )
 
     payload = {
-      user: JSON.parse(owner.reload.to_json),
+      user: JSON.parse(user.reload.to_json),
       companies: [ company_data ],
       enums: {
         employee: {
@@ -196,6 +196,18 @@ RSpec.feature "Companies::Employees Permissions", type: :feature, js: true do
     visit new_company_employee_path(company)
 
     expect(page).to have_selector('input[name="employee[name]"]', wait: 10)
+  end
+
+  scenario "creator does not see owner-only role and login controls" do
+    creator_employee.clear_permissions_cache
+    sign_in(creator_user)
+    seed_client_cache(user: creator_user)
+    visit new_company_employee_path(company)
+
+    expect(page).to have_selector('input[name="employee[name]"]', wait: 10)
+    expect(page).not_to have_css('select[name="employee[role_id]"]')
+    expect(page).not_to have_field("Create a login for this employee")
+    expect(page).to have_content("Only the company owner can create logins or assign roles.")
   end
 
   scenario "creator can create new employee and see in table" do

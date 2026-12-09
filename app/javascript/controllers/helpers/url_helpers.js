@@ -140,6 +140,8 @@ export const edit_company_warehouse_path = (companyId, warehouseId) => `/compani
 export const company_employees_path = (companyId) => `/companies/${companyId}/employees`
 export const create_company_employees_path = (companyId) => `/companies/${companyId}/employees`
 export const company_employee_path = (companyId, employeeId) => `/companies/${companyId}/employees/${employeeId}`
+export const provision_login_company_employee_path = (companyId, employeeId) => `/companies/${companyId}/employees/${employeeId}/provision_login`
+export const resend_invitation_company_employee_path = (companyId, employeeId) => `/companies/${companyId}/employees/${employeeId}/resend_invitation`
 export const new_company_employee_path = (companyId) => `/companies/${companyId}/employees/new`
 export const edit_company_employee_path = (companyId, employeeId) => `/companies/${companyId}/employees/${employeeId}/edit`
 export const delete_company_employee_path = (companyId, employeeId) => `/companies/${companyId}/employees/${employeeId}`

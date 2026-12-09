@@ -39,5 +39,14 @@ RSpec.describe "ClientCacheController", type: :request do
       expect(body).not_to have_key("personal_settings")
       expect(body).not_to have_key("enums")
     end
+
+    it "never sends credential material to the browser" do
+      get "/client_cache", as: :json
+      expect(response).to have_http_status(:ok)
+
+      user_payload = JSON.parse(response.body)["user"]
+      expect(user_payload).not_to have_key("password_digest")
+      expect(user_payload).not_to have_key("single_access_token")
+    end
   end
 end

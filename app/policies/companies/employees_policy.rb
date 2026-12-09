@@ -26,4 +26,14 @@ class Companies::EmployeesPolicy < ApplicationPolicy
   def destroy?
     record.can?(:delete, Employee)
   end
+
+  # Login provisioning is deliberately stricter than employee CRUD: only the
+  # company owner may create/resend credentials or grant a role.
+  def provision_login?
+    record.owner_role?
+  end
+
+  def resend_invitation?
+    record.owner_role?
+  end
 end

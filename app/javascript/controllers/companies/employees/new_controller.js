@@ -1,5 +1,9 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 
+// Depends on BE: Companies::EmployeesController#new (GET shell) + #create
+//   (POST /companies/:company_id/employees; JSON when submitted via fetchJson).
+// Endpoints: GET /companies/:company_id/employees/new, POST /companies/:company_id/employees
+// Docs: docs/AUTHENTICATION.md §8 (owner-provisioned employee logins)
 export default class Companies_Employees_NewController extends Companies_LayoutController {
   /** @type {string | null} */
   categoryId = null
@@ -30,6 +34,29 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
 
   defaultFilterCategory() {
     return this.employeesCategories()[0]
+  }
+
+  // Visibility only. The server enforces the same rule with
+  // Employee#owner_role? before it provisions a login or grants a role.
+  isOwner() {
+    return currentUser()?.system_role === "company_owner"
+  }
+
+  assignableRoles() {
+    return (currentCompany()?.roles || []).filter(role => role.name !== "owner")
+  }
+
+  roleOptionsHTML() {
+    const roles = this.assignableRoles()
+
+    if (roles.length === 0) {
+      return `<option value="">${translate("No roles available")}</option>`
+    }
+
+    return `
+      <option value="">${translate("No role")}</option>
+      ${roles.map(role => `<option value="${role.id}">${Helpers.escapeHtml(role.name)}</option>`).join('')}
+    `
   }
 
   renderField({ key, name, type }) {
@@ -98,9 +125,44 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
     }
   }
 
+  toggleLoginFields(event) {
+    const emailInput = this.element.querySelector('input[name="employee[email]"]')
+    if (!emailInput) return
+
+    emailInput.required = event.target.checked
+    if (event.target.checked) emailInput.focus()
+  }
+
+  async handleSubmit(event) {
+    event.preventDefault()
+
+    const formElement = event.target
+    const submitButton = formElement.querySelector('button[type="submit"]')
+    if (submitButton) submitButton.disabled = true
+
+    try {
+      const response = await fetchJson(Helpers.create_company_employees_path(currentCompany().id), {
+        method: "POST",
+        body: new FormData(formElement)
+      })
+
+      navigateThenToast(Helpers.company_employee_path(currentCompany().id, response.employee.id), {
+        type: "success",
+        message: response.message
+      })
+    } catch (error) {
+      toast({
+        type: "error",
+        message: error.errors?.join(", ") || translate("Failed to create employee")
+      })
+      if (submitButton) submitButton.disabled = false
+    }
+  }
+
   contentHTML() {
     const categoryFilter = this.employeesCategories()
     const branchFilter = currentBranches()
+    const owner = this.isOwner()
     const typeOptions = (ENUMS?.employee?.business_types || [
       { name: translate("Full Time"), value: "full_time" },
       { name: translate("Part Time"), value: "part_time" },
@@ -109,6 +171,45 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
     ]).filter(t => t.value !== 'owner').map(t =>
       `<option value="${t.value}">${t.name}</option>`
     ).join('')
+
+    const roleField = owner ? `
+      <div class="space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Role")}</label>
+          <a href="${Helpers.company_roles_path(currentCompany().id)}" class="text-[10px] font-semibold text-primary hover:underline cursor-pointer">
+            ${translate("Manage roles")}
+          </a>
+        </div>
+        <select name="employee[role_id]"
+          class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none">
+          ${this.roleOptionsHTML()}
+        </select>
+        <p class="text-xs text-muted-foreground">${translate("Optional. The role decides which pages this employee can use.")}</p>
+      </div>
+    ` : ''
+
+    const loginPanel = owner ? `
+      <div class="border border-line rounded-xl bg-background/40 p-4 space-y-3">
+        <div class="flex items-start gap-3">
+          <input type="hidden" name="employee[create_login]" value="0">
+          <input type="checkbox" id="create-login" name="employee[create_login]" value="1"
+            data-action="change->${this.identifier}#toggleLoginFields"
+            class="mt-0.5 h-5 w-5 rounded border-line text-primary cursor-pointer">
+          <div class="space-y-1">
+            <label for="create-login" class="text-sm font-semibold text-foreground cursor-pointer">
+              ${translate("Create a login for this employee")}
+            </label>
+            <p class="text-xs text-muted-foreground">
+              ${translate("The employee signs in with this email. We send a password setup link that expires in 15 minutes.")}
+            </p>
+          </div>
+        </div>
+      </div>
+    ` : `
+      <p class="text-xs text-muted-foreground border border-line rounded-xl bg-background/40 p-4">
+        ${translate("Only the company owner can create logins or assign roles.")}
+      </p>
+    `
 
     const fields = `
       <div class="space-y-6">
@@ -135,6 +236,13 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none placeholder:text-muted-foreground">
           </div>
 
+          <div class="col-span-2 space-y-1">
+            <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Work Email")}</label>
+            <input type="email" name="employee[email]" placeholder="name@example.com"
+              class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none placeholder:text-muted-foreground">
+            <p class="text-xs text-muted-foreground">${translate("Used as the login email when Create a login is checked.")}</p>
+          </div>
+
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Employment Type")}</label>
             <select name="employee[business_type]"
@@ -142,6 +250,8 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
               ${typeOptions}
             </select>
           </div>
+
+          ${roleField}
 
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2">
@@ -162,6 +272,8 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
           </div>
         </div>
 
+        ${loginPanel}
+
         <div id="dynamic-fields">
           ${this.dynamicFieldsHTML()}
         </div>
@@ -181,7 +293,7 @@ export default class Companies_Employees_NewController extends Companies_LayoutC
           ${form({
             action: Helpers.create_company_employees_path(currentCompany().id),
             method: "POST",
-            attributes: `class="p-6 bg-card rounded-xl border border-line" data-turbo="false"`,
+            attributes: `class="p-6 bg-card rounded-xl border border-line" data-turbo="false" data-action="submit->${this.identifier}#handleSubmit"`,
             html: fields
           })}
         </div>

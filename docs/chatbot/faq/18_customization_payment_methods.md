@@ -4,7 +4,7 @@ title: Customization & payment methods
 kind: faq
 source: In-app FAQ page
 questions: 7
-last_verified: '2026-12-05'
+last_verified: '2026-12-09'
 ---
 
 # Customization & payment methods

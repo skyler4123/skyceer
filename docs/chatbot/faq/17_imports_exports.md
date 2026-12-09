@@ -4,7 +4,7 @@ title: Imports & exports
 kind: faq
 source: In-app FAQ page
 questions: 5
-last_verified: '2026-12-05'
+last_verified: '2026-12-09'
 ---
 
 # Imports & exports

@@ -4,7 +4,7 @@ title: Support, security & mobile
 kind: faq
 source: In-app FAQ page
 questions: 9
-last_verified: '2026-12-05'
+last_verified: '2026-12-09'
 ---
 
 # Support, security & mobile

@@ -38,6 +38,42 @@ describe "name uniqueness" do
     it { should define_enum_for(:country) }
   end
 
+  describe "password reset token" do
+    let(:user) do
+      create(:user,
+             email: "token_expiry@example.com",
+             password: "Password@1234",
+             password_confirmation: "Password@1234")
+    end
+
+    it "has a 15-minute expiry constant" do
+      expect(PASSWORD_RESET_TOKEN_EXPIRY).to eq(15.minutes)
+    end
+
+    it "resolves before 15 minutes" do
+      token = user.generate_token_for(:password_reset)
+
+      travel_to 14.minutes.from_now do
+        expect(User.find_by_token_for(:password_reset, token)).to eq(user)
+      end
+    end
+
+    it "does not resolve after 15 minutes" do
+      token = user.generate_token_for(:password_reset)
+
+      travel_to 15.minutes.from_now + 1.second do
+        expect(User.find_by_token_for(:password_reset, token)).to be_nil
+      end
+    end
+
+    it "is invalidated when the password changes" do
+      token = user.generate_token_for(:password_reset)
+      user.update!(password: "NewPassword@1234", password_confirmation: "NewPassword@1234")
+
+      expect(User.find_by_token_for(:password_reset, token)).to be_nil
+    end
+  end
+
   describe "#platform_staff?" do
     it "returns true for super_admin" do
       expect(User.new(system_role: :super_admin)).to be_platform_staff
