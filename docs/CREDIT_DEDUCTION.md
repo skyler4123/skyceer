@@ -158,7 +158,8 @@ negative, the service logs a warning and rechecks `workflow_status` (which deriv
 
 **Plan credits are skipped when the active plan has expired**, even if the
 Auto Balance job has not closed it yet. This closes the window where expired
-credits could still be spent.
+credits could still be spent. The same guard resyncs the company status from
+`main + promo`, so a stale plan balance cannot mask a suspension.
 
 **Atomic clamp:** plan and promo use `CompanyWallet#deduct_up_to!`, which
 re-reads the available amount inside `with_lock` and returns only what was
