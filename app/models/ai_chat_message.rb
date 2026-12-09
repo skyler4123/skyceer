@@ -69,16 +69,18 @@ class AiChatMessage < ApplicationRecord
     end
 
     # Top labels across the whole log. PostgreSQL is used for the jsonb
-    # aggregation; this is not text search.
+    # aggregation; this is not text search. LIMIT is a bind parameter so the
+    # query never becomes a string-interpolated SQL statement.
     def label_counts(limit: 8)
-      rows = connection.select_rows(<<~SQL.squish)
+      sql = <<~SQL.squish
         SELECT label_value, COUNT(*)
         FROM ai_chat_messages, jsonb_array_elements_text(labels) AS label_value
         GROUP BY label_value
         ORDER BY COUNT(*) DESC, label_value ASC
-        LIMIT #{Integer(limit)}
+        LIMIT $1
       SQL
 
+      rows = connection.select_rows(sql, "label_counts", [ Integer(limit) ])
       rows.map { |label, count| { label: label, count: count.to_i } }
     end
   end

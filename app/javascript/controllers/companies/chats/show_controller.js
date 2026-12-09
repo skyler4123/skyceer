@@ -139,19 +139,19 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
     if (signals.stopClicked) signals.stopClicked.listener = () => controller.abort()
 
     try {
-      const company = currentCompany()
-      const credentials = await fetchJson(Helpers.company_chat_token_path(company.id), { method: "POST" })
-      if (controller.signal.aborted) {
-        signals.onClose()
-        return
-      }
-
       const messages = this.requestMessages(body)
       if (messages.length === 0) {
         throw new Error(translate("Each message needs text."))
       }
 
       this.captureQuestion(messages)
+
+      const company = currentCompany()
+      const credentials = await fetchJson(Helpers.company_chat_token_path(company.id), { method: "POST" })
+      if (controller.signal.aborted) {
+        signals.onClose()
+        return
+      }
 
       const response = await fetch(credentials.stream_url, {
         method: "POST",
