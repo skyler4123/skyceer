@@ -45,21 +45,26 @@ module CompanySubscriptions
 
     def close_active!(active, wallet)
       due = next_due_plan
-      remaining = [ wallet.subscription_credit_balance, 0 ].max
 
-      active.update!(status: :expired, expired_at: @now, credits_expired: remaining)
+      # Expire the old row first so the one-active partial index allows the next
+      # plan to become active. The wallet method returns the exact amount it
+      # forfeited, so a concurrent deduction cannot make the audit amount stale.
+      active.update!(status: :expired, expired_at: @now)
 
-      if due
-        wallet.auto_balance_subscription!(
-          next_amount: due.credit_amount,
-          expired_source: active,
-          activated_source: due,
-          description: "Next plan activated"
-        )
-        due.update!(status: :active, activated_at: @now)
-      else
-        wallet.expire_subscription_credits!(source: active)
-      end
+      forfeited =
+        if due
+          wallet.auto_balance_subscription!(
+            next_amount: due.credit_amount,
+            expired_source: active,
+            activated_source: due,
+            description: "Next plan activated"
+          )
+        else
+          wallet.expire_subscription_credits!(source: active)
+        end
+
+      active.update!(credits_expired: forfeited)
+      due&.update!(status: :active, activated_at: @now)
     end
 
     def activate!(plan, wallet)
@@ -76,7 +81,7 @@ module CompanySubscriptions
       @company.company_subscriptions
         .status_scheduled
         .where("starts_at <= ?", @now)
-        .order(:starts_at)
+        .order(:starts_at, :id)
         .first
     end
   end

@@ -87,6 +87,8 @@ module CompanyCreditDeduction
         end
       end
 
+      sync_status_past_an_expired_plan(wallet)
+
       return unless was_negative
 
       balance_after = wallet.total_credit_balance
@@ -96,6 +98,19 @@ module CompanyCreditDeduction
         "balance_before=#{wallet.total_credit_balance + amount} cost=#{amount} balance_after=#{balance_after}"
       )
       @company.sync_credit_status!(total_credit_balance: balance_after)
+    end
+
+    # An expired plan may still be in the wallet bucket until Auto Balance
+    # closes it. Never let that stale number mask an empty promo/main balance:
+    # the effective total for the status is main + promo.
+    def sync_status_past_an_expired_plan(wallet)
+      subscription = @company.active_company_subscription
+      return unless subscription.present? && !subscription.live?
+      return unless wallet.subscription_credit_balance.positive?
+
+      @company.sync_credit_status!(
+        total_credit_balance: wallet.total_credit_balance - wallet.subscription_credit_balance
+      )
     end
 
     # Plan credits expire, so they are spent before promo and main. An expired

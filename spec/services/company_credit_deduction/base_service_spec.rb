@@ -163,6 +163,18 @@ RSpec.describe CompanyCreditDeduction::BaseService do
       expect(wallet.main_credit_balance).to eq(100)
     end
 
+    it "does not let an expired plan mask an empty promo and main balance" do
+      create(:company_subscription, :active, company: company,
+        starts_at: 31.days.ago, expiration_date: 1.minute.ago)
+      wallet.add_to!(balance: :subscription, amount: 100)
+
+      service_class.call(company: company)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(100)
+      expect(wallet.main_credit_balance).to eq(-2)
+      expect(company.reload.workflow_status).to eq("suspend")
+    end
+
     it "does not use a scheduled plan" do
       create(:company_subscription, :scheduled, company: company)
       wallet.add_to!(balance: :subscription, amount: 100)

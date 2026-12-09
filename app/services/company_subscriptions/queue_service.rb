@@ -16,7 +16,7 @@ module CompanySubscriptions
       @company.company_subscriptions
         .where(status: [ :active, :scheduled ])
         .where("expiration_date > ?", @now)
-        .order(:expiration_date)
+        .order(:expiration_date, :id)
         .last
     end
 

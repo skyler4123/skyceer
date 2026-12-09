@@ -314,6 +314,9 @@ class Company < ApplicationRecord
     return if system_owned || system_company?
 
     target = total_credit_balance.positive? ? :active : :suspend
+    # Another writer (the wallet's company association, another worker) may have
+    # changed the row since this object was loaded. Re-read before deciding.
+    reload if persisted?
     return if workflow_status == target.to_s
 
     self.workflow_status = target

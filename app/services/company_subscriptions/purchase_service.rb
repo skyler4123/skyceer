@@ -20,7 +20,7 @@ module CompanySubscriptions
     def initialize(company:, user:, plan_code:, company_payment_method:, redirect_url: nil)
       @company = company
       @user = user
-      @plan_code = plan_code.to_sym
+      @plan_code = plan_code.to_s.to_sym
       @company_payment_method = company_payment_method
       @redirect_url = redirect_url
     end

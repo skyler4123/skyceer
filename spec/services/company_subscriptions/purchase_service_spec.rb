@@ -99,6 +99,13 @@ RSpec.describe CompanySubscriptions::PurchaseService do
       }.not_to change(CompanyOrder, :count)
     end
 
+    it "rejects a blank plan code without creating records" do
+      expect {
+        expect { purchase(plan_code: nil) }
+          .to raise_error(described_class::Error, "This subscription plan is not available")
+      }.not_to change(CompanyOrder, :count)
+    end
+
     it "rolls back the whole chain when the gateway fails" do
       failing_gateway = instance_double(Payments::MockQrGateway,
         call: { success: false, error: "gateway down" })
