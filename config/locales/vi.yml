@@ -1,4 +1,7 @@
 vi:
+  companies:
+    creation_closed: "Tính năng tạo công ty mới đang tạm đóng trong khi chúng tôi cải thiện Skyceer. Chúng tôi sẽ sớm mở lại — xin lỗi vì sự bất tiện và cảm ơn bạn đã kiên nhẫn!"
   redirect:
     companies:
       no_company: "Bạn chưa có công ty nào. Hãy tạo công ty đầu tiên để mở bảng điều khiển."
+      no_company_closed: "Bạn chưa có công ty nào. Tính năng tạo công ty mới đang tạm đóng trong khi chúng tôi cải thiện Skyceer — chúng tôi sẽ sớm mở lại."

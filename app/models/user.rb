@@ -161,10 +161,23 @@ class User < ApplicationRecord
   # :company_employee). Platform admins use the admin dashboard, and members of
   # existing companies (company_employee / company_customer) must not — company
   # creation promotes the creator to :company_owner (Company#initialize_company).
+  # First companies are capped by MAX_COMPANY_OWNERS; the cap never applies to
+  # existing owners, so they can keep adding companies.
   def can_create_company?
-    return false if system_role_admin? || system_role_super_admin?
+    company_creation_block_reason.nil?
+  end
 
-    system_role_company_owner? || accessible_companies.empty?
+  # nil when the account may create a company right now; otherwise why:
+  #   :platform_staff   — admins create companies from the admin portal instead
+  #   :existing_company — already belongs to a company without being its owner
+  #   :owner_limit      — first-company creation is temporarily closed
+  def company_creation_block_reason
+    return :platform_staff if platform_staff?
+    return nil if system_role_company_owner?
+    return :existing_company unless accessible_companies.empty?
+    return :owner_limit if self.class.where(system_role: :company_owner).count >= MAX_COMPANY_OWNERS
+
+    nil
   end
   # ----------------------------------------------------------------------------------------------------
 

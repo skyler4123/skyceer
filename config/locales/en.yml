@@ -29,6 +29,9 @@
 
 en:
   hello: "Hello world"
+  companies:
+    creation_closed: "New company creation is temporarily closed while we improve Skyceer. We'll open again soon — sorry for the inconvenience, and thank you for your patience!"
   redirect:
     companies:
       no_company: "You don't have a company yet. Create your first company to open your dashboard."
+      no_company_closed: "You don't have a company yet. New company creation is temporarily closed while we improve Skyceer — we'll open again soon."

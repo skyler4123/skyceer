@@ -399,6 +399,20 @@ RETAIL_INIT_COMPANY_GROUP_BUSINESS_TYPE = :retail
 MOCK_OAUTH_EMAIL = "Manager_1_clinic_1@company3.com".freeze
 
 # =============================================================================
+# Company Creation Gate
+# =============================================================================
+
+# Cap on company-owner accounts. It gates only the self-serve first-company
+# flow (a fresh account creating its first company is promoted to
+# company_owner); existing owners can always add more companies, and sign-up
+# itself is never blocked. Counts owner users, not companies.
+#
+# Set to 0 to close the first-company door completely. Raise it (100, 200, …)
+# and deploy to open more owner slots. Lowering it never affects existing
+# owners; the code is in User#company_creation_block_reason.
+MAX_COMPANY_OWNERS = 10
+
+# =============================================================================
 # Credit System (Pay-as-You-Go)
 # =============================================================================
 

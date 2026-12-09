@@ -18,23 +18,17 @@ class RedirectController < ApplicationController
   # "Go to Dashboard" from the homepage header (#header-dashboard-link, a plain
   # anchor — no Stimulus request). An account with no accessible company has no
   # dashboard to open, so it goes home with an alert explaining the next step
-  # (the homepage reveals New Company for exactly these accounts).
+  # (the homepage reveals New Company for exactly these accounts). While the
+  # first-company door is closed, the alert says so instead of telling the user
+  # to create a company they cannot create.
   def companies
     redirect_company = current_user.accessible_companies.first
 
     if redirect_company
       redirect_to company_dashboards_path(redirect_company)
     else
-      redirect_to no_company_path, alert: t("redirect.companies.no_company")
+      key = current_user.company_creation_block_reason == :owner_limit ? "redirect.companies.no_company_closed" : "redirect.companies.no_company"
+      redirect_to home_path_for_locale, alert: t(key)
     end
-  end
-
-  private
-
-  # Keep the flash on a page rendered in the same language: this request's
-  # locale comes from the language cookie, while the homepage picks its locale
-  # from the URL.
-  def no_company_path
-    I18n.locale == DEFAULT_LOCALE ? root_path : localized_home_path(locale: I18n.locale)
   end
 end
