@@ -177,5 +177,110 @@ RSpec.describe "Companies::Chats", type: :request do
         expect(response).to have_http_status(:forbidden)
       end
     end
+
+    context "when the per-user limits are reached" do
+      let(:json_headers) { { "Accept" => "application/json" } }
+      let(:minute_key) { "rate-limit:companies/chats:questions_minute:#{owner_user.id}" }
+      let(:day_key) do
+        "rate-limit:companies/chats:questions_day:user:#{owner_user.id}:#{LocalTime.today(company)}"
+      end
+
+      before do
+        get sign_in_for_test_path(email: owner_user.email)
+        # Redis counters outlive a test run; clear the chat namespace so a rerun
+        # on the same local day starts from zero.
+        Rails.global_cache.delete_matched("rate-limit:companies/chats:questions_*")
+      end
+
+      def post_token
+        post company_chat_token_path(company), headers: { "Accept" => "application/json" }
+      end
+
+      it "allows five questions in a minute and blocks the sixth" do
+        5.times do
+          post_token
+          expect(response).to have_http_status(:ok)
+        end
+
+        post_token
+
+        expect(response).to have_http_status(:too_many_requests)
+        expect(response.parsed_body["errors"]).to eq([ Ai::Chat::Config.minute_limit_message ])
+        expect(response.headers["Cache-Control"]).to include("no-store")
+      end
+
+      it "blocks the question after the daily limit" do
+        Rails.global_cache.increment(day_key, Ai::Chat::Config::QUESTIONS_PER_DAY, expires_in: 1.day)
+
+        post_token
+
+        expect(response).to have_http_status(:too_many_requests)
+        expect(response.parsed_body["errors"]).to eq([ Ai::Chat::Config.daily_limit_message ])
+      end
+
+      it "does not spend daily quota when the per-minute limit blocks the request" do
+        Rails.global_cache.increment(
+          minute_key, Ai::Chat::Config::REQUESTS_PER_MINUTE, expires_in: 1.minute
+        )
+
+        post_token
+
+        expect(response).to have_http_status(:too_many_requests)
+        expect(Rails.global_cache.read(day_key, raw: true)).to be_nil
+      end
+
+      it "resets the daily limit at the company's local midnight, not UTC" do
+        company.update!(timezone: :plus_7)
+        Rails.global_cache.increment(day_key, Ai::Chat::Config::QUESTIONS_PER_DAY, expires_in: 1.day)
+        post_token
+        expect(response).to have_http_status(:too_many_requests)
+
+        local_midnight = LocalTime.day_range(LocalTime.today(company) + 1, company).first
+
+        travel_to(local_midnight - 1.minute) do
+          post_token
+          expect(response).to have_http_status(:too_many_requests)
+        end
+
+        travel_to(local_midnight + 1.minute) do
+          post_token
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      it "does not block another user in the same company" do
+        Rails.global_cache.increment(
+          minute_key, Ai::Chat::Config::REQUESTS_PER_MINUTE, expires_in: 1.minute
+        )
+        post_token
+        expect(response).to have_http_status(:too_many_requests)
+
+        other_user = create(:user)
+        create(:employee, company: company, user: other_user)
+        get sign_in_for_test_path(email: other_user.email)
+
+        post_token
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "exempts platform staff from both limits" do
+        staff = create(:user, :admin)
+        create(:employee, company: company, user: staff)
+        get sign_in_for_test_path(email: staff.email)
+
+        Rails.global_cache.increment(
+          "rate-limit:companies/chats:questions_minute:#{staff.id}",
+          Ai::Chat::Config::REQUESTS_PER_MINUTE, expires_in: 1.minute
+        )
+        Rails.global_cache.increment(
+          "rate-limit:companies/chats:questions_day:user:#{staff.id}:#{LocalTime.today(company)}",
+          Ai::Chat::Config::QUESTIONS_PER_DAY, expires_in: 1.day
+        )
+
+        post_token
+
+        expect(response).to have_http_status(:ok)
+      end
+    end
   end
 end

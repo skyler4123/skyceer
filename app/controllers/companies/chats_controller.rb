@@ -14,6 +14,31 @@
 # stored for Skyceer staff only (Admin::AiChatMessagesController); companies
 # cannot read the log. See docs/AI_CHAT.md.
 class Companies::ChatsController < Companies::ApplicationController
+  # Per-user usage protection. One token = one question, so these count
+  # questions. Declared minute-first: a request stopped by the burst limit never
+  # reaches the daily filter, because a rendered before_action halts the chain.
+  # The Gemini key quota itself is managed at the provider; these caps stop one
+  # employee from draining it for everyone. See docs/AI_CHAT.md.
+  rate_limit to: ::Ai::Chat::Config::REQUESTS_PER_MINUTE,
+    within: 1.minute,
+    name: "questions_minute",
+    by: -> { current_user.id },
+    store: Rails.global_cache,
+    with: -> { render_chat_limit(:minute) },
+    only: :token,
+    unless: -> { current_user.platform_staff? }
+
+  # The date in the key resets the quota at the company's local midnight;
+  # `within` only expires yesterday's key.
+  rate_limit to: ::Ai::Chat::Config::QUESTIONS_PER_DAY,
+    within: 1.day,
+    name: "questions_day",
+    by: -> { "user:#{current_user.id}:#{LocalTime.today(current_company)}" },
+    store: Rails.global_cache,
+    with: -> { render_chat_limit(:day) },
+    only: :token,
+    unless: -> { current_user.platform_staff? }
+
   def show
     respond_to do |format|
       format.html { render html: "", layout: true }
@@ -59,6 +84,15 @@ class Companies::ChatsController < Companies::ApplicationController
   end
 
   private
+
+  # Rendered by both limits instead of the token payload. The chat frontend
+  # already surfaces `errors` from a failed token request.
+  def render_chat_limit(kind)
+    response.headers["Cache-Control"] = "no-store"
+    message = kind == :minute ? ::Ai::Chat::Config.minute_limit_message : ::Ai::Chat::Config.daily_limit_message
+
+    render json: { errors: [ message ] }, status: :too_many_requests
+  end
 
   # Nested params are Parameters; anything else (a string, array, absent) is a
   # malformed payload and falls through to the model's 422 instead of raising.

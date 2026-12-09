@@ -22,6 +22,13 @@ module Ai
       MAX_OUTPUT_TOKENS = 2_048
       TEMPERATURE = 0.6
 
+      # Per-user usage protection. One token = one question, so these are
+      # enforced on Companies::ChatsController#token. The Gemini key quota is
+      # managed at the provider; these caps stop one employee from draining it
+      # for everyone. Change these numbers, not the controller.
+      REQUESTS_PER_MINUTE = 5
+      QUESTIONS_PER_DAY = 50
+
       SYSTEM_PROMPT = <<~PROMPT.strip
         You are Skyceer's in-product AI assistant. You help people use the Skyceer business platform.
         You cannot see the user's company records, files, account data, or permissions. Never claim to.
@@ -50,6 +57,14 @@ module Ai
 
         def configured?
           Ai::GeminiService.default_api_key.present?
+        end
+
+        def minute_limit_message
+          "You're sending questions too quickly. Wait a minute and try again."
+        end
+
+        def daily_limit_message
+          "You've reached today's limit of #{QUESTIONS_PER_DAY} questions. Try again tomorrow."
         end
       end
     end

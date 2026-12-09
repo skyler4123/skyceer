@@ -22,4 +22,24 @@ RSpec.describe Ai::Chat::Config do
       "answers are not stored"
     )
   end
+
+  describe "usage limits" do
+    it "caps questions per minute and per company-local day" do
+      expect(described_class::REQUESTS_PER_MINUTE).to eq(5)
+      expect(described_class::QUESTIONS_PER_DAY).to eq(50)
+    end
+
+    it "builds the burst-limit message" do
+      expect(described_class.minute_limit_message).to eq(
+        "You're sending questions too quickly. Wait a minute and try again."
+      )
+    end
+
+    it "builds the daily-limit message with the configured cap" do
+      expect(described_class.daily_limit_message).to include(
+        "50 questions",
+        "Try again tomorrow"
+      )
+    end
+  end
 end
