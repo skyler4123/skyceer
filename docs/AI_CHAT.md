@@ -44,6 +44,12 @@ Format: `v1.<base64url(JSON claims)>.<HMAC-SHA256 hex>`, signed with
 
 - TTL: `Ai::Chat::Config::TOKEN_TTL` (90 seconds).
 - The browser gets a fresh token per message; nothing is stored.
+- Per-user caps: 5 token requests per minute and 50 per company-local day
+  (`Ai::Chat::Config::REQUESTS_PER_MINUTE` / `QUESTIONS_PER_DAY`). Over a cap the
+  endpoint returns `429 { "errors": [ ... ] }` and no stream starts. Counters live
+  in `Rails.global_cache` (Redis, shared across instances); platform staff are
+  exempt. The daily cache key embeds the company-local date, so the quota resets at
+  the company's midnight, not UTC.
 - Go verifies signature, version, `aud`, `exp`, and required claims before touching Rails.
 - Rails verifies the same token again on the internal call (defense in depth) and confirms
   the employee still belongs to the company.
@@ -110,12 +116,12 @@ stored in this version.
 
 | File | Role |
 |---|---|
-| `app/controllers/companies/chats_controller.rb` | `show` shell + `token` JSON + `record_message` question capture |
+| `app/controllers/companies/chats_controller.rb` | `show` shell + `token` JSON (per-user rate limits) + `record_message` question capture |
 | `app/controllers/admin/ai_chat_messages_controller.rb` | Admin-only question log index + triage PATCH |
 | `app/models/ai_chat_message.rb` | Question log model: validations, snapshots, label normalization/counts, fingerprint |
 | `app/models/concerns/ai_chat_message/search_concern.rb` | Meilisearch index (searchable `content`) |
 | `app/controllers/internal/ai/chat_configs_controller.rb` | Internal config, secret + token checks, suspension, key presence |
-| `app/services/ai/chat/config.rb` | Provider/model/prompt/limits/TTL, internal payload |
+| `app/services/ai/chat/config.rb` | Provider/model/prompt/output limits/TTL, usage limits and messages, internal payload |
 | `app/services/ai/chat/token.rb` | HMAC issue/verify, audience and expiry |
 | `app/policies/companies/chats_policy.rb` | `show?`/`token?`/`record_message?` for every employee |
 | `config/routes.rb` | `/companies/:id/chat`, `/chat/token`, `/chat/messages`, `/internal/ai/chat_config`, `/admin/ai_chat_messages`, test-only SSE routes |
@@ -230,6 +236,13 @@ search-settings change):
 bin/rails "meilisearch:reindex[AiChatMessage]"
 ```
 
+The demo seed creates 40 questions across the four demo companies (every triage
+status, repeated labels, English and Vietnamese, dates spread over six weeks), so
+`/admin/ai_chat_messages` is populated after `db:seed`. Sign in as
+`super_admin_1@system.com`. The per-row index jobs run when the job worker starts
+with `bin/dev`; to sync immediately after a standalone seed, run
+`bin/rails "meilisearch:reindex[AiChatMessage]"`.
+
 After changing Go code, restart the service (it runs `go run .`):
 
 ```bash
@@ -262,11 +275,12 @@ Manual smoke test:
 
 | Layer | Spec |
 |---|---|
-| Feature (primary) | `spec/features/companies/chats/show_spec.rb` — sidebar link, mount, streamed answer, stream error, notice, question capture, capture-failure isolation |
+| Feature (primary) | `spec/features/companies/chats/show_spec.rb` — sidebar link, mount, streamed answer, stream error, per-minute limit message, notice, question capture, capture-failure isolation |
 | Feature (admin) | `spec/features/admin/ai_chat_messages/index_spec.rb` — list, company filter, triage save + reload, XSS, empty state, owner redirect |
 | Model | `spec/models/ai_chat_message_spec.rb` — validations, defaults, snapshots, labels, fingerprint, label counts |
 | Service | `spec/services/ai/chat/token_spec.rb`, `spec/services/ai/chat/config_spec.rb` — token matrix, prompt copy |
-| Request | `spec/requests/companies/chats_controller_spec.rb` — capture; `spec/requests/admin/ai_chat_messages_controller_spec.rb` — admin API; `spec/requests/internal/ai/chat_configs_controller_spec.rb` |
+| Request | `spec/requests/companies/chats_controller_spec.rb` — capture, token rates (minute/day, local-midnight reset, per-user isolation, staff exemption); `spec/requests/admin/ai_chat_messages_controller_spec.rb` — admin API; `spec/requests/internal/ai/chat_configs_controller_spec.rb` |
+| Seed | `spec/services/seed/ai_chat_message_service_spec.rb` — demo log volume, statuses, languages, reviewed stamps, fingerprints, dates, conversations, metadata, employee fallback |
 | Go | `ai_stream/*_test.go` — token matrix, canonical SSE bytes, Gemini parsing, control-plane headers/errors |
 
 ```bash
@@ -324,8 +338,19 @@ the only source and its guard scripts are what keep answers true.
 
 ## 10. Known limits and next work
 
-- No usage quota/credits: AI usage is currently free to companies. Add controller-only
-  credit deduction or a quota before broad rollout (see `docs/CREDIT_DEDUCTION.md`).
+- No credit deduction: AI usage is free to companies. Abuse is bounded by
+  per-user caps only — 5 questions/minute and 50 per company-local day
+  (`Ai::Chat::Config`), enforced on the token endpoint with `Rails.global_cache`.
+  The Gemini key quota is external and managed at the provider; if billing is
+  ever needed, add controller-only credit deduction (see `docs/CREDIT_DEDUCTION.md`).
+- The caps are global constants: changing them is a deploy. They are per user,
+  not per company or per plan.
+- The rate-limit counters are fail-open. `RedisCacheStore#increment` is wrapped in
+  Rails' `failsafe` and returns `nil` when Redis is unavailable, so a Redis outage
+  disables the caps instead of blocking chat (up to the store's 1s timeout per
+  token request).
+- Question capture fires before the token request, so a question blocked by a cap
+  still appears in the internal question log (the answer never streams).
 - Chat uses its own model constant, `Ai::Chat::Config::MODEL`
   (`gemini-3.5-flash-lite`), not `Ai::GeminiService::DEFAULT_MODEL`
   (`gemini-4-hydrogen`). It was chosen for free-tier headroom (15 RPM / 500 RPD

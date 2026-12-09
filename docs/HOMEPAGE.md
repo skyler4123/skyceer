@@ -129,10 +129,42 @@ whole: `companies/new_modal_controller.js` **deleted**,
 form as a centered page card (same fields, same `translate()` keys, same
 `POST /companies` endpoint and redirects; Cancel is a back-to-`/` link).
 Homepage "New Company" is a plain `<a href="/companies/new">`, shipped
-`hidden` and revealed client-side only for accounts allowed to create
-companies (`User#can_create_company?` — §9); `CompaniesController#new` /
-`#create` enforce the same rule server-side (members of existing companies
-are redirected back with an alert).
+`hidden` and revealed client-side for company owners and accounts with no
+company yet (`syncRoleLinks()` — §9); `CompaniesController#new` / `#create`
+enforce the server rule `User#can_create_company?` (members of existing
+companies are redirected back with an alert).
+
+### 6.1 First-company launch control
+
+`MAX_COMPANY_OWNERS` (`config/initializers/constants.rb`, default `10`) caps
+self-serve owner growth. It applies only to the first-company branch: an
+account with no accessible company is refused once the number of
+`company_owner` accounts reaches the cap. The refusal redirects to the
+localized homepage (`/` or `/vi`, never the referrer) with the
+`companies.creation_closed` flash, rendered by the shared `#alert` bar.
+
+| Rule | Behavior |
+|------|----------|
+| What counts | One slot per `company_owner` **user**, not per company; one owner with several companies consumes one slot |
+| Sign-up | Never blocked — a pending account simply cannot create its first company while the door is closed |
+| Existing owners | Never capped; they can keep adding companies at any cap |
+| Company members / customers | Unchanged `"You are not authorized to perform this action."` |
+| Admin / super admin | Unchanged (admin portal, not this flow) |
+| System companies | Do not promote their user to `company_owner` (`system_owned`), so they do not count |
+| Close completely | Set `MAX_COMPANY_OWNERS = 0` |
+| Open more | Raise the number (100, 200, …) and deploy; `0` is a hard close |
+| Lowering the limit | Existing owners and companies are untouched; only new first companies stop |
+| Exactness | Soft throttle — simultaneous first-company creations can overshoot by a few; no DB lock |
+
+Operator check (Rails console):
+
+```ruby
+User.where(system_role: :company_owner).count
+```
+
+The same gate changes the no-company "Go to Dashboard" alert to
+`redirect.companies.no_company_closed`, so a fresh account is not told to
+create a company it cannot create (`RedirectController#companies`).
 
 > After deleting any Stimulus controller file, run `bin/rails assets:clobber`
 > **then** `bin/rails tailwindcss:build` — clobber wipes the Tailwind build
@@ -234,9 +266,13 @@ same rule via `User#can_create_company?` (§6). An account with no accessible
 company that clicks Go to Dashboard (`/redirect/companies`) is redirected to the
 homepage in the language chosen by the `language_code` cookie — `/vi` with a
 Vietnamese alert, or `/` with an English alert. It has no dashboard yet and must
-create its first company; New Company is already revealed for that account. The
-homepage locale itself stays URL-driven; the cookie only chooses which homepage
-the redirect targets.
+create its first company; New Company is already revealed for that account.
+While `MAX_COMPANY_OWNERS` closes that door (§6.1), the link stays visible and
+the click lands on the homepage with the `companies.creation_closed` flash; the
+Go to Dashboard alert switches to `redirect.companies.no_company_closed` so it
+does not tell the account to create a company it cannot create. The homepage
+locale itself stays URL-driven; the cookie only chooses which homepage the
+redirect targets.
 
 The layout's shared flash bar (`#notice` / `#alert`) renders in normal flow
 at the top of `<body>`, so it pushes the page down instead of overlaying it.
@@ -251,16 +287,16 @@ container and break `position: sticky`).
 
 | Spec | Coverage |
 |------|----------|
-| `spec/features/homepage_spec.rb` | Static header links + `href`s, swap to signed-in header, avatar, sign-out, dashboard nav (with a company, and the no-company alert in English and Vietnamese), company page flows (owner reveal + manager-employee gating; flash pushes the header down, header stays pinned on scroll), sales tick (Capybara-waited, never `sleep`), panel switch, five console cards, three benefit cards, four industry cards, visible demo label |
-| `spec/requests/redirect_controller_spec.rb` | Go to Dashboard redirect: company → `company_dashboards_path`; no company → `/` + English alert; vi cookie → `/vi` + Vietnamese alert; unsupported cookie → English fallback |
+| `spec/features/homepage_spec.rb` | Static header links + `href`s, swap to signed-in header, avatar, sign-out, dashboard nav (with a company, and the no-company alert in English and Vietnamese), company page flows (owner reveal + manager-employee gating; flash pushes the header down, header stays pinned on scroll), fresh account at the owner cap keeps New Company and sees the closed flash with no form, sales tick (Capybara-waited, never `sleep`), panel switch, five console cards, three benefit cards, four industry cards, visible demo label |
+| `spec/requests/redirect_controller_spec.rb` | Go to Dashboard redirect: company → `company_dashboards_path`; no company → `/` + English alert; vi cookie → `/vi` + Vietnamese alert; unsupported cookie → English fallback; closed first-company door → closed alert |
 | `spec/features/homepage_locales_spec.rb` | English↔Vietnamese switcher, `/vi` HTML lang, localized hero, logo locale, `languageCode` + `language_code` cookie sync, localized demo labels |
 | `spec/features/authentication_spec.rb` | Signup/signin submit via pages, email prefill, signed-in redirects away |
 | `spec/features/sign_in_flash_spec.rb` / `sign_up_flash_spec.rb` | Success flashes, failure stays on auth page with alert, session persists across reload |
 | `spec/features/global_session_cache_spec.rb` / `omniauth_spec.rb` | Session lifecycle + Google OAuth, starting at `/sign_in` |
-| `spec/requests/home_spec.rb` | `private` + `max-age=3600` + `Vary: Cookie` on clean GET, static-markup anchors, no unbuilt certification/API claims, non-cacheable flash response (POSTs use the forgery-disable wrapper — CSRF is on in test env) |
+| `spec/requests/home_spec.rb` | `private` + `max-age=3600` + `Vary: Cookie` on clean GET, static-markup anchors, no unbuilt certification/API claims, non-cacheable flash response, sign-up still succeeds at the owner cap (POSTs use the forgery-disable wrapper — CSRF is on in test env) |
 | `spec/requests/home_locales_spec.rb` | `/` and `/vi` canonical/hreflang/Content-Language, private cache, `/en` + trailing-slash redirects, invalid locale 404, sitemap, robots, JSON-LD |
 | `spec/i18n/home_locale_completeness_spec.rb` | `home.*` key parity and non-blank Vietnamese values |
-| `spec/requests/companies_controller_spec.rb` | `GET /companies/new` shell for owners/new accounts, redirect + JSON 403 for company members, redirect for guests; `POST /companies` guard blocks members (no self-promotion) |
+| `spec/requests/companies_controller_spec.rb` | `GET /companies/new` shell for owners/new accounts, redirect + JSON 403 for company members, redirect for guests; `POST /companies` guard blocks members (no self-promotion); owner cap blocks a fresh account (HTML + vi redirect + JSON 403) without promoting it, while an existing owner still creates |
 
 House patterns this page depends on: `bundle exec parallel_rspec -n 14`
 (never bare `rspec` for verification), navigation-before-content assertions
@@ -278,7 +314,7 @@ controller deletion (§6).
 | `app/views/home/index.html.erb` | Entire page: localized head tags, dual header, all 8 sections, footer |
 | `app/views/home/sitemap.xml.erb` / `robots.text.erb` | Published locale sitemap and robots |
 | `config/locales/home.en.yml` / `home.vi.yml` | Server-rendered homepage copy |
-| `config/initializers/constants.rb` | `CANONICAL_BASE_URL`, `PUBLISHED_LOCALES`, `LANGUAGE_NAMES`, `OG_LOCALES` |
+| `config/initializers/constants.rb` | `CANONICAL_BASE_URL`, `PUBLISHED_LOCALES`, `LANGUAGE_NAMES`, `OG_LOCALES`, `MAX_COMPANY_OWNERS` (first-company gate, §6.1) |
 | `app/javascript/controllers/home/index_controller.js` | Header swap, role-gated links, demo panel switch, sales ticker |
 | `app/javascript/controllers/home/language_controller.js` | Syncs `localStorage.languageCode` + `language_code` cookie on explicit switcher click |
 | `app/javascript/controllers/home/header/authentication_controller.js` | Avatar-only slot inside `#header-signedin` |
@@ -287,7 +323,7 @@ controller deletion (§6).
 | `app/javascript/controllers/companies/new_controller.js` | Company creation page form |
 | `app/controllers/sessions_controller.rb` | `new` shell + `create` (failures → `sign_in_path`) |
 | `app/controllers/registrations_controller.rb` | `new` shell + `create` (failures → `sign_up_path`) |
-| `app/controllers/companies_controller.rb` | `new` shell + `create` (owner/master-account guarded via `User#can_create_company?`) |
+| `app/controllers/companies_controller.rb` | `new` shell + `create` (owner/master-account guarded via `User#can_create_company?`; first-company door by `MAX_COMPANY_OWNERS`) |
 | `app/controllers/concerns/sessions_controller/omniauth_concern.rb` | Auth filter — `new` must stay skipped |
 | `config/routes.rb` | Locale root, `/en` redirect, `/sitemap.xml`, `/robots.txt`, `GET /sign_in`, `GET /sign_up` |
 | `config/importmap.rb` | `apexcharts` pin (@5.3.6); controllers auto-registered via `pin_all_from` |

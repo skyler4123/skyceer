@@ -324,6 +324,17 @@ AVATAR_PROFILE_DIMENSIONS = [ 300, 300 ].freeze
 # TTL is a backstop: freshness comes from explicit deletes or record touches.
 CACHE_DEFAULT_EXPIRY = 1.hour
 
+# --- Authentication token lifetimes ---
+# Password reset and employee invitation links share this expiry. The reset
+# screen and invitation email both quote it, so change it here only.
+# See docs/AUTHENTICATION.md §8.
+PASSWORD_RESET_TOKEN_EXPIRY = 15.minutes
+
+# Length of the unguessable password generated for an owner-provisioned
+# employee login. The generated value is never returned or logged; the user
+# must set their own password through the reset link.
+INVITED_USER_PASSWORD_LENGTH = 24
+
 # The Operations and Operation Configs index payloads are company-level and
 # change rarely. Explicit deletes keep them fresh; the TTL is a backstop.
 OPERATIONS_CACHE_EXPIRY = 1.day
@@ -386,6 +397,20 @@ RETAIL_INIT_COMPANY_GROUP_BUSINESS_TYPE = :retail
 # =============================================================================
 
 MOCK_OAUTH_EMAIL = "Manager_1_clinic_1@company3.com".freeze
+
+# =============================================================================
+# Company Creation Gate
+# =============================================================================
+
+# Cap on company-owner accounts. It gates only the self-serve first-company
+# flow (a fresh account creating its first company is promoted to
+# company_owner); existing owners can always add more companies, and sign-up
+# itself is never blocked. Counts owner users, not companies.
+#
+# Set to 0 to close the first-company door completely. Raise it (100, 200, …)
+# and deploy to open more owner slots. Lowering it never affects existing
+# owners; the code is in User#company_creation_block_reason.
+MAX_COMPANY_OWNERS = 10
 
 # =============================================================================
 # Credit System (Pay-as-You-Go)

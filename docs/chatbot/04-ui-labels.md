@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2086
+labels: 2100
 last_verified: 2026-12-09
 ---
 
@@ -410,8 +410,11 @@ Never invent a translation for a label that is not here.
 | Counter & POS Terminals | Quầy & thiết bị POS |
 | Country | Quốc gia |
 | Create | Tạo |
+| Create a login for this employee | Tạo tài khoản đăng nhập cho nhân viên này |
+| Create a role first | Hãy tạo vai trò trước |
 | Create Company | Tạo Công Ty |
 | Create Exam | Tạo bài thi |
+| Create login | Tạo tài khoản đăng nhập |
 | Create Order | Tạo đơn hàng |
 | Create purchase | Tạo đơn mua |
 | Create Question | Tạo câu hỏi |
@@ -664,6 +667,7 @@ Never invent a translation for a label that is not here.
 | Failed to advance purchase | Không thể cập nhật quy trình |
 | Failed to approve import | Không duyệt được lần nhập |
 | Failed to approve request | Không thể duyệt yêu cầu |
+| Failed to create employee | Tạo nhân viên thất bại |
 | Failed to create folder | Không thể tạo thư mục |
 | Failed to create import | Không tạo được lần nhập |
 | Failed to create order | Không thể tạo đơn hàng |
@@ -755,6 +759,7 @@ Never invent a translation for a label that is not here.
 | Failed to save rating | Không thể lưu đánh giá |
 | Failed to save setup | Không lưu được thiết lập |
 | Failed to save tax code | Không lưu được mã thuế |
+| Failed to send invitation | Gửi lời mời thất bại |
 | Failed to update analytics configuration | Không cập nhật được cấu hình phân tích |
 | Failed to update campaign | Không thể cập nhật chiến dịch |
 | Failed to update dashboard configuration | Không cập nhật được cấu hình bảng điều khiển |
@@ -1004,6 +1009,7 @@ Never invent a translation for a label that is not here.
 | Log Delivery | Ghi nhận giao hàng |
 | Log delivery | Ghi nhận giao hàng |
 | Log Type | Loại ghi nhận |
+| Login access | Quyền đăng nhập |
 | Low | Sắp hết |
 | Low only | Chỉ mức thấp |
 | Low priority | Ưu tiên thấp |
@@ -1018,6 +1024,7 @@ Never invent a translation for a label that is not here.
 | Main Credits | Tín Dụng Chính |
 | Manage categories | Quản lý danh mục |
 | Manage payment methods for this branch | Quản lý phương thức thanh toán cho chi nhánh này |
+| Manage roles | Quản lý vai trò |
 | Manage shift attendance | Quản lý điểm danh ca |
 | Manage Shift Attendance & Overtime | Quản lý chấm công & tăng ca |
 | Manage tax codes | Quản lý mã thuế |
@@ -1169,6 +1176,7 @@ Never invent a translation for a label that is not here.
 | No invoice | Không có hóa đơn |
 | No label | Nhãn Không |
 | No location | Chưa có vị trí |
+| No login linked | Chưa liên kết tài khoản đăng nhập |
 | No manager | Chưa có quản lý |
 | No notifications | Không có thông báo |
 | No operations yet | Chưa có hoạt động nào |
@@ -1190,7 +1198,9 @@ Never invent a translation for a label that is not here.
 | No reception activity yet | Chưa có hoạt động lễ tân |
 | No revenue data for this period | Không có dữ liệu doanh thu cho kỳ này |
 | No revenue yet | Chưa có doanh thu |
+| No role | Không có vai trò |
 | No role assigned | Chưa gán vai trò |
+| No roles available | Chưa có vai trò nào |
 | No Roles Found | Không tìm thấy vai trò |
 | No room | Không có phòng |
 | No sales yet | Chưa có doanh số |
@@ -1538,6 +1548,7 @@ Never invent a translation for a label that is not here.
 | Requests | Yêu cầu |
 | Required | Bắt buộc |
 | Requisition Stage | Giai đoạn yêu cầu |
+| Resend invitation email | Gửi lại email mời |
 | Resend PIN | Gửi lại mã PIN |
 | Reserved | Đã đặt |
 | Reserved 10:30 | Đã đặt 10:30 |
@@ -1573,6 +1584,7 @@ Never invent a translation for a label that is not here.
 | Rework | Làm Lại |
 | RFID Live Mode | Chế độ RFID trực tiếp |
 | Ring Organizer | Gọi người tổ chức |
+| Role | Vai trò |
 | Roles | Vai trò |
 | Rollback | Hoàn tác |
 | Rolled back | Đã hoàn tác |
@@ -1670,11 +1682,13 @@ Never invent a translation for a label that is not here.
 | Select branch | Chọn chi nhánh |
 | Select manager | Chọn quản lý |
 | Select Resource | Chọn tài nguyên |
+| Select Role | Chọn vai trò |
 | Select Space | Chọn không gian |
 | Selected | Đã chọn |
 | Selected booking | Đặt phòng đã chọn |
 | Selected Questions | Câu hỏi đã chọn |
 | Selected Room Inspector | Chi tiết phòng đã chọn |
+| Send invitation | Gửi lời mời |
 | Sensor connected | Cảm biến đã kết nối |
 | Sensor not connected | Cảm biến chưa kết nối |
 | Server Room B2 access granted · Key K-14 out | Đã cấp quyền phòng máy chủ B2 · Chìa K-14 đã lấy |

@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-help-center, system-usage, system-billing]
-last_verified: 2026-12-05
+last_verified: 2026-12-09
 ---
 
 # FAQ

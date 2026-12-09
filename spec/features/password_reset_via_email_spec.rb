@@ -31,7 +31,7 @@ RSpec.feature "Password reset via email", type: :feature, js: true, active_job: 
     expect(mail.to).to eq([ user.email ])
     expect(mail.subject).to eq("Reset your password")
 
-    sid = mail.body.encoded[/sid=([A-Za-z0-9_-]+)/, 1]
+    sid = CGI.unescape(mail.body.encoded[/sid=([^"<\s]+)/, 1])
     expect(sid).to be_present
 
     visit edit_identity_password_reset_path(sid: sid)
@@ -113,7 +113,7 @@ RSpec.feature "Password reset via email", type: :feature, js: true, active_job: 
     perform_enqueued_jobs
     expect(ActionMailer::Base.deliveries.size).to eq(1)
     mail = ActionMailer::Base.deliveries.last
-    sid = mail.body.encoded[/sid=([A-Za-z0-9_-]+)/, 1]
+    sid = CGI.unescape(mail.body.encoded[/sid=([^"<\s]+)/, 1])
 
     visit edit_identity_password_reset_path(sid: sid)
 

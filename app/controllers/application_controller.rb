@@ -55,4 +55,11 @@ class ApplicationController < ActionController::Base
 
     I18n.with_locale(locale, &action)
   end
+
+  # The homepage in the active language. Requests pick their locale from the
+  # language_code cookie, while the homepage picks it from the URL, so a flash
+  # must land on the matching homepage to render in the same language.
+  def home_path_for_locale
+    I18n.locale == DEFAULT_LOCALE ? root_path : localized_home_path(locale: I18n.locale)
+  end
 end

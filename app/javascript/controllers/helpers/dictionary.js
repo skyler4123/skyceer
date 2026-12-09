@@ -177,6 +177,43 @@ export const dictionary = () => {
     "Properties": { vi: "Thuộc tính" },
     "Email": { vi: "Email" },
     "Work Email": { vi: "Email công việc" },
+    "Role": { vi: "Vai trò" },
+    "Select Role": { vi: "Chọn vai trò" },
+    "No role": { vi: "Không có vai trò" },
+    "No roles available": { vi: "Chưa có vai trò nào" },
+    "Create a role first": { vi: "Hãy tạo vai trò trước" },
+    "Manage roles": { vi: "Quản lý vai trò" },
+    "Optional. The role decides which pages this employee can use.": {
+      vi: "Tùy chọn. Vai trò quyết định các trang nhân viên này có thể sử dụng.",
+    },
+    "Create a login for this employee": { vi: "Tạo tài khoản đăng nhập cho nhân viên này" },
+    "The employee signs in with this email. We send a password setup link that expires in 15 minutes.": {
+      vi: "Nhân viên đăng nhập bằng email này. Chúng tôi gửi liên kết đặt mật khẩu có hiệu lực 15 phút.",
+    },
+    "Only the company owner can create logins or assign roles.": {
+      vi: "Chỉ chủ công ty mới có thể tạo tài khoản đăng nhập hoặc gán vai trò.",
+    },
+    "Login access": { vi: "Quyền đăng nhập" },
+    "No login linked": { vi: "Chưa liên kết tài khoản đăng nhập" },
+    "This employee cannot sign in.": { vi: "Nhân viên này không thể đăng nhập." },
+    "Create login": { vi: "Tạo tài khoản đăng nhập" },
+    "Resend invitation email": { vi: "Gửi lại email mời" },
+    "Send invitation": { vi: "Gửi lời mời" },
+    "The password setup link expires in 15 minutes.": {
+      vi: "Liên kết đặt mật khẩu có hiệu lực 15 phút.",
+    },
+    "This employee signs in with this account.": { vi: "Nhân viên này đăng nhập bằng tài khoản này." },
+    "This is the employee's work email. The login email is managed separately.": {
+      vi: "Đây là email công việc của nhân viên. Email đăng nhập được quản lý riêng.",
+    },
+    "Used as the login email when Create a login is checked.": {
+      vi: "Được dùng làm email đăng nhập khi chọn Tạo tài khoản đăng nhập.",
+    },
+    "Work email is required to create a login.": {
+      vi: "Cần có email công việc để tạo tài khoản đăng nhập.",
+    },
+    "Failed to create employee": { vi: "Tạo nhân viên thất bại" },
+    "Failed to send invitation": { vi: "Gửi lời mời thất bại" },
     "User Account": { vi: "Tài khoản người dùng" },
     "Account Email": { vi: "Email tài khoản" },
     "Account Name": { vi: "Tên tài khoản" },

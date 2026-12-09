@@ -195,7 +195,7 @@ RSpec.feature "Sidebar favourites", type: :feature, js: true do
     end
   end
 
-  scenario "system and coming-soon items have no star" do
+  scenario "system and coming-soon items have no star while live items do" do
     visit company_dashboards_path(company)
 
     within("aside", visible: :all) do
@@ -206,8 +206,10 @@ RSpec.feature "Sidebar favourites", type: :feature, js: true do
       expect(page).to have_no_selector("button[data-sidebar-star='faq']", visible: :all)
       expect(page).to have_selector("details[data-sidebar-group='chat_help_desk']", visible: :all, wait: 10)
       expect(page).to have_no_selector("details[data-sidebar-group='chat_help_desk'] button[data-sidebar-star]", visible: :all)
+
+      # AI Assistant is live, so its Chat item is a regular, starable item.
       expect(page).to have_selector("details[data-sidebar-group='ai_assistant']", visible: :all, wait: 10)
-      expect(page).to have_no_selector("details[data-sidebar-group='ai_assistant'] button[data-sidebar-star]", visible: :all)
+      expect(page).to have_selector("details[data-sidebar-group='ai_assistant'] button[data-sidebar-star='chat']", visible: :all)
     end
   end
 

@@ -115,5 +115,19 @@ RSpec.describe "Homepage caching and auth pages", type: :request do
 
       expect(response).to redirect_to(sign_up_path)
     end
+
+    it "still creates the account when the owner cap is reached" do
+      stub_const("MAX_COMPANY_OWNERS", 0)
+
+      expect {
+        post sign_up_path, params: {
+          email: "capped_#{SecureRandom.hex(4)}@example.com",
+          password: "Password@1234",
+          password_confirmation: "Password@1234"
+        }
+      }.to change(User, :count).by(1)
+
+      expect(response).to redirect_to(root_path)
+    end
   end
 end

@@ -90,7 +90,12 @@ Rails.application.routes.draw do
       resources :kpi_configs, only: %i[index create update destroy]
       resources :performance, only: %i[index show]
       resources :transactions
-      resources :employees
+      resources :employees do
+        member do
+          post :provision_login
+          post :resend_invitation
+        end
+      end
       resources :employee_groups, only: %i[index show new create edit update]
       resources :employee_profiles
       resources :employee_subprofiles

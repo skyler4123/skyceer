@@ -4,7 +4,7 @@ title: Orders, invoices & refunds
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-05'
+last_verified: '2026-12-09'
 ---
 
 # Orders, invoices & refunds

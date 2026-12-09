@@ -38,6 +38,42 @@ describe "name uniqueness" do
     it { should define_enum_for(:country) }
   end
 
+  describe "password reset token" do
+    let(:user) do
+      create(:user,
+             email: "token_expiry@example.com",
+             password: "Password@1234",
+             password_confirmation: "Password@1234")
+    end
+
+    it "has a 15-minute expiry constant" do
+      expect(PASSWORD_RESET_TOKEN_EXPIRY).to eq(15.minutes)
+    end
+
+    it "resolves before 15 minutes" do
+      token = user.generate_token_for(:password_reset)
+
+      travel_to 14.minutes.from_now do
+        expect(User.find_by_token_for(:password_reset, token)).to eq(user)
+      end
+    end
+
+    it "does not resolve after 15 minutes" do
+      token = user.generate_token_for(:password_reset)
+
+      travel_to 15.minutes.from_now + 1.second do
+        expect(User.find_by_token_for(:password_reset, token)).to be_nil
+      end
+    end
+
+    it "is invalidated when the password changes" do
+      token = user.generate_token_for(:password_reset)
+      user.update!(password: "NewPassword@1234", password_confirmation: "NewPassword@1234")
+
+      expect(User.find_by_token_for(:password_reset, token)).to be_nil
+    end
+  end
+
   describe "#platform_staff?" do
     it "returns true for super_admin" do
       expect(User.new(system_role: :super_admin)).to be_platform_staff
@@ -106,6 +142,36 @@ describe "name uniqueness" do
       Seed::CustomerService.create(company: company, user: customer_user)
 
       expect(customer_user.can_create_company?).to be false
+    end
+
+    it "returns false for a fresh account once the owner cap is reached" do
+      stub_const("MAX_COMPANY_OWNERS", 1)
+      create(:company)
+      fresh_user = create(:user)
+
+      expect(fresh_user.can_create_company?).to be false
+      expect(fresh_user.company_creation_block_reason).to eq(:owner_limit)
+    end
+
+    it "still returns true for an existing owner once the owner cap is reached" do
+      stub_const("MAX_COMPANY_OWNERS", 1)
+      owner_user = create(:user, :company_owner)
+      create(:company, user: owner_user)
+      fresh_user = create(:user)
+
+      expect(fresh_user.can_create_company?).to be false
+      expect(owner_user.can_create_company?).to be true
+      expect(owner_user.company_creation_block_reason).to be_nil
+    end
+
+    it "counts owner accounts, not the companies they own" do
+      stub_const("MAX_COMPANY_OWNERS", 2)
+      owner_user = create(:user, :company_owner)
+      create(:company, user: owner_user)
+      create(:company, user: owner_user)
+      fresh_user = create(:user)
+
+      expect(fresh_user.can_create_company?).to be true
     end
   end
 

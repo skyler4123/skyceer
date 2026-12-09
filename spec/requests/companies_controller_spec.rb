@@ -104,4 +104,75 @@ RSpec.describe "CompaniesController#new", type: :request do
       expect(employee_user.reload.system_role).to eq("company_employee")
     end
   end
+
+  describe "when the owner cap is reached" do
+    before { stub_const("MAX_COMPANY_OWNERS", 0) }
+
+    it "redirects a fresh account from GET /companies/new with the temporary-closed flash" do
+      fresh_user = create(:user)
+      get sign_in_for_test_path(email: fresh_user.email)
+
+      get new_company_path
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq(I18n.t("companies.creation_closed"))
+    end
+
+    it "returns 403 with the temporary-closed message for a fresh account (JSON)" do
+      fresh_user = create(:user)
+      get sign_in_for_test_path(email: fresh_user.email)
+
+      get new_company_path(format: :json)
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body["errors"]).to contain_exactly(I18n.t("companies.creation_closed"))
+    end
+
+    it "does not create a company for a fresh account and keeps it out of the owner role" do
+      fresh_user = create(:user)
+      get sign_in_for_test_path(email: fresh_user.email)
+
+      expect {
+        post companies_path, params: { company: { name: "Closed Co #{SecureRandom.hex(4)}", business_type: :retail, country: :us } }
+      }.not_to change(Company, :count)
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq(I18n.t("companies.creation_closed"))
+      expect(fresh_user.reload.system_role).to eq("company_employee")
+    end
+
+    it "still lets an existing owner create another company" do
+      owner = create(:user, :company_owner)
+      get sign_in_for_test_path(email: owner.email)
+
+      expect {
+        post companies_path, params: { company: { name: "Owner Co #{SecureRandom.hex(4)}", business_type: :retail, country: :us } }
+      }.to change(Company, :count).by(1)
+
+      expect(response).to redirect_to(company_dashboards_path(Company.order(:created_at).last))
+    end
+
+    it "sends a fresh account to the Vietnamese homepage with the Vietnamese flash" do
+      fresh_user = create(:user)
+      get sign_in_for_test_path(email: fresh_user.email)
+      cookies[:language_code] = "vi"
+
+      get new_company_path
+
+      expect(response).to redirect_to(localized_home_path(locale: "vi"))
+      expect(flash[:alert]).to eq(I18n.t("companies.creation_closed", locale: :vi))
+    end
+  end
+
+  describe "when the owner cap is not reached" do
+    it "lets a fresh account create its first company and promotes it to owner" do
+      fresh_user = create(:user)
+      get sign_in_for_test_path(email: fresh_user.email)
+
+      expect {
+        post companies_path, params: { company: { name: "First Co #{SecureRandom.hex(4)}", business_type: :retail, country: :us } }
+      }.to change(Company, :count).by(1)
+
+      expect(fresh_user.reload.system_role).to eq("company_owner")
+    end
+  end
 end

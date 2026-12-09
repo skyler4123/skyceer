@@ -120,4 +120,23 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     expect(page).to have_content("The AI assistant is unavailable.", wait: 10)
     expect(page).to have_current_path(company_chat_path(company))
   end
+
+  scenario "blocks a question over the per-minute limit and explains why" do
+    Rails.global_cache.delete_matched("rate-limit:companies/chats:questions_*")
+    Rails.global_cache.increment(
+      "rate-limit:companies/chats:questions_minute:#{owner.id}",
+      Ai::Chat::Config::REQUESTS_PER_MINUTE,
+      expires_in: 1.minute
+    )
+
+    open_chat
+    submit_message("Hello")
+
+    expect(page).to have_content(Ai::Chat::Config.minute_limit_message, wait: 10)
+    expect(page).to have_current_path(company_chat_path(company))
+
+    messages = page.evaluate_script("document.querySelector('deep-chat').getMessages()")
+    streamed = messages.any? { |message| message["text"].to_s.include?("Hello from the test stream.") }
+    expect(streamed).to be(false)
+  end
 end

@@ -38,4 +38,19 @@ RSpec.describe "RedirectController#companies", type: :request do
     expect(response).to redirect_to(root_path)
     expect(flash[:alert]).to eq("You don't have a company yet. Create your first company to open your dashboard.")
   end
+
+  describe "when the first-company door is closed" do
+    before do
+      stub_const("MAX_COMPANY_OWNERS", 0)
+      fresh_user = create(:user)
+      get sign_in_for_test_path(email: fresh_user.email)
+    end
+
+    it "does not tell a fresh account to create a company it cannot create" do
+      get companies_redirect_index_path
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq(I18n.t("redirect.companies.no_company_closed"))
+    end
+  end
 end

@@ -33,6 +33,7 @@ class Employee < ApplicationRecord
   include Discard::Model
 
   attribute :permission_resource_name, :string, default: -> { self.name }
+  normalizes :email, with: ->(email) { email.strip.downcase.presence }
   enum :country, COUNTRY_CODES, prefix: true, default: :us
   enum :timezone, TIMEZONES, prefix: true, default: :utc
   enum :currency, CURRENCIE_CODES, prefix: true, default: :usd
@@ -144,6 +145,8 @@ class Employee < ApplicationRecord
 
   # --- Validations ---
   validates :name, presence: true, uniqueness: { scope: :company_id }
+  validates :email, uniqueness: { scope: :company_id }, allow_blank: true
+  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :business_type, presence: true
   validate :only_one_owner_per_company, on: :create
 

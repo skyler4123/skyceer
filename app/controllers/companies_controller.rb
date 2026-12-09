@@ -89,16 +89,24 @@ class CompaniesController < ApplicationController
   end
 
   # New Company is a master-account (owner) flow — see User#can_create_company?.
+  # The first-company branch can be closed by MAX_COMPANY_OWNERS. That is a
+  # temporary launch throttle, so it gets its own message and always lands on
+  # the localized homepage (the referrer may be this page on a resubmit).
   def authorize_company_creator!
-    return if current_user.can_create_company?
+    reason = current_user.company_creation_block_reason
+    return if reason.nil?
+
+    closed = reason == :owner_limit
+    message = closed ? t("companies.creation_closed") : "You are not authorized to perform this action."
+    target = closed ? home_path_for_locale : (request.referrer || root_path)
 
     respond_to do |format|
       format.html do
-        flash[:alert] = "You are not authorized to perform this action."
-        redirect_to(request.referrer || root_path)
+        flash[:alert] = message
+        redirect_to(target)
       end
       format.json do
-        render json: { errors: [ "You are not authorized to perform this action." ] }, status: :forbidden
+        render json: { errors: [ message ] }, status: :forbidden
       end
     end
   end

@@ -92,6 +92,13 @@ class Seed::DemoService
     [ company_1, company_2, company_3, company_4 ].each do |company|
       Seed::ConfigLogService.seed_for(company: company)
     end
+
+    # Internal AI question log for /admin/ai_chat_messages. Rows mirror the
+    # capture endpoint; model callbacks fill snapshots, labels, fingerprint.
+    Seed::AiChatMessageService.create_samples!(
+      companies: [ company_1, company_2, company_3, company_4 ],
+      reviewers: [ super_admin_1, admin_1 ]
+    )
   end
   private_class_method :seed_demo_data!
 

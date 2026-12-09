@@ -4,7 +4,7 @@ title: Getting started & company setup
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-05'
+last_verified: '2026-12-09'
 ---
 
 # Getting started & company setup
@@ -17,12 +17,12 @@ Skyceer is a multi-tenant business management platform. One company workspace ho
 
 ## How do I create an account and set up my company?
 
-Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were invited to. When the company is created, Skyceer creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.
+Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were added to. When the company is created, Skyceer creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.
 
 1. Sign up with your email address and a password.
 2. Create the company and enter its name, country, currency, and timezone.
 3. Open Settings → Company to add the logo and contact details.
-4. Add your first branch, then invite or create employees with roles.
+4. Add your first branch, then create employees. The owner can also give an employee a login and send a password setup link.
 
 ## What does Skyceer create automatically when a company is created?
 
@@ -37,7 +37,7 @@ A new company starts with the records it needs to be usable: an Owner employee a
 
 ## What is the difference between a User and an Employee?
 
-A User is a login identity: an email address, password, session, and access to one or more companies. An Employee is a company record: the person's name, role, branch, category, shifts, attendance, payroll, and permissions inside that company. A User can be linked to an Employee, but an Employee can exist without a login — useful for staff who never sign in. If the same person works for two companies, they can have one User and one Employee record in each company.
+A User is a login identity: an email address, password, session, and access to one or more companies. An Employee is a company record: the person's name, role, branch, category, shifts, attendance, payroll, and permissions inside that company. A User can be linked to an Employee, but an Employee can exist without a login — useful for staff who never sign in. Only the company owner can create a login for an employee. The employee sets their own password from a 15-minute email link; nobody, including the owner, sees the generated password. A login belongs to one owner and cannot be shared across owners. If the same person works for two companies owned by the same owner, they can have one User and one Employee record in each company.
 
 > **Note:** Removing a login does not delete the employee's history. Removing an employee is a company record change and affects their shifts, attendance, and payroll access.
 

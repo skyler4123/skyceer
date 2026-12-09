@@ -6,8 +6,11 @@
 # the kept scope, so discarded employees never resurface.
 # Serves Stimulus: Companies_Employees_IndexController (index JSON incl. q/filters passthrough),
 #                  Companies_Employees_NewController|ShowController|EditController
-# Endpoints: GET /companies/:company_id/employees(.json) + nested CRUD — see config/routes.rb
-# Docs: docs/DYNAMIC_TABLE.md §2.5, docs/MEILISEARCH.md
+# Endpoints: GET /companies/:company_id/employees(.json) + nested CRUD
+#   (create also accepts employee[create_login] / employee[role_id] as virtual,
+#   owner-only params), POST .../employees/:id/provision_login,
+#   POST .../employees/:id/resend_invitation — see config/routes.rb
+# Docs: docs/DYNAMIC_TABLE.md §2.5, docs/MEILISEARCH.md, docs/AUTHENTICATION.md §8
 class Companies::EmployeesController < Companies::ApplicationController
   def index
     respond_to do |format|
@@ -56,14 +59,28 @@ class Companies::EmployeesController < Companies::ApplicationController
   end
 
   def create
-    employee = current_company.employees.new(create_employee_params)
+    employee = Employees::CreateService.call(
+      company: current_company,
+      attributes: create_employee_params,
+      actor_employee: current_employee,
+      role_id: params.dig(:employee, :role_id),
+      create_login: params.dig(:employee, :create_login)
+    )
 
-    if employee.save
-      redirect_to company_employee_path(current_company, employee), notice: "Employee created successfully."
+    message = if employee.user_id.present?
+      "Employee created. A password setup email was sent to #{employee.user.email}."
     else
-      redirect_to new_company_employee_path(current_company),
-        alert: employee.errors.full_messages.to_sentence
+      "Employee created successfully."
     end
+
+    respond_to do |format|
+      format.html { redirect_to company_employee_path(current_company, employee), notice: message }
+      format.json { render json: { employee: { id: employee.id }, message: message }, status: :created }
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    render_employee_errors(e.record.errors.full_messages)
+  rescue Employees::Error => e
+    render_employee_errors([ e.message ])
   end
 
   def update
@@ -74,6 +91,56 @@ class Companies::EmployeesController < Companies::ApplicationController
     else
       redirect_to edit_company_employee_path(current_company, employee),
         alert: employee.errors.full_messages.to_sentence
+    end
+  end
+
+  # Owner-only: create a login for an employee that was created without one.
+  # The login email is separate from the employee's Work Email so a mistyped
+  # or missing employee email never blocks account provisioning.
+  def provision_login
+    employee = current_company.employees.find(params[:id])
+
+    Employees::CreateLoginService.new(
+      employee: employee,
+      actor_employee: current_employee,
+      email: params[:email]
+    ).call
+
+    message = "Invitation email sent to #{employee.reload.user.email}."
+
+    respond_to do |format|
+      format.html { redirect_to edit_company_employee_path(current_company, employee), notice: message }
+      format.json do
+        render json: {
+          message: message,
+          user: { id: employee.user.id, email: employee.user.email }
+        }
+      end
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    render_login_errors(e.record.errors.full_messages, employee)
+  rescue Employees::Error => e
+    render_login_errors([ e.message ], employee)
+  end
+
+  # Owner-only: resend the password setup email for an existing login. Each
+  # send generates a fresh 15-minute link; older links remain valid until their
+  # own expiry and are invalidated once the password is set.
+  def resend_invitation
+    employee = current_company.employees.find(params[:id])
+    raise Employees::Error, "No login is linked to this employee." if employee.user.nil?
+
+    UserMailer.with(user: employee.user, company: current_company).invitation_instructions.deliver_later
+    message = "Invitation email sent to #{employee.user.email}."
+
+    respond_to do |format|
+      format.html { redirect_to edit_company_employee_path(current_company, employee), notice: message }
+      format.json { render json: { message: message } }
+    end
+  rescue Employees::Error => e
+    respond_to do |format|
+      format.html { redirect_to edit_company_employee_path(current_company, employee), alert: e.message }
+      format.json { render json: { errors: [ e.message ] }, status: :unprocessable_content }
     end
   end
 
@@ -97,6 +164,20 @@ class Companies::EmployeesController < Companies::ApplicationController
 
   private
 
+  def render_employee_errors(errors)
+    respond_to do |format|
+      format.html { redirect_to new_company_employee_path(current_company), alert: errors.to_sentence }
+      format.json { render json: { errors: errors }, status: :unprocessable_content }
+    end
+  end
+
+  def render_login_errors(errors, employee)
+    respond_to do |format|
+      format.html { redirect_to edit_company_employee_path(current_company, employee), alert: errors.to_sentence }
+      format.json { render json: { errors: errors }, status: :unprocessable_content }
+    end
+  end
+
   def create_employee_params
     property_keys = (1..5).map { |i| "property_string_#{i}" } +
                     (1..10).map { |i| "property_integer_#{i}" } +
@@ -106,6 +187,7 @@ class Companies::EmployeesController < Companies::ApplicationController
 
     params.require(:employee).permit(
       :name,
+      :email,
       :description,
       :business_type,
       :branch_id,
@@ -124,6 +206,7 @@ class Companies::EmployeesController < Companies::ApplicationController
 
     params.require(:employee).permit(
       :name,
+      :email,
       :description,
       :business_type,
       :branch_id,

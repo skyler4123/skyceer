@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -4045,11 +4045,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
     t.index ["business_type"], name: "index_employees_on_business_type"
     t.index ["category_id"], name: "index_employees_on_category_id"
     t.index ["code"], name: "index_employees_on_code", unique: true
+    t.index ["company_id", "email"], name: "index_employees_on_company_id_and_email", unique: true, where: "(email IS NOT NULL)"
     t.index ["company_id", "termination_date"], name: "index_employees_on_company_id_and_termination_date"
     t.index ["company_id"], name: "index_employees_on_company_id"
     t.index ["cost_center_id"], name: "index_employees_on_cost_center_id"
     t.index ["discarded_at"], name: "index_employees_on_discarded_at"
-    t.index ["email"], name: "index_employees_on_email", unique: true
     t.index ["external_id"], name: "index_employees_on_external_id"
     t.index ["job_opening_id"], name: "index_employees_on_job_opening_id"
     t.index ["lifecycle_status"], name: "index_employees_on_lifecycle_status"

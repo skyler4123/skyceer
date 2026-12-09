@@ -39,8 +39,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were invited to. When the company is created, Skyceer creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.",
-            vi: "Tạo tài khoản người dùng từ trang đăng ký bằng email và mật khẩu. Tài khoản là thông tin đăng nhập, không phải công ty: sau khi đăng nhập, hãy tạo công ty nếu tài khoản của bạn được phép, hoặc mở công ty mà bạn được mời. Khi công ty được tạo, Skyceer tự tạo nhân viên Owner, vai trò, danh mục, chính sách, vận hành và số dư tín dụng khuyến mãi để không gian làm việc dùng được ngay."
+            en: "Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were added to. When the company is created, Skyceer creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.",
+            vi: "Tạo tài khoản người dùng từ trang đăng ký bằng email và mật khẩu. Tài khoản là thông tin đăng nhập, không phải công ty: sau khi đăng nhập, hãy tạo công ty nếu tài khoản của bạn được phép, hoặc mở công ty mà bạn được thêm vào. Khi công ty được tạo, Skyceer tự tạo nhân viên Owner, vai trò, danh mục, chính sách, vận hành và số dư tín dụng khuyến mãi để không gian làm việc dùng được ngay."
           }
         },
         {
@@ -49,7 +49,7 @@ export default {
             { en: "Sign up with your email address and a password.", vi: "Đăng ký bằng email và mật khẩu." },
             { en: "Create the company and enter its name, country, currency, and timezone.", vi: "Tạo công ty và nhập tên, quốc gia, tiền tệ và múi giờ." },
             { en: "Open Settings → Company to add the logo and contact details.", vi: "Mở Settings → Company để thêm logo và thông tin liên hệ." },
-            { en: "Add your first branch, then invite or create employees with roles.", vi: "Thêm chi nhánh đầu tiên, sau đó mời hoặc tạo nhân viên với vai trò." }
+            { en: "Add your first branch, then create employees. The owner can also give an employee a login and send a password setup link.", vi: "Thêm chi nhánh đầu tiên, sau đó tạo nhân viên. Chủ công ty cũng có thể cấp tài khoản đăng nhập cho nhân viên và gửi liên kết đặt mật khẩu." }
           ]
         }
       ]
@@ -94,8 +94,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "A User is a login identity: an email address, password, session, and access to one or more companies. An Employee is a company record: the person's name, role, branch, category, shifts, attendance, payroll, and permissions inside that company. A User can be linked to an Employee, but an Employee can exist without a login — useful for staff who never sign in. If the same person works for two companies, they can have one User and one Employee record in each company.",
-            vi: "User là danh tính đăng nhập: email, mật khẩu, phiên làm việc và quyền truy cập một hoặc nhiều công ty. Nhân viên là bản ghi trong công ty: họ tên, vai trò, chi nhánh, danh mục, ca làm, chấm công, bảng lương và quyền bên trong công ty đó. User có thể được liên kết với Nhân viên, nhưng Nhân viên có thể tồn tại mà không cần đăng nhập — hữu ích cho nhân sự không bao giờ đăng nhập. Nếu cùng một người làm cho hai công ty, họ có một User và một bản ghi Nhân viên ở mỗi công ty."
+            en: "A User is a login identity: an email address, password, session, and access to one or more companies. An Employee is a company record: the person's name, role, branch, category, shifts, attendance, payroll, and permissions inside that company. A User can be linked to an Employee, but an Employee can exist without a login — useful for staff who never sign in. Only the company owner can create a login for an employee. The employee sets their own password from a 15-minute email link; nobody, including the owner, sees the generated password. A login belongs to one owner and cannot be shared across owners. If the same person works for two companies owned by the same owner, they can have one User and one Employee record in each company.",
+            vi: "User là danh tính đăng nhập: email, mật khẩu, phiên làm việc và quyền truy cập một hoặc nhiều công ty. Nhân viên là bản ghi trong công ty: họ tên, vai trò, chi nhánh, danh mục, ca làm, chấm công, bảng lương và quyền bên trong công ty đó. User có thể được liên kết với Nhân viên, nhưng Nhân viên có thể tồn tại mà không cần đăng nhập — hữu ích cho nhân sự không bao giờ đăng nhập. Chỉ chủ công ty mới có thể tạo tài khoản đăng nhập cho nhân viên. Nhân viên tự đặt mật khẩu qua liên kết email có hiệu lực 15 phút; không ai, kể cả chủ công ty, thấy mật khẩu được tạo. Tài khoản đăng nhập thuộc về một chủ công ty và không thể chia sẻ giữa các chủ khác nhau. Nếu cùng một người làm cho hai công ty của cùng một chủ, họ có một User và một bản ghi Nhân viên ở mỗi công ty."
           }
         },
         {

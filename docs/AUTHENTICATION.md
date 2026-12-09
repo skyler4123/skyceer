@@ -164,7 +164,31 @@ When sync_cache was introduced, existing session cache entries in `Rails.local_c
 
 ---
 
-## 8. See Also
+## 8. Employee account provisioning
+
+An Employee is a company record; only a linked User can sign in. The owner can
+create the login while creating the employee or later from the employee's edit page.
+
+| Rule | Behavior |
+|---|---|
+| Who can provision | Company owner only. Employee create/edit stays permission-based. |
+| Password | `User` is created with a random 24-character password. It is never returned, logged, or shown. `users.password_digest` is `NOT NULL`, so a password must exist. |
+| Account attributes | `system_role: company_employee`, `verified: true`, `parent_user: company.user`. |
+| One owner | A User has at most one `parent_user`. The owner's own User has none. A User cannot work for two owners, and cross-owner sharing is not supported by design. |
+| Multiple companies | The same owner may link the same User to one Employee record in each of their own companies. `employees.email` is unique per company, not globally, so the person can appear in each company. |
+| Setup link | `UserMailer#invitation_instructions` generates a `:password_reset` token and links to the existing reset form. |
+| Expiry | `PASSWORD_RESET_TOKEN_EXPIRY` in `config/initializers/constants.rb` — **15 minutes**, shared with normal password resets. |
+| Resend | The owner can resend from the employee edit page. Each send creates a fresh 15-minute link; a successful password change invalidates older links (the token includes the password salt). |
+| Existing email | If the User belongs to the same owner (`parent_user_id == company.user_id`), the employee links to it. A User owned by a different owner is refused. An unowned self-signup account (`parent_user_id: nil`) is also refused; it cannot be claimed by an owner here. |
+| Duplicate person | A User already linked to another employee in the same company is refused. |
+| No login | An Employee with `user_id: nil` cannot sign in on web or mobile. The mobile sign-in error is “No employee profile is linked to this account.” |
+
+The client cache never includes `password_digest` or `single_access_token`
+(`ClientCacheController` strips them).
+
+---
+
+## 9. See Also
 
 - `docs/CACHE.md` — Complete cache documentation (ram_cache, local_cache, sync_cache, global_cache, client cache)
 - (Cache::RecordsConcern removed; records are loaded via normal DB queries)

@@ -27,7 +27,7 @@ general guidance and check the **FAQ** or **Help Center** for a definitive produ
 
 Open **AI Assistant** → **Chat** in the sidebar.
 
-The page is web-only and open to every employee.
+The page is web-only and open to every employee, within the question limits below.
 
 ## What do I see?
 
@@ -63,6 +63,8 @@ this page: reloading or leaving the page clears it.
 - File attachments are not supported.
 - The assistant can be wrong. For anything that affects money, stock, access, or a customer,
   confirm on the real page before acting.
+- You can send up to **50 questions per day** and **5 per minute**. The daily count resets
+  at your company's midnight. Skyceer staff accounts are exempt.
 - The model and provider are chosen by Skyceer; there is no model picker.
 
 ## If something goes wrong
@@ -85,6 +87,13 @@ asks you to try again. Wait a few seconds and send the message again.
 **"The AI has reached its usage limit. Try again later or ask your administrator."**
 The company's AI quota is used up or the provider is limiting the key. An owner or manager
 must check the AI provider's billing and quota; retrying immediately will not help.
+
+**"You're sending questions too quickly. Wait a minute and try again."**
+You sent 5 questions within one minute. Wait a minute, then send the message again.
+
+**"You've reached today's limit of 50 questions. Try again tomorrow."**
+You used the daily question allowance for your user. It resets at your company's midnight;
+you can send questions again after that. Skyceer staff accounts are exempt.
 
 **"AI is not configured."**
 The assistant has not been set up for this environment. Ask your administrator to check the
