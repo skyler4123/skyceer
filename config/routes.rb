@@ -330,6 +330,7 @@ Rails.application.routes.draw do
       # token for the Go SSE streamer; see docs/AI_CHAT.md.
       resource :chat, only: :show, controller: :chats
       post "chat/token", to: "chats#token", as: :chat_token
+      post "chat/messages", to: "chats#record_message", as: :chat_message
 
       post "order_processing/v1/checkout", to: "order_processing/v1#checkout"
       post "order_processing/v1/pay", to: "order_processing/v1#pay"

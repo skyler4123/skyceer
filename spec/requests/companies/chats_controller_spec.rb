@@ -45,6 +45,89 @@ RSpec.describe "Companies::Chats", type: :request do
     end
   end
 
+  describe "POST /companies/:id/chat/messages" do
+    let(:conversation_id) { SecureRandom.uuid }
+    let(:json_headers) { { "Accept" => "application/json" } }
+    let(:params) do
+      { message: { content: "How do I add a branch?", conversation_id: conversation_id } }
+    end
+
+    context "when authenticated as an employee" do
+      before { get sign_in_for_test_path(email: owner_user.email) }
+
+      it "stores the question for the current company and employee" do
+        expect { post company_chat_message_path(company), params: params, headers: json_headers }
+          .to change(AiChatMessage, :count).by(1)
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body["message"]).to eq("Question saved.")
+
+        message = AiChatMessage.last
+        expect(message.company).to eq(company)
+        expect(message.employee).to eq(company.employees.find_by(user: owner_user))
+        expect(message.content).to eq("How do I add a branch?")
+        expect(message.role).to eq("user")
+        expect(message.conversation_id).to eq(conversation_id)
+        expect(message.metadata["model"]).to eq(Ai::Chat::Config::MODEL)
+        expect(message.content_fingerprint).to be_present
+      end
+
+      it "stores the cookie language and falls back to the default" do
+        cookies[:language_code] = "vi"
+        post company_chat_message_path(company), params: params, headers: json_headers
+        expect(AiChatMessage.last.language).to eq("vi")
+
+        cookies[:language_code] = "fr"
+        post company_chat_message_path(company), params: params, headers: json_headers
+        expect(AiChatMessage.last.language).to eq("en")
+      end
+
+      it "replaces a missing or malformed conversation id with a UUID" do
+        post company_chat_message_path(company),
+          params: { message: { content: "Where is the invoice page?", conversation_id: "not-a-uuid" } },
+          headers: json_headers
+
+        message = AiChatMessage.last
+        expect(message.conversation_id).to be_present
+        expect(message.conversation_id).to match(/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i)
+      end
+
+      it "returns 422 with errors and stores nothing for blank content" do
+        expect do
+          post company_chat_message_path(company),
+            params: { message: { content: "   ", conversation_id: conversation_id } },
+            headers: json_headers
+        end.not_to change(AiChatMessage, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["errors"]).to include("Content can't be blank")
+      end
+    end
+
+    context "when signed in as platform staff with an employee record" do
+      let(:staff) { create(:user, :admin) }
+      let!(:staff_employee) { create(:employee, company: company, user: staff) }
+
+      before { get sign_in_for_test_path(email: staff.email) }
+
+      it "stores nothing and returns 204" do
+        expect { post company_chat_message_path(company), params: params, headers: json_headers }
+          .not_to change(AiChatMessage, :count)
+
+        expect(response).to have_http_status(:no_content)
+      end
+    end
+
+    context "when not signed in" do
+      it "redirects away and stores nothing" do
+        expect { post company_chat_message_path(company), params: params, headers: json_headers }
+          .not_to change(AiChatMessage, :count)
+
+        expect(response).to have_http_status(:redirect)
+      end
+    end
+  end
+
   describe "POST /companies/:id/chat/token" do
     context "when authenticated as an employee" do
       before { get sign_in_for_test_path(email: owner_user.email) }
