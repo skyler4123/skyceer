@@ -12,10 +12,15 @@ module Ai
     Error = Class.new(StandardError)
 
     OPEN_TIMEOUT_SECONDS = 2
-    READ_TIMEOUT_SECONDS = 8
+    # A status read is local and instant; a check waits for Rails' config pull
+    # (10s) plus the provider /models call, which Go bounds at 20s.
+    STATUS_READ_TIMEOUT_SECONDS = 5
+    CHECK_READ_TIMEOUT_SECONDS = 25
 
     def status
-      response = connection.get("internal/ai/status")
+      response = connection.get("internal/ai/status") do |request|
+        request.options.timeout = STATUS_READ_TIMEOUT_SECONDS
+      end
       return nil unless response.success?
       return nil unless response.body.is_a?(Hash)
 
@@ -30,7 +35,9 @@ module Ai
         raise Error, "Unknown AI provider"
       end
 
-      response = connection.post("internal/ai/check")
+      response = connection.post("internal/ai/check") do |request|
+        request.options.timeout = CHECK_READ_TIMEOUT_SECONDS
+      end
       body = response.body.is_a?(Hash) ? response.body : {}
 
       unless response.success?
@@ -56,7 +63,6 @@ module Ai
         faraday.request :json
         faraday.response :json
         faraday.options.open_timeout = OPEN_TIMEOUT_SECONDS
-        faraday.options.timeout = READ_TIMEOUT_SECONDS
       end
     end
   end

@@ -154,8 +154,9 @@ docker compose run --rm --no-deps ai-stream go vet ./...
 
 - Models churn quickly. The admin check reports the models the key actually
   offers and their input/output token limits, without a deploy.
-- The check is synchronous end to end: Rails (8s read timeout) → Go (20s context) →
-  Gemini `/models`. If it ever needs to be long-running, move it to a job and poll;
+- The check is synchronous end to end: Rails (25s read timeout) → Go (20s context) →
+  Gemini `/models`; the status read stays at 5s so a down streamer never stalls the
+  admin page. If it ever needs to be long-running, move it to a job and poll;
   do not raise the web request timeout.
 - One key per provider, resolved from constants. Per-company keys are not
   supported; that would need a per-company scope on the runtime config and the
