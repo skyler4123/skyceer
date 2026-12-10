@@ -351,7 +351,7 @@ Rails.application.routes.draw do
   # never by a browser session. See docs/AI_CHAT.md.
   namespace :internal do
     namespace :ai do
-      get "chat_config", to: "chat_configs#show"
+      post "chat_config", to: "chat_configs#show"
     end
   end
 

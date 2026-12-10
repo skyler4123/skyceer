@@ -16,12 +16,14 @@ last_verified: 2026-12-09
 
 ## What is this page for?
 
-**Chat** lets you talk to an AI assistant in plain language. It is a general assistant for
-questions about using Skyceer and everyday work — not a view of your company's records.
+**Chat** lets you talk to an AI assistant in plain language. It answers questions about using
+Skyceer from Skyceer's product documentation, and can help with everyday work — but it is not
+a view of your company's records.
 
 The assistant does not read your products, orders, employees, stock, invoices, or permissions.
-It also does not have Skyceer's product documentation in this version, so treat its answers as
-general guidance and check the **FAQ** or **Help Center** for a definitive product answer.
+Its product answers come from Skyceer's own documentation; when the documentation does not cover
+a question, it says so instead of guessing. You can still confirm a detail on the page, in the
+**FAQ**, or in the **Help Center**.
 
 ## Where do I find it?
 
@@ -53,6 +55,8 @@ this page: reloading or leaving the page clears it.
 ## Rules and consequences
 
 - The assistant cannot see or change company records, files, permissions, or account data.
+- Product answers come from Skyceer's documentation. When the documentation does not cover a
+  question, the assistant says so instead of guessing.
 - It cannot perform actions for you — it only answers in the conversation.
 - There is one answer at a time. Sending a new message stops the previous answer.
 - Only one chat stream can run per user. A second tab or device is told to wait.
@@ -123,7 +127,6 @@ Not available on mobile. Use the web app.
 
 ## Not available yet
 
-- Answers grounded in Skyceer's product documentation.
 - Citations or links to the page an answer came from.
 - Saved conversation history.
 - Choosing a model or provider.

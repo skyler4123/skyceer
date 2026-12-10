@@ -5,9 +5,10 @@
 # Rails for this payload per stream, so the provider key is held only for the
 # request lifetime. See docs/AI_CHAT.md.
 #
-# The prompt is identity-only on purpose: there is no RAG/corpus in phase 1 and
-# the assistant must never pretend to see company records. Phase 2 replaces the
-# prompt source, not this contract.
+# The system prompt is composed per message by Chatbot::Prompt: the assistant
+# rules, navigation map, glossary, and answer patterns are always present, and
+# a small selector adds up to five product pages/FAQ files for the question at
+# hand. There is no provider-managed file store and no database state.
 module Ai
   module Chat
     module Config
@@ -22,6 +23,11 @@ module Ai
       MAX_OUTPUT_TOKENS = 2_048
       TEMPERATURE = 0.6
 
+      # Identity-only fallback used when the corpus cannot be read. The normal
+      # prompt comes from Chatbot::Prompt; this text never pretends the assistant
+      # can see company records or product documentation.
+      SYSTEM_PROMPT = Chatbot::Prompt::IDENTITY_PROMPT
+
       # Per-user usage protection. One token = one question, so these are
       # enforced on Companies::ChatsController#token. The Gemini key quota is
       # managed at the provider; these caps stop one employee from draining it
@@ -29,25 +35,14 @@ module Ai
       REQUESTS_PER_MINUTE = 5
       QUESTIONS_PER_DAY = 50
 
-      SYSTEM_PROMPT = <<~PROMPT.strip
-        You are Skyceer's in-product AI assistant. You help people use the Skyceer business platform.
-        You cannot see the user's company records, files, account data, or permissions. Never claim to.
-        You have no product documentation in this conversation. If you are asked about a specific Skyceer screen,
-        label, permission, or behavior and you are not certain, say you are not sure and point the user to
-        System > FAQ or System > Help Center instead of guessing. Never invent features, prices, or timelines.
-        If asked whether messages are recorded, say that questions are recorded and may be reviewed by Skyceer
-        staff to improve the product, and that answers are not stored.
-        Do not give web addresses. Answer in the same language as the user. Be concise.
-      PROMPT
-
       class << self
-        def payload(user:, company:)
+        def payload(user:, company:, messages: [])
           {
             provider: PROVIDER,
             model: MODEL,
             api_key: Ai::GeminiService.default_api_key,
             base_url: Ai::GeminiService.base_url,
-            system_prompt: SYSTEM_PROMPT,
+            system_prompt: Chatbot::Prompt.build(messages: messages),
             max_output_tokens: MAX_OUTPUT_TOKENS,
             temperature: TEMPERATURE,
             user_id: user.id,

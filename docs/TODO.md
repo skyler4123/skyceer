@@ -67,31 +67,27 @@ Skyceer only stores and displays the result; it never applies rates or formulas.
 
 ---
 
-## AI chat — phase 2 RAG (deferred)
+## AI chat — product documentation grounding (implemented 2026-12-09)
 
-**Idea**: ground the AI Assistant → Chat answers in `docs/chatbot/`, with citations,
-instead of the identity-only prompt that ships in phase 1.
+**Shipped**: Chat answers from `docs/chatbot/` through a Rails-owned catalog and a
+non-streaming selector. `Chatbot::Corpus` reads the `ingest.yml` allowlist,
+`Chatbot::Catalog` builds page/FAQ/label routing entries, `Chatbot::Selector` picks
+up to five ids from the recent conversation, and `Chatbot::Prompt` composes the base
+rules + selected docs. No provider store, no database table, no sync job, no admin
+upload button. The Go config call is a POST carrying the conversation; Go still only
+sees `system_prompt`. See `docs/AI_CHAT.md` §9.
 
-Phase 1 is a general proxy: no company data, no product corpus, no retrieval. It
-exists to prove the Rails token → Go SSE → deep-chat path. Do not start RAG until
-that path is stable and evaluated.
+**Follow-ups (not blocking):**
 
-**Non-negotiable source**: `docs/chatbot/_meta/ingest.yml` allowlist. The corpus is
-sidebar-only and must never expose web addresses or company data. See
-`docs/AI_CHAT.md` §9.
-
-- [ ] Decide the retrieval shape: provider-managed file store, local embeddings +
-      vector search, or whole-corpus context with provider caching.
-- [ ] `ai_knowledge_documents` table: `file_path`, `sha256_checksum`, `provider`,
-      `remote_document_id`, `status`, `synced_at`.
-- [ ] `Ai::SyncChatbotDocsJob`: incremental upload, orphan delete, call throttling.
-- [ ] Admin sync trigger + status surface.
-- [ ] Pass the RAG store id in the internal session config; attach the Gemini
-      `file_search` tool in `ai_stream/`.
-- [ ] Stream citations in the SSE `sources` field and render them in deep-chat.
-- [ ] Add the corpus rules + no-URL constraint to the system prompt.
-- [ ] Run `docs/chatbot/_meta/eval-questions.yml`; wrong answers block release.
-- [ ] Decide model/provider switching and admin ownership.
+- [ ] Run the 30 `_meta/eval-questions.yml` evals after a selector/corpus change and
+      record the pass rate. Wrong answers block release; the eval is still manual.
+- [ ] Add citations: render the selected entry titles as source chips in `deep-chat`
+      (the prompt already knows them).
+- [ ] Upgrade retrieval if page-level selection is not accurate enough: replace
+      `Chatbot::Selector` with an embedding index behind the same `call(messages:)`
+      contract. Do not move retrieval into Go.
+- [ ] Add a corpus token estimate to the admin context block if prompt cost becomes
+      hard to reason about.
 - [ ] Add AI usage quota/credits (controller-only, per `docs/CREDIT_DEDUCTION.md`).
 - [ ] Wire the Go service into `docker-compose.production.yml` with HTTPS, Traefik,
       and production secrets.
@@ -504,10 +500,11 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
 - [x] **69 · Role-based executive command center** ✅ — dashboard (10 blocks)
       plus analytics (9 blocks: pillars, margin, revenue mix, top items,
       cohorts, inventory, workforce, CLV), permission-gated per block.
-- [ ] **70 · Natural language AI data copilot** 🟡 — AI Assistant → Chat ships as
-      a general Gemini chat proxy: no company data, no product docs, no RAG, no
-      citations (see `docs/AI_CHAT.md`). The data-copilot half is not built; phase 2
-      checklist is above.
+- [ ] **70 · Natural language AI data copilot** 🟡 — AI Assistant → Chat ships with
+      product documentation grounding (local catalog + selector, see
+      `docs/AI_CHAT.md` §9): it answers Skyceer questions but cannot see company
+      data, has no citations yet, and cannot act. The data-copilot half is not
+      built; follow-ups are above.
 - [ ] **71 · AI demand & inventory forecasting** ❌ — nothing.
 - [ ] **72 · Fraud & anomaly detection** ❌ — nothing.
 - [ ] **73 · What-if scenario simulator** ❌ — nothing.

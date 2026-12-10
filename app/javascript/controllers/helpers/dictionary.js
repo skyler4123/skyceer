@@ -1912,6 +1912,14 @@ export const dictionary = () => {
     "No Gemini API key is configured. Add GEMINI_API_KEY to the environment or the gemini_api_key credential, then restart the app.": { vi: "Chưa cấu hình khóa API Gemini. Thêm GEMINI_API_KEY vào biến môi trường hoặc thông tin đăng nhập gemini_api_key, sau đó khởi động lại ứng dụng." },
     "This page never displays the key.": { vi: "Trang này không bao giờ hiển thị khóa." },
     "The Gemini API does not expose quota or billing for an API key. Use Google AI Studio to review usage and limits.": { vi: "API Gemini không cung cấp hạn mức hay thông tin thanh toán cho khóa API. Dùng Google AI Studio để xem mức sử dụng và giới hạn." },
+    "Documentation context": { vi: "Ngữ cảnh tài liệu" },
+    "Documentation files": { vi: "Tệp tài liệu" },
+    "Screens": { vi: "Màn hình" },
+    "FAQ sets": { vi: "Bộ câu hỏi thường gặp" },
+    "Corpus version": { vi: "Phiên bản kho tài liệu" },
+    "Chat answers from this documentation. It is rebuilt from the deployed docs; nothing is uploaded to the provider.": {
+      vi: "Chat trả lời từ tài liệu này. Tài liệu được dựng lại từ bản triển khai; không có gì được tải lên nhà cung cấp."
+    },
     "Could not load AI providers.": { vi: "Không thể tải nhà cung cấp AI." },
     "Could not check the provider.": { vi: "Không thể kiểm tra nhà cung cấp." },
     "No AI providers available.": { vi: "Không có nhà cung cấp AI." },

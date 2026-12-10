@@ -172,7 +172,7 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), a.config.streamTimeout)
 	defer cancel()
 
-	setup, err := a.controlPlane.Fetch(ctx, bearerToken(r))
+	setup, err := a.controlPlane.Fetch(ctx, bearerToken(r), messages)
 	if err != nil {
 		status, message := providerStatus(err)
 		log.Printf("ai stream config failed user=%s company=%s status=%d", claims.UserID, claims.CompanyID, status)

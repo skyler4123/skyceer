@@ -78,6 +78,14 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
           "base_url" => GEMINI_API_BASE_URL
         )
         expect(provider["key_fingerprint"]).to match(/\A[0-9a-f]{8}\z/)
+        expect(provider["knowledge"]).to include(
+          "files" => 119,
+          "pages" => 94,
+          "faq" => 20,
+          "labels" => 1,
+          "entries" => 115
+        )
+        expect(provider["knowledge"]["version"]).to be_a(Integer)
         expect(response.body).not_to include(api_key)
         expect(provider_request).not_to have_been_made
       end
@@ -89,6 +97,7 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
 
         provider = JSON.parse(response.body)["providers"].find { |entry| entry["key"] == "gemini" }
         expect(provider).to include("configured" => false, "key_fingerprint" => nil)
+        expect(provider["knowledge"]["files"]).to be_positive
       end
     end
 

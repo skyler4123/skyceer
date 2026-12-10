@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2104
+labels: 2109
 last_verified: 2026-12-09
 ---
 
@@ -395,6 +395,7 @@ Never invent a translation for a label that is not here.
 | Copy headers | Sao chép tên cột |
 | Copy link | Sao chép liên kết |
 | Copy link to this question | Sao chép liên kết câu hỏi này |
+| Corpus version | Phiên bản kho tài liệu |
 | Correct | Đúng |
 | Correct Answer | Đáp án đúng |
 | Cost | Chi phí |
@@ -517,6 +518,8 @@ Never invent a translation for a label that is not here.
 | Displaying | Đang hiển thị |
 | Docked | Đã cập bến |
 | Document Name | Tên tài liệu |
+| Documentation context | Ngữ cảnh tài liệu |
+| Documentation files | Tệp tài liệu |
 | Documents | Tài liệu |
 | Done | Xong |
 | Download | Tải xuống |
@@ -776,6 +779,7 @@ Never invent a translation for a label that is not here.
 | Failed to void the order | Hủy đơn hàng thất bại |
 | False | Sai |
 | FAQ | Câu hỏi thường gặp |
+| FAQ sets | Bộ câu hỏi thường gặp |
 | Fast movers | Hàng bán chạy |
 | Favourites | Yêu Thích |
 | Feature request | Yêu cầu tính năng |
@@ -1666,6 +1670,7 @@ Never invent a translation for a label that is not here.
 | Scheduled: | Đã lên lịch: |
 | Scope | Phạm vi |
 | Score | Điểm |
+| Screens | Màn hình |
 | Search | Tìm kiếm |
 | Search by customer ID, phone, or name | Tìm theo mã khách hàng, số điện thoại hoặc tên |
 | Search is temporarily unavailable | Tìm kiếm tạm thời không khả dụng |

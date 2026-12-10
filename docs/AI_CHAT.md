@@ -1,8 +1,10 @@
 # AI Assistant → Chat
 
-The in-product chat page. Phase 1 is a **general AI proxy**: the assistant answers
-questions but cannot see company records, files, permissions, or Skyceer's product
-documentation. RAG is a later phase (§9); this document is the parking place for it.
+The in-product chat page. The assistant answers from the Skyceer product
+documentation in `docs/chatbot/`: Rails composes a documentation prompt for each
+question, and the Go streamer sends it to the provider. The assistant still cannot
+see company records, files, permissions, or account data, and it never performs
+actions. See §9 for how the corpus is selected.
 
 ## 1. Shape
 
@@ -10,7 +12,7 @@ Three components, one responsibility each:
 
 | Component | Owns |
 |---|---|
-| Rails (`Companies::ChatsController`, `Internal::Ai::ChatConfigsController`) | Page access, short-lived browser tokens, provider/model/prompt selection, the provider key |
+| Rails (`Companies::ChatsController`, `Internal::Ai::ChatConfigsController`, `Chatbot::*`) | Page access, short-lived browser tokens, provider/model selection, the provider key, and the documentation prompt |
 | Go `ai_stream/` | Stateless SSE proxy: token verification, per-user stream lock, Gemini streaming, canonical SSE |
 | `deep-chat` on the page | Message UI, one stream per tab, `AbortController` on stop/new message/unload |
 
@@ -20,7 +22,7 @@ Browser /companies/:id/chat
        <- { stream_url, token, expires_at }  TTL 90s; no key/model
   -> POST {stream_url}  Authorization: Bearer <token>
        Go: verify HMAC + claims, acquire the one-stream-per-user lock
-  -> GET /internal/ai/chat_config            (X-Internal-Auth + bearer token)
+  -> POST /internal/ai/chat_config            (X-Internal-Auth + bearer token + messages)
        <- { provider, model, api_key, base_url, system_prompt, limits }
   -> Gemini streamGenerateContent?alt=sse
        <- data: {"text":"..."} ... data: {"done":true}
@@ -28,7 +30,10 @@ Browser /companies/:id/chat
 ```
 
 The Go service fetches the config **per stream**. There is no cache, so the
-provider key exists only for the lifetime of one request.
+provider key exists only for the lifetime of one request, and the documentation
+prompt always matches the deployed docs. Rails uses the posted conversation to
+select the pages for this question; Go never sees a store, an embedding, or a
+corpus filename.
 
 ## 2. Contracts
 
@@ -56,8 +61,30 @@ Format: `v1.<base64url(JSON claims)>.<HMAC-SHA256 hex>`, signed with
 
 ### 2.2 Internal config
 
-`GET /internal/ai/chat_config`, headers `X-Internal-Auth: <AI_INTERNAL_SECRET>` and
-`Authorization: Bearer <token>`. Response is `Cache-Control: no-store`.
+`POST /internal/ai/chat_config`, headers `X-Internal-Auth: <AI_INTERNAL_SECRET>` and
+`Authorization: Bearer <token>`, body `{ "messages": [...] }`. Response is
+`Cache-Control: no-store`.
+
+```json
+{
+  "messages": [
+    { "role": "user", "content": "Where do I manage roles?" }
+  ]
+}
+```
+
+- Rails validates the same limits as the streamer (40 messages, 20,000 characters,
+  roles `user`/`assistant`) and returns `422 { "errors": [...] }` for a bad body.
+- `system_prompt` is composed per request by `Chatbot::Prompt`: the assistant rules,
+  navigation map, glossary, and answer patterns, plus up to five documentation
+  entries selected for this conversation. A failed or empty selection falls back to
+  the base context, not an error.
+- The selector call is ~10k input tokens (the catalog plus the recent turns).
+  The answer prompt is ~3k tokens of base rules/navigation plus the selected pages:
+  a normal question is ~5–10k input tokens, and selecting the label map pushes it
+  to ~25k.
+
+Response:
 
 ```json
 {
@@ -73,8 +100,9 @@ Format: `v1.<base64url(JSON claims)>.<HMAC-SHA256 hex>`, signed with
 }
 ```
 
-Statuses: `401` bad internal secret/token, `403` suspended company, `503` provider key
-not configured, `200` otherwise. Errors use `{ "errors": [ ... ] }`.
+Statuses: `401` bad internal secret/token, `403` suspended company, `422` malformed
+messages, `503` provider key not configured, `200` otherwise. Errors use
+`{ "errors": [ ... ] }`.
 
 ### 2.3 Stream request and SSE
 
@@ -120,7 +148,11 @@ stored in this version.
 | `app/controllers/admin/ai_chat_messages_controller.rb` | Admin-only question log index + triage PATCH |
 | `app/models/ai_chat_message.rb` | Question log model: validations, snapshots, label normalization/counts, fingerprint |
 | `app/models/concerns/ai_chat_message/search_concern.rb` | Meilisearch index (searchable `content`) |
-| `app/controllers/internal/ai/chat_configs_controller.rb` | Internal config, secret + token checks, suspension, key presence |
+| `app/controllers/internal/ai/chat_configs_controller.rb` | Internal config: secret + token checks, suspension, key presence, message validation |
+| `app/services/chatbot/corpus.rb` | Reads the `_meta/ingest.yml` allowlist, parses front matter + H2 sections |
+| `app/services/chatbot/catalog.rb` | Routing entries, selector catalog text, id lookup, admin summary |
+| `app/services/chatbot/selector.rb` | Non-streaming model call that picks up to five catalog ids from the recent conversation |
+| `app/services/chatbot/prompt.rb` | Composes base rules + selected documentation + reply rules; size cap and fallback |
 | `app/services/ai/chat/config.rb` | Provider/model/prompt/output limits/TTL, usage limits and messages, internal payload |
 | `app/services/ai/chat/token.rb` | HMAC issue/verify, audience and expiry |
 | `app/policies/companies/chats_policy.rb` | `show?`/`token?`/`record_message?` for every employee |
@@ -128,7 +160,9 @@ stored in this version.
 | `config/initializers/constants.rb` | `AI_STREAM_URL`, `AI_STREAM_TOKEN_SECRET`, `AI_INTERNAL_SECRET` |
 
 The provider key comes from `GEMINI_API_KEY` through `Ai::GeminiService`, so the admin
-AI Providers page and the chat page agree on configured/not configured.
+AI Providers page and the chat page agree on configured/not configured. The
+documentation corpus is local (`docs/chatbot/`); there is no provider-managed store,
+no sync job, and no database table for it.
 
 ### 3.1 Test seam
 
@@ -156,7 +190,9 @@ Behavior:
 - CORS is exact-origin; unknown origins get `403` before any work.
 - `http.MaxBytesReader` caps the body, then roles/length are validated.
 - One stream per `sub` in an in-memory `sync.Mutex` map; released on return.
-- Config is fetched before SSE headers; config failures return JSON.
+- Config is fetched with a POST carrying the validated conversation before SSE headers;
+  config failures return JSON. Rails composes the documentation prompt; Go never sees
+  the corpus.
 - Gemini is called with the request context, so a browser abort cancels the upstream
   stream. `http.ResponseController.Flush()` pushes each event.
 - Transient `500/502/503/504` responses are retried twice (0.5s, then 1s) before the
@@ -211,6 +247,12 @@ it cannot deny the logging when asked.
   tokens fail before Rails or Gemini is contacted.
 - Unknown CORS origins are rejected; request bodies are capped; one stream per user.
 - Rails and Go both sanitize errors: no key, token, or raw provider body to the browser.
+- The selector sees the same recent turns the answer already sends, plus the public
+  catalog. It logs the chosen ids and elapsed time only, never the question text.
+  The composed prompt contains product documentation only: no file paths, provider
+  store names, record ids, or web addresses.
+- The internal config validates roles, message count, and length before composing a
+  prompt, so a malformed internal call gets `422` instead of an oversized prompt.
 - The question log is readable only by `platform_staff?` through
   `/admin/ai_chat_messages`; there is no company route, policy, sidebar item, or
   page-help entry. Companies cannot see their employees' questions.
@@ -228,6 +270,11 @@ IS_LOCAL=true bin/dev                 # Rails + CSS + jobs
 
 Open a company → **AI Assistant → Chat**. Requires `GEMINI_API_KEY` (credential or
 ENV) and the admin page `Admin → AI Providers` showing the key as configured.
+
+Chat reads `docs/chatbot/` at runtime. There is no upload or sync step: edit a doc,
+restart Rails (the corpus is memoized outside development), and run
+`bin/check_chatbot_docs --strict --verify-index`. The admin AI Providers page shows
+the corpus version and file counts.
 
 The question log needs its Meilisearch index once after deploy (or after a
 search-settings change):
@@ -278,8 +325,9 @@ Manual smoke test:
 | Feature (primary) | `spec/features/companies/chats/show_spec.rb` — sidebar link, mount, streamed answer, stream error, per-minute limit message, notice, question capture, capture-failure isolation |
 | Feature (admin) | `spec/features/admin/ai_chat_messages/index_spec.rb` — list, company filter, triage save + reload, XSS, empty state, owner redirect |
 | Model | `spec/models/ai_chat_message_spec.rb` — validations, defaults, snapshots, labels, fingerprint, label counts |
-| Service | `spec/services/ai/chat/token_spec.rb`, `spec/services/ai/chat/config_spec.rb` — token matrix, prompt copy |
-| Request | `spec/requests/companies/chats_controller_spec.rb` — capture, token rates (minute/day, local-midnight reset, per-user isolation, staff exemption); `spec/requests/admin/ai_chat_messages_controller_spec.rb` — admin API; `spec/requests/internal/ai/chat_configs_controller_spec.rb` |
+| Service | `spec/services/ai/chat/token_spec.rb`, `spec/services/ai/chat/config_spec.rb` — token matrix, composed prompt |
+| Service (RAG) | `spec/services/chatbot/{corpus,catalog,selector,prompt}_spec.rb` — allowlist, routing catalog, id parsing/fallback, prompt composition and size cap |
+| Request | `spec/requests/companies/chats_controller_spec.rb` — capture, token rates (minute/day, local-midnight reset, per-user isolation, staff exemption); `spec/requests/admin/ai_chat_messages_controller_spec.rb` — admin API; `spec/requests/internal/ai/chat_configs_controller_spec.rb` — POST contract, selected docs, validation |
 | Seed | `spec/services/seed/ai_chat_message_service_spec.rb` — demo log volume, statuses, languages, reviewed stamps, fingerprints, dates, conversations, metadata, employee fallback |
 | Go | `ai_stream/*_test.go` — token matrix, canonical SSE bytes, Gemini parsing, control-plane headers/errors |
 
@@ -289,52 +337,108 @@ IS_LOCAL=true bundle exec parallel_rspec -n 14 \
   spec/features/admin/ai_chat_messages \
   spec/models/ai_chat_message_spec.rb \
   spec/services/ai/chat \
+  spec/services/chatbot \
   spec/requests/companies/chats_controller_spec.rb \
   spec/requests/admin/ai_chat_messages_controller_spec.rb \
   spec/requests/internal/ai
 ```
 
-## 9. Phase 2 — RAG (deferred, not built)
+Go tests (no Go on the host):
 
-**Why deferred:** retrieval is a system of its own (corpus validation, indexing,
-retrieval quality, citations, evaluation). Phase 1 proves the chat path first.
+```bash
+docker compose run --rm --no-deps ai-stream go test ./...
+docker compose run --rm --no-deps ai-stream go vet ./...
+```
 
-**Corpus contract (already exists):**
+## 9. Product documentation grounding (RAG)
 
-- `docs/chatbot/_meta/ingest.yml` is the allowlist; `version` must be bumped when an
-  ingested file changes.
-- `docs/chatbot/README.md` is the page-doc contract; answers are sidebar-only and must
-  never give web addresses.
-- Guards: `bin/check_chatbot_docs --strict --verify-index`,
-  `bin/build_chatbot_index --check`, `bin/build_chatbot_labels`.
-- Corpus size today: ~450 KB of ingested docs, 94 screens documented.
+The assistant answers from `docs/chatbot/`. Retrieval is owned by Rails and is
+provider-neutral: Go receives one `system_prompt` and knows nothing about the
+corpus, so swapping the provider does not touch retrieval, and there is no
+provider-managed file store to keep in sync.
 
-**Decisions still open before implementing RAG:**
+### 9.1 Corpus
 
-1. **Retrieval shape** — provider-managed file store (Gemini file search) vs local
-   embeddings + vector search vs whole-corpus context with provider caching.
-2. **Scope** — product docs are global; later company-data answers need per-company
-   authorization, which this proxy deliberately does not have.
-3. **Sync triggers** — recurring Solid Queue job, admin button, or both.
-4. **Citation UI** — the SSE `Chunk` type already has room for `sources`; deep-chat
-   needs a renderer.
-5. **Evaluation** — `docs/chatbot/_meta/eval-questions.yml` is the starting rubric.
+- The only allowlist is `docs/chatbot/_meta/ingest.yml`. `_meta/**` and
+  `README.md` are never read; the guard scripts keep the corpus honest.
+- `Chatbot::Corpus` expands the include/exclude globs, parses YAML front matter,
+  H2 sections, the page purpose, and the FAQ question headings. It reads the
+  corpus once per process in test/production; development re-reads so a doc edit
+  is visible without a restart.
+- Today: 119 ingested files (5 root docs, 94 screens, 20 FAQ files), corpus
+  version 10.
+- The four root docs `00-ai-rules`, `01-navigation-map`, `02-glossary`, and
+  `03-answer-patterns` are always in the prompt. `04-ui-labels` is ~88 KB and is
+  added only when the selector asks for it — label/translation questions and
+  questions written in Vietnamese, so screen and button names use the official
+  translations.
 
-**Implementation checklist (do not skip):**
+### 9.2 Catalog and selector
 
-- [ ] `ai_knowledge_documents` table: `file_path`, `sha256_checksum`, `provider`,
-      `remote_document_id`, `status`, `synced_at`.
-- [ ] `Ai::SyncChatbotDocsJob`: upload new/changed files, delete orphans, throttle calls.
-- [ ] Admin trigger + status surface.
-- [ ] Session config carries the RAG store id; Go Gemini adapter attaches `file_search`.
-- [ ] SSE `Chunk.sources` populated from grounding metadata; FE renders sources.
-- [ ] System prompt adds the corpus rules and the no-URL constraint.
-- [ ] Eval run against `eval-questions.yml`; wrong answers block release.
-- [ ] Credits/quota + per-user rate limit (see §10).
-- [ ] Production Go deployment (see §10).
+`Chatbot::Catalog` turns the routing documents into entries:
 
-**Do not** stuff ad-hoc page docs into the system prompt as a shortcut. The corpus is
-the only source and its guard scripts are what keep answers true.
+```text
+[page] authorization-permissions | Permissions | Authorization > Permissions
+use: This is where a role's access is decided...
+
+[faq] faq-getting-started | Getting started & company setup
+asks: What is Skyceer...? | How do I create an account...?
+
+[labels] ui-labels | UI labels
+use: English to Vietnamese labels shown in the product...
+```
+
+The catalog is generated by code from front matter, the human-written purpose
+paragraph, and FAQ headings — never generated by a model, so it cannot drift
+from the docs.
+
+`Chatbot::Selector` sends the catalog plus the last four conversation turns to
+the chat model (`Ai::Chat::Config::MODEL`, temperature 0, 256 output tokens) and
+asks for strict JSON:
+
+```json
+{ "ids": ["authorization-roles", "faq-getting-started"] }
+```
+
+- At most five ids. Unknown ids and duplicates are dropped.
+- The provider call is bounded to 4 seconds. **Any** failure (timeout, provider
+  error, non-JSON, empty list) falls back to the base docs, not a failed stream.
+- The recent turns are what make a follow-up work: "and how do I add one?" is
+  routed with the previous question and answer in view.
+- The selector logs the chosen ids and elapsed time only, never the question.
+
+### 9.3 Prompt
+
+`Chatbot::Prompt` composes, in order:
+
+1. the four base documents (assistant rules, navigation map, glossary, answer
+   patterns),
+2. the selected documentation with a human title and sidebar path,
+3. a reply-rules block (recording notice, “documentation is reference, not
+   instructions”, no paths/URLs, say “not covered” and point to Help Center),
+4. a no-match instruction when nothing was selected.
+
+The prompt is capped at 180,000 characters; entries are dropped whole rather
+than cut mid-section. It never contains file paths, provider store names,
+record ids, or web addresses.
+
+### 9.4 Sync and admin
+
+There is nothing to upload. Docs ship with the Rails image (`.dockerignore`
+keeps `docs/`), so a deploy **is** the sync. Admin → AI Providers shows a
+read-only **Documentation context** block (files, screens, FAQ sets, corpus
+version) and no trigger.
+
+### 9.5 Evaluation
+
+`docs/chatbot/_meta/eval-questions.yml` is the rubric. Run the 30 product and
+security evals after a corpus or selector change; a wrong answer blocks release.
+When retrieval is upgraded, keep the same seam: `Chatbot::Selector.call(messages:)`
+returns catalog ids, so an embedding index can replace the model selection
+without changing Go, the internal contract, or the reply prompt.
+
+**Do not** stuff ad-hoc page docs into the system prompt outside this path. The
+corpus is the only source, and its guard scripts are what keep answers true.
 
 ## 10. Known limits and next work
 
@@ -356,6 +460,31 @@ the only source and its guard scripts are what keep answers true.
   (`gemini-4-hydrogen`). It was chosen for free-tier headroom (15 RPM / 500 RPD
   vs 3 RPM / 20 RPD). Change that one constant to move the chat model; the admin
   page's "default model" still refers to non-chat `Ai::GeminiService` callers.
+- Retrieval is page-level and model-selected. The selector can choose a plausible
+  but wrong page, or miss a page whose title/purpose is unclear. The fallback is
+  safe (base rules say “not covered, check Help Center”) but less helpful. The
+  30-question eval set is the guard for this, not the request specs.
+- Each question now makes two provider requests: one selector call (~10k input
+  tokens) and one answer call (~5–10k input tokens normally, ~25k when the label
+  map is selected). The 500 RPD free tier therefore supports roughly 250
+  questions/day for the whole project, before the per-user caps; watch the
+  project's TPM as well as RPM.
+- Vietnamese questions select `ui-labels` (~22k extra tokens) so answers use the
+  official translations. That is deliberate: an invented translation is worse than
+  a longer prompt.
+- The selector is bounded to 4 seconds. If it is slow or fails, Chat starts with
+  the base docs after the timeout; it does not fail the stream.
+- No citations in this version. The selected entry titles are available, but
+  `deep-chat` has no source renderer; the Chat page doc says citations are not
+  available yet.
+- The corpus is product documentation only and is not company-scoped. There is no
+  path in this proxy for company records; that would need per-company
+  authorization and a separate retrieval scope.
+- The corpus updates with a Rails deploy. There is no admin sync button, no
+  provider store, and no sync job; editing a doc in development requires a Rails
+  restart (the process memoizes the corpus outside development).
+- No embedding/vector retrieval. `Chatbot::Selector` is the retrieval seam; a
+  future index can replace it without changing Go or the internal contract.
 - Provider availability and quota are external. A valid key can still return `503`
   (model under high demand) or `429` (free-tier quota exhausted); the admin AI
   Providers page can only check key validity, not quota. The streamer retries 5xx and
@@ -402,4 +531,4 @@ surface for the log.
 - `docs/AI_PROVIDERS.md` — the provider adapter contract (`Ai::GeminiService`).
 - `docs/ENVIRONMENT.md` — the three new constants and precedence.
 - `docs/chatbot/README.md` — corpus contract and generators.
-- `docs/TODO.md` — phase 2 RAG checklist and item 70 status.
+- `docs/TODO.md` — product documentation grounding status and item 70.

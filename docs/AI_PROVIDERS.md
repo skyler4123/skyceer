@@ -24,6 +24,7 @@ Ai::GeminiService.mine
 | `app/services/ai/gemini_service.rb` | Gemini mapping: `generateContent`, roles, system instruction, usage, `/models` pagination |
 | `app/services/ai/chat/config.rb` | Chat provider/model/prompt selection and the internal config payload |
 | `app/services/ai/chat/token.rb` | Short-lived HMAC token for the Go chat streamer |
+| `app/services/chatbot/{corpus,catalog,selector,prompt}.rb` | Local documentation corpus, routing catalog, per-question selector, prompt builder (no provider state) |
 | `app/services/ai/error.rb` | `Ai::Error` with `provider`, `code`, `status` |
 | `app/controllers/admin/ai_providers_controller.rb` | Read-only status page backend; provider list is hardcoded to `[Ai::GeminiService]` |
 | `app/javascript/controllers/admin/ai_providers/index_controller.js` | Status cards, explicit "Check connection", model list |
@@ -117,6 +118,11 @@ is disabled when no key is configured. A completed check is HTTP 200 even when
 the key is rejected; the payload carries `valid` and `message`. Unknown providers
 return 404 `{ errors: [...] }`.
 
+The Gemini card also shows a read-only **Documentation context** block: ingested
+files, documented screens, FAQ sets, and the corpus version. Chat derives this from
+`docs/chatbot/` at request time, so there is no upload button and nothing to sync.
+See `docs/AI_CHAT.md` §9.
+
 ## 5. Adding a provider
 
 1. Add the key/base URL constants with `resolve_env` in
@@ -206,18 +212,26 @@ IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/features/admin/ai_providers/
 
 ## 8. Streaming chat consumer
 
-`AI Assistant → Chat` does not use `#call`. The Go service in `ai_stream/` calls
-Gemini's `streamGenerateContent` directly, but it receives the key, model, base URL,
-prompt, and limits from Rails on the internal `/internal/ai/chat_config` call. Rails
-is still the only owner of the credential; the Go service holds it only for one
+`AI Assistant → Chat` does not use `#call` for the answer. The Go service in
+`ai_stream/` calls Gemini's `streamGenerateContent` directly, but it receives the key,
+model, base URL, prompt, and limits from Rails on the internal
+`POST /internal/ai/chat_config` call. The request body carries the conversation; Rails
+uses it to compose the documentation prompt (`Chatbot::Prompt`) for that question.
+Rails is still the only owner of the credential; the Go service holds it only for one
 stream.
 
+- `Ai::GeminiService.new(read_timeout: ...)` is used for the non-streaming catalog
+  selector (`Chatbot::Selector`). It is a normal `#call` with the chat model, not a
+  second streaming path. Go still streams the answer.
 - Provider choice lives in `Ai::Chat::Config` (currently Gemini, model
   `gemini-3.5-flash-lite`). That constant is deliberately separate from
-  `Ai::GeminiService::DEFAULT_MODEL`; the chat model has its own free-tier
-  headroom.
+  `Ai::GeminiService::DEFAULT_MODEL`; the chat model has its own free-tier headroom.
 - Changing the chat model is a Rails change, not a browser setting.
 - Adding a second streaming provider means a new adapter in `ai_stream/` plus a
-  branch in `Ai::Chat::Config`; the browser contract does not change.
+  branch in `Ai::Chat::Config`; the browser contract and the documentation prompt do
+  not change.
+- There is **no Gemini File Search store** and no provider-managed corpus. The
+  corpus is read from `docs/chatbot/` in Rails and travels only as part of the
+  system prompt, so a provider swap does not require re-indexing documentation.
 
-Full architecture, security rules, and the deferred RAG plan: `docs/AI_CHAT.md`.
+Full architecture, security rules, and the retrieval design: `docs/AI_CHAT.md` §9.

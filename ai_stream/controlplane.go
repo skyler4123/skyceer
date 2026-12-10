@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -51,19 +52,33 @@ func NewControlPlane(baseURL, internalSecret string) *ControlPlane {
 	}
 }
 
-// Fetch trades a verified browser token for the provider configuration. There
-// is no cache on purpose: the provider key is held only for this stream.
-func (c *ControlPlane) Fetch(ctx context.Context, token string) (*SessionSetup, error) {
+// Fetch trades a verified browser token and the conversation for the provider
+// configuration. There is no cache on purpose: the provider key is held only
+// for this stream. Rails uses the conversation to compose the documentation
+// prompt, so this call is a POST with the messages the stream is about to send.
+func (c *ControlPlane) Fetch(ctx context.Context, token string, messages []Message) (*SessionSetup, error) {
+	if messages == nil {
+		messages = []Message{}
+	}
+
+	payload, err := json.Marshal(struct {
+		Messages []Message `json:"messages"`
+	}{Messages: messages})
+	if err != nil {
+		return nil, &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
+	}
+
 	request, err := http.NewRequestWithContext(
 		ctx,
-		http.MethodGet,
+		http.MethodPost,
 		c.baseURL+"/internal/ai/chat_config",
-		nil,
+		bytes.NewReader(payload),
 	)
 	if err != nil {
 		return nil, &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
 	}
 
+	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
 	request.Header.Set("X-Internal-Auth", c.internalSecret)
 	request.Header.Set("Authorization", "Bearer "+token)

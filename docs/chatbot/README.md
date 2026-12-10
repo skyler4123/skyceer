@@ -19,6 +19,27 @@ It never gives a web address. The corpus is sidebar-only by decision: the chat U
 cannot supply a company id, so a URL in an answer cannot be trusted, and internal
 addresses are forbidden anyway.
 
+## How Chat uses the corpus
+
+Chat does not upload the corpus to a provider. Rails reads the `ingest.yml`
+allowlist per request, always includes `00-ai-rules`, `01-navigation-map`,
+`02-glossary`, and `03-answer-patterns`, and asks the chat model to pick up to five
+page/FAQ entries from a generated catalog for the current conversation
+(`Chatbot::Catalog`, `Chatbot::Selector`). `04-ui-labels.md` is added for label
+questions and for questions written in Vietnamese, so screen and button names use
+the official translations. The composed prompt goes to the Go streamer as
+`system_prompt`; the answer path is in `docs/AI_CHAT.md` §9.
+
+Consequences for writers:
+
+- `id`, `title`, `group`, `sidebar_item`, and the first paragraph of “What is this
+  page for?” are the routing signals. Keep that paragraph short and specific.
+- FAQ `##` headings are routing questions; write them the way users ask.
+- A page whose purpose is vague may never be selected. That is a doc bug, not a
+  model bug; fix the purpose or the title.
+- There is no sync button. A deploy updates the corpus. In development, restart
+  Rails after editing a doc; test/production memoize it per process.
+
 ## Layout
 
 ```text
@@ -124,7 +145,8 @@ A page doc that describes an old screen is a wrong answer, not a missing one.
 3. Update the page doc — controls, destinations, rules, permissions, errors, mobile parity —
    and set `last_verified` to the change date.
 4. Bump the corpus version: increment `version` by 1 in `_meta/ingest.yml`. One bump per
-   change, not per file. The chatbot uses this number to invalidate a cached system prompt.
+   change, not per file. The admin AI Providers page shows this version; the prompt is
+   composed per request, so the bump records the change rather than invalidating a cache.
 5. Regenerate what is derived: `bin/build_chatbot_labels` for labels,
    `bin/build_chatbot_faq` for FAQ copy, `bin/build_chatbot_index` for sidebar, route,
    console, or mobile changes.

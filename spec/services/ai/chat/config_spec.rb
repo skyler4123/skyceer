@@ -7,19 +7,37 @@ RSpec.describe Ai::Chat::Config do
     expect(described_class::MODEL).to eq("gemini-3.5-flash-lite")
   end
 
-  it "returns that model in the internal payload" do
+  it "returns that model and the composed documentation prompt in the internal payload" do
     company = create(:company)
+    messages = [ { role: "user", content: "Where do I manage roles?" } ]
+    allow(Chatbot::Prompt).to receive(:build)
+      .with(messages: messages)
+      .and_return("composed documentation prompt")
 
-    payload = described_class.payload(user: company.user, company: company)
+    payload = described_class.payload(user: company.user, company: company, messages: messages)
 
     expect(payload[:provider]).to eq("gemini")
     expect(payload[:model]).to eq("gemini-3.5-flash-lite")
+    expect(payload[:system_prompt]).to eq("composed documentation prompt")
   end
 
-  it "tells the assistant how to answer recording questions" do
+  it "builds the prompt even when the caller has no messages" do
+    company = create(:company)
+    allow(Chatbot::Prompt).to receive(:build)
+      .with(messages: [])
+      .and_return("base documentation prompt")
+
+    payload = described_class.payload(user: company.user, company: company)
+
+    expect(payload[:system_prompt]).to eq("base documentation prompt")
+  end
+
+  it "keeps an identity fallback for an unreadable corpus" do
+    expect(described_class::SYSTEM_PROMPT).to eq(Chatbot::Prompt::IDENTITY_PROMPT)
     expect(described_class::SYSTEM_PROMPT).to include(
       "questions are recorded",
-      "answers are not stored"
+      "answers are not stored",
+      "no product documentation"
     )
   end
 

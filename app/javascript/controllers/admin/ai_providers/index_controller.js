@@ -76,6 +76,8 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
             ${this.detailRowHTML("Endpoint", escapeHtml(provider.base_url), true)}
           </dl>
 
+          ${provider.knowledge ? this.knowledgeHTML(provider.knowledge) : ""}
+
           ${checked && provider.valid && provider.default_model_available === false
             ? `<p class="text-sm text-warning">${translate("The configured key does not list the default model.")}</p>`
             : ""}
@@ -118,6 +120,33 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
       <div class="rounded-lg border border-line px-3 py-2 min-w-0">
         <dt class="text-[10px] font-bold text-muted-foreground uppercase">${translate(label)}</dt>
         <dd class="mt-0.5 text-sm text-foreground ${mono ? "font-mono" : ""} break-all">${value}</dd>
+      </div>
+    `
+  }
+
+  knowledgeHTML(knowledge) {
+    return `
+      <div class="rounded-lg border border-line bg-muted/40 p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]! text-primary">menu_book</span>
+          <h4 class="text-sm font-semibold text-foreground">${translate("Documentation context")}</h4>
+        </div>
+        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${this.knowledgeStatHTML("Documentation files", knowledge.files)}
+          ${this.knowledgeStatHTML("Screens", knowledge.pages)}
+          ${this.knowledgeStatHTML("FAQ sets", knowledge.faq)}
+          ${this.knowledgeStatHTML("Corpus version", knowledge.version)}
+        </dl>
+        <p class="text-xs text-muted-foreground">${translate("Chat answers from this documentation. It is rebuilt from the deployed docs; nothing is uploaded to the provider.")}</p>
+      </div>
+    `
+  }
+
+  knowledgeStatHTML(label, value) {
+    return `
+      <div class="min-w-0">
+        <dt class="text-[10px] font-bold text-muted-foreground uppercase">${translate(label)}</dt>
+        <dd class="mt-0.5 text-sm text-foreground">${Number(value || 0).toLocaleString()}</dd>
       </div>
     `
   }

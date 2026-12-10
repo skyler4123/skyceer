@@ -61,8 +61,10 @@ module Ai
       end
     end
 
-    def initialize(api_key: nil)
+    def initialize(api_key: nil, read_timeout: nil, open_timeout: nil)
       @api_key = api_key.presence || self.class.default_api_key
+      @read_timeout = read_timeout || READ_TIMEOUT_SECONDS
+      @open_timeout = open_timeout || OPEN_TIMEOUT_SECONDS
     end
 
     def call(**)
@@ -91,7 +93,7 @@ module Ai
 
     private
 
-    attr_reader :api_key
+    attr_reader :api_key, :read_timeout, :open_timeout
 
     def models
       raise NotImplementedError, "#{self.class} must implement #models"
@@ -117,8 +119,8 @@ module Ai
       @connection ||= Faraday.new(url: self.class.base_url, headers: default_headers) do |faraday|
         faraday.request :json
         faraday.response :json
-        faraday.options.open_timeout = OPEN_TIMEOUT_SECONDS
-        faraday.options.timeout = READ_TIMEOUT_SECONDS
+        faraday.options.open_timeout = open_timeout
+        faraday.options.timeout = read_timeout
       end
     end
 

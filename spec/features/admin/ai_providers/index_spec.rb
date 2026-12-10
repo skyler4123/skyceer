@@ -49,6 +49,18 @@ RSpec.feature "Admin::AiProviders", :webmock, type: :feature, js: true do
     expect(page).to have_link("AI Providers", href: admin_ai_providers_path)
   end
 
+  scenario "admin sees the read-only documentation context" do
+    stub_const("GEMINI_API_KEY", nil)
+    sign_in(admin)
+
+    visit admin_ai_providers_path
+
+    expect(page).to have_content("Documentation context", wait: 10)
+    expect(page).to have_content(/corpus version/i)
+    expect(page).to have_button("Check connection", disabled: true)
+    expect(page).not_to have_button("Upload documentation")
+  end
+
   scenario "admin checks a valid key and sees the available models" do
     stub_const("GEMINI_API_KEY", api_key)
     stub_models

@@ -8,7 +8,7 @@
 # and this page lists the same classes. Adding a cloud = add the service and
 # add it to #provider_classes.
 #
-# Serves Stimulus: Admin_AiProviders_IndexController (provider list + check)
+# Serves Stimulus: Admin_AiProviders_IndexController (provider list, check, docs context)
 # Endpoints: GET /admin/ai_providers(.json),
 #            POST /admin/ai_providers/:id/check(.json)
 # Docs: docs/AI_PROVIDERS.md
@@ -57,7 +57,21 @@ class Admin::AiProvidersController < Admin::ApplicationController
       configured: provider.configured?,
       key_fingerprint: provider.key_fingerprint,
       default_model: klass.default_model,
-      base_url: klass.base_url
+      base_url: klass.base_url,
+      knowledge: knowledge_summary(klass)
     }
+  end
+
+  # The Chat corpus is local and provider-neutral; this is a read-only view for
+  # staff, not an upload. A deploy updates the docs, so there is no trigger.
+  def knowledge_summary(klass)
+    return unless klass == Ai::GeminiService
+
+    Chatbot::Catalog.summary
+  rescue StandardError => error
+    Rails.logger.warn(
+      "[Admin::AiProvidersController#knowledge_summary] #{error.class.name}: #{error.message}"
+    )
+    nil
   end
 end

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -10,11 +11,27 @@ import (
 
 func TestControlPlaneFetchReturnsSetup(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			t.Errorf("method = %q", r.Method)
+		}
+		if r.Header.Get("Content-Type") != "application/json" {
+			t.Errorf("content type = %q", r.Header.Get("Content-Type"))
+		}
 		if r.Header.Get("X-Internal-Auth") != "internal" {
 			t.Errorf("internal secret = %q", r.Header.Get("X-Internal-Auth"))
 		}
 		if r.Header.Get("Authorization") != "Bearer token-1" {
 			t.Errorf("authorization = %q", r.Header.Get("Authorization"))
+		}
+
+		var body struct {
+			Messages []Message `json:"messages"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode body: %v", err)
+		}
+		if len(body.Messages) != 1 || body.Messages[0].Content != "Where do I manage roles?" {
+			t.Errorf("messages = %+v", body.Messages)
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -26,7 +43,11 @@ func TestControlPlaneFetchReturnsSetup(t *testing.T) {
 	}))
 	defer server.Close()
 
-	setup, err := NewControlPlane(server.URL, "internal").Fetch(context.Background(), "token-1")
+	setup, err := NewControlPlane(server.URL, "internal").Fetch(
+		context.Background(),
+		"token-1",
+		[]Message{{Role: "user", Content: "Where do I manage roles?"}},
+	)
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
@@ -43,7 +64,7 @@ func TestControlPlaneFetchPassesProviderErrorThrough(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := NewControlPlane(server.URL, "internal").Fetch(context.Background(), "token-1")
+	_, err := NewControlPlane(server.URL, "internal").Fetch(context.Background(), "token-1", nil)
 	if err == nil || !strings.Contains(err.Error(), "not configured") {
 		t.Fatalf("expected configured error, got %v", err)
 	}
@@ -60,7 +81,7 @@ func TestControlPlaneFetchRejectsIncompleteSetup(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := NewControlPlane(server.URL, "internal").Fetch(context.Background(), "token-1")
+	_, err := NewControlPlane(server.URL, "internal").Fetch(context.Background(), "token-1", nil)
 	if err == nil {
 		t.Fatal("expected incomplete setup to be rejected")
 	}

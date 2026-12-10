@@ -8,9 +8,10 @@
 # README.md is maintainer documentation, not product copy, so it is excluded too.
 
 # Corpus version: bump by 1 whenever a change adds, edits, regenerates, or
-# deletes an ingested file (see AGENTS.md). The manifest is never ingested, so
-# this number is for invalidating a cached system prompt, not product copy.
-version: 9
+# deletes an ingested file (see AGENTS.md). The manifest is never ingested; the
+# admin AI Providers page shows this version. Chat composes its prompt per
+# request, so this is a change marker, not a cache key.
+version: 10
 
 include:
   - "00-ai-rules.md"
