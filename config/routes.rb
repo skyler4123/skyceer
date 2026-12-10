@@ -352,6 +352,7 @@ Rails.application.routes.draw do
   namespace :internal do
     namespace :ai do
       post "chat_config", to: "chat_configs#show"
+      get "runtime_config", to: "runtime_configs#show"
     end
   end
 

@@ -41,15 +41,77 @@ func (e *controlPlaneError) Error() string { return e.message }
 type ControlPlane struct {
 	baseURL        string
 	internalSecret string
+	configSecret   string
 	client         *http.Client
 }
 
-func NewControlPlane(baseURL, internalSecret string) *ControlPlane {
+func NewControlPlane(baseURL, internalSecret, configSecret string) *ControlPlane {
 	return &ControlPlane{
 		baseURL:        strings.TrimRight(baseURL, "/"),
 		internalSecret: internalSecret,
+		configSecret:   configSecret,
 		client:         &http.Client{Timeout: 10 * time.Second},
 	}
+}
+
+// RuntimeConfig pulls the provider key, model, and limits Rails owns. The
+// streamer caches the result in memory; it is re-pulled on boot, on a provider
+// 401/403, on the cache TTL, and before an admin connection check.
+func (c *ControlPlane) RuntimeConfig(ctx context.Context) (*SessionConfig, error) {
+	request, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodGet,
+		c.baseURL+"/internal/ai/runtime_config",
+		nil,
+	)
+	if err != nil {
+		return nil, &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
+	}
+
+	request.Header.Set("Accept", "application/json")
+	request.Header.Set("X-Internal-Auth", c.internalSecret)
+	request.Header.Set("X-Config-Auth", c.configSecret)
+
+	response, err := c.client.Do(request)
+	if err != nil {
+		return nil, &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
+	}
+	defer response.Body.Close()
+
+	body, err := io.ReadAll(io.LimitReader(response.Body, 1<<20))
+	if err != nil {
+		return nil, &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
+	}
+
+	if response.StatusCode != http.StatusOK {
+		message := "The AI assistant is unavailable."
+		var payload apiError
+		if json.Unmarshal(body, &payload) == nil && len(payload.Errors) > 0 {
+			message = payload.Errors[0]
+		}
+
+		status := http.StatusBadGateway
+		if response.StatusCode == http.StatusServiceUnavailable {
+			status = response.StatusCode
+		}
+
+		return nil, &controlPlaneError{status: status, message: message}
+	}
+
+	var config SessionConfig
+	if err := json.Unmarshal(body, &config); err != nil {
+		return nil, &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
+	}
+
+	if config.Provider == "" || config.Model == "" || config.APIKey == "" || config.BaseURL == "" {
+		return nil, &controlPlaneError{status: http.StatusServiceUnavailable, message: "AI is not configured."}
+	}
+
+	if config.MaxOutputTokens <= 0 {
+		config.MaxOutputTokens = 2048
+	}
+
+	return &config, nil
 }
 
 // Fetch trades a verified browser token and the conversation for the provider

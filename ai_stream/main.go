@@ -87,7 +87,7 @@ type app struct {
 func newApp(config appConfig) *app {
 	return &app{
 		config:       config,
-		controlPlane: NewControlPlane(config.railsURL, config.internalSecret),
+		controlPlane: NewControlPlane(config.railsURL, config.internalSecret, config.tokenSecret),
 		streams:      newStreamGuard(),
 	}
 }

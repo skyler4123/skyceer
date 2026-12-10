@@ -43,7 +43,7 @@ func TestControlPlaneFetchReturnsSetup(t *testing.T) {
 	}))
 	defer server.Close()
 
-	setup, err := NewControlPlane(server.URL, "internal").Fetch(
+	setup, err := NewControlPlane(server.URL, "internal", "stream-secret").Fetch(
 		context.Background(),
 		"token-1",
 		[]Message{{Role: "user", Content: "Where do I manage roles?"}},
@@ -64,7 +64,7 @@ func TestControlPlaneFetchPassesProviderErrorThrough(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := NewControlPlane(server.URL, "internal").Fetch(context.Background(), "token-1", nil)
+	_, err := NewControlPlane(server.URL, "internal", "stream-secret").Fetch(context.Background(), "token-1", nil)
 	if err == nil || !strings.Contains(err.Error(), "not configured") {
 		t.Fatalf("expected configured error, got %v", err)
 	}
@@ -81,7 +81,7 @@ func TestControlPlaneFetchRejectsIncompleteSetup(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := NewControlPlane(server.URL, "internal").Fetch(context.Background(), "token-1", nil)
+	_, err := NewControlPlane(server.URL, "internal", "stream-secret").Fetch(context.Background(), "token-1", nil)
 	if err == nil {
 		t.Fatal("expected incomplete setup to be rejected")
 	}

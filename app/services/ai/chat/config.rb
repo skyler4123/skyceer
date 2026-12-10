@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
+require "digest"
+
 # Configuration for the in-product AI chat. The provider and model are chosen
-# here, never by the browser and never by the Go streamer. The streamer asks
-# Rails for this payload per stream, so the provider key is held only for the
-# request lifetime. See docs/AI_CHAT.md.
+# here, never by the browser and never by the Go streamer. The streamer pulls
+# this payload (internal_ai_runtime_config_path) and caches it in memory, so the
+# provider key is held only by the two services. See docs/AI_CHAT.md.
 #
-# The system prompt is composed per message by Chatbot::Prompt: the assistant
-# rules, navigation map, glossary, and answer patterns are always present, and
-# a small selector adds up to five product pages/FAQ files for the question at
-# hand. There is no provider-managed file store and no database state.
+# Rails does not compose the documentation prompt any more: the Go streamer owns
+# the corpus, the selector, and the prompt. Rails keeps the token, the quotas,
+# the question log, and this configuration.
 module Ai
   module Chat
     module Config
@@ -19,14 +20,10 @@ module Ai
       # has 15 RPM / 500 RPD headroom. The Go streamer still retries transient
       # 5xx. Change this one constant to move the chat model.
       MODEL = "gemini-3.5-flash-lite"
+      BASE_URL = GEMINI_API_BASE_URL
       TOKEN_TTL = 90
       MAX_OUTPUT_TOKENS = 2_048
       TEMPERATURE = 0.6
-
-      # Identity-only fallback used when the corpus cannot be read. The normal
-      # prompt comes from Chatbot::Prompt; this text never pretends the assistant
-      # can see company records or product documentation.
-      SYSTEM_PROMPT = Chatbot::Prompt::IDENTITY_PROMPT
 
       # Per-user usage protection. One token = one question, so these are
       # enforced on Companies::ChatsController#token. The Gemini key quota is
@@ -36,12 +33,34 @@ module Ai
       QUESTIONS_PER_DAY = 50
 
       class << self
+        # The provider payload the Go streamer caches. It is the only response
+        # that carries the key; see Internal::Ai::RuntimeConfigsController.
+        def runtime_payload
+          {
+            provider: PROVIDER,
+            model: MODEL,
+            api_key: GEMINI_API_KEY,
+            base_url: BASE_URL,
+            max_output_tokens: MAX_OUTPUT_TOKENS,
+            temperature: TEMPERATURE,
+            config_version: api_key_fingerprint
+          }
+        end
+
+        # A stable, non-reversible identifier for the key in use. Safe to show on
+        # the admin page and compare with the streamer's copy.
+        def api_key_fingerprint
+          return if GEMINI_API_KEY.blank?
+
+          Digest::SHA256.hexdigest(GEMINI_API_KEY)[0, 8]
+        end
+
         def payload(user:, company:, messages: [])
           {
             provider: PROVIDER,
             model: MODEL,
-            api_key: Ai::GeminiService.default_api_key,
-            base_url: Ai::GeminiService.base_url,
+            api_key: GEMINI_API_KEY,
+            base_url: BASE_URL,
             system_prompt: Chatbot::Prompt.build(messages: messages),
             max_output_tokens: MAX_OUTPUT_TOKENS,
             temperature: TEMPERATURE,
@@ -51,7 +70,7 @@ module Ai
         end
 
         def configured?
-          Ai::GeminiService.default_api_key.present?
+          GEMINI_API_KEY.present?
         end
 
         def minute_limit_message
