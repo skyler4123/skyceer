@@ -1,5 +1,5 @@
 import { pathname } from "controllers/helpers/ui_helpers"
-import { admin_companies_path, company_employee_path, redirect_profile_path } from "controllers/helpers/url_helpers"
+import { admin_dashboard_path, company_employee_path, redirect_profile_path } from "controllers/helpers/url_helpers"
 
 // --- Cookie Logic ---
 /**
@@ -152,7 +152,7 @@ export const currentEmployeeId = () => {
  */
 export const myProfilePath = () => {
   const user = currentUser()
-  if (user?.system_role === "admin" || user?.system_role === "super_admin") return admin_companies_path()
+  if (user?.system_role === "admin" || user?.system_role === "super_admin") return admin_dashboard_path()
 
   const employee = currentEmployee() || currentEmployees()[0]
   return employee ? company_employee_path(employee.company_id, employee.id) : redirect_profile_path()

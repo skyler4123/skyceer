@@ -342,13 +342,13 @@ RSpec.feature "Homepage", type: :feature, js: true do
     it "reveals the admin dashboard link" do
       visit root_path
 
-      expect(page).to have_link("Admin Dashboard", href: "/admin/companies", wait: 10)
+      expect(page).to have_link("Admin Dashboard", href: "/admin/dashboard", wait: 10)
     end
 
     it "hides Go to Dashboard and New Company for admins" do
       visit root_path
 
-      expect(page).to have_link("Admin Dashboard", href: "/admin/companies", wait: 10)
+      expect(page).to have_link("Admin Dashboard", href: "/admin/dashboard", wait: 10)
       expect(page).not_to have_link("Go to Dashboard")
       expect(page).not_to have_link("New Company")
     end
@@ -359,7 +359,7 @@ RSpec.feature "Homepage", type: :feature, js: true do
       find('[data-controller="avatar"]').click
       click_link "Profile"
 
-      expect(page).to have_current_path(admin_companies_path, wait: 10)
+      expect(page).to have_current_path(admin_dashboard_path, wait: 10)
     end
   end
 end

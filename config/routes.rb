@@ -34,6 +34,7 @@ Rails.application.routes.draw do
     end
   end
   namespace :admin do
+    get "dashboard", to: "dashboards#index", as: :dashboard
     resources :companies
     resources :payment_methods
     resources :ai_chat_messages, only: %i[index update]

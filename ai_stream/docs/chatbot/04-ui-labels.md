@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2122
+labels: 2133
 last_verified: 2026-12-10
 ---
 
@@ -27,6 +27,7 @@ Never invent a translation for a label that is not here.
 | Account Holder Name | Tên chủ tài khoản |
 | Account Name | Tên tài khoản |
 | Account Phone | Số điện thoại tài khoản |
+| Accounts by role | Tài khoản theo vai trò |
 | Achievement | Tỷ lệ đạt |
 | Across | Trên |
 | Acroware Tech (3 guests) | Acroware Tech (3 khách) |
@@ -357,6 +358,7 @@ Never invent a translation for a label that is not here.
 | Commented | Đã bình luận |
 | Comments | Bình luận |
 | Companies | Công ty |
+| Companies with no credits | Công ty hết tín dụng |
 | Company | Công ty |
 | Company Credits | Tín Dụng Công Ty |
 | Company default | Mặc định công ty |
@@ -364,6 +366,7 @@ Never invent a translation for a label that is not here.
 | Company health | Sức khỏe công ty |
 | Company Name | Tên công ty |
 | Company Notice | Thông báo công ty |
+| Company owners | Chủ sở hữu công ty |
 | Company Quick Links | Liên Kết Nhanh Công Ty |
 | Company wallet | Ví công ty |
 | Compensation Breakdown | Chi tiết lương |
@@ -444,6 +447,7 @@ Never invent a translation for a label that is not here.
 | Customer CLV | Giá trị khách hàng |
 | Customer cohorts | Nhóm khách hàng |
 | Customer economics | Kinh tế khách hàng |
+| Customer logins | Tài khoản đăng nhập khách hàng |
 | Customer Name | Tên khách hàng |
 | Customer not found | Không tìm thấy khách hàng |
 | Customer Profiles | Hồ sơ khách hàng |
@@ -591,6 +595,7 @@ Never invent a translation for a label that is not here.
 | Employee Answer | Câu trả lời của nhân viên |
 | Employee Group Name | Tên nhóm nhân viên |
 | Employee Groups | Nhóm nhân viên |
+| Employee logins | Tài khoản đăng nhập nhân viên |
 | Employee Name | Tên nhân viên |
 | Employee name | Tên nhân viên |
 | Employee Profiles | Hồ sơ nhân viên |
@@ -1118,6 +1123,7 @@ Never invent a translation for a label that is not here.
 | New Facility | Cơ sở mới |
 | New Folder | Thư mục mới |
 | New Import | Nhập dữ liệu mới |
+| New in 30 days | Mới trong 30 ngày |
 | New Invoice | Hóa đơn mới |
 | New Notification Tag | Thẻ Thông Báo Mới |
 | New on hand | Tồn kho mới |
@@ -1413,6 +1419,8 @@ Never invent a translation for a label that is not here.
 | Plan Credits | Tín Dụng Gói |
 | Planned | Đã lên kế hoạch |
 | Platform | Nền tảng |
+| Platform staff | Nhân viên Skyceer |
+| Platform totals | Tổng số nền tảng |
 | Please fix the following: | Vui lòng sửa các lỗi sau: |
 | PO Reorder | Đặt mua lại |
 | Pod 2 | Phòng 2 |
@@ -2012,6 +2020,7 @@ Never invent a translation for a label that is not here.
 | Unpaid | Chưa thanh toán |
 | Unreachable | Không Thể Kết Nối |
 | Unreviewed | Chưa xem xét |
+| Unreviewed AI questions | Câu hỏi AI chưa duyệt |
 | Untitled Document | Tài liệu chưa đặt tên |
 | Untitled notification | Thông báo không tên |
 | Untitled operation | Hoạt động chưa đặt tên |
@@ -2047,6 +2056,7 @@ Never invent a translation for a label that is not here.
 | Used Today | Đã Dùng Hôm Nay |
 | User Account | Tài khoản người dùng |
 | Username | Tên đăng nhập |
+| Users | Người dùng |
 | Valid | Hợp lệ |
 | Validity | Hiệu Lực |
 | Value | Giá trị |
@@ -2091,6 +2101,7 @@ Never invent a translation for a label that is not here.
 | Waiting customer | Chờ khách hàng |
 | Waiting guests in lobby | Khách đang chờ tại sảnh |
 | Waiting in Main Atrium, sofa 3 | Đang chờ tại sảnh chính, ghế sofa 3 |
+| Waiting on you | Đang chờ bạn xử lý |
 | Walk-in | Khách tại quầy |
 | Walk-in check-in | Check-in khách vãng lai |
 | Walk-in customer | Khách vãng lai |

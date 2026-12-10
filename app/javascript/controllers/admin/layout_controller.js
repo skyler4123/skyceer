@@ -40,6 +40,11 @@ export default class Admin_LayoutController extends Controller {
             <span class="text-lg font-bold text-foreground">Skyceer Admin</span>
           </div>
           <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+            <a href="/admin/dashboard"
+              class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/dashboard')}">
+              <span class="material-symbols-outlined text-[20px]">dashboard</span>
+              ${translate("Dashboard")}
+            </a>
             <a href="/admin/companies"
               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/companies')}">
               <span class="material-symbols-outlined text-[20px]">business</span>
