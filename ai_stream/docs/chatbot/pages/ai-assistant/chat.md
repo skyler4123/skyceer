@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-faq, system-help-center, coming-soon-chat-help-desk]
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 ---
 
 # Chat
@@ -37,7 +37,8 @@ A page titled **Chat** with a short description, an opening message from the ass
 message box at the bottom.
 
 A short notice says questions are recorded and may be reviewed by Skyceer staff to improve the
-product, and that your company cannot see them.
+product, that your company cannot see them, and warns not to enter personal or sensitive
+information such as bank details or identity numbers.
 
 Your messages appear on one side and the assistant's answers on the other. Answers stream in
 word by word and can contain headings, lists, and code blocks. The conversation lives only in

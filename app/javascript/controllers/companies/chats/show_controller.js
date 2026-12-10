@@ -69,7 +69,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
         <p class="text-sm text-muted-foreground">${translate("Ask anything about using Skyceer. The assistant cannot see your company data.")}</p>
         <div class="mt-2 flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2">
           <span class="material-symbols-outlined text-[18px]! text-muted-foreground">info</span>
-          <p class="text-xs text-muted-foreground">${translate("Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.")}</p>
+          <p class="text-xs text-muted-foreground">${translate("Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.")} ${translate("Do not enter personal or sensitive information such as bank details or identity numbers.")}</p>
         </div>
       </div>
     `

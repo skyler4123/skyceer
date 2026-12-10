@@ -16,6 +16,8 @@ RSpec.feature "Sign up flash messages", type: :feature, js: true do
       fill_in "Email", with: new_user_params[:email]
       fill_in "Password", with: new_user_params[:password]
       fill_in "Password confirmation", with: new_user_params[:password_confirmation]
+      find("#terms-accepted").set(true)
+      find("#privacy-accepted").set(true)
       click_button "Sign Up"
     end
 
@@ -29,6 +31,8 @@ RSpec.feature "Sign up flash messages", type: :feature, js: true do
       fill_in "Email", with: new_user_params[:email]
       fill_in "Password", with: new_user_params[:password]
       fill_in "Password confirmation", with: 'DifferentPassword@5678'
+      find("#terms-accepted").set(true)
+      find("#privacy-accepted").set(true)
       click_button "Sign Up"
     end
 
@@ -44,6 +48,8 @@ RSpec.feature "Sign up flash messages", type: :feature, js: true do
       fill_in "Email", with: new_user_params[:email]
       fill_in "Password", with: new_user_params[:password]
       fill_in "Password confirmation", with: new_user_params[:password_confirmation]
+      find("#terms-accepted").set(true)
+      find("#privacy-accepted").set(true)
       click_button "Sign Up"
     end
 

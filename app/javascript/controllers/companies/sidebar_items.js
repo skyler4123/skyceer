@@ -39,6 +39,7 @@ export const SIDEBAR_ITEMS = [
   { key: "my_profile_employee", group: "my_profile", icon: "person", label: "Employee", href: () => myProfilePath() },
   { key: "my_profile_attendance", group: "my_profile", icon: "calendar_view_month", label: "Attendance", href: (cid) => Helpers.company_attendance_months_my_path(cid) },
   { key: "my_profile_payroll", group: "my_profile", icon: "payments", label: "Payroll", href: (cid) => Helpers.company_payroll_my_path(cid) },
+  { key: "my_profile_privacy", group: "my_profile", icon: "privacy_tip", label: "Privacy & Data", href: () => Helpers.privacy_center_path() },
   { key: "dashboard", group: "general", icon: "dashboard", label: "Dashboard", href: (cid) => Helpers.company_dashboards_path(cid) },
   { key: "notifications", group: "notification", icon: "notifications", label: "Notifications", href: (cid) => Helpers.company_notifications_path(cid) },
   { key: "notification_tags", group: "notification", icon: "sell", label: "Notification Tags", href: (cid) => Helpers.company_notification_tags_path(cid) },

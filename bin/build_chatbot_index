@@ -93,7 +93,7 @@ MOBILE_CONSOLE_HELPERS = %w[
 # doc is written from the policy; the checker refuses a real doc with `to-verify`.
 OWNER_ONLY_ITEMS = %w[tax_codes permissions].freeze
 
-EXPECTED = { groups: 21, coming_soon: 2, items: 81, consoles: 5, mobile_screens: 6 }.freeze
+EXPECTED = { groups: 21, coming_soon: 2, items: 82, consoles: 5, mobile_screens: 6 }.freeze
 
 class BuildError < StandardError; end
 

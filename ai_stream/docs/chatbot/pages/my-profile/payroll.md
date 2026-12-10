@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [my-profile-employee, payroll-data, attendance-months]
-last_verified: 2026-12-05
+last_verified: 2026-12-10
 ---
 
 # Payroll (My Profile)
@@ -47,6 +47,7 @@ Only your own rows are shown.
 - The amount follows the company payroll configuration; the employee cannot change it.
 - On mobile, payroll stays unlocked for a short time and requires the password again after
   that, or after leaving the Profile tab.
+- Payroll amounts are sensitive personal data. This page shows only your own rows.
 - A month with no generated row shows no pay.
 - Times and money use the company clock and currency.
 

@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.feature "Sign in flash messages", type: :feature, js: true do
   let(:user) { create(:user, system_role: :company_owner, password: 'Password@1234', password_confirmation: 'Password@1234') }
 
+  before { ConsentRecord.record_signup_acceptances!(user, locale: "en", source: "spec") }
+
   scenario "shows success flash notice on valid credentials" do
     visit sign_in_path
 

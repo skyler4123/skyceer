@@ -20,9 +20,23 @@ class RegistrationsController < ApplicationController
   end
 
   def create
-    @user = User.new(user_params)
+    unless policy_acceptances_given?
+      redirect_to sign_up_path, alert: "Please accept the Terms of Service and Privacy Policy to create your account." and return
+    end
 
-    if @user.save
+    @user = User.new(user_params)
+    created = false
+    @user.transaction do
+      if @user.save
+        ConsentRecord.record_signup_acceptances!(
+          @user, locale: I18n.locale.to_s, source: "web",
+          marketing: params[:marketing_consent].to_s == "1"
+        )
+        created = true
+      end
+    end
+
+    if created
       session_record = @user.sessions.create!
       cookies.signed.permanent[:session_token] = { value: session_record.id, httponly: true }
       update_cookie(session: session_record, user: @user)
@@ -35,6 +49,9 @@ class RegistrationsController < ApplicationController
   end
 
   private
+    def policy_acceptances_given?
+      params[:terms_accepted].to_s == "1" && params[:privacy_accepted].to_s == "1"
+    end
     def redirect_if_signed_in
       redirect_to root_path if is_signed_in?
     end

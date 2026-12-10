@@ -13,6 +13,7 @@ RSpec.feature "Password reset via email", type: :feature, js: true, active_job: 
 
   before do
     ActionMailer::Base.deliveries.clear
+    ConsentRecord.record_signup_acceptances!(user, locale: "en", source: "spec")
   end
 
   scenario "requests a reset email and completes the reset using the emailed link" do

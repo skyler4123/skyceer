@@ -11,11 +11,11 @@ generated:
   route_source: bin/rails routes
 counts:
   sidebar_groups: 21
-  sidebar_items: 81
+  sidebar_items: 82
   consoles: 5
   coming_soon_groups: 2
   mobile_screens: 6
-  total: 94
+  total: 95
 mobile_sections:
 - id: mobile-requests
   title: Requests
@@ -139,6 +139,19 @@ screens:
   sidebar_item: Payroll
   route: company_payroll_my_path
   url: "/companies/{company_id}/payroll/my"
+  mobile: web-only
+  audience:
+  - employee
+  permissions: to-verify
+  status: missing
+- id: my-profile-privacy
+  key: my_profile_privacy
+  title: Privacy & Data
+  kind: sidebar
+  group: My Profile
+  sidebar_item: Privacy & Data
+  route: privacy_center_path
+  url: "/privacy_center"
   mobile: web-only
   audience:
   - employee

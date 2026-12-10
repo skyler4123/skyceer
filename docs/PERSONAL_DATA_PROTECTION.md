@@ -58,6 +58,16 @@ imports, and exam answers can all carry personal — even sensitive — data
 without any column name saying so. Assume a free-form/dynamic field *may*
 hold sensitive data and ask what the tenant puts there.
 
+**Audit results (2026-12-10):** the machine-readable registry is
+`PERSONAL_DATA_FIELDS` in `config/initializers/constants.rb` (guarded by
+`spec/models/personal_data_registry_spec.rb`): `User` basic email/name/
+phone/avatar; `Employee` sensitive `monthly_salary_cents`,
+`monthly_allowance_cents`, `bank_account`, `tax_id`; `Customer` sensitive
+`tax_id`, `vat_id`. The employees API payload deliberately excludes the
+employee sensitive fields (payroll reads them server-side only) — the
+registry spec fails if that exposure changes. Dynamic slots/metadata remain
+sensitive-capable by default; per-category labelling is backlog (§8).
+
 ## 4. Engineering obligations
 
 ### 4.1 Consent & onboarding UX
@@ -131,12 +141,28 @@ see `docs/STORAGE.md`), email providers, payment gateways, and AI providers
 
 ## 5. What “later” means (not yet implemented)
 
-Nothing in §4 is claimed done. Known gaps today: soft-delete only (no
-retention/anonymization — `docs/TODO.md` #84), no classification audit of
-columns/dynamic fields, no consent-record subsystem, no field-level
-encryption, no hard-delete across DB/index/backups, no tenant DPA or DPIA/
-transfer dossier, no DPO appointment, no breach workflow. §8 is the backlog;
-this doc exists now so new work stops making the gap bigger.
+Implemented 2026-12-10 (first 🟢 batch): Privacy Policy + Terms pages
+(EN/VN, `app/javascript/controllers/helpers/legal_content.js`), the
+append-only `consent_records` table with sign-up gating (email + Google),
+existing-user re-acceptance via the Privacy Center (My Profile → Privacy &
+Data, marketing grant/withdraw), footer links, just-in-time notices
+(export/import/AI chat/payroll), and the classification registry above.
+Policy facts confirmed by the owner 2026-12-10: no postal address
+published (skyceer.com), privacy contact pkphung2001@gmail.com,
+DigitalOcean hosting in Singapore, Cloudflare R2 storage, Google Gemini
+AI, Google sign-in, no analytics/marketing trackers, laws of Vietnam
+govern, and the 90-day purge/backup-overwrite retention schedule.
+**Ops caveat:** the 90-day backup overwrite and the purge job must
+actually be configured/built (Phase 2, §8) for the published wording to
+be true; until then the schedule is a commitment, not a mechanism.
+
+Still **not** implemented: soft-delete only (no retention/anonymization —
+`docs/TODO.md` #84), no consent-record subsystem beyond account policies
+and marketing, no field-level encryption, no hard-delete across
+DB/index/backups, no tenant DPA or DPIA/transfer dossier, no DPO
+appointment, no breach workflow, no subject-rights export/delete flows.
+§8 is the backlog; the items above exist so new work stops making the gap
+bigger.
 
 ## 6. Agent rule — STOP gate (mandatory)
 
@@ -189,14 +215,15 @@ explicitly does not want legal trouble “in any case” — when in doubt, stop
 
 Priority order for follow-up work items (each needs its own plan/spec):
 
-1. **Classify** every personal-data column, dynamic-property use, profile
-   bucket, index, export, and log sink (§3 audit) — output: the inventory
-   this doc's examples currently approximate.
+1. **Classify** every remaining personal-data surface (dynamic-property
+   uses per category, profile buckets, indexes, exports, log sinks) —
+   output: extend the §3 registry from the 2026-12-10 base audit.
 2. **Legal paperwork** (with counsel/DPO): Privacy Policy split by
    Controller/Processor role, standard tenant DPA, DPIA dossier,
    cross-border transfer dossier(s) for current hosting/sub-processors.
-3. **Consent subsystem**: granular purposes, verifiable records, view/
-   export/withdraw UI (§4.1).
+3. **Consent subsystem (remainder)**: account policy acceptance and
+   marketing grant/withdraw shipped 2026-12-10; remaining purposes
+   (analytics, AI processing) and tenant-level DPA acceptance still to add.
 4. **Retention & hard delete** across DB/index/storage/backups (§4.4);
    supersedes `docs/TODO.md` #84.
 5. **Field-level encryption + audit logging** for sensitive classes (§4.2).

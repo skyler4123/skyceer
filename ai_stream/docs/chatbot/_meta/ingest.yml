@@ -11,7 +11,7 @@
 # deletes an ingested file (see AGENTS.md). The manifest is never ingested; the
 # admin AI Providers page shows this version. The Go streamer loads the corpus at
 # startup, so this is a deploy marker, not a cache key.
-version: 13
+version: 14
 
 include:
   - "00-ai-rules.md"
@@ -35,7 +35,7 @@ exclude:
 # Used by bin/check_chatbot_docs. Update when the corpus grows; the checker fails
 # on a mismatch so a dropped file cannot pass silently.
 expected:
-  screens: 94
+  screens: 95
   faq_files: 20
   evals: 32
   concepts: 1

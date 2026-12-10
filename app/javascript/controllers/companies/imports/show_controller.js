@@ -788,6 +788,10 @@ export default class Companies_Imports_ShowController extends Companies_LayoutCo
           ${translate("Single file, max")} ${maxMb}MB · ${this.import.max_rows} ${translate("rows")}.
           ${translate("Re-uploading replaces the current file and clears the dry run.")}
         </p>
+        <p class="flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-muted-foreground">
+          <span class="material-symbols-outlined text-[18px]! text-muted-foreground">info</span>
+          <span>${translate("Only upload personal data you are authorised to process. Files are checked before anything is saved.")}</span>
+        </p>
         ${currentFile}
         <div data-drop-zone
           data-action="dragover->${this.identifier}#handleDragOver dragleave->${this.identifier}#handleDragLeave drop->${this.identifier}#handleDrop"

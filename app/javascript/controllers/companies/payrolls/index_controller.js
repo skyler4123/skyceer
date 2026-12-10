@@ -121,6 +121,10 @@ export default class Companies_Payrolls_IndexController extends Companies_Layout
           <h2 class="text-xl font-bold text-foreground">${translate("Payroll Data")}</h2>
           ${pageHelp("payrolls")}
         </div>
+        <p class="flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-muted-foreground">
+          <span class="material-symbols-outlined text-[18px]! text-muted-foreground">privacy_tip</span>
+          <span>${translate("Payroll amounts are sensitive personal data. Only people with payroll permission should open this page.")}</span>
+        </p>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div class="p-4 bg-card rounded-xl border border-line">
             <p class="text-xs text-muted-foreground uppercase">Total</p>

@@ -33,7 +33,11 @@ class SessionsController < ApplicationController
         user: user
       )
 
-      redirect_to root_path, notice: "Signed in successfully"
+      if ConsentRecord.pending_reacceptance?(user)
+        redirect_to privacy_center_path, alert: "Please review and accept the current Terms of Service and Privacy Policy to continue."
+      else
+        redirect_to root_path, notice: "Signed in successfully"
+      end
     else
       redirect_to sign_in_path, alert: "That email or password is incorrect"
     end

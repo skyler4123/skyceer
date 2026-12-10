@@ -43,6 +43,7 @@ export default class Sessions_NewController extends Controller {
                   </button>
                 `
               })}
+              <p class="text-center text-xs text-muted-foreground">${translate("By continuing with Google, you agree to the Terms of Service and Privacy Policy.")}</p>
               <div class="relative flex items-center py-2">
                 <div class="flex-grow border-t border-line"></div>
                 <span class="flex-shrink-0 px-4 text-xs font-medium uppercase text-muted-foreground">Or sign in with email</span>
@@ -99,9 +100,8 @@ export default class Sessions_NewController extends Controller {
           <div class="flex flex-col items-center justify-between gap-4 md:flex-row">
             <p class="text-sm text-muted-foreground">© 2025 Skyceer Technologies Inc. All rights reserved.</p>
             <div class="flex items-center gap-4">
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Privacy Policy</a>
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Security Center</a>
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Trust Center</a>
+              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.privacy_path()}">${translate("Privacy Policy")}</a>
+              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.terms_path()}">${translate("Terms of Service")}</a>
             </div>
           </div>
         </div>

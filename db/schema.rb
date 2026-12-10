@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1992,6 +1992,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000002) do
     t.index ["discarded_at"], name: "index_company_wallets_on_discarded_at"
     t.index ["external_id"], name: "index_company_wallets_on_external_id"
     t.index ["walletable_type", "walletable_id"], name: "index_company_wallets_on_walletable_type_and_walletable_id"
+  end
+
+  create_table "consent_records", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "company_id"
+    t.string "policy_key", null: false
+    t.string "policy_version", null: false
+    t.string "locale", default: "en", null: false
+    t.integer "action", default: 0, null: false
+    t.string "source", default: "web", null: false
+    t.string "idempotency_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id"], name: "index_consent_records_on_company_id"
+    t.index ["idempotency_key"], name: "index_consent_records_idempotency", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["user_id", "policy_key", "created_at"], name: "index_consent_records_on_user_id_and_policy_key_and_created_at"
+    t.index ["user_id"], name: "index_consent_records_on_user_id"
   end
 
   create_table "cost_centers", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -10637,6 +10654,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000002) do
   add_foreign_key "company_wallet_logs", "companies"
   add_foreign_key "company_wallet_logs", "company_wallets"
   add_foreign_key "company_wallets", "companies"
+  add_foreign_key "consent_records", "companies"
+  add_foreign_key "consent_records", "users"
   add_foreign_key "cost_centers", "branches"
   add_foreign_key "cost_centers", "companies"
   add_foreign_key "cost_centers", "cost_centers", column: "parent_id"

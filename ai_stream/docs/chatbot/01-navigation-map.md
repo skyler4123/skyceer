@@ -3,7 +3,7 @@ id: navigation-map
 title: Navigation map
 kind: root
 source: Sidebar registry
-screens: 94
+screens: 95
 last_verified: 2026-12-10
 ---
 
@@ -28,6 +28,7 @@ can add its own Quick Links groups after Operations.
 - **Employee**
 - **Attendance**
 - **Payroll**
+- **Privacy & Data**
 
 ## Notification
 

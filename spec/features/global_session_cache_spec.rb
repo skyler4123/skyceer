@@ -7,6 +7,8 @@ require "rails_helper"
 RSpec.describe "Global Session Cache", type: :feature, js: true do
   let(:user) { create(:user, system_role: :company_owner, password: "Password@1234", password_confirmation: "Password@1234") }
 
+  before { ConsentRecord.record_signup_acceptances!(user, locale: "en", source: "spec") }
+
   describe "session lifecycle" do
     it "rejects requests when session is destroyed" do
       visit sign_in_path

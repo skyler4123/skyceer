@@ -55,6 +55,11 @@ export default class Companies_LayoutController extends Controller {
         return
       }
 
+      const personalDataResources = ["employees", "customers", "employee_profiles", "employee_subprofiles", "customer_profiles", "customer_subprofiles", "payrolls", "attendance_days", "attendance_months", "attendance_logs"]
+      if (personalDataResources.includes(resource)) {
+        toast({ type: "info", message: translate("Exporting a page with personal data. Only share the file with people who should see this data.") })
+      }
+
       const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
       const EXPORT_STEP_DELAY_MS = 2000
 
