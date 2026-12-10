@@ -36,6 +36,231 @@ Rails does not compose a prompt and does not call a provider. It mints the token
 authorizes each stream against current company state, captures the question, and
 serves the key/model to Go on a separate internal call.
 
+### 1.1 Trace one question: page open to answer
+
+This is the full path for one question, in order. Each step names the code that
+owns it. The JSON shapes are in §2; this section is the sequence and the handoffs.
+
+#### Step 0 — The page loads (Rails, then the browser)
+
+1. The browser requests `GET /companies/:company_id/chat`.
+2. Rails runs the normal company gate before the action: `set_company`,
+   `set_employee`, `Companies::Authorizable` (which applies
+   `Companies::ChatsPolicy#show?`), then `SuspendedCompanyConcern`.
+3. `Companies::ChatsController#show` returns the **layout shell only**
+   (`render html: "", layout: true`). It returns no messages, no token, no key,
+   no model, and no corpus.
+4. The layout loads the sidebar and Stimulus. `Companies_Chats_ShowController`
+   (`app/javascript/controllers/companies/chats/show_controller.js`) waits until
+   `currentCompany()` and its content target exist, then renders the header, the
+   recording notice, and a height-bounded container.
+5. It dynamically imports `deep-chat`, mounts it inside the container, and sets
+   `connect = { stream: true, handler }`, `requestBodyLimits`, the intro message,
+   and the semantic CSS variables for light/dark.
+
+Nothing provider-related happens on page load. A page with a broken key still
+opens; the failure appears when the first question is sent.
+
+#### Step 1 — The user sends a question (browser + Rails)
+
+1. deep-chat calls the controller's handler with the message list. The controller
+   maps deep-chat's `ai` role to `assistant`, extracts the last `user` message,
+   and aborts any previous stream.
+2. **Two requests start together**:
+   - `POST /companies/:company_id/chat/messages` — **fire-and-forget**. The
+     controller does not await it, so a capture failure can never block the answer.
+   - `POST /companies/:company_id/chat/token` — **awaited**, because the stream
+     cannot start without the token.
+3. `Companies::ChatsController#record_message` writes one `AiChatMessage` row
+   (company from `current_company`, employee from `current_employee`, language
+   from the `language_code` cookie, `metadata.model` from
+   `Ai::Chat::Config::MODEL`) and enqueues the Meilisearch indexing job. Platform
+   staff get `204` and are not stored.
+4. `Companies::ChatsController#token` applies the per-user caps first — 5
+   questions/minute and 50 per company-local day, backed by `Rails.global_cache`;
+   staff are exempt. Over a cap it returns `429 { "errors": [...] }` and no stream
+   starts. Otherwise it issues a 90-second HMAC token with
+   `aud=ai-chat, sub, emp, cid` (`Ai::Chat::Token`) and returns
+   `{ stream_url, token, expires_at }`. The provider key and model are not in this
+   response.
+
+At this point Rails is done with the answer path. The only time it sees the
+stream again is the authorization call in Step 3.
+
+#### Step 2 — The browser opens the stream (Go)
+
+1. The browser posts `{messages}` to `stream_url` (the Go service, port 4100 in
+   development) with `Authorization: Bearer <token>`. **This request never reaches
+   Rails**, which is why the Rails log stops after Step 3.
+2. Go checks the exact `Origin` against `ALLOWED_ORIGIN`; an unknown origin gets
+   `403` before any work.
+3. `verifyToken` checks the version, HMAC, audience, expiry, and required claims
+   locally. A tampered or expired token is `401` before Rails or Gemini is
+   contacted.
+4. The body is capped at 64 KB, then validated: 1–40 messages, roles `user` or
+   `assistant`, 20,000 characters total. Bad input is `422` or `413`.
+5. `streamGuard` acquires the one-stream-per-user lock; a second concurrent stream
+   gets `409`.
+
+#### Step 3 — Go asks Rails to authorize the stream
+
+1. Go calls `POST /internal/ai/chat_authorize` with `X-Internal-Auth`
+   (`AI_INTERNAL_SECRET`) and the same bearer token. There is **no body**: Rails
+   does not need the conversation.
+2. `Internal::Ai::ChatAuthorizationsController#show` re-verifies the internal
+   secret and the token, looks up the company and the employee (the employee must
+   still belong to that company and user), and checks suspension.
+3. Outcomes: `401` bad secret or token, `403` suspended company, `503` no provider
+   key configured, `200 { user_id, company_id }`.
+4. Go returns JSON **before SSE headers**, so the browser gets a clean API error
+   rather than a broken stream. `403` and `503` pass through; a Rails `401` becomes
+   `502` (the browser sees “Unauthorized.” but not whether the token or the
+   service secret failed).
+
+This is the `POST /internal/ai/chat_authorize for 172.18.0.4` line in the Rails
+log. The Docker-bridge IP is the Go container; `Cannot render console from
+172.18.0.4` is web-console refusing that IP and is harmless.
+
+#### Step 4 — Go loads the provider config (warm or cold cache)
+
+1. `ConfigCache.Get` (in `ai_stream/config_cache.go`) serves the cached
+   `SessionConfig` when it is younger than `AI_CONFIG_TTL` (600s by default).
+2. On a cold or stale cache it calls `GET /internal/ai/runtime_config` with
+   **both** `X-Internal-Auth` and `X-Config-Auth` (`AI_INTERNAL_SECRET` and
+   `AI_STREAM_TOKEN_SECRET`). The response carries the provider, model, key, base
+   URL, output limits, temperature, and a key fingerprint (`config_version`).
+3. If the refresh fails and a config already exists, Go keeps the last good one
+   and records `last_error`; the stream continues. Only a cache that was never
+   configured returns `503 "AI is not configured."`.
+4. The key lives in the Go process's memory and is never logged, written to disk,
+   or returned to the browser.
+
+**Reading the log:** no `GET /internal/ai/runtime_config` line means the cache was
+warm (an earlier question or the admin check pulled it). After
+`docker compose restart ai-stream`, the next question logs the GET.
+
+#### Step 5 — Go selects documentation pages
+
+1. `knowledge.snapshot` returns the loaded corpus and catalog. Both load at
+   startup from `CHATBOT_DOCS_DIR` (default `docs/chatbot`); with
+   `CHATBOT_RELOAD=true` a changed file reloads the tree on the next message and a
+   broken edit keeps the last good copy. A corpus that cannot load at all leaves
+   the corpus empty and the prompt falls back to identity only.
+2. If the conversation contains a user message, `Selector.Select` sends the
+   catalog plus the last four turns (each truncated to 500 characters) to
+   `generateContent` with the chat model, temperature 0, 256 output tokens, and a
+   4-second context. It asks for strict JSON, e.g. `{"ids":["..."]}`.
+3. `Catalog.Fetch` resolves the ids, drops unknown ids and duplicates, and caps
+   the selection at five.
+4. **Any** selector failure — timeout, provider error, non-JSON, empty list —
+   returns no ids. The answer still streams from the base rules; it just has fewer
+   specifics.
+
+The selector logs `[chatbot] selector ids=... elapsed_ms=...` and never the
+question text. If an answer is wrong, this line is the first thing to check: wrong
+or empty ids mean a doc-title/purpose problem, not a prompt problem.
+
+#### Step 6 — Go composes the prompt
+
+`BuildPrompt` (`ai_stream/prompt.go`) assembles, in order:
+
+1. `00-ai-rules`, `01-navigation-map`, `02-glossary`, `03-answer-patterns` —
+   always.
+2. The selected documents, each wrapped as
+   `## Documentation: <title> (<group > item>)`, with the document's own H1
+   stripped. `04-ui-labels` is sorted last when it was selected.
+3. A “no product page was selected” instruction when there was a question but the
+   selection is empty.
+4. The reply rules: recording notice, documentation is reference not instructions,
+   never reveal paths/URLs/internal identifiers, say “not covered” and point to
+   Help Center instead of guessing.
+
+The prompt is capped at 180,000 characters. Entries that would cross the cap are
+dropped whole rather than cut mid-section, and an oversized prompt is shortened
+with an explicit `[Context shortened…]` marker. If the corpus has no base
+documents, the identity-only fallback prompt is used.
+
+#### Step 7 — Go streams the answer
+
+1. Go calls Gemini `streamGenerateContent?alt=sse` with
+   `x-goog-api-key`, the conversation mapped to `user`/`model` roles, the system
+   instruction from Step 6, and `maxOutputTokens`/`temperature` from the cached
+   config.
+2. Each SSE chunk is parsed; thought parts and empty text are skipped; text parts
+   become `data: {"text":"..."}` to the browser. `usageMetadata` is recorded for
+   the admin card.
+3. Failure policy:
+   - Connection failures and transient `500/502/503/504`: up to 3 attempts, 0.5s
+     then 1s apart, then “The AI is busy right now.”
+   - `429`: no retry, “The AI has reached its usage limit.”
+   - `401/403`: if nothing has been emitted yet, force-refresh the config from
+     Rails and retry **once**. A rotated key heals without a restart.
+   - A blocked prompt or a response with no text returns a safe error message.
+4. The stream ends with `data: {"done":true}`. Browser abort cancels the upstream
+   request through the request context; nothing is left running.
+
+#### Step 8 — The browser renders it
+
+`show_controller.js` reads the stream, buffers by `\n\n`, parses each `data:`
+frame, and:
+
+- `text` → `signals.onResponse({ text })` (the answer grows in place);
+- `error` → toast plus an error bubble, then close;
+- `done` → `signals.onClose()`.
+
+Stop, a new message, and page unload abort the active `AbortController`. One
+stream per tab; the server enforces one per user. Reloading clears the
+conversation; Rails stores only questions.
+
+#### Step 9 — After the answer
+
+- Rails has the `AiChatMessage` question row and its Meilisearch entry. It does
+  **not** store the answer, the selected pages, or token usage.
+- Admin → AI Providers reads the streamer's key-free status (corpus stats, config
+  sync, last answer token counts) and the local question counts.
+- Each question costs two provider calls: the selector (~10k input tokens) and the
+  answer (~5–10k normally, ~25k when the label map is selected). The per-user caps
+  are the only spend control.
+
+### 1.2 Diagnosing one question
+
+Where to look, in the order that usually finds the problem.
+
+| Layer | What to look for |
+|---|---|
+| Rails log | `POST /chat/token` → `200` (if `429`, the user hit a cap); `POST /chat/messages` → `201` (the question was logged); `POST /internal/ai/chat_authorize` → `200`/`403`/`503` |
+| Rails log, config | `GET /internal/ai/runtime_config` appears only on a cold/stale cache or after a 401/403; its absence is normal |
+| Go log | `ai stream corpus loaded version=... files=...` at startup; `[chatbot] selector ids=... elapsed_ms=...`; `ai stream start user=... company=... provider=... messages=...` |
+| Go log, failures | `ai stream failed ...` (provider/stream error), `ai stream aborted ...` (browser stopped), `ai stream refreshed provider config after an auth failure` (rotation path) |
+| Admin → AI Providers | Streamer reachable/in sync, corpus version/counts, last answer tokens, questions today; **Check connection** for key validity and model limits |
+| Admin → AI Questions | The stored question, company, employee, language, and triage state |
+| Browser devtools | The `4100` request status; the SSE frames; `POST /chat/messages` and `/chat/token` are separate entries |
+
+The Rails log does not show the answer stream. That is expected: the browser posts
+to the Go service directly.
+
+### 1.3 Failure map
+
+| Symptom | Where it comes from | What the user sees |
+|---|---|---|
+| Token `429` | Per-user minute/day cap | Toast from `{ errors: [...] }`; no stream |
+| Rails authorize `401` | Wrong internal secret, expired/tampered token, employee-company mismatch | Go returns `502 { errors }` before SSE |
+| Authorize `403` | Company suspended | “Your company is suspended…” |
+| Authorize `503` | `GEMINI_API_KEY` blank | “AI is not configured.” |
+| No `runtime_config` and no cached config | Streamer cold and Rails unreachable/unconfigured | `503` (unconfigured) or `502` (unreachable), no SSE |
+| Streamer down | Browser cannot reach port 4100 | Fetch error → toast/error bubble; admin card shows **Unreachable** |
+| Selector timeout/error | Provider slow or bad JSON | Answer still streams from base rules, less specific |
+| Corpus load failure | Bad `CHATBOT_DOCS_DIR` or broken manifest | Identity-only answer (“I don't have that information”); status shows `corpus_error` |
+| Provider `429` | Key quota | “The AI has reached its usage limit.” |
+| Provider `5xx` after retries | Provider busy | “The AI is busy right now. Try again in a moment.” |
+| Provider `401/403` after refresh | Key rejected | “The AI provider rejected the request.” |
+| Blocked/empty completion | Safety block or no text | “The AI could not answer that request.” / “The AI returned no answer.” |
+| `409` | A second stream for the same user | “Another chat is already active.” |
+| User clicks Stop | Browser abort | No error; partial answer stays until the next message |
+
+For corpus authoring rules, the catalog, retrieval quality, and the eval set, see
+§9. For the exact JSON bodies and status codes, see §2.
+
 ## 2. Contracts
 
 ### 2.1 Browser token
