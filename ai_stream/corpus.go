@@ -54,7 +54,16 @@ type corpusManifest struct {
 	Expected map[string]int
 }
 
-var pageKinds = []string{"sidebar", "console", "coming-soon", "mobile"}
+// purposeHeadings maps a document kind to the heading whose first
+// paragraph is the catalog purpose (the selector's routing signal).
+var purposeHeadings = map[string]string{
+	"sidebar":     "## What is this page for?",
+	"console":     "## What is this page for?",
+	"coming-soon": "## What is this page for?",
+	"mobile":      "## What is this page for?",
+	"concept":     "## What is this concept for?",
+	"task":        "## What is this task for?",
+}
 
 // LoadCorpus reads the ingest.yml allowlist and parses every matching document.
 func LoadCorpus(root string) (*Corpus, error) {
@@ -110,7 +119,7 @@ func (c *Corpus) BaseDocuments() []Document {
 }
 
 // CatalogDocuments are the entries the selector chooses from: every documented
-// screen, every FAQ file, and the label dictionary.
+// screen, concept, and task, every FAQ file, and the label dictionary.
 func (c *Corpus) CatalogDocuments() []Document {
 	documents := make([]Document, 0, len(c.Documents))
 	for _, document := range c.Documents {
@@ -120,7 +129,7 @@ func (c *Corpus) CatalogDocuments() []Document {
 		}
 
 		switch document.Kind {
-		case "sidebar", "console", "coming-soon", "mobile", "faq":
+		case "sidebar", "console", "coming-soon", "mobile", "faq", "concept", "task":
 			documents = append(documents, document)
 		}
 	}
@@ -332,8 +341,8 @@ func parseDocument(root, relative string) (Document, error) {
 
 	labels, _ := strconv.Atoi(front["labels"])
 	purpose := ""
-	if containsString(pageKinds, kind) {
-		purpose = purposeFrom(body)
+	if heading, ok := purposeHeadings[kind]; ok {
+		purpose = purposeFrom(body, heading)
 	}
 
 	return Document{
@@ -447,9 +456,7 @@ func headingTitles(body string) []string {
 	return titles
 }
 
-func purposeFrom(body string) string {
-	const heading = "## What is this page for?"
-
+func purposeFrom(body string, heading string) string {
 	lines := strings.Split(body, "\n")
 	started := false
 	collected := []string{}
@@ -489,14 +496,4 @@ func truncateRunes(value string, length int) string {
 	}
 
 	return string(runes[:length-3]) + "..."
-}
-
-func containsString(values []string, wanted string) bool {
-	for _, value := range values {
-		if value == wanted {
-			return true
-		}
-	}
-
-	return false
 }

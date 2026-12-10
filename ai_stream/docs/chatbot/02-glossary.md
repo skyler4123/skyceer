@@ -3,7 +3,7 @@ id: glossary
 title: Glossary
 kind: root
 source: Product terms
-last_verified: 2026-12-05
+last_verified: 2026-12-10
 ---
 
 # Glossary
@@ -76,12 +76,21 @@ They are navigation aids, not records.
 ## Category
 
 The catalog grouping a product, service, or customer belongs to. A category can
-carry its own custom fields.
+carry its own custom fields. A category on a base record (customers, employees,
+products, and so on) also defines a specialized kind of that record — its own
+custom fields and list columns — with no screen of its own.
 
 ## Dynamic property
 
 A custom field added to records of a category or resource, so the product fits a
 shop, a clinic, or an office without a different product build.
+
+## Specialized kind
+
+A kind of an existing record, made with a category: students and patients are
+customers in student and patient categories. When one record needs separate
+detail histories, a profile adds a second layer under it; a subprofile adds a
+third layer under a profile.
 
 ## Stock
 

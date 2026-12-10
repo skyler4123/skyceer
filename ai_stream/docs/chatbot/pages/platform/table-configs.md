@@ -8,8 +8,8 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [platform-categories, platform-property-mappings, platform-table-config-logs]
-last_verified: 2026-12-05
+related: [platform-categories, platform-property-mappings, platform-table-config-logs, concept-dynamic-specialization, task-create-a-specialized-kind]
+last_verified: 2026-12-10
 ---
 
 # Dynamic Tables

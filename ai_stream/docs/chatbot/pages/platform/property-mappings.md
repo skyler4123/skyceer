@@ -8,8 +8,8 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [platform-categories, platform-table-configs, catalog-products]
-last_verified: 2026-12-05
+related: [platform-categories, platform-table-configs, catalog-products, concept-dynamic-specialization, task-create-a-specialized-kind]
+last_verified: 2026-12-10
 ---
 
 # Dynamic Properties

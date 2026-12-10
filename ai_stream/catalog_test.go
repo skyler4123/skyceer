@@ -10,6 +10,8 @@ const catalogManifest = `version: 9
 include:
   - "root.md"
   - "pages/**/*.md"
+  - "concepts/*.md"
+  - "tasks/*.md"
   - "faq/[0-9][0-9]_*.md"
   - "04-ui-labels.md"
 exclude:
@@ -80,6 +82,44 @@ Open the dashboard.
 A company.
 `
 
+const catalogConcept = `---
+id: concept-specialization
+title: Specializing a record kind
+kind: concept
+related: [a-page]
+last_verified: '2026-12-09'
+---
+
+# Specializing a record kind
+
+## What is this concept for?
+
+How a specialized kind is built from a standard record.
+
+## The pattern
+
+A category on an existing resource adds its own fields.
+`
+
+const catalogTask = `---
+id: task-specialize
+title: Create a specialized kind
+kind: task
+related: [concept-specialization]
+last_verified: '2026-12-09'
+---
+
+# Create a specialized kind
+
+## What is this task for?
+
+Steps to create a specialized kind of an existing record.
+
+## Steps
+
+Create the category first.
+`
+
 const catalogLabels = `---
 id: ui-labels
 title: UI labels
@@ -111,6 +151,75 @@ func catalogCorpus(t *testing.T) *Corpus {
 	}
 
 	return corpus
+}
+
+func catalogCorpusWithSpecialization(t *testing.T) *Corpus {
+	t.Helper()
+
+	corpus, err := LoadCorpus(writeCorpus(t, map[string]string{
+		"_meta/ingest.yml":              catalogManifest,
+		"root.md":                       testRootDoc,
+		"04-ui-labels.md":               catalogLabels,
+		"pages/a.md":                    catalogPageA,
+		"concepts/specialization.md":    catalogConcept,
+		"tasks/specialize.md":           catalogTask,
+		"faq/01_start.md":               catalogFAQ,
+	}))
+	if err != nil {
+		t.Fatalf("LoadCorpus: %v", err)
+	}
+
+	return corpus
+}
+
+func TestCatalogConceptAndTaskEntries(t *testing.T) {
+	catalog := BuildCatalog(catalogCorpusWithSpecialization(t))
+
+	concept := catalog.byID["concept-specialization"]
+	if concept.Kind != "concept" {
+		t.Fatalf("concept kind = %q, want concept", concept.Kind)
+	}
+	if concept.SidebarPath != "Concept" {
+		t.Fatalf("concept sidebar path = %q, want Concept", concept.SidebarPath)
+	}
+	if concept.Purpose != "How a specialized kind is built from a standard record." {
+		t.Fatalf("concept purpose = %q", concept.Purpose)
+	}
+
+	task := catalog.byID["task-specialize"]
+	if task.Kind != "task" {
+		t.Fatalf("task kind = %q, want task", task.Kind)
+	}
+	if task.SidebarPath != "Task" {
+		t.Fatalf("task sidebar path = %q, want Task", task.SidebarPath)
+	}
+	if task.Purpose != "Steps to create a specialized kind of an existing record." {
+		t.Fatalf("task purpose = %q", task.Purpose)
+	}
+
+	ids := make([]string, 0, len(catalog.Entries))
+	for _, entry := range catalog.Entries {
+		ids = append(ids, entry.ID)
+	}
+	want := []string{"a-page", "concept-specialization", "task-specialize", "faq-start", "ui-labels"}
+	if !slices.Equal(ids, want) {
+		t.Fatalf("ids = %v, want %v", ids, want)
+	}
+
+	prompt := catalog.PromptText()
+	for _, wantLine := range []string{
+		"[concept] concept-specialization | Specializing a record kind | Concept\nuse: How a specialized kind is built from a standard record.",
+		"[task] task-specialize | Create a specialized kind | Task\nuse: Steps to create a specialized kind of an existing record.",
+	} {
+		if !strings.Contains(prompt, wantLine) {
+			t.Fatalf("prompt is missing:\n%s\n\nprompt:\n%s", wantLine, prompt)
+		}
+	}
+
+	summary := catalog.Summary()
+	if summary.Concepts != 1 || summary.Tasks != 1 {
+		t.Fatalf("summary counts = %+v, want 1 concept and 1 task", summary)
+	}
 }
 
 func TestCatalogOrdersPagesFaqLabels(t *testing.T) {

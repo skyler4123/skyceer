@@ -51,6 +51,34 @@ func TestPromptPutsLabelsLast(t *testing.T) {
 	}
 }
 
+func TestPromptOrdersConceptTaskBeforeFaqAndLabels(t *testing.T) {
+	corpus := catalogCorpusWithSpecialization(t)
+	entries := BuildCatalog(corpus).Fetch([]string{
+		"ui-labels", "faq-start", "task-specialize", "concept-specialization", "a-page",
+	})
+
+	text := BuildPrompt(corpus, entries, true)
+
+	headings := []string{
+		"## Documentation: Alpha Page",
+		"## Documentation: Specializing a record kind (Concept)",
+		"## Documentation: Create a specialized kind (Task)",
+		"## Documentation: Getting started (FAQ)",
+		"## Documentation: UI labels",
+	}
+	previous := -1
+	for _, heading := range headings {
+		index := strings.Index(text, heading)
+		if index < 0 {
+			t.Fatalf("prompt missing %q:\n%s", heading, text)
+		}
+		if index < previous {
+			t.Fatalf("heading %q out of order:\n%s", heading, text)
+		}
+		previous = index
+	}
+}
+
 func TestPromptAddsNoMatchNoteOnlyForQuestions(t *testing.T) {
 	corpus := catalogCorpus(t)
 

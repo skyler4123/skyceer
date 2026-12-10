@@ -15,6 +15,8 @@ version: 7
 include:
   - "root.md"
   - "pages/**/*.md"
+  - "concepts/*.md"
+  - "tasks/*.md"
   - "faq/[0-9][0-9]_*.md"
 
 exclude:
@@ -174,6 +176,46 @@ func TestLoadCorpusPurposeAndSections(t *testing.T) {
 	}
 }
 
+func TestLoadCorpusCataloguesConceptAndTask(t *testing.T) {
+	corpus, err := LoadCorpus(writeCorpus(t, map[string]string{
+		"_meta/ingest.yml":           testManifest,
+		"root.md":                    testRootDoc,
+		"pages/hr/shifts.md":         testPageDoc,
+		"concepts/specialization.md": catalogConcept,
+		"tasks/specialize.md":        catalogTask,
+	}))
+	if err != nil {
+		t.Fatalf("LoadCorpus: %v", err)
+	}
+
+	kinds := make(map[string]string, len(corpus.Documents))
+	for _, document := range corpus.Documents {
+		kinds[document.ID] = document.Kind
+	}
+	if kinds["concept-specialization"] != "concept" || kinds["task-specialize"] != "task" {
+		t.Fatalf("kinds = %+v", kinds)
+	}
+
+	catalogued := make(map[string]bool)
+	for _, document := range corpus.CatalogDocuments() {
+		catalogued[document.ID] = true
+		if document.ID == "concept-specialization" || document.ID == "task-specialize" {
+			if document.Purpose == "" {
+				t.Fatalf("purpose missing for %s", document.ID)
+			}
+		}
+	}
+	if !catalogued["concept-specialization"] || !catalogued["task-specialize"] {
+		t.Fatalf("catalogued = %+v, want concept and task included", catalogued)
+	}
+
+	for _, document := range corpus.BaseDocuments() {
+		if document.ID == "concept-specialization" || document.ID == "task-specialize" {
+			t.Fatalf("base documents must not include %s", document.ID)
+		}
+	}
+}
+
 func TestLoadCorpusRejectsMissingFrontMatter(t *testing.T) {
 	files := testCorpusFiles()
 	files["pages/hr/broken.md"] = "# No front matter\n"
@@ -206,6 +248,20 @@ func TestLoadRepositoryCorpus(t *testing.T) {
 	}
 	if !titles["HR: shifts & attendance"] {
 		t.Fatal("the quoted title with a colon was not parsed")
+	}
+
+	catalogued := make(map[string]Document, len(corpus.Documents))
+	for _, document := range corpus.CatalogDocuments() {
+		catalogued[document.ID] = document
+	}
+	for _, id := range []string{"concept-dynamic-specialization", "task-create-a-specialized-kind"} {
+		document, ok := catalogued[id]
+		if !ok {
+			t.Fatalf("%s is not catalogued for the selector", id)
+		}
+		if document.Purpose == "" {
+			t.Fatalf("%s has no catalog purpose", id)
+		}
 	}
 }
 

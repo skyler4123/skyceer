@@ -8,8 +8,8 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [sales-customer-subprofiles, sales-customers, sales-orders]
-last_verified: 2026-12-05
+related: [sales-customer-subprofiles, sales-customers, sales-orders, concept-dynamic-specialization, task-create-a-specialized-kind]
+last_verified: 2026-12-10
 ---
 
 # Customer Profiles

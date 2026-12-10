@@ -39,6 +39,8 @@ type CatalogSummary struct {
 	Files        int `json:"files"`
 	Roots        int `json:"roots"`
 	Pages        int `json:"pages"`
+	Concepts     int `json:"concepts"`
+	Tasks        int `json:"tasks"`
 	FAQ          int `json:"faq"`
 	Labels       int `json:"labels"`
 	Entries      int `json:"entries"`
@@ -131,6 +133,10 @@ func (c *Catalog) Summary() CatalogSummary {
 		switch entry.Kind {
 		case "page":
 			summary.Pages++
+		case "concept":
+			summary.Concepts++
+		case "task":
+			summary.Tasks++
 		case "faq":
 			summary.FAQ++
 		case "labels":
@@ -164,8 +170,9 @@ func entryKind(document Document) string {
 	if document.ID == "ui-labels" {
 		return "labels"
 	}
-	if document.Kind == "faq" {
-		return "faq"
+	switch document.Kind {
+	case "faq", "concept", "task":
+		return document.Kind
 	}
 
 	return "page"
@@ -177,6 +184,10 @@ func sidebarPath(document Document, kind string) string {
 		return "UI labels"
 	case "faq":
 		return "FAQ"
+	case "concept":
+		return "Concept"
+	case "task":
+		return "Task"
 	}
 
 	parts := make([]string, 0, 2)
@@ -217,11 +228,15 @@ func kindRank(kind string) int {
 	switch kind {
 	case "page":
 		return 0
-	case "faq":
+	case "concept":
 		return 1
-	case "labels":
+	case "task":
 		return 2
+	case "faq":
+		return 3
+	case "labels":
+		return 4
 	}
 
-	return 3
+	return 5
 }

@@ -24,8 +24,9 @@ addresses are forbidden anyway.
 Chat does not upload the corpus to a provider. The Go streamer
 (`ai_stream/`) reads the `ingest.yml` allowlist, always includes `00-ai-rules`,
 `01-navigation-map`, `02-glossary`, and `03-answer-patterns`, and asks the chat
-model to pick up to five page/FAQ entries from a generated catalog for the current
-conversation (`corpus.go`, `catalog.go`, `selector.go`). `04-ui-labels.md` is added
+model to pick up to five page/FAQ/concept/task entries from a generated catalog for
+the current conversation (`corpus.go`, `catalog.go`, `selector.go`).
+`04-ui-labels.md` is added
 for label questions and for questions written in Vietnamese, so screen and button
 names use the official translations. The composer is `prompt.go`; the answer path
 is in `docs/AI_CHAT.md` §9. Rails never reads the corpus.
@@ -34,6 +35,7 @@ Consequences for writers:
 
 - `id`, `title`, `group`, `sidebar_item`, and the first paragraph of “What is this
   page for?” are the routing signals. Keep that paragraph short and specific.
+  Concepts and tasks route on their purpose paragraph the same way.
 - FAQ `##` headings are routing questions; write them the way users ask.
 - A page whose purpose is vague may never be selected. That is a doc bug, not a
   model bug; fix the purpose or the title.
@@ -102,6 +104,38 @@ Ten sections, in order:
 
 The buttons table uses exactly four columns — `Control | Exact label | What it does |
 Destination` — and describes destinations in words, never as addresses.
+
+## Concept and task doc contract
+
+Concepts and tasks are cross-screen knowledge, not screens: they teach the
+pattern behind a question the page docs cannot answer alone (for example, how
+a specialized kind of record is built from a base record). They have no
+sidebar item, no permissions block, and no buttons table.
+
+Front matter:
+
+```yaml
+---
+id: concept-dynamic-specialization   # concept-<slug> or task-<slug>
+title: Specialized kinds of records
+kind: concept                        # concept | task
+related: [task-create-a-specialized-kind, platform-categories]
+last_verified: 2026-12-10
+---
+```
+
+Rules, enforced by `bin/check_chatbot_docs`:
+
+- The first `##` section is `## What is this concept for?` (concepts) or
+  `## What is this task for?` (tasks), and its first paragraph is the
+  catalog purpose the selector routes on — keep it short (the loader
+  truncates it to 240 runes), general, and specific about when to use it.
+  Examples inside are illustrations, never the doc's subject.
+- `related` must list at least one existing doc id.
+- File counts are pinned in `_meta/ingest.yml` under `expected.concepts`
+  and `expected.tasks`, so a dropped doc fails the guard.
+- No internal names, raw field keys, or addresses — same forbidden list as
+  page docs.
 
 ## Commands
 

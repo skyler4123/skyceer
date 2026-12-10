@@ -8,8 +8,8 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [platform-property-mappings, platform-table-configs, catalog-products]
-last_verified: 2026-12-05
+related: [platform-property-mappings, platform-table-configs, catalog-products, concept-dynamic-specialization, task-create-a-specialized-kind]
+last_verified: 2026-12-10
 ---
 
 # Categories
@@ -60,6 +60,10 @@ Category**.
   branches, warehouses, and similar. It cannot be changed after creation.
 - Custom fields are not edited here. They are defined in **Platform** → **Dynamic
   Properties** for the category, and the category detail page lists them read-only.
+- Creating a category creates a specialized kind of its base record — for
+  example a Student category on customers makes students, with their own
+  fields, without a new screen. Pick the base record carefully: it cannot
+  be changed after creation.
 - Lists, table layouts, and filters use the category, so renaming a category updates every
   screen that shows it.
 - Categories cannot be deleted from this page.
@@ -95,6 +99,8 @@ Categories is not part of the mobile app. Open the product in a desktop browser.
 - [Dynamic Properties](property-mappings.md) — the custom fields a category uses.
 - [Dynamic Tables](table-configs.md) — the columns and filters built for a category.
 - [Products](../catalog/products.md) — one of the resources categories group.
+- [Specialized kinds of records](../../concepts/dynamic-specialization.md) — how a category turns a base record into a new kind.
+- [Create a specialized kind of record](../../tasks/create-a-specialized-kind.md) — the step-by-step recipe.
 
 ## Not available yet
 

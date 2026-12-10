@@ -8,8 +8,8 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [sales-orders, sales-invoices, sales-customer-profiles, sales-refunds]
-last_verified: 2026-12-05
+related: [sales-orders, sales-invoices, sales-customer-profiles, sales-refunds, concept-dynamic-specialization, task-create-a-specialized-kind]
+last_verified: 2026-12-10
 ---
 
 # Customers
@@ -60,6 +60,10 @@ The customer detail page shows the code badge, **Email**, **Type**, **Status**,
 - The customer type describes the relationship, for example a small business or an
   individual.
 - The category decides which extra fields appear under **Properties**.
+- A specialized kind of customer — a student, a patient, a wholesale
+  buyer — is a category on customers, not a separate screen. Create it in
+  **Platform** → **Categories**, then define its fields in
+  **Platform** → **Dynamic Properties**.
 - Orders, invoices, and profiles point at the customer record, so renaming a customer
   updates every page that shows the name.
 - Customers cannot be deleted from this page.
@@ -96,6 +100,8 @@ Customers is not part of the mobile app. The POS can create a customer during ch
 - [Orders](orders.md) — what the customer bought.
 - [Invoices](invoices.md) — the bills sent to the customer.
 - [Customer Profiles](customer-profiles.md) — extra detail attached to the customer.
+- [Specialized kinds of records](../../concepts/dynamic-specialization.md) — how kinds like students are built from customers.
+- [Create a specialized kind of record](../../tasks/create-a-specialized-kind.md) — the step-by-step recipe.
 - [Refunds](refunds.md) — money returned to the customer.
 
 ## Not available yet

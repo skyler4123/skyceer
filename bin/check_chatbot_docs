@@ -334,10 +334,24 @@ markdown_files(SCAN_ROOT).each do |path|
   when "concept", "task", "error"
     errors << "#{name}: missing title" if front_matter["title"].nil?
     related = Array(front_matter["related"])
+    errors << "#{name}: related must list at least one id" if related.empty?
     related.each do |related_id|
       next if known_ids.key?(related_id) || index_by_id.key?(related_id) || FIXTURE_ROOT
 
       errors << "#{name}: related id #{related_id} does not exist"
+    end
+
+    if %w[concept task].include?(kind)
+      # The Go selector routes on the first paragraph under the purpose
+      # heading, so it is part of the contract, not prose style.
+      purpose_heading = kind == "concept" ? "What is this concept for?" : "What is this task for?"
+      headings = body.scan(/^## (.+?)\s*$/).flatten
+      unless headings.first == purpose_heading
+        errors << "#{name}: first section must be ## #{purpose_heading} (got #{headings.first.inspect})"
+      end
+
+      purpose = body[/^## #{Regexp.escape(purpose_heading)}\s*$\n(.*?)(?=^## |\z)/m, 1].to_s.strip
+      errors << "#{name}: missing purpose paragraph under ## #{purpose_heading}" if purpose.empty?
     end
   when "faq"
     errors << "#{name}: FAQ doc needs a questions count" if front_matter["questions"].nil?
@@ -397,6 +411,15 @@ if FIXTURE_ROOT.nil? && !manifest.nil?
   faq_files = Dir[CORPUS.join("faq/[0-9][0-9]_*.md").to_s]
   if faq_files.size != expected.fetch("faq_files", 0)
     errors << "expected #{expected['faq_files']} FAQ files, found #{faq_files.size} — run bin/build_chatbot_faq"
+  end
+
+  %w[concept task].each do |count_kind|
+    next unless expected.key?(count_kind)
+
+    found = documents.values.count { |document| document[:kind] == count_kind }
+    if found != expected[count_kind]
+      errors << "expected #{expected[count_kind]} #{count_kind} docs, found #{found}"
+    end
   end
 
   eval_path = META.join("eval-questions.yml")

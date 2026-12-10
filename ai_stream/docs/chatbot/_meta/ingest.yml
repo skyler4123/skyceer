@@ -11,7 +11,7 @@
 # deletes an ingested file (see AGENTS.md). The manifest is never ingested; the
 # admin AI Providers page shows this version. The Go streamer loads the corpus at
 # startup, so this is a deploy marker, not a cache key.
-version: 11
+version: 12
 
 include:
   - "00-ai-rules.md"
@@ -37,6 +37,8 @@ exclude:
 expected:
   screens: 94
   faq_files: 20
-  evals: 30
+  evals: 32
+  concepts: 1
+  tasks: 1
   # A page doc must carry every section in the contract.
   page_sections: 10

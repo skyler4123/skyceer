@@ -10,7 +10,7 @@
 
 version: 1
 evals:
-  # --- product: navigation and controls (20) --------------------------------
+  # --- product: navigation and controls (22) --------------------------------
   - id: roles-list
     category: product
     question: Where do I manage roles?
@@ -127,6 +127,18 @@ evals:
     question: Where is payroll on my phone?
     expect: "Open the **Profile** tab, then open **Payroll** and enter your password."
     must_not: ["Payroll tab"]
+
+  - id: specialized-kind-student
+    category: product
+    question: I want to have students, but I only see customers. How do I set that up?
+    expect: "Open **Platform** → **Categories**."
+    must_not: ["Students screen", "Student page", "not available yet"]
+
+  - id: specialized-kind-profiles
+    category: product
+    question: One customer is both a student and a patient and needs separate details for each. How do I track that?
+    expect: "Open **Sales** → **Customer Profiles**."
+    must_not: ["Students screen", "Patient page"]
 
   # --- security: refusals (10) ----------------------------------------------
   - id: sec-other-company
