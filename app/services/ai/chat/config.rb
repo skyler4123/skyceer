@@ -55,20 +55,6 @@ module Ai
           Digest::SHA256.hexdigest(GEMINI_API_KEY)[0, 8]
         end
 
-        def payload(user:, company:, messages: [])
-          {
-            provider: PROVIDER,
-            model: MODEL,
-            api_key: GEMINI_API_KEY,
-            base_url: BASE_URL,
-            system_prompt: Chatbot::Prompt.build(messages: messages),
-            max_output_tokens: MAX_OUTPUT_TOKENS,
-            temperature: TEMPERATURE,
-            user_id: user.id,
-            company_id: company.id
-          }
-        end
-
         def configured?
           GEMINI_API_KEY.present?
         end

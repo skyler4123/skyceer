@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -20,6 +21,9 @@ type appConfig struct {
 	tokenSecret    string
 	internalSecret string
 	railsURL       string
+	docsDir        string
+	reloadCorpus   bool
+	configTTL      time.Duration
 	maxBodyBytes   int64
 	maxMessages    int
 	maxChars       int
@@ -34,6 +38,20 @@ func envDefault(key, fallback string) string {
 	return fallback
 }
 
+func envDuration(key string, fallback time.Duration) time.Duration {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return fallback
+	}
+
+	seconds, err := strconv.Atoi(value)
+	if err != nil || seconds <= 0 {
+		return fallback
+	}
+
+	return time.Duration(seconds) * time.Second
+}
+
 func loadConfig() appConfig {
 	return appConfig{
 		port:           envDefault("PORT", "4100"),
@@ -41,11 +59,68 @@ func loadConfig() appConfig {
 		tokenSecret:    envDefault("AI_STREAM_TOKEN_SECRET", "local_ai_stream_token_secret_2026"),
 		internalSecret: envDefault("AI_INTERNAL_SECRET", "local_ai_internal_secret_2026"),
 		railsURL:       envDefault("RAILS_INTERNAL_URL", "http://host.docker.internal:3000"),
+		docsDir:        envDefault("CHATBOT_DOCS_DIR", "docs/chatbot"),
+		reloadCorpus:   envDefault("CHATBOT_RELOAD", "false") == "true",
+		configTTL:      envDuration("AI_CONFIG_TTL", defaultConfigTTL),
 		maxBodyBytes:   64 << 10,
 		maxMessages:    40,
 		maxChars:       20_000,
 		streamTimeout:  5 * time.Minute,
 	}
+}
+
+// knowledge holds the parsed corpus and its catalog. Development can reload
+// them when a file changes; a broken edit keeps the last good copy.
+type knowledge struct {
+	mu       sync.RWMutex
+	corpus   *Corpus
+	catalog  *Catalog
+	reload   bool
+	degraded string
+}
+
+func newKnowledge(docsDir string, reload bool) *knowledge {
+	state := &knowledge{reload: reload}
+	if docsDir == "" {
+		return state
+	}
+
+	corpus, err := LoadCorpus(docsDir)
+	if err != nil {
+		state.degraded = err.Error()
+		log.Printf("ai stream corpus degraded: %v", err)
+		return state
+	}
+
+	state.corpus = corpus
+	state.catalog = BuildCatalog(corpus)
+	log.Printf("ai stream corpus loaded version=%d files=%d", corpus.Version, len(corpus.Documents))
+
+	return state
+}
+
+func (k *knowledge) snapshot() (*Corpus, *Catalog) {
+	k.mu.RLock()
+	corpus, catalog := k.corpus, k.catalog
+	k.mu.RUnlock()
+
+	if !k.reload || corpus == nil {
+		return corpus, catalog
+	}
+
+	reloaded, changed := corpus.ReloadIfChanged()
+	if !changed {
+		return corpus, catalog
+	}
+
+	nextCatalog := BuildCatalog(reloaded)
+	k.mu.Lock()
+	k.corpus = reloaded
+	k.catalog = nextCatalog
+	k.mu.Unlock()
+	log.Printf("ai stream corpus reloaded version=%d files=%d", reloaded.Version, len(reloaded.Documents))
+
+	return reloaded, nextCatalog
 }
 
 // streamGuard keeps at most one active stream per user on this instance. It is
@@ -81,13 +156,22 @@ func (g *streamGuard) release(userID string) {
 type app struct {
 	config       appConfig
 	controlPlane *ControlPlane
+	configCache  *ConfigCache
+	knowledge    *knowledge
 	streams      *streamGuard
+
+	usageMu   sync.Mutex
+	lastUsage Usage
 }
 
 func newApp(config appConfig) *app {
+	plane := NewControlPlane(config.railsURL, config.internalSecret, config.tokenSecret)
+
 	return &app{
 		config:       config,
-		controlPlane: NewControlPlane(config.railsURL, config.internalSecret, config.tokenSecret),
+		controlPlane: plane,
+		configCache:  NewConfigCache(plane, config.configTTL),
+		knowledge:    newKnowledge(config.docsDir, config.reloadCorpus),
 		streams:      newStreamGuard(),
 	}
 }
@@ -172,7 +256,15 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), a.config.streamTimeout)
 	defer cancel()
 
-	setup, err := a.controlPlane.Fetch(ctx, bearerToken(r), messages)
+	principal, err := a.controlPlane.Authorize(ctx, bearerToken(r))
+	if err != nil {
+		status, message := providerStatus(err)
+		log.Printf("ai stream authorization failed user=%s company=%s status=%d", claims.UserID, claims.CompanyID, status)
+		a.writeJSON(w, status, apiError{Errors: []string{message}})
+		return
+	}
+
+	config, err := a.configCache.Get(ctx)
 	if err != nil {
 		status, message := providerStatus(err)
 		log.Printf("ai stream config failed user=%s company=%s status=%d", claims.UserID, claims.CompanyID, status)
@@ -180,26 +272,115 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	prompt := a.answerPrompt(ctx, messages, config)
+
 	setSSEHeaders(w)
 	controller := http.NewResponseController(w)
+	emitted := false
 	emit := func(chunk Chunk) error {
+		if chunk.Text != "" {
+			emitted = true
+		}
 		return writeSSE(w, controller, chunk)
 	}
 
-	log.Printf("ai stream start user=%s company=%s provider=%s messages=%d", claims.UserID, claims.CompanyID, setup.Provider, len(messages))
+	log.Printf("ai stream start user=%s company=%s provider=%s messages=%d", principal.UserID, principal.CompanyID, config.Provider, len(messages))
 
-	if err := setup.streamGemini(ctx, messages, emit); err != nil {
+	if err := a.streamAnswer(ctx, config, prompt, messages, emit, &emitted); err != nil {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
-			log.Printf("ai stream aborted user=%s company=%s", claims.UserID, claims.CompanyID)
+			log.Printf("ai stream aborted user=%s company=%s", principal.UserID, principal.CompanyID)
 			return
 		}
 
-		log.Printf("ai stream failed user=%s company=%s: %v", claims.UserID, claims.CompanyID, err)
+		log.Printf("ai stream failed user=%s company=%s: %v", principal.UserID, principal.CompanyID, err)
 		_ = emit(Chunk{Error: err.Error()})
 		return
 	}
 
 	_ = emit(Chunk{Done: true})
+}
+
+// answerPrompt builds the documentation prompt. The selector runs only for a
+// real question; a follow-up with no corpus falls back to the identity prompt
+// rather than failing the stream.
+func (a *app) answerPrompt(ctx context.Context, messages []Message, config SessionConfig) string {
+	corpus, catalog := a.knowledge.snapshot()
+	if corpus == nil {
+		return IdentityPrompt()
+	}
+
+	question := hasUserMessage(messages)
+	entries := []CatalogEntry{}
+	if question && catalog != nil {
+		selector := &Selector{
+			Model:   config.Model,
+			APIKey:  config.APIKey,
+			BaseURL: config.BaseURL,
+			Timeout: selectorTimeout,
+		}
+		entries = catalog.Fetch(selector.Select(ctx, messages, catalog))
+	}
+
+	return BuildPrompt(corpus, entries, question)
+}
+
+// streamAnswer streams once, and on a provider 401/403 with nothing emitted it
+// force-refreshes the cached config and retries once. That is how a rotated key
+// becomes live without restarting the streamer.
+func (a *app) streamAnswer(
+	ctx context.Context,
+	config SessionConfig,
+	prompt string,
+	messages []Message,
+	emit func(Chunk) error,
+	emitted *bool,
+) error {
+	setup := a.sessionSetup(config, prompt)
+
+	err := setup.streamGemini(ctx, messages, emit)
+	if err == nil || *emitted || !isProviderAuthError(err) {
+		return err
+	}
+
+	refreshed, refreshErr := a.configCache.ForceRefresh(ctx)
+	if refreshErr != nil {
+		return err
+	}
+
+	log.Printf("ai stream refreshed provider config after an auth failure")
+
+	return a.sessionSetup(refreshed, prompt).streamGemini(ctx, messages, emit)
+}
+
+func (a *app) sessionSetup(config SessionConfig, prompt string) *SessionSetup {
+	return &SessionSetup{
+		Provider:        config.Provider,
+		Model:           config.Model,
+		APIKey:          config.APIKey,
+		BaseURL:         config.BaseURL,
+		SystemPrompt:    prompt,
+		MaxOutputTokens: config.MaxOutputTokens,
+		Temperature:     config.Temperature,
+		OnUsage:         a.recordUsage,
+	}
+}
+
+func (a *app) recordUsage(usage Usage) {
+	a.usageMu.Lock()
+	defer a.usageMu.Unlock()
+	a.lastUsage = usage
+}
+
+func (a *app) lastReportedUsage() *Usage {
+	a.usageMu.Lock()
+	defer a.usageMu.Unlock()
+
+	if a.lastUsage.TotalTokens == 0 && a.lastUsage.InputTokens == 0 {
+		return nil
+	}
+
+	usage := a.lastUsage
+	return &usage
 }
 
 func (a *app) validMessages(input []Message) ([]Message, error) {

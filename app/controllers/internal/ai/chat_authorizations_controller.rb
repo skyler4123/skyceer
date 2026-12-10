@@ -4,19 +4,14 @@
 #
 # There is no browser session here: the caller proves it is the streamer with
 # X-Internal-Auth (AI_INTERNAL_SECRET) and proves the employee with a
-# short-lived chat token. The response carries the provider key, so it is
-# no-store and never reachable without both secrets. See docs/AI_CHAT.md.
-#
-# The streamer posts the conversation it is about to answer. Rails composes the
-# documentation prompt for that question (Chatbot::Prompt); the streamer stays
-# corpus-agnostic and only receives `system_prompt`.
+# short-lived chat token. This call carries no conversation and no prompt — it
+# only confirms the employee still belongs to the company, the company is not
+# suspended, and a provider key exists. The provider key itself travels on the
+# separate runtime-config call. See docs/AI_CHAT.md.
 module Internal
   module Ai
-    class ChatConfigsController < ActionController::Base
+    class ChatAuthorizationsController < ActionController::Base
       skip_before_action :verify_authenticity_token
-
-      MAX_MESSAGES = 40
-      MAX_MESSAGE_CHARS = 20_000
 
       before_action :verify_internal_secret
       before_action :verify_chat_token
@@ -42,50 +37,10 @@ module Internal
           return render json: { errors: [ "AI is not configured." ] }, status: :service_unavailable
         end
 
-        messages = chat_messages
-        return if performed?
-
-        render json: ::Ai::Chat::Config.payload(
-          user: employee.user,
-          company: company,
-          messages: messages
-        )
+        render json: { user_id: employee.user_id, company_id: company.id }
       end
 
       private
-
-      def chat_messages
-        raw = params[:messages]
-        return [] if raw.nil?
-
-        unless raw.is_a?(Array)
-          return render_invalid_messages("messages must be an array")
-        end
-
-        messages = raw.map do |message|
-          hash = message.respond_to?(:to_unsafe_h) ? message.to_unsafe_h : message
-          hash = {} unless hash.is_a?(Hash)
-
-          role = hash["role"].to_s
-          content = hash["content"].to_s.strip
-
-          return render_invalid_messages("Each message needs a user or assistant role and text.") unless
-            %w[user assistant].include?(role) && content.present?
-
-          { role: role, content: content }
-        end
-
-        if messages.size > MAX_MESSAGES || messages.sum { |message| message[:content].length } > MAX_MESSAGE_CHARS
-          return render_invalid_messages("The conversation is too long. Start a new chat.")
-        end
-
-        messages
-      end
-
-      def render_invalid_messages(message)
-        render json: { errors: [ message ] }, status: :unprocessable_content
-        []
-      end
 
       def verify_internal_secret
         provided = request.headers["X-Internal-Auth"].to_s

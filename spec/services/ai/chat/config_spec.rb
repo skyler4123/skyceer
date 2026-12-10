@@ -7,31 +7,6 @@ RSpec.describe Ai::Chat::Config do
     expect(described_class::MODEL).to eq("gemini-3.5-flash-lite")
   end
 
-  it "returns that model and the composed documentation prompt in the internal payload" do
-    company = create(:company)
-    messages = [ { role: "user", content: "Where do I manage roles?" } ]
-    allow(Chatbot::Prompt).to receive(:build)
-      .with(messages: messages)
-      .and_return("composed documentation prompt")
-
-    payload = described_class.payload(user: company.user, company: company, messages: messages)
-
-    expect(payload[:provider]).to eq("gemini")
-    expect(payload[:model]).to eq("gemini-3.5-flash-lite")
-    expect(payload[:system_prompt]).to eq("composed documentation prompt")
-  end
-
-  it "builds the prompt even when the caller has no messages" do
-    company = create(:company)
-    allow(Chatbot::Prompt).to receive(:build)
-      .with(messages: [])
-      .and_return("base documentation prompt")
-
-    payload = described_class.payload(user: company.user, company: company)
-
-    expect(payload[:system_prompt]).to eq("base documentation prompt")
-  end
-
   it "returns the runtime payload the streamer caches, without a prompt" do
     payload = described_class.runtime_payload
 

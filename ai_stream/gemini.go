@@ -53,6 +53,37 @@ type geminiChunk struct {
 	PromptFeedback struct {
 		BlockReason string `json:"blockReason"`
 	} `json:"promptFeedback"`
+	UsageMetadata struct {
+		PromptTokenCount     int `json:"promptTokenCount"`
+		CandidatesTokenCount int `json:"candidatesTokenCount"`
+		TotalTokenCount      int `json:"totalTokenCount"`
+	} `json:"usageMetadata"`
+}
+
+// Usage is the provider token count for one answer. It is logged and surfaced
+// on the admin status block; it is not persisted.
+type Usage struct {
+	InputTokens  int `json:"input_tokens"`
+	OutputTokens int `json:"output_tokens"`
+	TotalTokens  int `json:"total_tokens"`
+}
+
+// providerStatusError carries the provider HTTP status so the stream can tell a
+// rejected key (401/403) from a transient failure.
+type providerStatusError struct {
+	status  int
+	message string
+}
+
+func (e *providerStatusError) Error() string { return e.message }
+
+func isProviderAuthError(err error) bool {
+	var providerErr *providerStatusError
+	if !errors.As(err, &providerErr) {
+		return false
+	}
+
+	return providerErr.status == http.StatusUnauthorized || providerErr.status == http.StatusForbidden
 }
 
 type geminiContent struct {
@@ -132,7 +163,7 @@ func (setup *SessionSetup) streamGemini(ctx context.Context, messages []Message,
 	}
 	defer response.Body.Close()
 
-	return parseGeminiStream(response.Body, emit)
+	return parseGeminiStream(response.Body, emit, setup.OnUsage)
 }
 
 func (setup *SessionSetup) geminiBody(messages []Message) geminiRequest {
@@ -173,13 +204,13 @@ func providerError(response *http.Response) error {
 
 	switch response.StatusCode {
 	case http.StatusTooManyRequests:
-		return errors.New("The AI has reached its usage limit. Try again later or ask your administrator.")
+		return &providerStatusError{status: response.StatusCode, message: "The AI has reached its usage limit. Try again later or ask your administrator."}
 	case http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
-		return errors.New("The AI is busy right now. Try again in a moment.")
+		return &providerStatusError{status: response.StatusCode, message: "The AI is busy right now. Try again in a moment."}
 	case http.StatusUnauthorized, http.StatusForbidden:
-		return errors.New("The AI provider rejected the request.")
+		return &providerStatusError{status: response.StatusCode, message: "The AI provider rejected the request."}
 	default:
-		return fmt.Errorf("The AI assistant is unavailable (HTTP %d).", response.StatusCode)
+		return &providerStatusError{status: response.StatusCode, message: fmt.Sprintf("The AI assistant is unavailable (HTTP %d).", response.StatusCode)}
 	}
 }
 
@@ -192,7 +223,7 @@ func retryableStatus(status int) bool {
 	}
 }
 
-func parseGeminiStream(reader io.Reader, emit func(Chunk) error) error {
+func parseGeminiStream(reader io.Reader, emit func(Chunk) error, onUsage func(Usage)) error {
 	scanner := bufio.NewScanner(reader)
 	scanner.Buffer(make([]byte, 64<<10), 1<<20)
 
@@ -216,6 +247,14 @@ func parseGeminiStream(reader io.Reader, emit func(Chunk) error) error {
 
 		if chunk.PromptFeedback.BlockReason != "" {
 			return errors.New("The AI could not answer that request.")
+		}
+
+		if onUsage != nil && (chunk.UsageMetadata.TotalTokenCount > 0 || chunk.UsageMetadata.PromptTokenCount > 0) {
+			onUsage(Usage{
+				InputTokens:  chunk.UsageMetadata.PromptTokenCount,
+				OutputTokens: chunk.UsageMetadata.CandidatesTokenCount,
+				TotalTokens:  chunk.UsageMetadata.TotalTokenCount,
+			})
 		}
 
 		for _, candidate := range chunk.Candidates {
