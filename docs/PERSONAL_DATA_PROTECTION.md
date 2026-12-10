@@ -213,7 +213,9 @@ explicitly does not want legal trouble “in any case” — when in doubt, stop
 
 ## 8. Later backlog (handle after this doc — do not start silently)
 
-Priority order for follow-up work items (each needs its own plan/spec):
+Priority order for follow-up work items (each needs its own plan/spec).
+Status is tracked in the **PDP feature backlog in `docs/TODO.md`**
+(PDP-1…PDP-8); this list is the contract-side summary:
 
 1. **Classify** every remaining personal-data surface (dynamic-property
    uses per category, profile buckets, indexes, exports, log sinks) —

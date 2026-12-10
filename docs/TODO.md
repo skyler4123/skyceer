@@ -67,6 +67,59 @@ Skyceer only stores and displays the result; it never applies rates or formulas.
 
 ---
 
+## Personal data protection (PDP) — feature backlog
+
+**Contract**: `docs/PERSONAL_DATA_PROTECTION.md` (Vietnam Law 91/2025/QH15,
+agent STOP gate in `AGENTS.md`). This section owns status; the PDP doc owns
+the rules. Shipped 2026-12-10: EN/VI Privacy Policy + Terms pages, append-only
+`consent_records` (sign-up gate email + Google, existing-user re-acceptance,
+marketing grant/withdraw in the Privacy Center), classification registry for
+User/Employee/Customer, just-in-time notices (export/import/AI chat/payroll),
+chatbot corpus v14. Everything below is **not** implemented yet.
+
+- [ ] **PDP-1 · Classification extension + dynamic-field labelling** — extend
+  `PERSONAL_DATA_FIELDS` to profiles/subprofiles, suppliers, tickets,
+  PaperTrail `versions`, log tables, Meilisearch indexes, and file storage;
+  generate the inventory from the registry instead of hand-kept prose. Tenant
+  admins label sensitivity/purpose when creating dynamic fields in Property
+  Mapping UI; unlabeled fields are treated as sensitive (enforced, not just
+  documented).
+- [ ] **PDP-2 · Consent schema evolution + mobile** — add `jurisdiction` and
+  `legal_entity` to `consent_records` (policy_key stays the purpose; do not
+  rename issued key values), support the policy matrix (jurisdiction × locale
+  × legal entity), and record/force re-acceptance on mobile sign-in (today
+  mobile records nothing and is not gated; web-only soft redirect accepted
+  2026-12-10).
+- [ ] **PDP-3 · Legal + ops paperwork** — tenant DPA template, DPIA dossier,
+  cross-border transfer dossier(s), breach notification procedure (verify
+  deadline/authorities with counsel); configure DigitalOcean backups to the
+  published 90-day overwrite so the policy wording is true.
+- [ ] **PDP-4 · Retention & hard-delete saga** — implements the published
+  90-day purge: tombstone → purge DB/indexes/storage/`versions` with
+  per-system erasure receipts, retry-safe/dead-letter handling, tenant
+  offboarding job, backup expiry. Supersedes roadmap #84 below.
+- [ ] **PDP-5 · Protection layer** — decide who sees tax/bank/salary fields
+  unmasked (owner/accountant/payroll role) and add serializer-level masking
+  by ABAC role (today Employee/Customer sensitive fields are excluded from
+  those APIs for everyone); field-level encryption/KMS evaluation for named
+  fields; sensitive-read audit logging (payroll views, exports).
+- [ ] **PDP-6 · Subject rights / DSAR** — wire the existing unused
+  `DataSubjectRequest` scaffold (model + table): intake with identity
+  verification, per-jurisdiction SLA clocks, controller-vs-processor routing,
+  job-based export (step-up auth, rate-limited, expiring download), erasure
+  via PDP-4. Cross-link roadmap #97 (PITR backups & tenant export).
+- [ ] **PDP-7 · Sub-processor register** — maintained register (vendor,
+  region, data classes, DPA/no-training status, transfer mechanism, change
+  notifications) instead of the prose list in the policy; the future Email
+  Marketing feature must check `ConsentRecord.granted?(user, "marketing")`
+  at send time and write `withdrawn` on unsubscribe.
+- [ ] **PDP-8 · Scale triggers** — partition/archive `consent_records` and
+  audit logs at measured volume thresholds; tenant home-region pinning
+  (platform roadmap dependency; `companies` has no region today). Related
+  roadmap items: #82 SSO/MFA, #83 IP whitelisting & session policies.
+
+---
+
 ## AI chat — Go-owned corpus and provider client (implemented 2026-12-10)
 
 **Shipped**: Chat answers from `ai_stream/docs/chatbot/` with the corpus, catalog,
@@ -541,7 +594,7 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
 - [ ] **84 · GDPR/PDPA retention & anonymization** ❌ — soft delete only; no
       retention policy or anonymization. Contract + backlog:
       `docs/PERSONAL_DATA_PROTECTION.md` (§§4.4, 5, 8) — doc adopted, still
-      not implemented.
+      not implemented. Tracked as PDP-4 in the PDP feature backlog above.
 - [x] **85 · Multi-language & localization** ✅ — EN/VI `translate()` +
       `dictionary.js`, plus the timezone display contract
       (`docs/LANGUAGE.md`, `docs/TIME_DISPLAY.md`).
