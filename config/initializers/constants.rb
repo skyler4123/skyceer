@@ -85,6 +85,11 @@ GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelan
 # authenticated with AI_INTERNAL_SECRET. See docs/AI_CHAT.md.
 AI_STREAM_URL = resolve_env.("AI_STREAM_URL", "http://localhost:4100/api/v1/chat/stream")
 
+# Rails → Go calls (admin status and connection check). The browser-facing
+# stream URL can be a public origin, so internal calls have their own base.
+# See docs/AI_CHAT.md.
+AI_STREAM_INTERNAL_URL = resolve_env.("AI_STREAM_INTERNAL_URL", "http://localhost:4100")
+
 AI_STREAM_TOKEN_SECRET = resolve_env.("AI_STREAM_TOKEN_SECRET", "local_ai_stream_token_secret_2026")
 
 AI_INTERNAL_SECRET = resolve_env.("AI_INTERNAL_SECRET", "local_ai_internal_secret_2026")

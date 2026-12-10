@@ -98,9 +98,9 @@ func writeCorpus(t *testing.T, files map[string]string) string {
 
 func testCorpusFiles() map[string]string {
 	return map[string]string{
-		"_meta/ingest.yml": testManifest,
-		"README.md":        "# Maintainer notes\n",
-		"root.md":          testRootDoc,
+		"_meta/ingest.yml":   testManifest,
+		"README.md":          "# Maintainer notes\n",
+		"root.md":            testRootDoc,
 		"pages/hr/shifts.md": testPageDoc,
 		"faq/01_start.md":    testFAQDoc,
 	}

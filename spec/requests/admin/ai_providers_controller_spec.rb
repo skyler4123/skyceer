@@ -7,24 +7,50 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
   let(:company_owner) { create(:user, :company_owner) }
   let(:api_key) { "test-gemini-key" }
   let(:json_headers) { { "ACCEPT" => "application/json" } }
-  let(:models_url) { "#{GEMINI_API_BASE_URL}/models" }
+  let(:status_url) { "#{AI_STREAM_INTERNAL_URL}/internal/ai/status" }
+  let(:check_url) { "#{AI_STREAM_INTERNAL_URL}/internal/ai/check" }
+  let(:fingerprint) { Digest::SHA256.hexdigest(api_key)[0, 8] }
+
+  let(:corpus) do
+    {
+      "version" => 11,
+      "files" => 119,
+      "roots" => 4,
+      "pages" => 94,
+      "faq" => 20,
+      "labels" => 1,
+      "entries" => 115,
+      "catalog_chars" => 36_000
+    }
+  end
+
+  let(:status_body) do
+    {
+      "provider" => "gemini",
+      "model" => Ai::Chat::Config::MODEL,
+      "configured" => true,
+      "key_fingerprint" => fingerprint,
+      "config_refreshed_at" => "2026-12-10T07:00:00Z",
+      "corpus" => corpus,
+      "corpus_loaded_at" => "2026-12-10T06:00:00Z",
+      "last_usage" => { "input_tokens" => 8_200, "output_tokens" => 640, "total_tokens" => 8_840 },
+      "uptime_seconds" => 120
+    }
+  end
 
   let(:models_body) do
     {
+      "valid" => true,
+      "message" => "Connected. 1 model available.",
+      "checked_at" => "2026-12-10T07:05:00Z",
+      "key_fingerprint" => fingerprint,
       "models" => [
         {
-          "name" => "models/gemini-4-hydrogen",
-          "displayName" => "Gemini 4 Hydrogen",
-          "inputTokenLimit" => 1_048_576,
-          "outputTokenLimit" => 65_536,
-          "supportedGenerationMethods" => %w[generateContent]
-        },
-        {
-          "name" => "models/gemini-embedding-2",
-          "displayName" => "Gemini Embedding 2",
-          "inputTokenLimit" => 2_048,
-          "outputTokenLimit" => 1,
-          "supportedGenerationMethods" => %w[embedContent]
+          "id" => "gemini-3.5-flash-lite",
+          "name" => "Gemini 3.5 Flash Lite",
+          "input_token_limit" => 1_048_576,
+          "output_token_limit" => 65_536,
+          "supported_methods" => %w[generateContent]
         }
       ]
     }
@@ -34,13 +60,16 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
     { status: status, body: body.to_json, headers: { "Content-Type" => "application/json" } }
   end
 
-  def stub_models(body = models_body)
-    stub_request(:get, models_url)
-      .with(
-        query: { "pageSize" => "1000" },
-        headers: { "X-Goog-Api-Key" => api_key }
-      )
+  def stub_status(body = status_body)
+    stub_request(:get, status_url)
+      .with(headers: { "X-Internal-Auth" => AI_INTERNAL_SECRET })
       .to_return(json_response(body))
+  end
+
+  def stub_check(body = models_body, status: 200)
+    stub_request(:post, check_url)
+      .with(headers: { "X-Internal-Auth" => AI_INTERNAL_SECRET })
+      .to_return(json_response(body, status: status))
   end
 
   around do |example|
@@ -61,43 +90,72 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
         expect(response.body).to include("admin--ai-providers--index")
       end
 
-      it "lists Gemini without exposing the key or calling the provider" do
+      it "merges Rails config with the streamer status and local usage" do
         stub_const("GEMINI_API_KEY", api_key)
-        provider_request = stub_request(:get, models_url).to_return(json_response(models_body))
+        AiChatMessage.create!(
+          company: create(:company),
+          content: "How do I add a branch?",
+          conversation_id: SecureRandom.uuid
+        )
+        stub_status
 
         get "/admin/ai_providers", headers: json_headers
 
         expect(response).to have_http_status(:ok)
-        body = JSON.parse(response.body)
-        provider = body["providers"].find { |entry| entry["key"] == "gemini" }
+        provider = JSON.parse(response.body)["providers"].first
 
         expect(provider).to include(
+          "key" => "gemini",
           "label" => "Gemini",
           "configured" => true,
-          "default_model" => "gemini-4-hydrogen",
-          "base_url" => GEMINI_API_BASE_URL
+          "model" => Ai::Chat::Config::MODEL,
+          "base_url" => Ai::Chat::Config::BASE_URL,
+          "key_fingerprint" => fingerprint
         )
-        expect(provider["key_fingerprint"]).to match(/\A[0-9a-f]{8}\z/)
-        expect(provider["knowledge"]).to include(
-          "files" => 119,
-          "pages" => 94,
-          "faq" => 20,
-          "labels" => 1,
-          "entries" => 115
+        expect(provider.dig("streamer", "reachable")).to be(true)
+        expect(provider.dig("streamer", "in_sync")).to be(true)
+        expect(provider.dig("streamer", "corpus")).to include(
+          "version" => 11, "files" => 119, "pages" => 94, "faq" => 20
         )
-        expect(provider["knowledge"]["version"]).to be_a(Integer)
+        expect(provider.dig("usage", "questions_today")).to eq(1)
+        expect(provider.dig("usage", "questions_week")).to eq(1)
+        expect(provider.dig("usage", "limits")).to eq(
+          "per_minute" => 5, "per_employee_day" => 50
+        )
         expect(response.body).not_to include(api_key)
-        expect(provider_request).not_to have_been_made
+      end
+
+      it "reports an out-of-sync streamer key" do
+        stub_const("GEMINI_API_KEY", api_key)
+        stub_status(status_body.merge("key_fingerprint" => "deadbeef"))
+
+        get "/admin/ai_providers", headers: json_headers
+
+        provider = JSON.parse(response.body)["providers"].first
+        expect(provider.dig("streamer", "in_sync")).to be(false)
+      end
+
+      it "degrades to unreachable when the streamer is down" do
+        stub_const("GEMINI_API_KEY", api_key)
+        stub_request(:get, status_url).to_raise(Faraday::ConnectionFailed.new("down"))
+
+        get "/admin/ai_providers", headers: json_headers
+
+        expect(response).to have_http_status(:ok)
+        provider = JSON.parse(response.body)["providers"].first
+        expect(provider.dig("streamer", "reachable")).to be(false)
+        expect(provider["configured"]).to be(true)
+        expect(provider.dig("usage", "questions_today")).to be_a(Integer)
       end
 
       it "reports an unconfigured provider" do
         stub_const("GEMINI_API_KEY", nil)
+        stub_status(status_body.merge("configured" => false, "key_fingerprint" => nil))
 
         get "/admin/ai_providers", headers: json_headers
 
-        provider = JSON.parse(response.body)["providers"].find { |entry| entry["key"] == "gemini" }
+        provider = JSON.parse(response.body)["providers"].first
         expect(provider).to include("configured" => false, "key_fingerprint" => nil)
-        expect(provider["knowledge"]["files"]).to be_positive
       end
     end
 
@@ -114,11 +172,14 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
   end
 
   describe "POST /admin/ai_providers/:id/check" do
-    before { get sign_in_for_test_path(email: admin.email) }
-
-    it "returns the account status when the key is valid" do
+    before do
+      get sign_in_for_test_path(email: admin.email)
       stub_const("GEMINI_API_KEY", api_key)
-      stub_models
+    end
+
+    it "proxies the check to the streamer and returns the live result" do
+      gemini_request = stub_request(:get, %r{generativelanguage\.googleapis\.com})
+      stub_check
 
       post "/admin/ai_providers/gemini/check", headers: json_headers
 
@@ -126,44 +187,46 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
       provider = JSON.parse(response.body)["provider"]
 
       expect(provider).to include(
-        "key" => "gemini",
-        "configured" => true,
         "valid" => true,
-        "default_model" => "gemini-4-hydrogen",
-        "default_model_available" => true
+        "configured" => true,
+        "label" => "Gemini",
+        "key_fingerprint" => fingerprint
       )
-      expect(provider["models"].map { |model| model["id"] }).to eq(%w[gemini-4-hydrogen])
+      expect(provider["models"].first).to include(
+        "id" => "gemini-3.5-flash-lite",
+        "input_token_limit" => 1_048_576
+      )
       expect(provider["message"]).to include("Connected")
-      expect(provider["checked_at"]).to be_present
+      expect(gemini_request).not_to have_been_made
       expect(response.body).not_to include(api_key)
     end
 
-    it "returns a completed check with valid=false when the key is rejected" do
-      stub_const("GEMINI_API_KEY", api_key)
-      stub_request(:get, models_url)
-        .with(query: { "pageSize" => "1000" }, headers: { "X-Goog-Api-Key" => api_key })
-        .to_return(json_response(
-          { "error" => { "message" => "API key not valid. Please pass a valid API key." } },
-          status: 400
-        ))
+    it "returns valid=false when the key is rejected" do
+      stub_check(
+        {
+          "valid" => false,
+          "message" => "The AI provider rejected the request.",
+          "checked_at" => "2026-12-10T07:05:00Z",
+          "key_fingerprint" => fingerprint,
+          "models" => []
+        }
+      )
 
       post "/admin/ai_providers/gemini/check", headers: json_headers
 
       expect(response).to have_http_status(:ok)
       provider = JSON.parse(response.body)["provider"]
-      expect(provider).to include("configured" => true, "valid" => false, "models" => [])
-      expect(provider["message"]).to include("API key not valid")
+      expect(provider).to include("valid" => false, "models" => [])
+      expect(provider["message"]).to include("rejected")
     end
 
-    it "returns a completed check when no key is configured" do
-      stub_const("GEMINI_API_KEY", nil)
+    it "returns 503 when the streamer is unreachable" do
+      stub_request(:post, check_url).to_raise(Faraday::ConnectionFailed.new("down"))
 
       post "/admin/ai_providers/gemini/check", headers: json_headers
 
-      expect(response).to have_http_status(:ok)
-      provider = JSON.parse(response.body)["provider"]
-      expect(provider).to include("configured" => false, "valid" => nil, "models" => [])
-      expect(provider["message"]).to include("No API key")
+      expect(response).to have_http_status(:service_unavailable)
+      expect(JSON.parse(response.body)["errors"].join).to include("unreachable")
     end
 
     it "returns 404 for an unknown provider" do

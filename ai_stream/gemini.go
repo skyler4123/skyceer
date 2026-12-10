@@ -11,6 +11,8 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"slices"
+	"sort"
 	"strings"
 	"time"
 )
@@ -197,6 +199,91 @@ func (setup *SessionSetup) geminiBody(messages []Message) geminiRequest {
 	}
 
 	return request
+}
+
+type ModelInfo struct {
+	ID               string   `json:"id"`
+	Name             string   `json:"name"`
+	InputTokenLimit  int      `json:"input_token_limit"`
+	OutputTokenLimit int      `json:"output_token_limit"`
+	SupportedMethods []string `json:"supported_methods"`
+}
+
+type geminiModel struct {
+	Name                       string   `json:"name"`
+	DisplayName                string   `json:"displayName"`
+	InputTokenLimit            int      `json:"inputTokenLimit"`
+	OutputTokenLimit           int      `json:"outputTokenLimit"`
+	SupportedGenerationMethods []string `json:"supportedGenerationMethods"`
+}
+
+type geminiModelsResponse struct {
+	Models        []geminiModel `json:"models"`
+	NextPageToken string        `json:"nextPageToken"`
+}
+
+// listGeminiModels is the connection check: it proves the key works and reports
+// the token limits of every chat-capable model. Gemini does not expose quota or
+// billing for an API key.
+func listGeminiModels(ctx context.Context, config SessionConfig) ([]ModelInfo, error) {
+	models := []ModelInfo{}
+	pageToken := ""
+
+	for {
+		query := url.Values{"pageSize": []string{"1000"}}
+		if pageToken != "" {
+			query.Set("pageToken", pageToken)
+		}
+
+		endpoint := strings.TrimRight(config.BaseURL, "/") + "/models?" + query.Encode()
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+		if err != nil {
+			return nil, errors.New("The AI assistant is unavailable.")
+		}
+
+		request.Header.Set("Accept", "application/json")
+		request.Header.Set("x-goog-api-key", config.APIKey)
+
+		response, err := geminiClient.Do(request)
+		if err != nil {
+			return nil, errors.New("The AI assistant is unavailable.")
+		}
+
+		if response.StatusCode != http.StatusOK {
+			providerErr := providerError(response)
+			response.Body.Close()
+			return nil, providerErr
+		}
+
+		var body geminiModelsResponse
+		decodeErr := json.NewDecoder(io.LimitReader(response.Body, 4<<20)).Decode(&body)
+		response.Body.Close()
+		if decodeErr != nil {
+			return nil, errors.New("The AI assistant is unavailable.")
+		}
+
+		for _, model := range body.Models {
+			if !slices.Contains(model.SupportedGenerationMethods, "generateContent") {
+				continue
+			}
+			models = append(models, ModelInfo{
+				ID:               strings.TrimPrefix(model.Name, "models/"),
+				Name:             model.DisplayName,
+				InputTokenLimit:  model.InputTokenLimit,
+				OutputTokenLimit: model.OutputTokenLimit,
+				SupportedMethods: model.SupportedGenerationMethods,
+			})
+		}
+
+		if body.NextPageToken == "" {
+			break
+		}
+		pageToken = body.NextPageToken
+	}
+
+	sort.Slice(models, func(left, right int) bool { return models[left].ID < models[right].ID })
+
+	return models, nil
 }
 
 func providerError(response *http.Response) error {

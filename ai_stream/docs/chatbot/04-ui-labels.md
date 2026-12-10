@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2109
+labels: 2122
 last_verified: 2026-12-10
 ---
 
@@ -295,6 +295,7 @@ Never invent a translation for a label that is not here.
 | Channel Type | Kênh bán |
 | Chat | Trò chuyện |
 | Chat & Help Desk | Chat & Hỗ trợ |
+| Chat model | Mô Hình Chat |
 | Check connection | Kiểm Tra Kết Nối |
 | Check In | Giờ vào |
 | Check In Again | Chấm công lại |
@@ -374,6 +375,8 @@ Never invent a translation for a label that is not here.
 | Computed columns | Cột tính toán |
 | Conference 5A | Phòng hội nghị 5A |
 | Config | Cấu hình |
+| Config in sync | Cấu Hình Đồng Bộ |
+| Config out of sync | Cấu Hình Chưa Đồng Bộ |
 | Configure | Cấu hình |
 | Configure it | Cấu hình |
 | Configure permission and tag conditions | Cấu hình quyền và điều kiện thẻ |
@@ -929,6 +932,7 @@ Never invent a translation for a label that is not here.
 | Info | Thông Tin |
 | Inherit Operation roles | Kế thừa vai trò của vận hành |
 | Input limit | Giới Hạn Đầu Vào |
+| Input tokens | Token đầu vào |
 | Inside | Bên trong |
 | Inside the building | Đang trong tòa nhà |
 | Instant Lock | Khóa tức thì |
@@ -973,6 +977,7 @@ Never invent a translation for a label that is not here.
 | Last 30 days | 30 ngày qua |
 | Last 6 Months | 6 tháng qua |
 | Last 7 days | 7 ngày qua |
+| Last answer tokens | Token câu trả lời gần nhất |
 | Last comprehensive cycle audit completed | Lần kiểm toán chu kỳ toàn diện gần nhất hoàn thành |
 | Last computed | Tính lần cuối |
 | Last count | Lần kiểm kê gần nhất |
@@ -1341,6 +1346,7 @@ Never invent a translation for a label that is not here.
 | Outbound open | Hàng ra đang mở |
 | Outbound Transfer | Chuyển kho đi |
 | Output limit | Giới Hạn Đầu Ra |
+| Output tokens | Token đầu ra |
 | Overall margin | Biên lợi nhuận tổng thể |
 | Overdue invoices | Hóa đơn quá hạn |
 | Overtime | Làm thêm |
@@ -1385,6 +1391,8 @@ Never invent a translation for a label that is not here.
 | Pending released | Đã giải phóng giữ kho |
 | Pending Review | Chờ chấm |
 | Pending review | Chờ chấm |
+| Per employee per day | Mỗi nhân viên mỗi ngày |
+| Per minute | Mỗi phút |
 | Percentage | Phần trăm |
 | Percentage (%) | Phần Trăm (%) |
 | Performance | Hiệu suất |
@@ -1486,6 +1494,8 @@ Never invent a translation for a label that is not here.
 | Question Bank | Ngân hàng câu hỏi |
 | Question Type | Loại câu hỏi |
 | Questions | Câu hỏi |
+| Questions last 7 days | Câu hỏi 7 ngày qua |
+| Questions today (UTC) | Câu hỏi hôm nay (UTC) |
 | Quick Links | Liên Kết Nhanh |
 | Quick Operations | Thao tác nhanh |
 | Raised by | Người tạo |
@@ -1495,6 +1505,7 @@ Never invent a translation for a label that is not here.
 | Rated | Đã đánh giá |
 | Rating | Đánh giá |
 | Re-optimize | Tối ưu lại |
+| Reachable | Có Thể Kết Nối |
 | Read | Đã đọc |
 | Read-only | Chỉ đọc |
 | Ready | Sẵn sàng |
@@ -1838,6 +1849,7 @@ Never invent a translation for a label that is not here.
 | Store Replenishment | Bổ sung hàng cửa hàng |
 | Store staff | Nhân viên cửa hàng |
 | Store Staff On Duty | Nhân viên đang trực |
+| Streamer | Bộ Truyền Phát |
 | Strict Hold | Giữ nghiêm ngặt |
 | Sub-B2 Datacenter | Trung tâm dữ liệu B2 |
 | Submit | Nộp bài |
@@ -1998,6 +2010,7 @@ Never invent a translation for a label that is not here.
 | Unnamed Supplier | Nhà Cung Cấp Không Tên |
 | Unnamed Warehouse | Kho Không Tên |
 | Unpaid | Chưa thanh toán |
+| Unreachable | Không Thể Kết Nối |
 | Unreviewed | Chưa xem xét |
 | Untitled Document | Tài liệu chưa đặt tên |
 | Untitled notification | Thông báo không tên |

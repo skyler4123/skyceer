@@ -123,6 +123,25 @@ func (k *knowledge) snapshot() (*Corpus, *Catalog) {
 	return reloaded, nextCatalog
 }
 
+func (k *knowledge) summary() CatalogSummary {
+	k.mu.RLock()
+	catalog := k.catalog
+	k.mu.RUnlock()
+
+	if catalog == nil {
+		return CatalogSummary{}
+	}
+
+	return catalog.Summary()
+}
+
+func (k *knowledge) errorText() string {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+
+	return k.degraded
+}
+
 // streamGuard keeps at most one active stream per user on this instance. It is
 // intentionally in-memory: production multi-instance coordination is a later
 // work item (docs/AI_CHAT.md).
@@ -159,6 +178,7 @@ type app struct {
 	configCache  *ConfigCache
 	knowledge    *knowledge
 	streams      *streamGuard
+	startedAt    time.Time
 
 	usageMu   sync.Mutex
 	lastUsage Usage
@@ -173,6 +193,7 @@ func newApp(config appConfig) *app {
 		configCache:  NewConfigCache(plane, config.configTTL),
 		knowledge:    newKnowledge(config.docsDir, config.reloadCorpus),
 		streams:      newStreamGuard(),
+		startedAt:    time.Now(),
 	}
 }
 
@@ -183,6 +204,8 @@ func (a *app) routes() http.Handler {
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
 	mux.Handle("/api/v1/chat/stream", a.cors(http.HandlerFunc(a.handleStream)))
+	mux.HandleFunc("/internal/ai/status", a.handleStatus)
+	mux.HandleFunc("/internal/ai/check", a.handleCheck)
 
 	return mux
 }

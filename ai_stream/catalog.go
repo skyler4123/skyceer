@@ -35,14 +35,14 @@ type CatalogEntry struct {
 }
 
 type CatalogSummary struct {
-	Version      int
-	Files        int
-	Roots        int
-	Pages        int
-	FAQ          int
-	Labels       int
-	Entries      int
-	CatalogChars int
+	Version      int `json:"version"`
+	Files        int `json:"files"`
+	Roots        int `json:"roots"`
+	Pages        int `json:"pages"`
+	FAQ          int `json:"faq"`
+	Labels       int `json:"labels"`
+	Entries      int `json:"entries"`
+	CatalogChars int `json:"catalog_chars"`
 }
 
 func BuildCatalog(corpus *Corpus) *Catalog {
