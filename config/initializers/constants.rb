@@ -72,7 +72,8 @@ GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", nil)
 # would otherwise pin the key to nil and the AI status page would report "not
 # configured" on a machine that already holds the key. ENV is still ignored in
 # local mode; only the credential is read. A nil key means "not configured":
-# the adapter reports it through #mine, it never crashes the boot.
+# the chat page reports it, it never crashes the boot. Rails hands this key to
+# the Go streamer on the internal runtime-config call; it never calls Gemini.
 # See docs/AI_PROVIDERS.md and docs/ENVIRONMENT.md.
 GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.dig(:gemini_api_key))
 

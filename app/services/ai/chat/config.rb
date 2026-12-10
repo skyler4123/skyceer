@@ -14,11 +14,9 @@ module Ai
   module Chat
     module Config
       PROVIDER = "gemini"
-      # Chat-specific model, deliberately separate from
-      # Ai::GeminiService::DEFAULT_MODEL. The free tier for gemini-4-hydrogen is
-      # 3 RPM / 20 RPD and it frequently returns 503 high-demand; 3.5 Flash Lite
-      # has 15 RPM / 500 RPD headroom. The Go streamer still retries transient
-      # 5xx. Change this one constant to move the chat model.
+      # The one chat model. The Go streamer receives it in the cached runtime
+      # config and uses it for both routing and answers. Change this constant to
+      # move the chat model.
       MODEL = "gemini-3.5-flash-lite"
       BASE_URL = GEMINI_API_BASE_URL
       TOKEN_TTL = 90
