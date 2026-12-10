@@ -15,15 +15,15 @@
 #   bin/extract_chatbot_controls authorization-roles
 #   bin/extract_chatbot_controls --all
 #
-# See docs/chatbot/README.md.
+# See ai_stream/docs/chatbot/README.md.
 
 require "pathname"
 require "yaml"
 
 ROOT = Pathname.new(File.expand_path("..", __dir__))
 CONTROLLERS = ROOT.join("app/javascript/controllers")
-INDEX_PATH = ROOT.join("docs/chatbot/_meta/page-index.yml")
-OUTPUT_DIR = ROOT.join("docs/chatbot/_meta/controls")
+INDEX_PATH = ROOT.join("ai_stream/docs/chatbot/_meta/page-index.yml")
+OUTPUT_DIR = ROOT.join("ai_stream/docs/chatbot/_meta/controls")
 
 page_index = YAML.safe_load(INDEX_PATH.read, permitted_classes: [ Date ], aliases: true)
 screens = page_index.fetch("screens")

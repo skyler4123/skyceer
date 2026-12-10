@@ -120,7 +120,7 @@ return 404 `{ errors: [...] }`.
 
 The Gemini card also shows a read-only **Documentation context** block: ingested
 files, documented screens, FAQ sets, and the corpus version. Chat derives this from
-`docs/chatbot/` at request time, so there is no upload button and nothing to sync.
+`ai_stream/docs/chatbot/` at request time, so there is no upload button and nothing to sync.
 See `docs/AI_CHAT.md` §9.
 
 ## 5. Adding a provider
@@ -231,7 +231,7 @@ stream.
   branch in `Ai::Chat::Config`; the browser contract and the documentation prompt do
   not change.
 - There is **no Gemini File Search store** and no provider-managed corpus. The
-  corpus is read from `docs/chatbot/` in Rails and travels only as part of the
+  corpus is read from `ai_stream/docs/chatbot/` in Rails and travels only as part of the
   system prompt, so a provider swap does not require re-indexing documentation.
 
 Full architecture, security rules, and the retrieval design: `docs/AI_CHAT.md` §9.

@@ -4,7 +4,7 @@ title: UI labels
 kind: root
 source: translate() dictionary
 labels: 2109
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 ---
 
 # UI labels

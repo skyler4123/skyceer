@@ -4,7 +4,7 @@ title: Getting started & company setup
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-09'
+last_verified: '2026-12-10'
 ---
 
 # Getting started & company setup

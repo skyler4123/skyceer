@@ -4,7 +4,7 @@ require "yaml"
 
 # Reader for the product documentation corpus that grounds AI Assistant → Chat.
 #
-# The only allowlist is docs/chatbot/_meta/ingest.yml: `_meta/**` and README.md
+# The only allowlist is ai_stream/docs/chatbot/_meta/ingest.yml: `_meta/**` and README.md
 # are never ingested, so the model never sees route patterns or maintainer
 # notes. Documents are parsed once per process (test/production); development
 # re-reads them so a doc edit is visible without a restart.
@@ -13,7 +13,7 @@ require "yaml"
 # documents into routing entries, and Chatbot::Prompt composes the final text.
 module Chatbot
   class Corpus
-    ROOT = Rails.root.join("docs/chatbot")
+    ROOT = Rails.root.join("ai_stream/docs/chatbot")
     GLOB_FLAGS = File::FNM_PATHNAME | File::FNM_EXTGLOB
     PAGE_KINDS = %w[sidebar console coming-soon mobile].freeze
     CATALOG_KINDS = (PAGE_KINDS + %w[faq]).freeze

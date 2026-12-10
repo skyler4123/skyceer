@@ -69,7 +69,7 @@ Skyceer only stores and displays the result; it never applies rates or formulas.
 
 ## AI chat — product documentation grounding (implemented 2026-12-09)
 
-**Shipped**: Chat answers from `docs/chatbot/` through a Rails-owned catalog and a
+**Shipped**: Chat answers from `ai_stream/docs/chatbot/` through a Rails-owned catalog and a
 non-streaming selector. `Chatbot::Corpus` reads the `ingest.yml` allowlist,
 `Chatbot::Catalog` builds page/FAQ/label routing entries, `Chatbot::Selector` picks
 up to five ids from the recent conversation, and `Chatbot::Prompt` composes the base

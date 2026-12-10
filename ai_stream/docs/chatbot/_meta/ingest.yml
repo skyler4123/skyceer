@@ -11,7 +11,7 @@
 # deletes an ingested file (see AGENTS.md). The manifest is never ingested; the
 # admin AI Providers page shows this version. Chat composes its prompt per
 # request, so this is a change marker, not a cache key.
-version: 10
+version: 11
 
 include:
   - "00-ai-rules.md"

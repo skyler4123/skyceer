@@ -43,7 +43,7 @@ Consequences for writers:
 ## Layout
 
 ```text
-docs/chatbot/
+ai_stream/docs/chatbot/
   00-ai-rules.md            charter: what the bot may and may not do
   01-navigation-map.md      generated: every group and item, plus mobile
   02-glossary.md            product terms

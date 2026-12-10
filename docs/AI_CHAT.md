@@ -1,7 +1,7 @@
 # AI Assistant → Chat
 
 The in-product chat page. The assistant answers from the Skyceer product
-documentation in `docs/chatbot/`: Rails composes a documentation prompt for each
+documentation in `ai_stream/docs/chatbot/`: Rails composes a documentation prompt for each
 question, and the Go streamer sends it to the provider. The assistant still cannot
 see company records, files, permissions, or account data, and it never performs
 actions. See §9 for how the corpus is selected.
@@ -161,7 +161,7 @@ stored in this version.
 
 The provider key comes from `GEMINI_API_KEY` through `Ai::GeminiService`, so the admin
 AI Providers page and the chat page agree on configured/not configured. The
-documentation corpus is local (`docs/chatbot/`); there is no provider-managed store,
+documentation corpus is local (`ai_stream/docs/chatbot/`); there is no provider-managed store,
 no sync job, and no database table for it.
 
 ### 3.1 Test seam
@@ -271,7 +271,7 @@ IS_LOCAL=true bin/dev                 # Rails + CSS + jobs
 Open a company → **AI Assistant → Chat**. Requires `GEMINI_API_KEY` (credential or
 ENV) and the admin page `Admin → AI Providers` showing the key as configured.
 
-Chat reads `docs/chatbot/` at runtime. There is no upload or sync step: edit a doc,
+Chat reads `ai_stream/docs/chatbot/` at runtime. There is no upload or sync step: edit a doc,
 restart Rails (the corpus is memoized outside development), and run
 `bin/check_chatbot_docs --strict --verify-index`. The admin AI Providers page shows
 the corpus version and file counts.
@@ -352,14 +352,14 @@ docker compose run --rm --no-deps ai-stream go vet ./...
 
 ## 9. Product documentation grounding (RAG)
 
-The assistant answers from `docs/chatbot/`. Retrieval is owned by Rails and is
+The assistant answers from `ai_stream/docs/chatbot/`. Retrieval is owned by Rails and is
 provider-neutral: Go receives one `system_prompt` and knows nothing about the
 corpus, so swapping the provider does not touch retrieval, and there is no
 provider-managed file store to keep in sync.
 
 ### 9.1 Corpus
 
-- The only allowlist is `docs/chatbot/_meta/ingest.yml`. `_meta/**` and
+- The only allowlist is `ai_stream/docs/chatbot/_meta/ingest.yml`. `_meta/**` and
   `README.md` are never read; the guard scripts keep the corpus honest.
 - `Chatbot::Corpus` expands the include/exclude globs, parses YAML front matter,
   H2 sections, the page purpose, and the FAQ question headings. It reads the
@@ -431,7 +431,7 @@ version) and no trigger.
 
 ### 9.5 Evaluation
 
-`docs/chatbot/_meta/eval-questions.yml` is the rubric. Run the 30 product and
+`ai_stream/docs/chatbot/_meta/eval-questions.yml` is the rubric. Run the 30 product and
 security evals after a corpus or selector change; a wrong answer blocks release.
 When retrieval is upgraded, keep the same seam: `Chatbot::Selector.call(messages:)`
 returns catalog ids, so an embedding index can replace the model selection
@@ -530,5 +530,5 @@ surface for the log.
 
 - `docs/AI_PROVIDERS.md` — the provider adapter contract (`Ai::GeminiService`).
 - `docs/ENVIRONMENT.md` — the three new constants and precedence.
-- `docs/chatbot/README.md` — corpus contract and generators.
+- `ai_stream/docs/chatbot/README.md` — corpus contract and generators.
 - `docs/TODO.md` — product documentation grounding status and item 70.

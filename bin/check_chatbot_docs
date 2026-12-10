@@ -22,14 +22,14 @@
 #   bin/check_chatbot_docs --verify-index  # also regenerate the page index
 #   bin/check_chatbot_docs --path DIR    # scan a fixture (self-test)
 #
-# See docs/chatbot/README.md and AGENTS.md.
+# See ai_stream/docs/chatbot/README.md and AGENTS.md.
 
 require "pathname"
 require "yaml"
 require "date"
 
 ROOT = Pathname.new(File.expand_path("..", __dir__))
-CORPUS = ROOT.join("docs/chatbot")
+CORPUS = ROOT.join("ai_stream/docs/chatbot")
 META = CORPUS.join("_meta")
 
 STRICT = ARGV.include?("--strict")
