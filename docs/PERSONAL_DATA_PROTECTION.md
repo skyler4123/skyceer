@@ -137,7 +137,25 @@ see `docs/STORAGE.md`), email providers, payment gateways, and AI providers
 - Breach readiness: anomaly/intrusion alerting and a notification workflow
   inside the statutory window (brief: typically 72 hours from detection —
   **verify** the current deadline and the exact authority/subject notices).
-  This doc does not create an incident process; §8 tracks building one.
+  This doc does not create an incident response; §8 tracks building one.
+
+### 4.6 Cookies, browser storage & web fonts
+
+Inventory (audited 2026-12-10): Skyceer sets only strictly-necessary/
+functional storage — the signed `session_token` cookie, the `is_signed_in`
+cookie, the `language_code` cookie (1 year), and localStorage
+(`languageCode`, dark-mode preference, client-cache workspace sync). There
+are **no analytics, advertising, or marketing trackers** and no third-party
+tracking scripts, so there is deliberately **no cookie-consent banner**:
+consent for non-essential categories would be meaningless today. This is
+*not* a permanent exemption — see the STOP rule in §6.
+
+Web fonts are **self-hosted** since 2026-12-10: Inter, Plus Jakarta Sans
+(latin/latin-ext/vietnamese subsets) and Material Symbols Outlined are
+vendored as woff2 under `app/assets/fonts/` (licenses alongside) and served
+same-origin via Propshaft (`app/views/layouts/_font_faces.html.erb`). Page
+views no longer send visitor IPs to Google Fonts/gstatic; Google appears in
+the policy only for sign-in (and Gemini for AI, §4.3).
 
 ## 5. What “later” means (not yet implemented)
 
@@ -146,7 +164,8 @@ Implemented 2026-12-10 (first 🟢 batch): Privacy Policy + Terms pages
 append-only `consent_records` table with sign-up gating (email + Google),
 existing-user re-acceptance via the Privacy Center (My Profile → Privacy &
 Data, marketing grant/withdraw), footer links, just-in-time notices
-(export/import/AI chat/payroll), and the classification registry above.
+(export/import/AI chat/payroll), the classification registry above, and
+self-hosted web fonts (no Google Fonts requests; §4.6).
 Policy facts confirmed by the owner 2026-12-10: no postal address
 published (skyceer.com), privacy contact pkphung2001@gmail.com,
 DigitalOcean hosting in Singapore, Cloudflare R2 storage, Google Gemini
@@ -178,6 +197,11 @@ The short version lives in `AGENTS.md`; this section is the contract.
 - deletes/anonymizes data, handles employee departure or tenant cancellation
 - sends data to any external system: AI/LLM provider, email/SMS, payment,
   analytics, webhook, storage/CDN outside the current hosting region
+- adds any third-party script, analytics/marketing tracker, or new browser
+  storage (cookies/localStorage): cookie consent must be designed **before**
+  the script loads — load-blocking until granted, a `cookies` purpose in
+  `consent_records`, and Privacy Center category toggles (§4.6). Never ship
+  a tracker first and a banner later
 
 **Before coding, answer in the plan/PR description:** data class (§3) ·
 role (§2) · consent/legal basis · audience & least-privilege check (§4.2) ·

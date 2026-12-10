@@ -11,6 +11,15 @@ RSpec.describe "Legal pages and privacy center", type: :request do
   end
 
   describe "GET /privacy and /terms" do
+    it "serves self-hosted fonts with no Google Fonts requests" do
+      get privacy_path
+
+      expect(response.body).not_to include("fonts.googleapis.com")
+      expect(response.body).not_to include("fonts.gstatic.com")
+      expect(response.body).to include("Material Symbols Outlined")
+      expect(response.body).to include("inter-latin")
+    end
+
     it "renders shells for guests and reports the current versions as JSON" do
       get privacy_path
       expect(response).to have_http_status(:ok)

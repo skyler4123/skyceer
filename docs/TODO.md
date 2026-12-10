@@ -110,7 +110,9 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   via PDP-4. Cross-link roadmap #97 (PITR backups & tenant export).
 - [ ] **PDP-7 · Sub-processor register** — maintained register (vendor,
   region, data classes, DPA/no-training status, transfer mechanism, change
-  notifications) instead of the prose list in the policy; the future Email
+  notifications) instead of the prose list in the policy; fonts are already
+  self-hosted (2026-12-10) — subset the 4 MB Material Symbols file to used
+  glyphs only if repo/perf demands it. The future Email
   Marketing feature must check `ConsentRecord.granted?(user, "marketing")`
   at send time and write `withdrawn` on unsubscribe.
 - [ ] **PDP-8 · Scale triggers** — partition/archive `consent_records` and
