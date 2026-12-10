@@ -7,7 +7,7 @@
 # the official translation, never invent one. This script extracts the app's
 # `translate()` dictionary into a two-column map:
 #
-#   app/javascript/controllers/helpers/dictionary.js  ->  docs/chatbot/04-ui-labels.md
+#   app/javascript/controllers/helpers/dictionary.js  ->  ai_stream/docs/chatbot/04-ui-labels.md
 #
 # Every sidebar group and item label is guaranteed to be present; if the sidebar
 # gains a label the dictionary does not translate, the build fails (that is a real
@@ -16,7 +16,7 @@
 # Usage:
 #   bin/build_chatbot_labels
 #
-# See docs/chatbot/README.md and docs/LANGUAGE.md.
+# See ai_stream/docs/chatbot/README.md and docs/LANGUAGE.md.
 
 require "pathname"
 require "date"
@@ -24,7 +24,7 @@ require "date"
 ROOT = Pathname.new(File.expand_path("..", __dir__))
 DICTIONARY_PATH = ROOT.join("app/javascript/controllers/helpers/dictionary.js")
 SIDEBAR_PATH = ROOT.join("app/javascript/controllers/companies/sidebar_items.js")
-OUTPUT_PATH = ROOT.join("docs/chatbot/04-ui-labels.md")
+OUTPUT_PATH = ROOT.join("ai_stream/docs/chatbot/04-ui-labels.md")
 
 # Labels, not help text: short, no sentence punctuation, no templating.
 MAX_LABEL_LENGTH = 48

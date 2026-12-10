@@ -10,7 +10,8 @@
 # admin/super_admin); status drives workflow_status mirroring and resolved_at;
 # visibility (only_me default / company_wide) scopes the company index through
 # visible_to, with the company owner bypassing it; assign_to!/transition_to!/rate!
-# write CompanyTicketLog rows and invalidate the admin open-count cache.
+# write CompanyTicketLog rows and invalidate the admin open-count and
+# admin dashboard caches.
 # Main associations: belongs_to :company, :employee (required), :assigned_user
 # (optional); has_many :ticket_comments (CompanyTicketComment), :ticket_logs
 # (CompanyTicketLog) (dependent: :destroy).
@@ -144,6 +145,7 @@ class CompanyTicket < ApplicationRecord
 
   def invalidate_count_caches
     Rails.sync_cache.delete(CacheKeyService.admin_open_ticket_count)
+    Rails.sync_cache.delete(CacheKeyService.admin_dashboard)
   end
 
   def rate_only_after_resolution

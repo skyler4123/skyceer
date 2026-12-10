@@ -25,9 +25,26 @@ RSpec.describe "Admin::CompanyCredits", type: :request do
         body = JSON.parse(response.body)
         row = body["company_credits"].find { |c| c["id"] == company1.id }
         expect(row).to include("promo_credit_balance", "main_credit_balance",
-          "total_credit_balance", "owner_name")
+          "subscription_credit_balance", "total_credit_balance", "owner_name")
         expect(row).not_to have_key("debt_credit_balance")
         expect(body["pagination"]).to be_present
+      end
+
+      it "reports plan credits in the total" do
+        plan = if company1.country == "vn"
+          create(:company_subscription, :vn, :active, company: company1)
+        else
+          create(:company_subscription, :active, company: company1)
+        end
+        company1.company_wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
+
+        get "/admin/company_credits", headers: json_headers
+
+        row = JSON.parse(response.body)["company_credits"].find { |c| c["id"] == company1.id }
+        expect(row["subscription_credit_balance"]).to eq(plan.credit_amount)
+        expect(row["total_credit_balance"]).to eq(
+          row["main_credit_balance"] + row["promo_credit_balance"] + row["subscription_credit_balance"]
+        )
       end
 
       it "filters by country" do

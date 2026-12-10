@@ -14,14 +14,14 @@
 #
 # Sources:
 #   app/javascript/controllers/companies/faqs/content/[0-9][0-9]_*.js
-#   docs/chatbot/_meta/page-index.yml
-#   docs/chatbot/_meta/route-map.yml
+#   ai_stream/docs/chatbot/_meta/page-index.yml
+#   ai_stream/docs/chatbot/_meta/route-map.yml
 #
 # Usage:
-#   bin/build_chatbot_faq            # regenerate docs/chatbot/faq/*.md
+#   bin/build_chatbot_faq            # regenerate ai_stream/docs/chatbot/faq/*.md
 #   bin/build_chatbot_faq --self-test
 #
-# See docs/chatbot/README.md.
+# See ai_stream/docs/chatbot/README.md.
 
 require "pathname"
 require "yaml"
@@ -29,8 +29,8 @@ require "date"
 
 ROOT = Pathname.new(File.expand_path("..", __dir__))
 CONTENT_DIR = ROOT.join("app/javascript/controllers/companies/faqs/content")
-FAQ_DIR = ROOT.join("docs/chatbot/faq")
-META_DIR = ROOT.join("docs/chatbot/_meta")
+FAQ_DIR = ROOT.join("ai_stream/docs/chatbot/faq")
+META_DIR = ROOT.join("ai_stream/docs/chatbot/_meta")
 
 # Minimal parser for the data modules. They are plain object literals with
 # unquoted keys and string values; no imports, comments, or expressions.

@@ -3,10 +3,10 @@
 
 # Chatbot doc lookup for a change.
 #
-# The product chatbot answers only from docs/chatbot. When a screen changes, its page doc
+# The product chatbot answers only from ai_stream/docs/chatbot. When a screen changes, its page doc
 # must change in the same work item, or the bot keeps describing the old screen. This
 # helper turns "files I touched" into "docs I must update", using
-# docs/chatbot/_meta/sources.yml as the screen -> code map.
+# ai_stream/docs/chatbot/_meta/sources.yml as the screen -> code map.
 #
 # Usage:
 #   bin/chatbot_docs_for app/javascript/controllers/companies/roles
@@ -17,15 +17,15 @@
 # part of the same change. Explicit paths exit 1 when a path maps to no screen, so a missing
 # mapping cannot pass silently; --changed exits 0 and lists unmapped paths as unrelated.
 #
-# See AGENTS.md ("Chatbot docs follow the feature") and docs/chatbot/README.md.
+# See AGENTS.md ("Chatbot docs follow the feature") and ai_stream/docs/chatbot/README.md.
 
 require "pathname"
 require "yaml"
 require "date"
 
 ROOT = Pathname.new(File.expand_path("..", __dir__))
-SOURCES_PATH = ROOT.join("docs/chatbot/_meta/sources.yml")
-PAGES_DIR = ROOT.join("docs/chatbot/pages")
+SOURCES_PATH = ROOT.join("ai_stream/docs/chatbot/_meta/sources.yml")
+PAGES_DIR = ROOT.join("ai_stream/docs/chatbot/pages")
 
 class BuildError < StandardError; end
 
@@ -113,7 +113,7 @@ touched_docs = []
 # The corpus's own files are governed by the generators and the checker, not by the
 # screen mapping. Keep them out of the changed-file report.
 CORPUS_PATHS = [
-  "docs/chatbot/",
+  "ai_stream/docs/chatbot/",
   "bin/build_chatbot_",
   "bin/check_chatbot_docs",
   "bin/chatbot_docs_for",
@@ -178,7 +178,7 @@ if unmapped.any?
   label = changed ? "Unmapped (treated as unrelated)" : "No screen mapping"
   puts "#{label}:"
   unmapped.sort.each { |path| puts "  #{path}" }
-  puts "Add a mapping to docs/chatbot/_meta/sources.yml when one of these is a screen." if unmapped.any?
+  puts "Add a mapping to ai_stream/docs/chatbot/_meta/sources.yml when one of these is a screen." if unmapped.any?
   puts
 end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -316,6 +316,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.index ["company_id"], name: "index_ai_chat_messages_on_company_id"
     t.index ["content_fingerprint"], name: "index_ai_chat_messages_on_content_fingerprint"
     t.index ["conversation_id", "created_at"], name: "index_ai_chat_messages_on_conversation_id_and_created_at"
+    t.index ["created_at"], name: "index_ai_chat_messages_on_created_at"
     t.index ["discarded_at"], name: "index_ai_chat_messages_on_discarded_at"
     t.index ["employee_id", "created_at"], name: "index_ai_chat_messages_on_employee_id_and_created_at"
     t.index ["employee_id"], name: "index_ai_chat_messages_on_employee_id"
@@ -1620,6 +1621,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "kind", default: 0, null: false
+    t.integer "plan_code"
+    t.integer "duration_days"
+    t.integer "discount_basis_points"
+    t.bigint "base_money_amount_cents"
+    t.bigint "base_credit_amount"
     t.index ["company_id", "created_at"], name: "index_company_orders_on_company_id_and_created_at"
     t.index ["company_id"], name: "index_company_orders_on_company_id"
     t.index ["discarded_at"], name: "index_company_orders_on_discarded_at"
@@ -1711,6 +1718,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.index ["company_id"], name: "index_company_settings_on_company_id"
     t.index ["discarded_at"], name: "index_company_settings_on_discarded_at"
     t.index ["external_id"], name: "index_company_settings_on_external_id"
+  end
+
+  create_table "company_subscriptions", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "company_id", null: false
+    t.uuid "company_order_id", null: false
+    t.uuid "renewed_from_id"
+    t.integer "plan_code", null: false
+    t.integer "duration_days", null: false
+    t.bigint "base_money_amount_cents", null: false
+    t.bigint "money_amount_cents", null: false
+    t.bigint "base_credit_amount", null: false
+    t.bigint "credit_amount", null: false
+    t.integer "discount_basis_points", default: 0, null: false
+    t.integer "currency", null: false
+    t.integer "country", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "expiration_date", null: false
+    t.datetime "activated_at"
+    t.datetime "expired_at"
+    t.boolean "auto_renew", default: false, null: false
+    t.integer "status", default: 0, null: false
+    t.bigint "credits_expired", default: 0, null: false
+    t.string "external_id"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "starts_at"], name: "index_company_subscriptions_on_company_id_and_starts_at"
+    t.index ["company_id", "status"], name: "index_company_subscriptions_on_company_id_and_status"
+    t.index ["company_id"], name: "index_company_subscriptions_on_company_id"
+    t.index ["company_id"], name: "index_company_subscriptions_one_active_per_company", unique: true, where: "((status = 2) AND (discarded_at IS NULL))"
+    t.index ["company_order_id"], name: "index_company_subscriptions_on_company_order_id", unique: true
+    t.index ["discarded_at"], name: "index_company_subscriptions_on_discarded_at"
+    t.index ["expiration_date"], name: "index_company_subscriptions_on_expiration_date"
+    t.index ["external_id"], name: "index_company_subscriptions_on_external_id"
+    t.index ["renewed_from_id"], name: "index_company_subscriptions_on_renewed_from_id"
   end
 
   create_table "company_tag_appointments", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -1940,6 +1987,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "subscription_credit_balance", default: 0, null: false
     t.index ["company_id"], name: "index_company_wallets_on_company_id", unique: true
     t.index ["discarded_at"], name: "index_company_wallets_on_discarded_at"
     t.index ["external_id"], name: "index_company_wallets_on_external_id"

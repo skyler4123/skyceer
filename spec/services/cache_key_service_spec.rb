@@ -68,6 +68,10 @@ RSpec.describe CacheKeyService do
         .to eq("company_ticket:admin:open_count")
     end
 
+    it "builds the admin dashboard key" do
+      expect(described_class.admin_dashboard).to eq("admin:dashboard")
+    end
+
     it "builds the unread notifications key" do
       expect(described_class.employee_unread_notifications(12))
         .to eq("employee:12:notifications:unread")
@@ -194,6 +198,7 @@ RSpec.describe CacheKeyService do
         described_class.company_operation_appointments(1),
         described_class.company_operation_configs(1),
         described_class.admin_open_ticket_count,
+        described_class.admin_dashboard,
         described_class.stock_available(1)
       ]
 

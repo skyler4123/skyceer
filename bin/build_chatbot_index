@@ -13,25 +13,25 @@
 #
 # It writes two meta files (never ingested by the chatbot):
 #
-#   docs/chatbot/_meta/page-index.yml  one row per real screen
-#   docs/chatbot/_meta/route-map.yml    route helper -> URL -> page ids
+#   ai_stream/docs/chatbot/_meta/page-index.yml  one row per real screen
+#   ai_stream/docs/chatbot/_meta/route-map.yml    route helper -> URL -> page ids
 #
 # Usage:
 #   bin/build_chatbot_index            # regenerate both files
 #   bin/build_chatbot_index --check    # exit 1 when the files are stale
 #
-# See docs/chatbot/README.md and AGENTS.md.
+# See ai_stream/docs/chatbot/README.md and AGENTS.md.
 
 require "pathname"
 require "yaml"
 require "date"
 
 ROOT = Pathname.new(File.expand_path("..", __dir__))
-META_DIR = ROOT.join("docs/chatbot/_meta")
+META_DIR = ROOT.join("ai_stream/docs/chatbot/_meta")
 INDEX_PATH = META_DIR.join("page-index.yml")
 ROUTE_MAP_PATH = META_DIR.join("route-map.yml")
 COVERAGE_PATH = META_DIR.join("coverage.md")
-NAVIGATION_PATH = ROOT.join("docs/chatbot/01-navigation-map.md")
+NAVIGATION_PATH = ROOT.join("ai_stream/docs/chatbot/01-navigation-map.md")
 
 SIDEBAR_PATH = ROOT.join("app/javascript/controllers/companies/sidebar_items.js")
 OPERATION_PATH = ROOT.join("app/models/operation.rb")
@@ -488,7 +488,7 @@ navigation_yaml = navigation_lines.join("\n")
 
 def documented_screens
   result = {}
-  Dir[ROOT.join("docs/chatbot/**/*.md").to_s].sort.each do |absolute|
+  Dir[ROOT.join("ai_stream/docs/chatbot/**/*.md").to_s].sort.each do |absolute|
     path = Pathname.new(absolute)
     next if path.to_s.include?("/_meta/")
     next if path.basename.to_s == "README.md"

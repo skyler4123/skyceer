@@ -5,8 +5,6 @@
 # interaction. The chain is created in one transaction; the gateway's
 # webhook later completes the transaction, which credits the wallet.
 module TopUps
-  class Error < StandardError; end
-
   class CreateService
     Result = Struct.new(:gateway_type, :qr_string, :redirect_url, keyword_init: true)
 

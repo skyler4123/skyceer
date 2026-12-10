@@ -95,4 +95,21 @@ RSpec.feature "Usage logging toggle", type: :feature, js: true do
     expect(page).to have_content("Enable logging to capture credit movements")
     expect(page).to have_no_selector("tbody tr")
   end
+
+  scenario "shows plan credits before promo and main" do
+    plan = if company.country == "vn"
+      create(:company_subscription, :vn, :active, company: company)
+    else
+      create(:company_subscription, :active, company: company)
+    end
+    company.company_wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
+
+    visit company_usage_path(company)
+
+    expect(page).to have_content(/plan credits/i, wait: 10)
+    expect(page).to have_content(ActiveSupport::NumberHelper.number_to_delimited(plan.credit_amount), wait: 10)
+    expect(page).to have_selector('[data-tooltip-html-value*="Plan credits"]')
+    expect(page).to have_content(/promo credits/i)
+    expect(page).to have_content(/main credits/i)
+  end
 end

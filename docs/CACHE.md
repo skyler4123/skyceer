@@ -384,6 +384,7 @@ Two key families:
 | `customer_current_membership(customer)` | `customer:<id>:<cache_version>:current_membership` | `sync_cache` | 1 hour | touch — `attach_membership` touches the customer |
 | `customer_membership_of_type(customer, type)` | `customer:<id>:<cache_version>:membership:<type>` | `sync_cache` | 1 hour | same |
 | `admin_open_ticket_count` | `company_ticket:admin:open_count` | `sync_cache` | 1 hour | `CompanyTicket#invalidate_count_caches` |
+| `admin_dashboard` | `admin:dashboard` | `sync_cache` | 1 hour | TTL only; `CompanyTicket#invalidate_count_caches` on ticket create/assign/transition |
 | `employee_unread_notifications(id)` | `employee:<id>:notifications:unread` | `sync_cache` | 1 hour | notification create / mark-read / mark-all-read / prune |
 | `company_analytics(id, period)` | `company:<id>:analytics:<period>` | `sync_cache` | 1 hour | TTL only — clear manually for an immediate refresh |
 | `company_dashboard(id, can_view_financials:)` | `company:<id>:dashboards:<financial or operational>` | `sync_cache` | 5 minutes | TTL only — full payload includes wallet data, so staleness is bounded to 5 minutes |

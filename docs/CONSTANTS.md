@@ -51,6 +51,7 @@ live in `docs/ENVIRONMENT.md`. Env-backed constants always live in
 | Array configs | `ALLOWED_TABLE_ALIGNS`, `PROPERTY_MAPPING_SUPPORTED_KEYS` |
 | Enum mappings | `TIMEZONES`, `CURRENCIE_CODES`, `LIFECYCLE_STATUS`, `WORKFLOW_STATUS`, `COMPANY_WORKFLOW_STATUS` |
 | Credit purchase tiers | `CREDIT_RATES` — per-country `{ money_cents => credits }` map |
+| Company subscription plans | `COMPANY_SUBSCRIPTION_PLANS` — per-country/term plan snapshots (`base_money_amount_cents`, `base_credit_amount`, `duration_days`, `discount_basis_points`, `enabled`); `COMPANY_SUBSCRIPTION_BONUS_BASIS_POINTS` is the +20% default |
 | Credit action costs | `CREDIT_USAGE_RATES` — global per-action credit cost (not country-based) |
 | Signup credit grant | `SIGNUP_PROMO_CREDITS` — promo credits granted to every new company, including system-owned companies |
 | Environment-backed config | `MEILISEARCH_HOST`, `AWS_ACCESS_KEY_ID` — see `docs/ENVIRONMENT.md` |

@@ -27,6 +27,7 @@ class Companies::UsageController < Companies::ApplicationController
       format.html { render html: "", layout: true }
       format.json do
         wallet = current_company.company_wallet
+        subscription = current_company.company_subscriptions.status_active.order(:starts_at).last
         today = Time.current.to_date
         days = (6.days.ago.to_date..today).to_a
         rows = CompanyDailyUsage.where(company: current_company, usage_date: days).index_by(&:usage_date)
@@ -43,6 +44,9 @@ class Companies::UsageController < Companies::ApplicationController
           wallet: {
             main_credit_balance: wallet&.main_credit_balance || 0,
             promo_credit_balance: wallet&.promo_credit_balance || 0,
+            subscription_credit_balance: wallet&.subscription_credit_balance || 0,
+            subscription_expires_at: subscription&.expiration_date,
+            subscription_plan_code: subscription&.plan_code,
             currency: current_company.currency
           },
           daily_usage: daily_usage,

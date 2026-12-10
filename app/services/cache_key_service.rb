@@ -133,6 +133,18 @@ class CacheKeyService
     "company_ticket:admin:open_count"
   end
 
+  # Pattern: admin:dashboard
+  # Purpose: complete platform dashboard payload (owner slots, totals,
+  #   waiting counts) for admin staff.
+  # Store: Rails.sync_cache
+  # TTL: CACHE_DEFAULT_EXPIRY (1 hour)
+  # Written by: Admin::DashboardService#call
+  # Cleared by: TTL only; CompanyTicket#invalidate_count_caches (ticket
+  #   create/assign/transition)
+  def self.admin_dashboard
+    "admin:dashboard"
+  end
+
   # Pattern: employee:<employee_id>:notifications:unread
   # Purpose: cached unread-notification count for one employee.
   # Store: Rails.sync_cache

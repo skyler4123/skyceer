@@ -116,4 +116,94 @@ RSpec.describe CompanyCreditDeduction::BaseService do
       expect(CompanyWalletLog.order(:created_at, :id).last(2).pluck(:balance_type)).to eq(%w[promo main])
     end
   end
+
+  describe "plan credits" do
+    let(:company) { create(:company, :without_signup_promo, country: :us, currency: :usd) }
+    let(:wallet) { company.company_wallet }
+
+    it "deducts plan credits before promo and main" do
+      subscription = create(:company_subscription, :active, company: company)
+      wallet.add_to!(balance: :subscription, amount: 100)
+      wallet.add_to!(balance: :promo, amount: 50)
+      wallet.add_to!(balance: :main, amount: 100)
+
+      service_class.call(company: company)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(98)
+      expect(wallet.promo_credit_balance).to eq(50)
+      expect(wallet.main_credit_balance).to eq(100)
+      expect(CompanyWalletLog.last.balance_type).to eq("subscription")
+      expect(CompanyWalletLog.last.source).to eq(subscription)
+    end
+
+    it "falls through to promo when plan credits are partial" do
+      create(:company_subscription, :active, company: company)
+      wallet.add_to!(balance: :subscription, amount: 1)
+      wallet.add_to!(balance: :promo, amount: 50)
+      wallet.add_to!(balance: :main, amount: 100)
+
+      service_class.call(company: company)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(0)
+      expect(wallet.promo_credit_balance).to eq(49)
+      expect(wallet.main_credit_balance).to eq(100)
+    end
+
+    it "skips an expired plan even before Auto Balance closes it" do
+      create(:company_subscription, :active, company: company,
+        starts_at: 31.days.ago, expiration_date: 1.minute.ago)
+      wallet.add_to!(balance: :subscription, amount: 100)
+      wallet.add_to!(balance: :promo, amount: 50)
+      wallet.add_to!(balance: :main, amount: 100)
+
+      service_class.call(company: company)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(100)
+      expect(wallet.promo_credit_balance).to eq(48)
+      expect(wallet.main_credit_balance).to eq(100)
+    end
+
+    it "does not let an expired plan mask an empty promo and main balance" do
+      create(:company_subscription, :active, company: company,
+        starts_at: 31.days.ago, expiration_date: 1.minute.ago)
+      wallet.add_to!(balance: :subscription, amount: 100)
+
+      service_class.call(company: company)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(100)
+      expect(wallet.main_credit_balance).to eq(-2)
+      expect(company.reload.workflow_status).to eq("suspend")
+    end
+
+    it "does not use a scheduled plan" do
+      create(:company_subscription, :scheduled, company: company)
+      wallet.add_to!(balance: :subscription, amount: 100)
+      wallet.add_to!(balance: :promo, amount: 50)
+      wallet.add_to!(balance: :main, amount: 100)
+
+      service_class.call(company: company)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(100)
+      expect(wallet.promo_credit_balance).to eq(48)
+      expect(wallet.main_credit_balance).to eq(100)
+    end
+
+    it "uses plan, promo, and main in order when the cost spans all three" do
+      costly_service = Class.new(described_class) do
+        def action_type = "access_dashboard"
+        def cost = 4
+      end
+
+      create(:company_subscription, :active, company: company)
+      wallet.add_to!(balance: :subscription, amount: 1)
+      wallet.add_to!(balance: :promo, amount: 1)
+      wallet.add_to!(balance: :main, amount: 10)
+
+      costly_service.call(company: company)
+
+      expect(wallet.reload.subscription_credit_balance).to eq(0)
+      expect(wallet.promo_credit_balance).to eq(0)
+      expect(wallet.main_credit_balance).to eq(8)
+    end
+  end
 end

@@ -72,13 +72,12 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
               configured ? `•••• ${escapeHtml(provider.key_fingerprint || "")}` : translate("Not set"),
               true
             )}
-            ${this.detailRowHTML("Default model", escapeHtml(provider.default_model))}
+            ${this.detailRowHTML("Chat model", escapeHtml(provider.model))}
             ${this.detailRowHTML("Endpoint", escapeHtml(provider.base_url), true)}
           </dl>
 
-          ${checked && provider.valid && provider.default_model_available === false
-            ? `<p class="text-sm text-warning">${translate("The configured key does not list the default model.")}</p>`
-            : ""}
+          ${this.streamerHTML(provider.streamer)}
+          ${this.usageHTML(provider.usage)}
 
           <div class="flex flex-wrap items-center gap-3">
             <button type="button"
@@ -100,7 +99,7 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
 
           ${!configured
             ? `<div class="rounded-lg border border-line bg-muted/40 p-4 space-y-1">
-                 <p class="text-sm text-foreground">${translate("No Gemini API key is configured. Add GEMINI_API_KEY to the environment or the gemini_api_key credential, then restart the app.")}</p>
+                 <p class="text-sm text-foreground">${translate("No Gemini API key is configured. Add GEMINI_API_KEY to the environment or the gemini_api_key credential, then deploy.")}</p>
                  <p class="text-xs text-muted-foreground">${translate("This page never displays the key.")}</p>
                </div>`
             : ""}
@@ -118,6 +117,95 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
       <div class="rounded-lg border border-line px-3 py-2 min-w-0">
         <dt class="text-[10px] font-bold text-muted-foreground uppercase">${translate(label)}</dt>
         <dd class="mt-0.5 text-sm text-foreground ${mono ? "font-mono" : ""} break-all">${value}</dd>
+      </div>
+    `
+  }
+
+  streamerHTML(streamer) {
+    if (!streamer) return ""
+
+    if (streamer.reachable !== true) {
+      return `
+        <div class="rounded-lg border border-danger/30 bg-danger/10 p-4 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]! text-danger">cloud_off</span>
+            <h4 class="text-sm font-semibold text-danger">${translate("Streamer")}: ${translate("Unreachable")}</h4>
+          </div>
+          <p class="text-xs text-muted-foreground">${translate("Start the ai_stream service, then reload this page.")}</p>
+        </div>
+      `
+    }
+
+    const corpus = streamer.corpus || {}
+    const usage = streamer.last_usage
+
+    return `
+      <div class="rounded-lg border border-line bg-muted/40 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]! text-primary">dns</span>
+            <h4 class="text-sm font-semibold text-foreground">${translate("Streamer")}</h4>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${streamer.in_sync ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}">
+            ${streamer.in_sync ? translate("Config in sync") : translate("Config out of sync")}
+          </span>
+        </div>
+
+        <p class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Documentation context")}</p>
+        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${this.knowledgeStatHTML("Corpus version", corpus.version)}
+          ${this.knowledgeStatHTML("Documentation files", corpus.files)}
+          ${this.knowledgeStatHTML("Screens", corpus.pages)}
+          ${this.knowledgeStatHTML("FAQ sets", corpus.faq)}
+        </dl>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          ${streamer.config_refreshed_at
+            ? `<span>${translate("Refreshed")}: ${Helpers.utcTime(streamer.config_refreshed_at)} (UTC)</span>`
+            : ""}
+          ${usage
+            ? `<span>${translate("Last answer tokens")}: ${translate("Input tokens")} ${Number(usage.input_tokens || 0).toLocaleString()} · ${translate("Output tokens")} ${Number(usage.output_tokens || 0).toLocaleString()}</span>`
+            : ""}
+        </div>
+
+        ${!streamer.in_sync
+          ? `<p class="text-xs text-warning">${translate("The streamer holds a different key. It refreshes on its own, or immediately with Check connection.")}</p>`
+          : ""}
+        ${streamer.last_error
+          ? `<p class="text-xs text-danger">${escapeHtml(streamer.last_error)}</p>`
+          : ""}
+
+        <p class="text-xs text-muted-foreground">${translate("Chat answers from this documentation. It is built from the deployed docs; nothing is uploaded to the provider.")}</p>
+      </div>
+    `
+  }
+
+  usageHTML(usage) {
+    if (!usage) return ""
+
+    const limits = usage.limits || {}
+
+    return `
+      <div class="rounded-lg border border-line p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]! text-primary">query_stats</span>
+          <h4 class="text-sm font-semibold text-foreground">${translate("Usage")}</h4>
+        </div>
+        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${this.knowledgeStatHTML("Questions today (UTC)", usage.questions_today)}
+          ${this.knowledgeStatHTML("Questions last 7 days", usage.questions_week)}
+          ${this.knowledgeStatHTML("Per minute", limits.per_minute)}
+          ${this.knowledgeStatHTML("Per employee per day", limits.per_employee_day)}
+        </dl>
+      </div>
+    `
+  }
+
+  knowledgeStatHTML(label, value) {
+    return `
+      <div class="min-w-0">
+        <dt class="text-[10px] font-bold text-muted-foreground uppercase">${translate(label)}</dt>
+        <dd class="mt-0.5 text-sm text-foreground">${Number(value || 0).toLocaleString()}</dd>
       </div>
     `
   }
@@ -186,8 +274,18 @@ export default class Admin_AiProviders_IndexController extends Admin_LayoutContr
 
     try {
       const response = await fetchJson(Helpers.check_admin_ai_provider_path(key), { method: "POST" })
+
+      // The check also refreshes the streamer's cached config, so reload the
+      // card's streamer/usage data and merge the live check result on top.
+      try {
+        const list = await fetchJson(`${pathname()}.json`)
+        this.providers = list.providers || []
+      } catch (error) {
+        console.warn("AI provider reload after check failed", error)
+      }
+
       const index = this.providers.findIndex((provider) => provider.key === key)
-      if (index >= 0) this.providers[index] = response.provider
+      if (index >= 0) this.providers[index] = { ...this.providers[index], ...response.provider }
 
       toast({
         type: response.provider.valid ? "success" : "error",

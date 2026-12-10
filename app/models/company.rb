@@ -188,6 +188,7 @@ class Company < ApplicationRecord
   has_many :analytics, dependent: :destroy
   has_one :company_wallet, dependent: :destroy
   has_many :company_wallet_logs, dependent: :destroy
+  has_many :company_subscriptions, dependent: :destroy
   has_many :company_orders, dependent: :destroy
   has_many :company_invoices, dependent: :destroy
   has_many :company_transactions, dependent: :destroy
@@ -287,6 +288,13 @@ class Company < ApplicationRecord
     System.where(company_id: id).exists?
   end
 
+  # The plan currently funding the subscription bucket. It may already have
+  # expired while the Auto Balance job is pending; callers must check #live?
+  # before spending plan credits.
+  def active_company_subscription
+    company_subscriptions.status_active.order(starts_at: :desc).first
+  end
+
   # Hot web/API suspension gate. Stored as a tiny boolean in ram_cache; a status
   # change writes the new value locally and broadcasts a sync_cache invalidation
   # so every worker evicts and rebuilds it.
@@ -306,6 +314,9 @@ class Company < ApplicationRecord
     return if system_owned || system_company?
 
     target = total_credit_balance.positive? ? :active : :suspend
+    # Another writer (the wallet's company association, another worker) may have
+    # changed the row since this object was loaded. Re-read before deciding.
+    reload if persisted?
     return if workflow_status == target.to_s
 
     self.workflow_status = target
@@ -424,7 +435,8 @@ class Company < ApplicationRecord
     wallet = create_company_wallet!(
       walletable: self,
       main_credit_balance: 0,
-      promo_credit_balance: SIGNUP_PROMO_CREDITS
+      promo_credit_balance: SIGNUP_PROMO_CREDITS,
+      subscription_credit_balance: 0
     )
     # New companies start active when the signup promo is positive. If the
     # constant is ever set to 0, this still derives the correct suspend status.

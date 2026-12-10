@@ -7,7 +7,7 @@ class RedirectController < ApplicationController
   # (My Profile → Employee fallback).
   def profile
     if current_user.system_role_admin? || current_user.system_role_super_admin?
-      redirect_to admin_companies_path
+      redirect_to admin_dashboard_path
     elsif (employee = current_user.employees.kept.first)
       redirect_to company_employee_path(employee.company_id, employee)
     else

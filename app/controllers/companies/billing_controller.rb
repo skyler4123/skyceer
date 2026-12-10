@@ -15,11 +15,15 @@ class Companies::BillingController < Companies::ApplicationController
     respond_to do |format|
       format.html { render html: "", layout: true }
       format.json do
-        orders = current_company.company_orders.includes(:company_invoice).order(created_at: :desc)
+        orders = current_company.company_orders.includes(:company_invoice, :company_subscription).order(created_at: :desc)
+        subscription = current_company.company_subscriptions.status_active.order(:starts_at).last
         render json: {
           wallet: {
             main_credit_balance: current_company.company_wallet&.main_credit_balance || 0,
             promo_credit_balance: current_company.company_wallet&.promo_credit_balance || 0,
+            subscription_credit_balance: current_company.company_wallet&.subscription_credit_balance || 0,
+            subscription_expires_at: subscription&.expiration_date,
+            subscription_plan_code: subscription&.plan_code,
             currency: current_company.currency
           },
           orders: orders.map { |o| format_order(o) }
@@ -32,7 +36,11 @@ class Companies::BillingController < Companies::ApplicationController
 
   def format_order(order)
     invoice = order.company_invoice
-    order.as_json(only: %i[id money_amount_cents credit_amount currency workflow_status created_at]).merge(
+    subscription = order.company_subscription
+    order.as_json(only: %i[
+      id money_amount_cents credit_amount currency workflow_status created_at
+      kind plan_code duration_days
+    ]).merge(
       invoice: invoice && {
         id: invoice.id,
         invoice_number: invoice.invoice_number,
@@ -42,7 +50,8 @@ class Companies::BillingController < Companies::ApplicationController
             company_payment_method: t.company_payment_method&.name
           )
         }
-      }
+      },
+      subscription: subscription && subscription.as_json(only: %i[id status starts_at expiration_date])
     )
   end
 end

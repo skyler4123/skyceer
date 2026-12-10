@@ -183,6 +183,17 @@ RSpec.describe CompanyTicket do
 
       expect(Rails.sync_cache.read(admin_key)).to be_nil
     end
+
+    it "also deletes the admin dashboard cache key" do
+      ticket = build_ticket
+      ticket.save!
+      dashboard_key = CacheKeyService.admin_dashboard
+      Rails.sync_cache.write(dashboard_key, { owners: {} })
+
+      ticket.send(:invalidate_count_caches)
+
+      expect(Rails.sync_cache.read(dashboard_key)).to be_nil
+    end
   end
 
   describe "creator deletion" do

@@ -1,7 +1,7 @@
 # Skyceer on Immutable OS (Distrobox + Docker + VS Code)
 
 > **Scope**: generic Immutable OS (Bazzite, Silverblue, Bluefin, Aurora) with Bazzite callouts.
-> Distrobox container: Ubuntu 22.04. Ruby 4.0.7 via **rbenv**. Follows `COMMANDS.md` + `docker-compose.yml`.
+> Distrobox container: Ubuntu 22.04. Ruby 4.0.10 via **rbenv**. Follows `COMMANDS.md` + `docker-compose.yml`.
 
 ## 0. Why Distrobox
 
@@ -35,7 +35,7 @@ documents (`docs/ENVIRONMENT.md` §1.2). With every tool in the box, `bin/dev`,
 | Editor | VS Code (`code` on PATH) | §2.7 |
 | Build/runtime deps | build-essential, openssl/libpq/sqlite/xml/ffi headers, ImageMagick, `postgresql-client` | §3.2 |
 | Browser tests | `chromium` + `chromium-driver` | §3.2 |
-| Ruby | rbenv 4.0.7, bundler, foreman | §3.3 |
+| Ruby | rbenv 4.0.10, bundler, foreman | §3.3 |
 | Repo | shared `$HOME`, no second clone | §3.1 |
 
 ## 1. Prerequisites (host)
@@ -182,7 +182,7 @@ cd ~/Documents/skyceer
 
 ### 3.2 System dependencies
 
-Runtime + build deps from `Dockerfile` (plus headers needed to compile Ruby 4.0.7):
+Runtime + build deps from `Dockerfile` (plus headers needed to compile Ruby 4.0.10):
 
 ```bash
 sudo apt update
@@ -195,18 +195,18 @@ sudo apt install -y git curl build-essential pkg-config \
 
 `chromium` covers `selenium-webdriver` system tests (`Gemfile` `:test` group).
 
-### 3.3 Ruby 4.0.7 via rbenv
+### 3.3 Ruby 4.0.10 via rbenv
 
-`.ruby-version` and `Dockerfile` both pin `4.0.7` — Ubuntu 22.04's apt ruby is too old for Rails 8, so use rbenv:
+`.ruby-version` and `Dockerfile` both pin `4.0.10` — Ubuntu 22.04's apt ruby is too old for Rails 8, so use rbenv:
 
 ```bash
 curl -fsSL https://github.com/rbenv/rbenv-installer/raw/HEAD/bin/rbenv-installer | bash
 echo 'export PATH="$HOME/.rbenv/bin:$HOME/.rbenv/shims:$PATH"' >> ~/.bashrc
 echo 'eval "$(rbenv init - bash)"' >> ~/.bashrc
 exec $SHELL
-rbenv install 4.0.7
-rbenv global 4.0.7
-ruby -v   # => ruby 4.0.7
+rbenv install 4.0.10
+rbenv global 4.0.10
+ruby -v   # => ruby 4.0.10
 gem install bundler foreman
 ```
 
@@ -214,7 +214,7 @@ gem install bundler foreman
 
 ### 3.3b Box-native Ruby for non-root shells
 
-`distrobox enter --root dev` runs as root, so §3.3 installs rbenv into container-local `/root/.rbenv` — compiled against the box's glibc 2.35 / OpenSSL 3.0, and working. But Distrobox shares `$HOME`, so any **non-root** shell in the same box (a second terminal, an agent session) resolves the **host-compiled** `~/.rbenv/versions/4.0.7` instead. That binary's `openssl.so` requires `GLIBC_2.38` + `OPENSSL_3.4.0`, which Ubuntu 22.04 does not have.
+`distrobox enter --root dev` runs as root, so §3.3 installs rbenv into container-local `/root/.rbenv` — compiled against the box's glibc 2.35 / OpenSSL 3.0, and working. But Distrobox shares `$HOME`, so any **non-root** shell in the same box (a second terminal, an agent session) resolves the **host-compiled** `~/.rbenv/versions/4.0.10` instead. That binary's `openssl.so` requires `GLIBC_2.38` + `OPENSSL_3.4.0`, which Ubuntu 22.04 does not have.
 
 Symptom: `ruby -v` prints fine, but any `bundle exec` that loads openssl (e.g. `parallel_rspec`, via `parallel/serializer`) dies with:
 
@@ -234,8 +234,8 @@ Fix — install a box-native Ruby under a **separate** `RBENV_ROOT` (never reins
 ```bash
 export BOX_RBENV="$HOME/<separate-rbenv-root>"   # any path outside ~/.rbenv
 mkdir -p "$BOX_RBENV/versions"
-"$HOME/.rbenv/plugins/ruby-build/bin/ruby-build" 4.0.7 "$BOX_RBENV/versions/4.0.7"
-export PATH="$BOX_RBENV/versions/4.0.7/bin:$PATH"
+"$HOME/.rbenv/plugins/ruby-build/bin/ruby-build" 4.0.10 "$BOX_RBENV/versions/4.0.10"
+export PATH="$BOX_RBENV/versions/4.0.10/bin:$PATH"
 gem install bundler --no-document
 cd ~/Documents/skyceer && bundle install
 ```
@@ -284,7 +284,7 @@ What comes up (`docker-compose.yml`):
 | postgres | `postgres:18.3` | 5432 | primary + queue DB (`config/database.yml`) |
 | redis (valkey) | `valkey/valkey:9.1-alpine` | 6379 | Kredis counters, cache pub/sub (`config/redis/shared.yml`) |
 | meilisearch | `getmeili/meilisearch:v1.53.1` | 7700 | dynamic search (`docs/MEILISEARCH.md`) |
-| websocket | `centrifugo/centrifugo:v5` | 8000 | realtime (`docs/WEBSOCKET.md`) |
+| websocket | `centrifugo/centrifugo:v6` | 8000 | realtime (`docs/WEBSOCKET.md`) |
 | minio | `minio/minio:latest` | 9000/9001 | S3-compatible storage + console |
 | mock-api | `golang:1.22-alpine` | 4000 | mock bank gateway (`docs/MOCK_API.md`) |
 
@@ -376,7 +376,7 @@ bin/dev
 |------|---------------------|
 | `docker-compose.yml` | All infra services, ports, `RAILS_MASTER_KEY` wiring |
 | `docker-compose.rspec-test.yml` / `docker-compose.seed-test.yml` | Test + seed compose variants (`COMMANDS.md:8-10`) |
-| `Dockerfile` | `RUBY_VERSION=4.0.7`, apt deps mirrored in §3.2 |
+| `Dockerfile` | `RUBY_VERSION=4.0.10`, apt deps mirrored in §3.2 |
 | `.ruby-version` | Ruby pin consumed by rbenv |
 | `Gemfile` | Rails 8.0.4, pg/sqlite, selenium (needs chromium) |
 | `config/database.yml` | pg primary/queue (needs postgres :5432), sqlite cache/cable |

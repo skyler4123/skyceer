@@ -28,10 +28,13 @@ CompanyTransaction  (money movement / gateway entry — created externally)
 CompanyInvoice      (the bill — payment_status DERIVED from transaction sum, never set directly)
         │  after_update :complete_order_if_paid! (only when status BECAME paid)
         ▼
-CompanyOrder        (the deal — money tier → credits; complete! guarded/idempotent)
-        │  wallet.update!(walletable:) + wallet.add_credits!(...)
+CompanyOrder        (the deal — money tier / plan → credits; complete! guarded/idempotent)
+        │  top-up: wallet.add_credits!      subscription: CompanySubscriptions::PaymentService
         ▼
-CompanyWallet       (stores balance NUMBERS only — main/promo, may be negative — no business logic)
+CompanySubscription (the plan term — pending → scheduled/active → expired)
+        │  Auto Balance: forfeit old remainder + grant the next plan
+        ▼
+CompanyWallet       (stores balance NUMBERS only — subscription/promo/main — no business logic)
 ```
 
 Rules:
@@ -39,19 +42,29 @@ Rules:
 - **Callbacks only for rare money events.** The chain above is the ONLY place
   callbacks are allowed. The hot usage path NEVER uses callbacks.
 - **Every link is idempotent-guarded.** `CompanyOrder#complete!` no-ops when
-  already completed; the invoice only completes once (`saved_change_to_payment_status?`).
+  already completed; the invoice only completes once (`saved_change_to_payment_status?`);
+  `CompanySubscriptions::PaymentService` no-ops for an already active/scheduled plan.
 - **Wallet atomicity.** Every mutation runs inside `with_lock` (transaction +
-  row-level `FOR UPDATE`) so concurrent deductions serialize on the wallet row
-  and can never overdraw — Rails' own locking, no manual version bookkeeping.
+  row-level `FOR UPDATE`) so concurrent deductions serialize on the wallet row.
+  Plan and promo deductions clamp inside the lock via `deduct_up_to!`; main uses
+  `deduct_from!` and absorbs the remainder (and may go negative by design).
 - **Usage deduction flows through `CompanyCreditDeduction::*` services** (see `docs/CREDIT_DEDUCTION.md`).
   The chain above handles money IN; the `CompanyCreditDeduction::BaseService`
-  hierarchy handles credit OUT (deduct promo → main, allowing a negative main
-  balance), triggered by an `after_action` filter at the controller action level
+  hierarchy handles credit OUT (deduct plan → promo → main, allowing a negative
+  main balance), triggered by an `after_action` filter at the controller action level
   — never inline in actions.
+- **Plan expiry is a lifecycle write-off, not usage.** Only
+  `CompanySubscriptions::AutoBalanceService` (and the activation path in
+  `PaymentService` for a stale bucket) may call
+  `CompanyWallet#expire_subscription_credits!` / `#auto_balance_subscription!`.
+  It writes `CompanyWalletLog` rows but never calls `record_credit_usage!` or
+  `CompanyCreditDeduction::*`.
 - **Deduction is controller-only.** Background jobs, imports, and seeds are
   free-credit. They may grant credits (money IN) and drain usage counters, but
   they must never deduct or record usage. Suspended companies may still be
-  processed by those jobs; that must remain free.
+  processed by those jobs; that must remain free. Auto Balance is the one
+  scheduled job allowed to move plan credits out, because it is expiring a term,
+  not charging usage.
 
 ## The Hot Path Rule (usage tracking)
 
@@ -104,6 +117,7 @@ Reads: today = DB total + Redis delta; past = DB only
 | New credit cost action | Add key to `CREDIT_USAGE_RATES` (e.g. `create_export: 5`) |
 | New deduction point | Create a `CompanyCreditDeduction::*` service subclass + declare it via `deduct_company_credits_for` (see `docs/CREDIT_DEDUCTION.md` §6) |
 | New purchase tier | Add `{ money_cents => credits }` entry to `CREDIT_RATES[country]` |
+| New subscription plan | Add a country/term entry to `COMPANY_SUBSCRIPTION_PLANS`, set `enabled: true`, and let `PurchaseService` read it. Monthly is the only enabled term today. |
 | New money flow | Place the model in the chain with ONE purpose; wire it through the model above it |
 | New usage metric | Add a Kredis counter key + a persisted usage model with store_accessor helpers |
 | Turn on live credit inspection | `company.company_wallet.enable_usage_logging!` — detail rows for 5 minutes (see `CompanyUsageLog`) |

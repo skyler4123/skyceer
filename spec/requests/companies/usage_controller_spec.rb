@@ -33,6 +33,18 @@ RSpec.describe "Companies::UsageController usage logging", type: :request do
       expect(body["usage_logs"]).to eq([])
     end
 
+    it "includes the active plan balance and expiry in the wallet" do
+      plan = create(:company_subscription, :active, company: company)
+      wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
+
+      get "/companies/#{company.id}/usage.json"
+
+      body = JSON.parse(response.body)
+      expect(body.dig("wallet", "subscription_credit_balance")).to eq(600_000)
+      expect(body.dig("wallet", "subscription_expires_at")).to be_present
+      expect(body.dig("wallet", "subscription_plan_code")).to eq("monthly")
+    end
+
     it "returns window logs only while logging is active" do
       wallet.enable_usage_logging!
       wallet.add_to!(balance: :main, amount: 40, description: "seed", action_type: "top_up")

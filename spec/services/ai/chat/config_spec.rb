@@ -7,20 +7,33 @@ RSpec.describe Ai::Chat::Config do
     expect(described_class::MODEL).to eq("gemini-3.5-flash-lite")
   end
 
-  it "returns that model in the internal payload" do
-    company = create(:company)
+  it "returns the runtime payload the streamer caches, without a prompt" do
+    payload = described_class.runtime_payload
 
-    payload = described_class.payload(user: company.user, company: company)
-
-    expect(payload[:provider]).to eq("gemini")
-    expect(payload[:model]).to eq("gemini-3.5-flash-lite")
+    expect(payload).to include(
+      provider: "gemini",
+      model: "gemini-3.5-flash-lite",
+      api_key: GEMINI_API_KEY,
+      base_url: GEMINI_API_BASE_URL,
+      max_output_tokens: described_class::MAX_OUTPUT_TOKENS,
+      temperature: described_class::TEMPERATURE
+    )
+    expect(payload).not_to have_key(:system_prompt)
   end
 
-  it "tells the assistant how to answer recording questions" do
-    expect(described_class::SYSTEM_PROMPT).to include(
-      "questions are recorded",
-      "answers are not stored"
-    )
+  it "fingerprints the key without exposing it" do
+    fingerprint = described_class.api_key_fingerprint
+
+    expect(fingerprint).to eq(Digest::SHA256.hexdigest(GEMINI_API_KEY)[0, 8])
+    expect(fingerprint).not_to eq(GEMINI_API_KEY)
+    expect(described_class.runtime_payload[:config_version]).to eq(fingerprint)
+  end
+
+  it "reports no fingerprint when the key is absent" do
+    stub_const("GEMINI_API_KEY", nil)
+
+    expect(described_class.api_key_fingerprint).to be_nil
+    expect(described_class).not_to be_configured
   end
 
   describe "usage limits" do

@@ -50,7 +50,7 @@ RSpec.describe "Homepage caching and auth pages", type: :request do
       get root_path
 
       expect(response.body).to include('id="header-admin-link"')
-      expect(response.body).to include("/admin/companies")
+      expect(response.body).to include("/admin/dashboard")
     end
 
     it "ships the New Company link hidden (revealed client-side for owners)" do

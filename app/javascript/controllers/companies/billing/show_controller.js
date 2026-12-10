@@ -52,7 +52,15 @@ export default class Companies_Billing_ShowController extends Companies_LayoutCo
   }
 
   contentHTML() {
-    const balance = this.formatCredits(this.wallet?.main_credit_balance)
+    const wallet = this.wallet || {}
+    const planBalance = Number(wallet.subscription_credit_balance || 0)
+    const hasPlan = planBalance > 0 || Boolean(wallet.subscription_expires_at)
+    const totalBalance = Number(wallet.main_credit_balance || 0) +
+      Number(wallet.promo_credit_balance || 0) +
+      planBalance
+    const planExpiry = wallet.subscription_expires_at
+      ? Helpers.companyTime(wallet.subscription_expires_at, Helpers.DATE_FORMAT)
+      : null
 
     const rows = this.orders.length > 0
       ? this.orders.map(o => {
@@ -63,6 +71,12 @@ export default class Companies_Billing_ShowController extends Companies_LayoutCo
               <td class="py-4 px-4 text-sm">
                 <p class="font-mono text-xs text-muted-foreground">${this.shortId(o.id)}</p>
                 <p class="text-xs text-muted-foreground">${o.created_at ? Helpers.companyTime(o.created_at, Helpers.DATE_FORMAT) : "—"}</p>
+                ${o.subscription?.status === "scheduled"
+                  ? `<p class="text-[10px] text-muted-foreground">${translate("Starts")} ${Helpers.companyTime(o.subscription.starts_at, Helpers.DATE_FORMAT)}</p>`
+                  : ""}
+              </td>
+              <td class="py-4 px-4 text-sm">
+                <span class="text-xs font-semibold text-foreground">${o.kind === "subscription" ? translate("Plan") : translate("Top-up")}</span>
               </td>
               <td class="py-4 px-4 text-sm font-semibold text-foreground">${this.formatCents(o.money_amount_cents)}</td>
               <td class="py-4 px-4 text-sm font-mono text-success ">${this.formatCredits(o.credit_amount)}</td>
@@ -87,7 +101,7 @@ export default class Companies_Billing_ShowController extends Companies_LayoutCo
         }).join("")
       : `
         <tr>
-          <td colspan="5" class="py-10 text-center text-sm text-muted-foreground">${translate("No orders yet")}</td>
+          <td colspan="6" class="py-10 text-center text-sm text-muted-foreground">${translate("No orders yet")}</td>
         </tr>
       `
 
@@ -100,9 +114,29 @@ export default class Companies_Billing_ShowController extends Companies_LayoutCo
             </div>
             <div>
               <p class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Credit Balance")}</p>
-              <p class="text-xl font-black text-foreground">${balance}</p>
+              <p class="text-xl font-black text-foreground">${this.formatCredits(totalBalance)}</p>
             </div>
           </div>
+          <div class="grid ${hasPlan ? "grid-cols-3" : "grid-cols-2"} gap-2 mt-3 text-center">
+            ${hasPlan
+              ? `<div>
+                  <p class="text-xs font-bold text-foreground">${this.formatCredits(planBalance)}</p>
+                  <p class="text-[10px] text-muted-foreground">${translate("Plan")}</p>
+                  ${planExpiry ? `<p class="text-[10px] text-muted-foreground">${translate("Expires")} ${planExpiry}</p>` : ""}
+                </div>`
+              : ""}
+            <div>
+              <p class="text-xs font-bold text-foreground">${this.formatCredits(wallet.promo_credit_balance)}</p>
+              <p class="text-[10px] text-muted-foreground">${translate("Promo")}</p>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-foreground">${this.formatCredits(wallet.main_credit_balance)}</p>
+              <p class="text-[10px] text-muted-foreground">${translate("Main")}</p>
+            </div>
+          </div>
+          ${hasPlan
+            ? `<p class="text-[10px] text-muted-foreground mt-3">${translate("Plan credits are used first and expire when the plan term ends. Self-serve plans are not available yet.")}</p>`
+            : ""}
         </div>
 
         <div class="bg-card rounded-xl border border-line overflow-hidden">
@@ -114,6 +148,7 @@ export default class Companies_Billing_ShowController extends Companies_LayoutCo
               <thead>
                 <tr class="text-[10px] font-bold text-muted-foreground uppercase border-b border-line">
                   <th class="py-3 px-4">${translate("Order")}</th>
+                  <th class="py-3 px-4">${translate("Type")}</th>
                   <th class="py-3 px-4">${translate("Amount")}</th>
                   <th class="py-3 px-4">${translate("Credits")}</th>
                   <th class="py-3 px-4">${translate("Invoice")}</th>

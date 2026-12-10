@@ -1,23 +1,24 @@
 # frozen_string_literal: true
 
+require "digest"
+
 # Configuration for the in-product AI chat. The provider and model are chosen
-# here, never by the browser and never by the Go streamer. The streamer asks
-# Rails for this payload per stream, so the provider key is held only for the
-# request lifetime. See docs/AI_CHAT.md.
+# here, never by the browser and never by the Go streamer. The streamer pulls
+# this payload (internal_ai_runtime_config_path) and caches it in memory, so the
+# provider key is held only by the two services. See docs/AI_CHAT.md.
 #
-# The prompt is identity-only on purpose: there is no RAG/corpus in phase 1 and
-# the assistant must never pretend to see company records. Phase 2 replaces the
-# prompt source, not this contract.
+# Rails does not compose the documentation prompt any more: the Go streamer owns
+# the corpus, the selector, and the prompt. Rails keeps the token, the quotas,
+# the question log, and this configuration.
 module Ai
   module Chat
     module Config
       PROVIDER = "gemini"
-      # Chat-specific model, deliberately separate from
-      # Ai::GeminiService::DEFAULT_MODEL. The free tier for gemini-4-hydrogen is
-      # 3 RPM / 20 RPD and it frequently returns 503 high-demand; 3.5 Flash Lite
-      # has 15 RPM / 500 RPD headroom. The Go streamer still retries transient
-      # 5xx. Change this one constant to move the chat model.
+      # The one chat model. The Go streamer receives it in the cached runtime
+      # config and uses it for both routing and answers. Change this constant to
+      # move the chat model.
       MODEL = "gemini-3.5-flash-lite"
+      BASE_URL = GEMINI_API_BASE_URL
       TOKEN_TTL = 90
       MAX_OUTPUT_TOKENS = 2_048
       TEMPERATURE = 0.6
@@ -29,34 +30,31 @@ module Ai
       REQUESTS_PER_MINUTE = 5
       QUESTIONS_PER_DAY = 50
 
-      SYSTEM_PROMPT = <<~PROMPT.strip
-        You are Skyceer's in-product AI assistant. You help people use the Skyceer business platform.
-        You cannot see the user's company records, files, account data, or permissions. Never claim to.
-        You have no product documentation in this conversation. If you are asked about a specific Skyceer screen,
-        label, permission, or behavior and you are not certain, say you are not sure and point the user to
-        System > FAQ or System > Help Center instead of guessing. Never invent features, prices, or timelines.
-        If asked whether messages are recorded, say that questions are recorded and may be reviewed by Skyceer
-        staff to improve the product, and that answers are not stored.
-        Do not give web addresses. Answer in the same language as the user. Be concise.
-      PROMPT
-
       class << self
-        def payload(user:, company:)
+        # The provider payload the Go streamer caches. It is the only response
+        # that carries the key; see Internal::Ai::RuntimeConfigsController.
+        def runtime_payload
           {
             provider: PROVIDER,
             model: MODEL,
-            api_key: Ai::GeminiService.default_api_key,
-            base_url: Ai::GeminiService.base_url,
-            system_prompt: SYSTEM_PROMPT,
+            api_key: GEMINI_API_KEY,
+            base_url: BASE_URL,
             max_output_tokens: MAX_OUTPUT_TOKENS,
             temperature: TEMPERATURE,
-            user_id: user.id,
-            company_id: company.id
+            config_version: api_key_fingerprint
           }
         end
 
+        # A stable, non-reversible identifier for the key in use. Safe to show on
+        # the admin page and compare with the streamer's copy.
+        def api_key_fingerprint
+          return if GEMINI_API_KEY.blank?
+
+          Digest::SHA256.hexdigest(GEMINI_API_KEY)[0, 8]
+        end
+
         def configured?
-          Ai::GeminiService.default_api_key.present?
+          GEMINI_API_KEY.present?
         end
 
         def minute_limit_message

@@ -4,12 +4,14 @@
 class WEBSOCKET
   CLIENT = Cent::Client.new(
     api_key: CENTRIFUGO_API_KEY,
-    endpoint: CENTRIFUGO_ENDPOINT
+    api_endpoint: CENTRIFUGO_ENDPOINT
   )
 
-  NOTARY = Cent::Notary.new(
-    secret: CENTRIFUGO_TOKEN_HMAC_SECRET_KEY
-  )
+  # Cent 5 signs tokens directly. HS256 matches Centrifugo's
+  # client.token.hmac_secret_key. The browser client has no getToken refresh
+  # callback, so keep the existing non-expiring token behavior explicitly.
+  TOKEN_KEY = Cent::Token::Key.hmac(CENTRIFUGO_TOKEN_HMAC_SECRET_KEY)
+  TOKEN_EXPIRES_AT = :never
 
   # --- Unified Event Types (Registry) ---
   # Convention: key == value — the wire string is identical to the symbol key,
@@ -50,19 +52,31 @@ class WEBSOCKET
       }
 
       CLIENT.publish(channel: channel, data: envelope)
+    rescue Cent::ApiError, Cent::HTTPError, Cent::NetworkError, Cent::TimeoutError => e
+      # Preserve the previous fire-and-forget behavior: a broker outage must not
+      # fail the business action that triggered the event. InvalidRequestError
+      # and InvalidConfigError still surface because those are programming bugs.
+      Rails.logger.warn(
+        "[WEBSOCKET] publish failed on #{channel} (#{event_key}): #{e.class}: #{e.message}"
+      )
+      false
     end
 
     # --- Connectivity Check ---
     def ping
-      response = CLIENT.info
-      response.dig("result", "nodes", 0, "version").present?
-    rescue => e
+      CLIENT.info.nodes.any? { |node| node.version.present? }
+    rescue StandardError
       false
     end
 
     # --- Core Connection Token Handshake ---
     def token(sub:, channels:)
-      NOTARY.issue_connection_token(sub: sub, channels: Array(channels))
+      Cent::Token.connection(
+        TOKEN_KEY,
+        user: sub.to_s,
+        channels: Array(channels),
+        expires_at: TOKEN_EXPIRES_AT
+      )
     end
 
     # Test WEBSOCKET, make sure use the valid and same channel. FE must run this code to subscribe
