@@ -539,7 +539,9 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
 - [ ] **83 · IP whitelisting & session policies** ❌ — single-session enforcement
       only; no IP allowlist or idle-timeout policy.
 - [ ] **84 · GDPR/PDPA retention & anonymization** ❌ — soft delete only; no
-      retention policy or anonymization.
+      retention policy or anonymization. Contract + backlog:
+      `docs/PERSONAL_DATA_PROTECTION.md` (§§4.4, 5, 8) — doc adopted, still
+      not implemented.
 - [x] **85 · Multi-language & localization** ✅ — EN/VI `translate()` +
       `dictionary.js`, plus the timezone display contract
       (`docs/LANGUAGE.md`, `docs/TIME_DISPLAY.md`).

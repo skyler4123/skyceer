@@ -8,6 +8,14 @@
 - **Plan multi-step work before coding.** Any feature or refactor that touches more than a trivial change starts from `docs/PLAN_TEMPLATE.md`. Keep the plan self-contained and update it when decisions change. For UI-heavy work, read `docs/AGENT_PLAYBOOK.md` first.
 - These rules take precedence over any installed skill/workflow guidance (e.g. superpowers) that says otherwise.
 
+## Personal data protection (mandatory — Vietnam Law 91/2025/QH15)
+
+Read `docs/PERSONAL_DATA_PROTECTION.md` **before coding** any feature that collects, stores, displays, exports, searches, logs, deletes, or sends personal data — including new fields/dynamic properties, import/export, consent/onboarding steps, permission changes on personal data, deletion or tenant-cancellation flows, seed/fixture data, and any new AI/third-party recipient.
+
+- Answer in the plan/PR: data class (basic/sensitive), Skyceer's role (Controller vs Processor), consent basis, who may see it (least-privilege ABAC), every recipient and its location (cross-border = transfer), and the retention/**hard-delete** path including search indexes, backups, and exports. Soft delete alone is not erasure.
+- **STOP and ask the user before proceeding** when sensitive data (CCCD, salary, bank, health, biometric, precise location), a new external/AI sub-processor or cross-border transfer, consent handling, erasure/retention behaviour, or subject-rights handling is involved and unresolved. Do not guess — the user is in Vietnam and does not want legal trouble in any case.
+- **Never:** real personal data in seeds/specs/fixtures/logs/screenshots; pre-ticked, bundled, or silence-as-consent UI; consent with no verifiable record; identifiable PII sent to an LLM/third party outside the doc's conditions (minimize/anonymize, no training use); new “keep forever” copies of personal data without a deletion path.
+
 ## Chatbot docs follow the feature (mandatory)
 
 `ai_stream/docs/chatbot/` is the only source the product chatbot answers from. A doc that describes an old screen is a wrong answer, not a missing one.
@@ -85,6 +93,12 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | Permissions, roles, policies | `docs/ABAC.md` — matcher logic + backend implementation requirements |
 | System companies / multi-tenancy | `docs/SYSTEM_COMPANY.md` — why they exist + security model |
 
+### Personal data & privacy
+
+| When your task involves… | Read first |
+|---|---|
+| Personal data in any form — collecting/displaying/exporting/searching/logging/deleting it, consent or onboarding steps, CCCD/salary/bank/health/biometric/location data, employee departure or tenant cancellation, or sending data to any AI/third-party recipient | `docs/PERSONAL_DATA_PROTECTION.md` — **mandatory read + STOP gate** (classify basic/sensitive, Controller vs Processor, consent, cross-border/sub-processors, hard delete); see “Personal data protection” above |
+
 ### Frontend (README §§0–6 are always loaded; these cover one system each)
 
 | When your task involves… | Read first |
@@ -139,6 +153,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 - `IS_LOCAL=true bundle exec parallel_rspec -n 14 [paths]` - Run tests (parallel, 14 workers, local Postgres on `localhost`). See `docs/PARALLEL_TESTS.md`.
 
 ## Pre-Commit Checklist
+- **Personal data (mandatory)** — if the change touches personal data in any form (see “Personal data protection” above), the STOP-gate questions are answered in the plan/PR and `docs/PERSONAL_DATA_PROTECTION.md` was read before coding; no real PII in seeds/specs/logs, no bundled/pre-ticked consent, deletion means hard delete across DB/index/backups where required.
 - **Credit deduction is controller-only** — never call `CompanyCreditDeduction::*`, `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!` from a background job, import, seed, or migration. Background jobs are free-credit and may still process suspended companies. See `docs/CREDIT_DEDUCTION.md`.
 - **Update** `docs/MODEL_CALLBACKS.md` if model/concern callbacks were added or modified
 - **Chatbot corpus** — any user-visible change updates its page doc; see “Chatbot docs follow the feature” above, bump `version` in `ai_stream/docs/chatbot/_meta/ingest.yml` when an ingested file changed, then run `bin/check_chatbot_docs --strict`.
