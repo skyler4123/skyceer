@@ -21,14 +21,14 @@ addresses are forbidden anyway.
 
 ## How Chat uses the corpus
 
-Chat does not upload the corpus to a provider. Rails reads the `ingest.yml`
-allowlist per request, always includes `00-ai-rules`, `01-navigation-map`,
-`02-glossary`, and `03-answer-patterns`, and asks the chat model to pick up to five
-page/FAQ entries from a generated catalog for the current conversation
-(`Chatbot::Catalog`, `Chatbot::Selector`). `04-ui-labels.md` is added for label
-questions and for questions written in Vietnamese, so screen and button names use
-the official translations. The composed prompt goes to the Go streamer as
-`system_prompt`; the answer path is in `docs/AI_CHAT.md` §9.
+Chat does not upload the corpus to a provider. The Go streamer
+(`ai_stream/`) reads the `ingest.yml` allowlist, always includes `00-ai-rules`,
+`01-navigation-map`, `02-glossary`, and `03-answer-patterns`, and asks the chat
+model to pick up to five page/FAQ entries from a generated catalog for the current
+conversation (`corpus.go`, `catalog.go`, `selector.go`). `04-ui-labels.md` is added
+for label questions and for questions written in Vietnamese, so screen and button
+names use the official translations. The composer is `prompt.go`; the answer path
+is in `docs/AI_CHAT.md` §9. Rails never reads the corpus.
 
 Consequences for writers:
 
@@ -37,8 +37,9 @@ Consequences for writers:
 - FAQ `##` headings are routing questions; write them the way users ask.
 - A page whose purpose is vague may never be selected. That is a doc bug, not a
   model bug; fix the purpose or the title.
-- There is no sync button. A deploy updates the corpus. In development, restart
-  Rails after editing a doc; test/production memoize it per process.
+- There is no sync button. A deploy updates the corpus. In development,
+  `CHATBOT_RELOAD=true` (the compose default) reloads an edited doc on the next
+  message; production loads it once at startup.
 
 ## Layout
 

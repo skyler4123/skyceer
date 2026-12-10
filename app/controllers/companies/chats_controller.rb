@@ -9,10 +9,11 @@
 #   POST /companies/:company_id/chat/token    -> { stream_url, token, expires_at }
 #   POST /companies/:company_id/chat/messages -> { message, id } (question log)
 #
-# The provider key, model, and system prompt never appear in this response. The
-# Go streamer trades the token for them on the internal endpoint. Questions are
-# stored for Skyceer staff only (Admin::AiChatMessagesController); companies
-# cannot read the log. See docs/AI_CHAT.md.
+# The provider key, model, and config never appear in this response. The Go
+# streamer authorizes the token against this page's employee/company and pulls
+# the provider config on a separate internal call. Questions are stored for
+# Skyceer staff only (Admin::AiChatMessagesController); companies cannot read the
+# log. See docs/AI_CHAT.md.
 class Companies::ChatsController < Companies::ApplicationController
   # Per-user usage protection. One token = one question, so these count
   # questions. Declared minute-first: a request stopped by the burst limit never

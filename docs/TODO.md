@@ -67,15 +67,17 @@ Skyceer only stores and displays the result; it never applies rates or formulas.
 
 ---
 
-## AI chat — product documentation grounding (implemented 2026-12-09)
+## AI chat — Go-owned corpus and provider client (implemented 2026-12-10)
 
-**Shipped**: Chat answers from `ai_stream/docs/chatbot/` through a Rails-owned catalog and a
-non-streaming selector. `Chatbot::Corpus` reads the `ingest.yml` allowlist,
-`Chatbot::Catalog` builds page/FAQ/label routing entries, `Chatbot::Selector` picks
-up to five ids from the recent conversation, and `Chatbot::Prompt` composes the base
-rules + selected docs. No provider store, no database table, no sync job, no admin
-upload button. The Go config call is a POST carrying the conversation; Go still only
-sees `system_prompt`. See `docs/AI_CHAT.md` §9.
+**Shipped**: Chat answers from `ai_stream/docs/chatbot/` with the corpus, catalog,
+selector, and prompt owned by the Go streamer (`corpus.go`, `catalog.go`,
+`selector.go`, `prompt.go`). Rails no longer calls Gemini or composes a prompt: it
+mints the token, authorizes each stream, owns the key/model in
+`Ai::Chat::Config`, and serves that config to Go on a two-secret internal call.
+Go caches the config in memory and refreshes it on a 10-minute TTL, on a provider
+401/403, and before an admin check. Admin → AI Providers shows the streamer,
+corpus, and local usage, and proxies the connection check. No provider store, no
+database table, no sync job, no admin upload/key editor. See `docs/AI_CHAT.md`.
 
 **Follow-ups (not blocking):**
 
@@ -84,10 +86,9 @@ sees `system_prompt`. See `docs/AI_CHAT.md` §9.
 - [ ] Add citations: render the selected entry titles as source chips in `deep-chat`
       (the prompt already knows them).
 - [ ] Upgrade retrieval if page-level selection is not accurate enough: replace
-      `Chatbot::Selector` with an embedding index behind the same `call(messages:)`
-      contract. Do not move retrieval into Go.
-- [ ] Add a corpus token estimate to the admin context block if prompt cost becomes
-      hard to reason about.
+      `ai_stream/selector.go` behind the same `Select(ctx, messages, catalog)` seam.
+- [ ] Persist durable token usage if prompt cost needs history: Go currently keeps
+      only the last answer's counts in memory.
 - [ ] Add AI usage quota/credits (controller-only, per `docs/CREDIT_DEDUCTION.md`).
 - [ ] Wire the Go service into `docker-compose.production.yml` with HTTPS, Traefik,
       and production secrets.

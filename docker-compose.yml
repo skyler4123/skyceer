@@ -179,6 +179,8 @@ services:
       RAILS_INTERNAL_URL: "http://host.docker.internal:3000"
       AI_STREAM_TOKEN_SECRET: "local_ai_stream_token_secret_2026"
       AI_INTERNAL_SECRET: "local_ai_internal_secret_2026"
+      # Development: re-read an edited corpus doc on the next message.
+      CHATBOT_RELOAD: "true"
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
