@@ -20,6 +20,13 @@ RSpec.feature "Property mapping personal-data labelling (PDP)", type: :feature, 
     row = find("tr[data-property-key='property_string_1']", wait: 10)
     within(row) { click_button "Configure" }
 
+    expect(page).to have_content(/treated as sensitive on employee\/customer records/)
+    expect(page).to have_content(/bank, health, ID, salary/)
+    within("[data-property-settings='property_string_1']") do
+      tooltip_text = find("label[for='property_mapping_metadata_properties_0_personal_data_class'][data-tooltip-html-value]", wait: 10)[:"data-tooltip-html-value"]
+      expect(tooltip_text).to include("What this field means")
+    end
+
     select "Sensitive personal data", from: "property_mapping_metadata_properties_0_personal_data_class", wait: 10
     fill_in "property_mapping_metadata_properties_0_purpose", with: "Payroll payout"
 

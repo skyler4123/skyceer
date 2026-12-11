@@ -1175,11 +1175,32 @@ export const sensitiveFieldsNoticeHTML = (mappings, resourceName = null, categor
   const person = resourceName
     ? PDP_PERSON_RESOURCE_NAMES.includes(resourceName)
     : relevant.some((mapping) => PDP_PERSON_RESOURCE_NAMES.includes(resourceOf(mapping)))
-  if (!relevant.some((mapping) => effectiveSensitivePropertyKeys(mapping, categories).length > 0)) return ""
+  const box = (text) => `<p class="flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]! text-muted-foreground">privacy_tip</span><span>${text}</span></p>`
+
+  if (!relevant.some((mapping) => effectiveSensitivePropertyKeys(mapping, categories).length > 0)) {
+    const hasProperties = relevant.some((mapping) => (mapping.properties || mapping.metadata?.properties || []).length > 0)
+    if (!person || !hasProperties) return ""
+
+    return box(translate("No sensitive fields are labelled in this category yet. Label fields in Dynamic Properties before storing bank, health, ID, or salary data."))
+  }
 
   const text = person
     ? translate("Sensitive fields are protected. Skyceer hides them from tables, masks them for most people, and excludes them from search. Only the company owner, Skyceer staff, and the person themselves see real values in lists and details.")
     : translate("Some fields are labelled sensitive and start hidden in tables. Label fields in Dynamic Properties to protect what they contain.")
 
-  return `<p class="flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]! text-muted-foreground">privacy_tip</span><span>${text}</span></p>`
+  return box(text)
+}
+
+// Reminder shown under the Properties heading on person record forms/show
+// pages when the category has custom fields: sensitive fields are protected,
+// and unlabelled ones are treated as sensitive.
+export const sensitiveFieldsFormNoteHTML = (propertyEntries, resourceName) => {
+  if (!propertyEntries?.length) return ""
+
+  const hasSensitive = effectiveSensitivePropertyKeys({ resource_name: resourceName, properties: propertyEntries }).length > 0
+  const text = hasSensitive
+    ? translate("Sensitive fields stay hidden in lists and masked for most people. Only enter sensitive data you are authorised to process.")
+    : translate("No sensitive fields are labelled in this category yet. Label fields in Dynamic Properties before storing bank, health, ID, or salary data.")
+
+  return `<p class="mb-4 flex items-start gap-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]!">privacy_tip</span><span>${text}</span></p>`
 }

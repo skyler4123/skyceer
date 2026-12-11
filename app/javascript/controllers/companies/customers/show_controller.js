@@ -71,6 +71,7 @@ export default class Companies_Customers_ShowController extends Companies_Layout
     const dynamicFields = this.propertyMetadata.length > 0 ? `
       <div class="border-t border-line pt-6 mt-6">
         <h3 class="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">${translate("Properties")}</h3>
+        ${Helpers.sensitiveFieldsFormNoteHTML(this.propertyMetadata, "customers")}
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           ${this.propertyMetadata.map(field => `
             <div class="flex items-center gap-3">

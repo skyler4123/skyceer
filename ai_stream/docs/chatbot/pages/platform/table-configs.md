@@ -55,6 +55,8 @@ property mapping. Each column has:
 
 ## Rules and consequences
 
+- The visibility toggle for a sensitive column explains in its tooltip that values stay masked for most people even when the column is shown.
+
 - Sensitive columns are badged "Sensitive"; on employee and customer records their search and filter controls are disabled because sensitive values are kept out of search.
 
 - A config needs a name, a resource, and a category.

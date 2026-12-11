@@ -5,6 +5,10 @@ import { targetTableLabel } from "controllers/helpers/import_helpers"
 import { IMPORTABLE_RESOURCES } from "controllers/helpers/import_tables"
 import { currentLanguageCode } from "controllers/helpers/language_helpers"
 
+// PDP: index resources whose exports can contain personal data (warning
+// toast in exportCSV + fuller tooltip on the Export button).
+const PERSONAL_DATA_EXPORT_RESOURCES = ["employees", "customers", "employee_profiles", "employee_subprofiles", "customer_profiles", "customer_subprofiles", "payrolls", "attendance_days", "attendance_months", "attendance_logs"]
+
 export default class Companies_LayoutController extends Controller {
   static targets = ["content", "profileDropdown"]
   static values = {
@@ -55,7 +59,7 @@ export default class Companies_LayoutController extends Controller {
         return
       }
 
-      const personalDataResources = ["employees", "customers", "employee_profiles", "employee_subprofiles", "customer_profiles", "customer_subprofiles", "payrolls", "attendance_days", "attendance_months", "attendance_logs"]
+      const personalDataResources = PERSONAL_DATA_EXPORT_RESOURCES
       if (personalDataResources.includes(resource)) {
         toast({ type: "info", message: translate("Exporting a page with personal data. Only share the file with people who should see this data.") })
       }
@@ -369,7 +373,7 @@ export default class Companies_LayoutController extends Controller {
                 ${_showExport ? `
                   <button type="button" data-action="click->${this.identifier}#exportCSV"
                     class="hidden md:inline-flex items-center gap-2 px-3 py-2 bg-muted text-foreground rounded-lg text-sm font-medium cursor-pointer hover:bg-muted transition-colors"
-                    ${tooltip(translate("Export"))}>
+                    ${tooltip(translate(PERSONAL_DATA_EXPORT_RESOURCES.includes(_resourceKey) ? "Download this table as CSV. Sensitive values are masked for most people; hidden columns are skipped." : "Export"))}>
                     <span class="material-symbols-outlined text-[18px]!">download</span>
                     ${translate("Export")}
                   </button>

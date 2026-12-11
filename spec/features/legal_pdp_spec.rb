@@ -34,6 +34,15 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
     expect(page).to have_content(TERMS_POLICY_VERSION)
   end
 
+  scenario "sign-up policy and marketing options explain themselves with tooltips" do
+    visit sign_up_path
+
+    tooltips = page.execute_script("return Array.from(document.querySelectorAll('[data-tooltip-html-value]')).map(e => e.getAttribute('data-tooltip-html-value')).join(' | ')")
+    expect(tooltips).to include("Required to create your account: your service agreement")
+    expect(tooltips).to include("Required to create your account: what data Skyceer collects")
+    expect(tooltips).to include("On = Skyceer may send product news")
+  end
+
   scenario "sign-up without accepting both policies creates no user" do
     visit sign_up_path
     fill_sign_up_form
@@ -102,6 +111,8 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
     sign_in(user)
 
     visit privacy_center_path
+    marketing_tooltip = find("label[data-tooltip-html-value]", wait: 10)[:"data-tooltip-html-value"]
+    expect(marketing_tooltip).to include("Service emails (verification, password) always arrive")
     find('#marketing-consent', wait: 10).set(true)
     click_button "Save preferences"
 

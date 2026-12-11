@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [my-profile-employee, my-profile-payroll, platform-imports]
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Privacy & Data
@@ -41,6 +41,8 @@ emails** choice shows whether marketing consent is currently on or off.
 | Continue | **Continue to Skyceer** | Leaves this page | Opens the home page |
 
 ## Rules and consequences
+
+- The Marketing emails label tooltip explains that on means Skyceer may send news and offers, off withdraws consent, and service emails always arrive.
 
 - Both policy boxes must be ticked before **Accept policies** saves an acceptance; nothing
   is recorded if either box is unticked.

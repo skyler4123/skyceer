@@ -94,6 +94,7 @@ export default class Companies_Employees_EditController extends Companies_Layout
     return `
       <div class="border-t border-line pt-6 mt-6">
         <h3 class="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">${translate("Properties")}</h3>
+        ${Helpers.sensitiveFieldsFormNoteHTML(this.propertyMetadata, "employees")}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           ${this.propertyMetadata.map(f => this.renderField({ ...f, value: this.employee?.[f.key] })).join('')}
         </div>

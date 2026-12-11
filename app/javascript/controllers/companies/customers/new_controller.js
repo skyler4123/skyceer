@@ -79,6 +79,7 @@ export default class Companies_Customers_NewController extends Companies_LayoutC
     return `
       <div class="border-t border-line pt-6">
         <h3 class="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">${translate("Properties")}</h3>
+        ${Helpers.sensitiveFieldsFormNoteHTML(this.propertyMetadata, "customers")}
         <div class="grid grid-cols-2 gap-4">
           ${this.propertyMetadata.map(f => this.renderField(f)).join('')}
         </div>

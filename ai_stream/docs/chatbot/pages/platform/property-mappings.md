@@ -64,6 +64,10 @@ Creating a mapping asks only for **Name**, **Category**, **Resource**, and
 
 ## Rules and consequences
 
+- The Personal data select lists what each option means under the select, and its label has a tooltip explaining the privacy choices.
+
+- When adding a property, a hint suggests labelling bank, health, ID, or salary fields Sensitive in its Configure panel.
+
 - The editor shows a "Sensitive fields are protected" notice when the mapping has sensitive fields (labelled sensitive, or unlabelled on employee and customer records).
 
 - A property uses one typed storage slot, and the slot name stays hidden. Users only see

@@ -59,6 +59,10 @@ the company owner or the customer the record belongs to.
 
 ## Rules and consequences
 
+- The Export button tooltip warns that sensitive values are masked for most people and hidden columns are skipped in the file.
+
+- The customer form shows a reminder under Properties when the category has fields: sensitive fields stay hidden and masked, and unlabelled fields are treated as sensitive.
+
 - The list page shows a "Sensitive fields are protected" notice when the selected category has sensitive fields.
 
 

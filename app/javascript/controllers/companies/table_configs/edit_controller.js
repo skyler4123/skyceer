@@ -318,7 +318,7 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
           <input type="checkbox" id="col-visible-${escapeHtml(key)}" name="table_config[metadata][columns][${index}][visible]"
             value="true" ${col.visible !== false ? "checked" : ""} data-column-field="visible"
             class="rounded border-line text-primary cursor-pointer"
-            ${tooltip(translate("Show this column in the live table. Hidden columns keep their settings and data."))}>
+            ${tooltip(translate(this.personResource() && this.sensitiveColumnKeys().includes(key) ? "Sensitive column: values stay masked for most people even when shown. Hidden by default." : "Show this column in the live table. Hidden columns keep their settings and data."))}>
         </td>
         <td class="py-3 px-3 align-top text-center">
           ${this.searchCellHTML(col, index, key)}

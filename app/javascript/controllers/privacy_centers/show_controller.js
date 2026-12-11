@@ -72,7 +72,8 @@ export default class PrivacyCenters_ShowController extends Controller {
                 <a class="text-sm font-medium text-primary hover:underline cursor-pointer" href="${Helpers.privacy_path()}">${translate("Privacy Policy")}</a>
               </div>
               <form data-action="submit->${this.identifier}#savePreferences" class="space-y-3">
-                <label class="flex items-start gap-3 cursor-pointer">
+                <label class="flex items-start gap-3 cursor-pointer"
+                  ${tooltip(translate("On = Skyceer may send product news and offers by email. Off = no marketing consent. Service emails (verification, password) always arrive."))}>
                   <input id="marketing-consent" name="marketing_consent" type="checkbox" value="1" class="mt-0.5" ${marketingGranted ? "checked" : ""}>
                   <span>
                     <span class="block text-sm font-medium text-foreground">${translate("Marketing emails")}</span>

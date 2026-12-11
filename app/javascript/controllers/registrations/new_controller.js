@@ -105,15 +105,18 @@ export default class Registrations_NewController extends Controller {
                       id="confirm-password" name="password_confirmation" placeholder="••••••••" type="password" />
                   </div>
                   <div class="space-y-3 pt-1">
-                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer">
+                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
+                      ${tooltip(translate("Required to create your account: your service agreement with Skyceer."))}>
                       <input id="terms-accepted" name="terms_accepted" type="checkbox" value="1" class="mt-0.5">
                       <span>${translate("I have read and agree to the ")}<a class="font-medium text-primary hover:underline" href="${Helpers.terms_path()}" target="_blank" rel="noopener">${translate("Terms of Service")}</a>.</span>
                     </label>
-                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer">
+                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
+                      ${tooltip(translate("Required to create your account: what data Skyceer collects and your rights."))}>
                       <input id="privacy-accepted" name="privacy_accepted" type="checkbox" value="1" class="mt-0.5">
                       <span>${translate("I have read and agree to the ")}<a class="font-medium text-primary hover:underline" href="${Helpers.privacy_path()}" target="_blank" rel="noopener">${translate("Privacy Policy")}</a>.</span>
                     </label>
-                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer">
+                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
+                      ${tooltip(translate("On = Skyceer may send product news and offers by email. Off = no marketing consent. Service emails (verification, password) always arrive."))}>
                       <input id="marketing-consent" name="marketing_consent" type="checkbox" value="1" class="mt-0.5">
                       <span>${translate("Marketing emails")} <span class="text-muted-foreground">(${translate("Optional. We only send marketing messages if you turn this on.")})</span></span>
                     </label>

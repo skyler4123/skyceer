@@ -29,6 +29,8 @@ RSpec.feature "Dynamic sensitive-field notices (PDP)", type: :feature, js: true 
 
     expect(page).to have_selector('table', wait: 10)
     expect(page).to have_content(/Sensitive fields are protected/)
+    export_tooltip = find('button[data-action*="exportCSV"]', wait: 10)[:"data-tooltip-html-value"]
+    expect(export_tooltip).to include("Sensitive values are masked")
   end
 
   scenario "products index shows no notice for an unlabelled product field" do
@@ -57,6 +59,32 @@ RSpec.feature "Dynamic sensitive-field notices (PDP)", type: :feature, js: true 
     expect(page).to have_content(/Sensitive fields are protected/, wait: 10)
   end
 
+  scenario "employee form reminds about sensitive fields under Properties" do
+    employee = create(:employee, company: company)
+    employee.category.default_property_mapping.update!(metadata: { "properties" => [
+      { "key" => "property_string_1", "name" => "Bank account", "type" => "string" }
+    ] })
+
+    sign_in(owner)
+    seed_client_cache!
+    visit new_company_employee_path(company, category_id: employee.category_id)
+
+    expect(page).to have_content(/Sensitive fields stay hidden in lists/, wait: 10)
+  end
+
+  scenario "employees index shows the not-labelled-yet reminder when all fields are labelled none" do
+    employee = create(:employee, company: company)
+    employee.category.default_property_mapping.update!(metadata: { "properties" => [
+      { "key" => "property_string_1", "name" => "Cost Center", "type" => "string", "personal_data_class" => "none" }
+    ] })
+
+    sign_in(owner)
+    visit company_employees_path(company)
+
+    expect(page).to have_selector('table', wait: 10)
+    expect(page).to have_content(/No sensitive fields are labelled in this category yet/)
+  end
+
   scenario "table config editor badges sensitive columns and disables their search/filter controls" do
     category = Seed::CategoryService.find_or_create_for(company: company, resource_name: "employees")
     mapping = category.default_property_mapping
@@ -82,6 +110,8 @@ RSpec.feature "Dynamic sensitive-field notices (PDP)", type: :feature, js: true 
     within('[data-column-row="property_string_1"]') do
       expect(page).to have_content(/Sensitive/i)
       expect(page).to have_no_selector("#col-search-property_string_1")
+      visible_tooltip = find("#col-visible-property_string_1")[:"data-tooltip-html-value"]
+      expect(visible_tooltip).to include("Sensitive column")
     end
     within('[data-column-row="property_integer_1"]') do
       expect(page).to have_no_content(/Sensitive/i)
