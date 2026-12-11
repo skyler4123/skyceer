@@ -939,3 +939,48 @@ NON_CONFORMANCE_DISPOSITIONS = { use_as_is: 0, rework: 1, scrap: 2, return_to_su
 
 # Subcontract job lifecycle.
 SUBCONTRACT_STATUSES = { draft: 0, sent: 1, partially_received: 2, received: 3, cancelled: 4 }.freeze
+
+# =============================================================================
+# Personal data protection (Vietnam Law 91/2025/QH15) — see
+# docs/PERSONAL_DATA_PROTECTION.md. Policy versions are bumped when the
+# published text changes; the JS legal content module carries the same
+# version (guarded by spec/models/consent_record_spec.rb).
+# =============================================================================
+
+PRIVACY_POLICY_VERSION = "2026-12-10-v1".freeze
+TERMS_POLICY_VERSION = "2026-12-10-v1".freeze
+
+# Consent purposes tracked in consent_records. Required acceptances
+# (privacy_policy, terms_of_service) gate account creation; marketing is
+# optional and unticked by default. Policy keys are jurisdiction-scoped
+# strings so future regimes (e.g. GDPR) can be added without a redesign.
+CONSENT_POLICY_KEYS = %w[privacy_policy terms_of_service marketing].freeze
+
+# Append-only consent event actions.
+CONSENT_ACTIONS = { accepted: 0, granted: 1, withdrawn: 2 }.freeze
+
+# Sources that can record a consent event.
+CONSENT_SOURCES = %w[web mobile google_oauth spec].freeze
+
+# Personal-data classification registry (audit 2026-12-10, see
+# docs/PERSONAL_DATA_PROTECTION.md §3). Model class name => field classes.
+# spec/models/personal_data_registry_spec.rb guards that every listed field
+# is a real column and that Employee sensitive fields stay out of the
+# employees API payload. Dynamic property_* slots follow the tenant's
+# PropertyMapping label, defaulting to none (owner decision 2026-12-11, see
+# docs/PERSONAL_DATA_PROTECTION.md §3); metadata payloads stay
+# sensitive-capable wherever tenants put personal data in them.
+PERSONAL_DATA_FIELDS = {
+  "User" => {
+    basic: %w[email name first_name last_name username phone_number avatar],
+    sensitive: []
+  },
+  "Employee" => {
+    basic: %w[name email phone_number code hire_date],
+    sensitive: %w[monthly_salary_cents monthly_allowance_cents bank_account tax_id]
+  },
+  "Customer" => {
+    basic: %w[name email phone_number code],
+    sensitive: %w[tax_id vat_id]
+  }
+}.freeze

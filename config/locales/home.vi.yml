@@ -202,4 +202,6 @@ vi:
       pricing: "Bảng giá"
       sign_in: "Đăng nhập"
       create_account: "Tạo tài khoản"
+      privacy: "Chính sách quyền riêng tư"
+      terms: "Điều khoản dịch vụ"
       copyright: "© %{year} Skyceer Technologies Inc. Bảo lưu mọi quyền."

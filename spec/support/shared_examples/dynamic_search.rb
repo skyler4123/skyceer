@@ -3,7 +3,11 @@ RSpec.shared_examples "dynamic meilisearch model" do |model_class, builder|
     let(:company) { create(:company) }
     let(:record) { instance_exec(company, &builder) }
     let(:immutable) { record.class.ancestors.include?(ImmutableRecordConcern) }
-
+    # PDP Option B: person-model slots are indexed like every other model;
+    # only slots labelled sensitive for a record's mapping are nulled in its
+    # indexed document (see spec/models/property_mapping_pdp_spec.rb). The
+    # factory/default mappings here carry no sensitive labels, so person
+    # records are searchable by property_string_1 like all other models.
     before { model_class.ms_clear_index! }
     after  { model_class.ms_clear_index! }
 

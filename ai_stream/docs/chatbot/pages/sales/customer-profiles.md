@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [sales-customer-subprofiles, sales-customers, sales-orders, concept-dynamic-specialization, task-create-a-specialized-kind]
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Customer Profiles
@@ -59,6 +59,8 @@ The detail page shows the code badge, **Type**, **Status**, **Category**, **Phon
 | Back | **Back to Customer Profiles** | Returns to the list | Opens the Customer Profiles list |
 
 ## Rules and consequences
+
+- Sensitive category fields are protected: the list shows a "Sensitive fields are protected" notice, sensitive columns start hidden, values are masked except for the owner, Skyceer staff, and the person themselves, and search/filters skip sensitive-labelled values. Fields with no sensitive label search normally.
 
 - A profile name is required, must be unique for its customer, and can be at most 255
   characters.

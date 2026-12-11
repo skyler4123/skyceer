@@ -54,7 +54,7 @@ class Companies::EmployeesController < Companies::ApplicationController
 
     respond_to do |format|
       format.html { render html: "", layout: true }
-      format.json { render json: { employee: format_employee(employee) } }
+      format.json { render json: { employee: format_employee(employee, mask_sensitive: false) } }
     end
   end
 
@@ -216,8 +216,8 @@ class Companies::EmployeesController < Companies::ApplicationController
     )
   end
 
-  def format_employee(employee)
-    employee.as_json(only: [
+  def format_employee(employee, mask_sensitive: true)
+    hash = employee.as_json(only: [
       :id, :name, :description, :code, :branch_id, :category_id,
       :business_type, :lifecycle_status, :workflow_status, :phone_number,
       :email, :created_at, :updated_at,
@@ -244,6 +244,7 @@ class Companies::EmployeesController < Companies::ApplicationController
       roles: employee.roles.map { |r| { id: r.id, name: r.name } },
       departments: employee.departments.map { |d| { id: d.id, name: d.name } }
     )
+    mask_sensitive ? employee.masked_property_values(hash, allowed: sensitive_fields_allowed?(employee)) : hash
   end
 
   def format_employees(employees)

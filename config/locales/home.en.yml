@@ -192,4 +192,6 @@ en:
       pricing: "Pricing"
       sign_in: "Sign In"
       create_account: "Create Account"
+      privacy: "Privacy Policy"
+      terms: "Terms of Service"
       copyright: "© %{year} Skyceer Technologies Inc. All rights reserved."

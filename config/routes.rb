@@ -400,6 +400,9 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   get "sign_up", to: "registrations#new"
   post "sign_up", to: "registrations#create"
+  get "privacy", to: "legal#privacy", as: :privacy
+  get "terms", to: "legal#terms", as: :terms
+  resource :privacy_center, only: %i[ show update ], controller: "privacy_centers"
   resources :sessions, only: [ :index, :show, :destroy ]
   resource  :password, only: [ :edit, :update ]
   namespace :identity do

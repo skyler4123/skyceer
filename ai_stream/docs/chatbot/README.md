@@ -52,7 +52,7 @@ ai_stream/docs/chatbot/
   02-glossary.md            product terms
   03-answer-patterns.md     answer shapes for where/what/error/missing
   04-ui-labels.md           generated: English -> Vietnamese label map
-  pages/<group>/*.md        one doc per sidebar screen (81)
+  pages/<group>/*.md        one doc per sidebar screen (82)
   pages/operations/*.md     one doc per operation console (5)
   pages/mobile/*.md         one doc per mobile-only screen (6)
   pages/coming-soon/*.md    the two unavailable groups (2)
@@ -63,7 +63,7 @@ ai_stream/docs/chatbot/
   _meta/                    generated and audit data — never ingested
 ```
 
-The 94 screens are derived, not listed by hand: 81 sidebar items + 5 consoles +
+The 95 screens are derived, not listed by hand: 82 sidebar items + 5 consoles +
 2 coming-soon groups + 6 mobile screens. `_meta/coverage.md` tracks which have docs.
 
 ## Page doc contract
@@ -166,7 +166,7 @@ lines reports 78 items instead of 80. The generator parses entries; keep it that
 4. Read the policy for `permissions`, in user terms.
 5. Add the screen's controller to `_meta/sources.yml`.
 6. Run `bin/check_chatbot_docs --strict` and `bin/build_chatbot_index --check`.
-7. Only then mark it `depth: quick` (deep guides come after all 94 are covered).
+7. Only then mark it `depth: quick` (deep guides come after all 95 are covered).
 
 ## When a feature changes
 

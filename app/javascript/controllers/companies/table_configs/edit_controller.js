@@ -102,6 +102,9 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
     if (!c) return `<div class="p-8 text-center">${translate("Table config not found.")}</div>`
 
     const companyId = window.location.pathname.split("/")[2]
+    const sensitiveNotice = this.sensitiveColumnKeys().length > 0
+      ? `<p class="flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]! text-muted-foreground">privacy_tip</span><span>${translate(this.personResource() ? "Sensitive fields are protected. Skyceer hides them from tables, masks them for most people, and keeps them out of search and filters on employee and customer records." : "Some fields are labelled sensitive and start hidden in tables. Label fields in Dynamic Properties to protect what they contain.")}</span></p>`
+      : ""
 
     const fields = `
       <div class="space-y-6">
@@ -110,6 +113,7 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
           <p class="mt-1 text-sm text-muted-foreground">${translate("Choose which columns appear in this table, in what order, and how people can search or filter them.")}</p>
         </div>
 
+        ${sensitiveNotice}
         ${this.helpCardHTML()}
         ${this.mappingDetailsHTML(c, companyId)}
         ${this.columnTableHTML()}
@@ -272,6 +276,23 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
       .join("")
   }
 
+  tableConfigResourceName() {
+    return this.propertyMapping?.resource_name || this.config?.resource_name ||
+      currentCategories().find(cat => cat.id === this.config?.category_id)?.resource_name || ""
+  }
+
+  personResource() {
+    return ["employees", "customers", "employee_profiles", "employee_subprofiles", "customer_profiles", "customer_subprofiles", "users"].includes(this.tableConfigResourceName())
+  }
+
+  // PDP: effective-sensitive property keys for this config's mapping.
+  sensitiveColumnKeys() {
+    return Helpers.effectiveSensitivePropertyKeys({
+      resource_name: this.tableConfigResourceName(),
+      properties: this.propertyEntries || []
+    })
+  }
+
   columnRowHTML(col, index) {
     const key = String(col.key || "")
     const displayName = columnName(key, this.propertyEntries, this.extraColumns, col.name || "", this.catalog)
@@ -286,6 +307,7 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
           <div class="flex flex-col gap-1">
             <span class="text-sm font-medium text-foreground" ${tooltip(translate("Column labels are managed in Property Mapping. This page controls display behavior."))}>${escapeHtml(displayName)}</span>
             ${this.sourceBadgeHTML(source)}
+            ${this.sensitiveColumnKeys().includes(key) ? `<span class="inline-flex w-fit items-center gap-1 rounded-md border border-danger/30 bg-danger/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-danger" ${tooltip(translate("Sensitive personal data"))}><span class="material-symbols-outlined text-[12px]!">privacy_tip</span>${translate("Sensitive")}</span>` : ""}
           </div>
         </td>
         <td class="py-3 px-3 align-top">
@@ -296,7 +318,7 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
           <input type="checkbox" id="col-visible-${escapeHtml(key)}" name="table_config[metadata][columns][${index}][visible]"
             value="true" ${col.visible !== false ? "checked" : ""} data-column-field="visible"
             class="rounded border-line text-primary cursor-pointer"
-            ${tooltip(translate("Show this column in the live table. Hidden columns keep their settings and data."))}>
+            ${tooltip(translate(this.personResource() && this.sensitiveColumnKeys().includes(key) ? "Sensitive column: values stay masked for most people even when shown. Hidden by default." : "Show this column in the live table. Hidden columns keep their settings and data."))}>
         </td>
         <td class="py-3 px-3 align-top text-center">
           ${this.searchCellHTML(col, index, key)}
@@ -348,6 +370,12 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
   searchCellHTML(col, index, key) {
     const source = columnSource(key, this.catalog)
 
+    if (this.personResource() && this.sensitiveColumnKeys().includes(key)) {
+      return `<span class="text-muted-foreground" ${tooltip(translate("Sensitive fields cannot be searched or filtered."))}>
+        <span class="material-symbols-outlined text-[16px]">lock</span>
+      </span>`
+    }
+
     if (!isSearchableColumn(key, this.catalog)) {
       const message = source === "computed"
         ? translate("Computed columns are not searchable.")
@@ -367,6 +395,10 @@ export default class Companies_TableConfigs_EditController extends Companies_Lay
   }
 
   filterCellHTML(col, key) {
+    if (this.personResource() && this.sensitiveColumnKeys().includes(key)) {
+      return `<span class="text-muted-foreground" ${tooltip(translate("Sensitive fields cannot be searched or filtered."))}>—</span>`
+    }
+
     const options = filterTypeOptions(key, this.propertyEntries, this.extraColumns, this.catalog)
     const source = columnSource(key, this.catalog)
     if (options.length === 0) {

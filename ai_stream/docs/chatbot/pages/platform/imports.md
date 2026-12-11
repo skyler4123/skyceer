@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [platform-categories, inventory-stock-imports, catalog-products]
-last_verified: 2026-12-05
+last_verified: 2026-12-10
 ---
 
 # Imports
@@ -64,6 +64,8 @@ The import page shows:
 - Choose the resource and the category first. The expected columns change with that choice.
 - The CSV must use the exact header names. A wrong or unknown header is reported before
   anything is imported.
+- Only upload personal data you are authorised to process. The upload step warns about this,
+  and the file is checked in your browser before anything is saved.
 - Checking the file saves nothing. **Nothing is imported until Approve is pressed.**
 - Approve creates new records; it does not update existing ones. Records you added by hand
   are not touched.

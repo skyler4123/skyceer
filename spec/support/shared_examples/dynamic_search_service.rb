@@ -11,6 +11,8 @@
 #   record        — lambda: .call(company:, category:, **column_attrs) creating one record
 
 RSpec.shared_examples "dynamic search query service" do
+  # PDP Option B: person-model slots search/filter normally unless labelled
+  # sensitive for the category (covered in employees/search_query_service_spec).
   let(:company) { create(:company) }
   let(:category) { Seed::CategoryService.find_or_create_for(company: company, resource_name: resource_name) }
   let!(:table_config) do
@@ -51,7 +53,7 @@ RSpec.shared_examples "dynamic search query service" do
     end
 
     it "is true with a whitelisted filter" do
-      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be true
+      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be(true)
     end
 
     it "is false with an unknown filter key" do
@@ -80,7 +82,7 @@ RSpec.shared_examples "dynamic search query service" do
       # update_columns bypasses validation — legacy rows predate the required key
       table_config.update_columns(metadata: { "columns" => cols })
 
-      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be true
+      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be(true)
     end
 
     it "is false when q is blank and no filters" do

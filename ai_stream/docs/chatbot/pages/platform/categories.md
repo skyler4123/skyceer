@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [platform-property-mappings, platform-table-configs, catalog-products, concept-dynamic-specialization, task-create-a-specialized-kind]
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Categories
@@ -54,6 +54,8 @@ Category**.
 | Back | **Back to Categories** | Returns to the list | Opens the Categories list |
 
 ## Rules and consequences
+
+- When the category's fields include sensitive ones, the category pages show a "Sensitive fields are protected" notice explaining the protection. When none are labelled sensitive on a people category, they instead remind you that fields are treated as not personal data by default.
 
 - A category needs a name.
 - The **resource** fixes what the category groups: products, customers, employees,

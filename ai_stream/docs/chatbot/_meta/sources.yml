@@ -109,6 +109,7 @@ screens:
   my-profile-employee: app/javascript/controllers/companies/show_controller.js
   my-profile-attendance: app/javascript/controllers/companies/attendance_months
   my-profile-payroll: app/javascript/controllers/companies/payrolls
+  my-profile-privacy: app/javascript/controllers/privacy_centers
   operations: app/javascript/controllers/companies/operations
   operations-operation-configs: app/javascript/controllers/companies/operation_configs
   console-pos: app/javascript/controllers/companies/operations/pos

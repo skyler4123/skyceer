@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [platform-categories, platform-property-mappings, platform-table-config-logs, concept-dynamic-specialization, task-create-a-specialized-kind]
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Dynamic Tables
@@ -54,6 +54,10 @@ property mapping. Each column has:
 | Back | **Back to Dynamic Tables** | Returns to the list | Opens the Dynamic Tables list |
 
 ## Rules and consequences
+
+- The visibility toggle for a sensitive column explains in its tooltip that values stay masked for most people even when the column is shown.
+
+- Sensitive columns are badged "Sensitive"; their search and filter controls are disabled because sensitive values are kept out of search.
 
 - A config needs a name, a resource, and a category.
 - At least one column is required; the editor says “Add at least one column.”

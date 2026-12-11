@@ -95,6 +95,8 @@ RSpec.feature "Companies::Employees New", type: :feature, js: true, active_job: 
 
     expect(page).to have_current_path(sign_in_path, wait: 10)
 
+    ConsentRecord.record_signup_acceptances!(employee.reload.user, locale: "en", source: "spec")
+
     visit sign_in_path
     within "form[role='sign-in-form']", wait: 10 do
       find("input[name='email']", wait: 5).set("login.person@example.com")

@@ -5,7 +5,7 @@
 # Regenerate: bin/build_chatbot_index
 # Drift check: bin/build_chatbot_index --check
 counts:
-  routes: 99
+  routes: 100
 routes:
 - helper: booking_company_operations_path
   verb: GET
@@ -686,6 +686,13 @@ routes:
   source: config/routes.rb
   page_ids:
   - console-pos
+- helper: privacy_center_path
+  verb: GET
+  url: "/privacy_center"
+  controller_action: privacy_centers#show
+  source: url_helpers.js
+  page_ids:
+  - my-profile-privacy
 - helper: reception_company_operations_path
   verb: GET
   url: "/companies/{company_id}/operations/reception/{operation_id}"

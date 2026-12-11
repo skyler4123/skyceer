@@ -35,6 +35,13 @@
 #     "key" => "property_boolean_1",
 #     "name" => "is_e_invoice_sent",
 #     "type" => "boolean"
+#   },
+#   {
+#     "key" => "property_string_2",
+#     "name" => "bank_account",
+#     "type" => "string",
+#     "personal_data_class" => "sensitive",
+#     "purpose" => "Payroll payout"
 #   }
 # ]
 #
@@ -54,12 +61,30 @@ class PropertyMapping < ApplicationRecord
   include CategoryConcern
 
   # Allowed metadata keys per property type in metadata["properties"].
+  # personal_data_class/purpose are PDP labelling (docs/PERSONAL_DATA_PROTECTION.md):
+  # none/basic/sensitive + why the field is collected. Unlabeled entries default
+  # to none on every resource (owner decision, 2026-12-11): the tenant labels
+  # sensitive fields explicitly; see effective_personal_data_class.
   SUPPORTED_KEYS = {
-    property_string:  %w[input_type placeholder suffix prefix default].freeze,
-    property_integer: %w[input_type placeholder suffix prefix default min max options].freeze,
-    property_decimal: %w[input_type placeholder suffix prefix default currency precision].freeze,
-    property_boolean: %w[input_type placeholder suffix prefix default true_label false_label].freeze,
-    property_datetime: %w[input_type placeholder suffix prefix default format timezone].freeze
+    property_string:  %w[input_type placeholder suffix prefix default personal_data_class purpose].freeze,
+    property_integer: %w[input_type placeholder suffix prefix default min max options personal_data_class purpose].freeze,
+    property_decimal: %w[input_type placeholder suffix prefix default currency precision personal_data_class purpose].freeze,
+    property_boolean: %w[input_type placeholder suffix prefix default true_label false_label personal_data_class purpose].freeze,
+    property_datetime: %w[input_type placeholder suffix prefix default format timezone personal_data_class purpose].freeze
+  }.freeze
+
+  PERSONAL_DATA_CLASSES = %w[none basic sensitive].freeze
+  PERSON_RESOURCE_NAMES = %w[employees customers employee_profiles employee_subprofiles customer_profiles customer_subprofiles users].freeze
+  # Person resource => searchable model class name, for reindexing records when
+  # a field's sensitive label changes (PDP: a newly-sensitive value must leave
+  # the Meilisearch index; a newly-none/basic value must re-enter it).
+  PERSON_SEARCH_MODELS = {
+    "employees" => "Employee",
+    "customers" => "Customer",
+    "employee_profiles" => "EmployeeProfile",
+    "employee_subprofiles" => "EmployeeSubprofile",
+    "customer_profiles" => "CustomerProfile",
+    "customer_subprofiles" => "CustomerSubprofile"
   }.freeze
 
   # Allowed input_type values per property type.
@@ -117,6 +142,7 @@ class PropertyMapping < ApplicationRecord
 
   after_create :create_default_table_config
   after_update :sync_table_configs, if: :saved_change_to_metadata?
+  after_update :enqueue_person_reindex_on_sensitive_change, if: :saved_change_to_metadata?
 
   def default_table_config
     table_configs.first
@@ -124,6 +150,33 @@ class PropertyMapping < ApplicationRecord
 
   def effective_resource_name
     resource_name.presence || category&.resource_name
+  end
+
+  def personal_resource?
+    PERSON_RESOURCE_NAMES.include?(effective_resource_name.to_s)
+  end
+
+  # Declared class wins; unlabeled entries default to none on every resource.
+  # Owner decision 2026-12-11 (PDP): most dynamic data is not sensitive, so the
+  # pre-PDP behaviour (shown/searchable) is the default; the tenant labels
+  # sensitive fields explicitly and the editor/forms carry notices saying so.
+  def effective_personal_data_class(entry)
+    declared = entry["personal_data_class"].to_s
+    return declared if PERSONAL_DATA_CLASSES.include?(declared)
+
+    "none"
+  end
+
+  def property_entry_for(key)
+    (properties || []).find { |entry| entry["key"].to_s == key.to_s }
+  end
+
+  def sensitive_property_keys
+    sensitive_keys_for(properties)
+  end
+
+  def sensitive_keys_for(props)
+    (props || []).select { |entry| effective_personal_data_class(entry) == "sensitive" }.map { |entry| entry["key"] }
   end
 
   def sync_table_configs
@@ -151,6 +204,12 @@ class PropertyMapping < ApplicationRecord
           end
 
         next unless entry
+
+        if key.start_with?("property_") && effective_personal_data_class(entry) == "sensitive" && col["visible"] != false
+          col["visible"] = false
+          changed = true
+        end
+
         next if entry["name"].blank? || entry["name"] == col["name"]
 
         col["name"] = entry["name"]
@@ -163,7 +222,7 @@ class PropertyMapping < ApplicationRecord
         columns << {
           "key" => key,
           "name" => pm_entry["name"],
-          "visible" => true
+          "visible" => effective_personal_data_class(pm_entry) != "sensitive"
         }
         changed = true
       end
@@ -178,6 +237,29 @@ class PropertyMapping < ApplicationRecord
 
   def create_default_table_config
     table_configs.create!(company: company, category: category)
+  end
+
+  # PDP: when a field's sensitive label flips, existing records keep their old
+  # indexed document until reindexed (sensitive values must leave the index,
+  # newly-non-sensitive values must re-enter it). Enqueue a reindex for every
+  # person record bound to this mapping (or in its category, defensively).
+  def enqueue_person_reindex_on_sensitive_change
+    return unless personal_resource?
+
+    before_keys = sensitive_keys_for(metadata_before_last_save&.dig("properties")).sort
+    return if before_keys == sensitive_property_keys.sort
+
+    model_name = PERSON_SEARCH_MODELS[effective_resource_name.to_s]
+    klass = model_name&.safe_constantize
+    return unless klass
+
+    scope = klass.where(property_mapping_id: id)
+    if klass.column_names.include?("category_id") && category_id.present?
+      scope = scope.or(klass.where(category_id: category_id))
+    end
+    scope.find_each do |record|
+      MeilisearchIndexJob.perform_later(klass.name, record.id, false)
+    end
   end
 
   def must_have_table_config
@@ -219,6 +301,14 @@ class PropertyMapping < ApplicationRecord
         if unexpected.any?
           errors.add(:metadata, "properties element #{idx}: unsupported keys #{unexpected.join(", ")} for #{key}. Supported: #{supported.join(", ")}")
         end
+      end
+
+      classification = entry["personal_data_class"]
+      if classification.present? && !PERSONAL_DATA_CLASSES.include?(classification.to_s)
+        errors.add(:metadata, "properties element #{idx}: personal_data_class must be one of: #{PERSONAL_DATA_CLASSES.join(", ")}")
+      end
+      if entry["purpose"].to_s.length > 140
+        errors.add(:metadata, "properties element #{idx}: purpose is too long (maximum 140 characters)")
       end
 
       input_type = entry["input_type"]

@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [organization-employee-profiles, organization-employees, organization-employee-groups]
-last_verified: 2026-12-05
+last_verified: 2026-12-11
 ---
 
 # Employee Subprofiles
@@ -58,6 +58,8 @@ The detail page shows the code badge, **Type**, **Status**, **Category**, **Phon
 | Back | **Back to Employee Subprofiles** | Returns to the list | Opens the Employee Subprofiles list |
 
 ## Rules and consequences
+
+- Sensitive category fields are protected: the list shows a "Sensitive fields are protected" notice, sensitive columns start hidden, values are masked except for the owner, Skyceer staff, and the person themselves, and search/filters skip sensitive-labelled values. Fields with no sensitive label search normally.
 
 - A subprofile name is required, must be unique under its parent profile, and can be at
   most 255 characters.

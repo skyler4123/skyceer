@@ -7,6 +7,23 @@ export default class Registrations_NewController extends Controller {
   connect() {
     this.element.innerHTML = this.pageHTML()
     this.prefillEmail()
+    this.guardPolicyAcceptance()
+  }
+
+  // Mirror the server rule before native submit: both policy boxes must be
+  // ticked, otherwise toast + focus instead of a round-trip that loses the form.
+  guardPolicyAcceptance() {
+    const form = this.element.querySelector('form[role="sign-up-form"]')
+    form?.addEventListener("submit", (event) => {
+      const terms = this.element.querySelector("#terms-accepted")
+      const privacy = this.element.querySelector("#privacy-accepted")
+      const firstInvalid = !terms?.checked ? terms : (!privacy?.checked ? privacy : null)
+      if (firstInvalid) {
+        event.preventDefault()
+        toast({ type: "error", message: translate("Please accept both the Terms of Service and the Privacy Policy.") })
+        firstInvalid.focus()
+      }
+    })
   }
 
   // Homepage final CTA links here as /sign_up?email=... — carry it over.
@@ -52,6 +69,7 @@ export default class Registrations_NewController extends Controller {
                   </button>
                 `
               })}
+              <p class="text-center text-xs text-muted-foreground">${translate("By continuing with Google, you agree to the Terms of Service and Privacy Policy.")}</p>
               <div class="relative flex items-center py-2">
                 <div class="flex-grow border-t border-line"></div>
                 <span class="flex-shrink-0 px-4 text-xs font-medium uppercase text-muted-foreground">Or sign up with email</span>
@@ -86,6 +104,23 @@ export default class Registrations_NewController extends Controller {
                       class="block w-full rounded-lg border border-line bg-card px-3 py-2 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary "
                       id="confirm-password" name="password_confirmation" placeholder="••••••••" type="password" />
                   </div>
+                  <div class="space-y-3 pt-1">
+                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
+                      ${tooltip(translate("Required to create your account: your service agreement with Skyceer."))}>
+                      <input id="terms-accepted" name="terms_accepted" type="checkbox" value="1" class="mt-0.5">
+                      <span>${translate("I have read and agree to the ")}<a class="font-medium text-primary hover:underline" href="${Helpers.terms_path()}" target="_blank" rel="noopener">${translate("Terms of Service")}</a>.</span>
+                    </label>
+                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
+                      ${tooltip(translate("Required to create your account: what data Skyceer collects and your rights."))}>
+                      <input id="privacy-accepted" name="privacy_accepted" type="checkbox" value="1" class="mt-0.5">
+                      <span>${translate("I have read and agree to the ")}<a class="font-medium text-primary hover:underline" href="${Helpers.privacy_path()}" target="_blank" rel="noopener">${translate("Privacy Policy")}</a>.</span>
+                    </label>
+                    <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
+                      ${tooltip(translate("On = Skyceer may send product news and offers by email. Off = no marketing consent. Service emails (verification, password) always arrive."))}>
+                      <input id="marketing-consent" name="marketing_consent" type="checkbox" value="1" class="mt-0.5">
+                      <span>${translate("Marketing emails")} <span class="text-muted-foreground">(${translate("Optional. We only send marketing messages if you turn this on.")})</span></span>
+                    </label>
+                  </div>
                 </div>
                 <button
                   class="mt-2 w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer">
@@ -114,9 +149,8 @@ export default class Registrations_NewController extends Controller {
           <div class="flex flex-col items-center justify-between gap-4 md:flex-row">
             <p class="text-sm text-muted-foreground">© 2025 Skyceer Technologies Inc. All rights reserved.</p>
             <div class="flex items-center gap-4">
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Privacy Policy</a>
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Security Center</a>
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Trust Center</a>
+              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.privacy_path()}">${translate("Privacy Policy")}</a>
+              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.terms_path()}">${translate("Terms of Service")}</a>
             </div>
           </div>
         </div>

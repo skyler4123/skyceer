@@ -53,6 +53,7 @@ class User < ApplicationRecord
   end
 
   has_many :sessions, dependent: :destroy
+  has_many :consent_records, dependent: :destroy
   has_many :sign_in_tokens, dependent: :destroy
 
   has_many :companies, dependent: :destroy

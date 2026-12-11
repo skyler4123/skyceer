@@ -63,12 +63,23 @@ RSpec.describe "Companies::CustomersController search/filter", type: :request do
       expect(ids).to contain_exactly(small.id, large.id)
     end
 
-    it "restricts results to a configured range filter" do
+    it "applies dynamic property range filters on person records when the slot is not labelled sensitive (PDP Option B)" do
       [ small, large ].each { |c| c.ms_index!(true) }
 
       get index_url("filters" => { "property_integer_1" => ":100" })
       ids = JSON.parse(response.body)["customers"].map { |c| c["id"] }
       expect(ids).to contain_exactly(small.id)
+    end
+
+    it "ignores a range filter on a sensitive-labelled slot (failure contract: unfiltered kept scope)" do
+      category.default_property_mapping.update!(metadata: { "properties" => [
+        { "key" => "property_integer_1", "name" => "Visits", "type" => "integer", "personal_data_class" => "sensitive" }
+      ] })
+      [ small, large ].each { |c| c.ms_index!(true) }
+
+      get index_url("filters" => { "property_integer_1" => ":100" })
+      ids = JSON.parse(response.body)["customers"].map { |c| c["id"] }
+      expect(ids).to contain_exactly(small.id, large.id)
     end
 
     it "returns 503 with errors when Meilisearch fails" do

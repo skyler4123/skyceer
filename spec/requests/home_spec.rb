@@ -111,7 +111,7 @@ RSpec.describe "Homepage caching and auth pages", type: :request do
 
   describe "POST /sign_up" do
     it "redirects failures back to the sign-up page" do
-      post sign_up_path, params: { email: "bad", password: "x", password_confirmation: "y" }
+      post sign_up_path, params: { email: "bad", password: "x", password_confirmation: "y", terms_accepted: "1", privacy_accepted: "1" }
 
       expect(response).to redirect_to(sign_up_path)
     end
@@ -123,7 +123,9 @@ RSpec.describe "Homepage caching and auth pages", type: :request do
         post sign_up_path, params: {
           email: "capped_#{SecureRandom.hex(4)}@example.com",
           password: "Password@1234",
-          password_confirmation: "Password@1234"
+          password_confirmation: "Password@1234",
+          terms_accepted: "1",
+          privacy_accepted: "1"
         }
       }.to change(User, :count).by(1)
 

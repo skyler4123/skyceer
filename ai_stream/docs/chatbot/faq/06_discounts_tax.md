@@ -4,7 +4,7 @@ title: Discounts & tax
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-10'
+last_verified: '2026-12-11'
 ---
 
 # Discounts & tax

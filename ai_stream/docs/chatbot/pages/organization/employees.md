@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [organization-branches, organization-departments, organization-employee-groups, authorization-roles]
-last_verified: 2026-12-09
+last_verified: 2026-12-11
 ---
 
 # Employees
@@ -53,7 +53,10 @@ The detail page shows the photo, code, employment type, **Work Email**, **Status
 **Branch**, **Category**, **Departments**, and **Roles**. When the employee has a
 linked login, a **User Account** section adds **Account Email**, **Account Name**,
 **System Role**, **Account Phone**, and **Username**. Category-specific fields appear
-under **Properties**.
+under **Properties**. Category fields labelled sensitive start hidden in tables and show
+masked in lists and details unless you are the company owner or the employee the record
+belongs to. Fields with no sensitive label are treated as not personal data and behave
+normally.
 
 The new-employee form asks for a **Category**, **Full Name**, **Work Email**,
 **Employment Type**, **Branch**, **Description**, and category-specific **Properties**.
@@ -83,6 +86,13 @@ With a login, it shows the **Account Email** and offers **Resend invitation emai
 
 ## Rules and consequences
 
+- The Export button tooltip warns that sensitive values are masked for most people and hidden columns are skipped in the file.
+
+- The employee form shows a reminder under Properties when the category has fields: sensitive fields stay hidden and masked, and when none are labelled sensitive the reminder says fields are treated as not personal data by default.
+
+- The list page shows a "Sensitive fields are protected" notice when the selected category has sensitive fields; when none are labelled sensitive it shows a reminder that fields are treated as not personal data by default.
+
+
 - A full name is required.
 - The employment type is required: Full Time, Part Time, Contractor, or Intern. The
   owner type is not offered here.
@@ -90,6 +100,17 @@ With a login, it shows the **Account Email** and offers **Resend invitation emai
   Confirmed, In progress, Completed, and the other values in that list). Changing it
   keeps the employee record and does not touch their login.
 - The category decides which extra fields appear under **Properties**.
+- Category fields labelled sensitive are treated as sensitive personal data: hidden from
+  tables by default, masked in lists and details except for the company owner and the
+  employee the record belongs to, and kept out of search and filters. Fields labelled
+  not personal data or basic — including unlabelled fields — show and search normally;
+  use the name, code, and configured standard columns to find a record when its value
+  sits in a sensitive field.
+- To work with sensitive fields safely: label them in **Platform** → **Dynamic
+  Properties** before entering data, give edit access only to people who should see real
+  values in forms, and do not rely on searching or exporting sensitive values — exports
+  skip hidden columns and mask sensitive values for everyone except the company owner,
+  Skyceer staff, and the employee the record belongs to.
 - **Role** is optional at creation. It decides which pages the employee can use. Once
   the employee exists, roles are shown read-only on the detail page.
 - Only the **company owner** sees the **Role** select and the login controls. Everyone

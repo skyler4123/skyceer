@@ -6,10 +6,10 @@ One row per real screen; **missing** means the screen has no page doc yet.
 | Status | Screens |
 |---|---|
 | documented (deep) | 0 |
-| documented (quick) | 94 |
+| documented (quick) | 95 |
 | missing | 0 |
 | not available | 0 |
-| **total** | **94** |
+| **total** | **95** |
 
 | Screen | Group | Kind | Status | Doc |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ One row per real screen; **missing** means the screen has no page doc yet.
 | Employee | My Profile | sidebar | documented (quick) | ai_stream/docs/chatbot/pages/my-profile/employee.md |
 | Attendance | My Profile | sidebar | documented (quick) | ai_stream/docs/chatbot/pages/my-profile/attendance.md |
 | Payroll | My Profile | sidebar | documented (quick) | ai_stream/docs/chatbot/pages/my-profile/payroll.md |
+| Privacy & Data | My Profile | sidebar | documented (quick) | ai_stream/docs/chatbot/pages/my-profile/privacy.md |
 | Notifications | Notification | sidebar | documented (quick) | ai_stream/docs/chatbot/pages/notification/notifications.md |
 | Notification Tags | Notification | sidebar | documented (quick) | ai_stream/docs/chatbot/pages/notification/notification-tags.md |
 | Products | Catalog | sidebar | documented (quick) | ai_stream/docs/chatbot/pages/catalog/products.md |

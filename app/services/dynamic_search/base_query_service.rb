@@ -24,6 +24,11 @@ class DynamicSearch::BaseQueryService
   # (docs/CONSTANTS.md) — promote to constants.rb if a second caller appears.
   MS_SEARCH_MAX_IDS = 1000
 
+  # PDP: slots labelled sensitive in the resolved category's mapping are
+  # skipped as search attributes/filters (defence in depth — their values are
+  # already nulled in person-model index documents, see DynamicSearchConcern).
+  # Unlabeled/none/basic slots search normally on every model.
+
   # Subclasses must override: the ActiveRecord model indexed via DynamicSearchConcern.
   def self.model
     raise NotImplementedError, "#{name} must define self.model"
@@ -101,7 +106,19 @@ class DynamicSearch::BaseQueryService
   end
 
   def search_attribute_keys
-    columns.select { |c| c["search"] == true }.map { |c| c["key"] }.presence
+    keys = columns.select { |c| c["search"] == true }.map { |c| c["key"] }
+    keys = keys.reject { |key| sensitive_property_keys.include?(key.to_s) }
+    keys.presence
+  end
+
+  # PDP: sensitive slot keys for the resolved TableConfig's mapping (its own
+  # property_mapping, else the category's default). Empty when no config or
+  # mapping resolves — index-side nulling still protects sensitive values.
+  def sensitive_property_keys
+    return @sensitive_property_keys if defined?(@sensitive_property_keys)
+
+    mapping = table_config&.property_mapping || table_config&.category&.default_property_mapping
+    @sensitive_property_keys = mapping&.sensitive_property_keys || []
   end
 
   # Handles both ActionController::Parameters (form requests) and plain Hashes (JSON APIs/specs).
@@ -128,6 +145,8 @@ class DynamicSearch::BaseQueryService
 
   def filter_expressions
     requested_filters.filter_map do |key, value|
+      next if sensitive_property_keys.include?(key.to_s)
+
       col = column_with_filter(key)
       next if col.blank? || value.blank?
 

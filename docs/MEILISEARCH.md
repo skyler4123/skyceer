@@ -30,6 +30,15 @@ Skyceer uses **Meilisearch** (open-source typo-tolerant search engine) to index 
 - Renaming a property in `PropertyMapping.property_metadata` never breaks the index.
 - The frontend maps keys → display names at query/render time (later work).
 
+**PDP slot transform (person models):** Employee/Customer and their
+profiles/subprofiles keep the slot attributes searchable/filterable like
+every model. When such a record is serialised for indexing, slots labelled
+`sensitive` in its PropertyMapping are nulled (`DynamicSearchConcern`
+per-slot blocks), so sensitive raw values never enter the index;
+`none`/`basic`/unlabeled slots index normally. Changing a mapping's
+sensitive labels enqueues a reindex of its bound person records
+(`PropertyMapping` callback). See `docs/PERSONAL_DATA_PROTECTION.md` §3.
+
 ### Multi-Tenant Isolation
 
 One index per model **per environment** (index UID = `ClassName_<env>`, e.g. `Product_development` / `Product_test` — via the gem's `per_environment: true` in `config/initializers/meilisearch.rb`, so local rspec `ms_clear_index!` can never wipe dev data). Tenant isolation is done at **query time** with a filter, not per-company indexes:

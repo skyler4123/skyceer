@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-help-center, system-usage, system-billing]
-last_verified: 2026-12-09
+last_verified: 2026-12-11
 ---
 
 # FAQ
@@ -48,6 +48,8 @@ A note on the page shows when the answers were last reviewed.
 | Clear | **Clear search** | Removes the search filter | Updates the list in place |
 
 ## Rules and consequences
+
+- The Customization group explains how to store sensitive personal data in custom fields safely, who can see sensitive values, and why they cannot be searched or exported.
 
 - The FAQ is read-only. Nobody edits it from this page.
 - The search matches words in the question and the answer; the group filter is applied

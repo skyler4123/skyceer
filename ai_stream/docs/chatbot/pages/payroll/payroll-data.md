@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [payroll-config, attendance-months, organization-employees]
-last_verified: 2026-12-05
+last_verified: 2026-12-10
 ---
 
 # Payroll Data
@@ -29,7 +29,8 @@ The page is web-only. It needs permission to read payroll.
 ## What do I see?
 
 A summary for the selected month and a table with **Employee**, **Month**, **Status**, **Work
-Minutes**, and **Net Pay**.
+Minutes**, and **Net Pay**. A notice at the top reminds that payroll amounts are sensitive
+personal data and only people with payroll permission should open the page.
 
 When the month has no rows, the table says “No payroll data for this month.”
 

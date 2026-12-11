@@ -47,6 +47,60 @@ export default {
       ]
     },
     {
+      slug: "sensitive-personal-data-fields",
+      question: {
+        en: "How do I store sensitive personal data in a custom field safely?",
+        vi: "Làm sao lưu dữ liệu cá nhân nhạy cảm trong trường tùy chỉnh an toàn?"
+      },
+      answer: [
+        {
+          type: "p",
+          text: {
+            en: "Open Dynamic Properties, open the field's Configure panel, and label it under Personal data: choose Sensitive personal data for bank details, health information, identity numbers, or salary, and add a short Purpose such as Payroll payout. Choose Personal data (basic) for contact details and Not personal data (the default) for fields like shoe size. Save with Save Changes. Fields you leave unlabelled are treated as not personal data, so they show and search normally — label a field sensitive before putting bank, health, ID or salary data in it.",
+            vi: "Mở Thuộc tính động, mở bảng Configure của trường và gắn nhãn trong mục Dữ liệu cá nhân: chọn Dữ liệu cá nhân nhạy cảm cho thông tin ngân hàng, sức khỏe, số định danh hoặc lương, và thêm Mục đích ngắn gọn như Chi lương. Chọn Dữ liệu cá nhân (cơ bản) cho thông tin liên hệ và Không phải dữ liệu cá nhân (mặc định) cho trường như cỡ giày. Lưu bằng Lưu thay đổi. Trường chưa gắn nhãn được coi là không phải dữ liệu cá nhân nên hiển thị và tìm kiếm bình thường — hãy gắn nhãn nhạy cảm trước khi đưa dữ liệu ngân hàng, sức khỏe, định danh hoặc lương vào trường."
+          }
+        },
+        {
+          type: "links",
+          items: [
+            { label: { en: "Open Dynamic Properties", vi: "Mở Thuộc tính động" }, path: "company_property_mappings_path" }
+          ]
+        }
+      ]
+    },
+    {
+      slug: "who-sees-sensitive-values",
+      question: {
+        en: "Who can see sensitive field values?",
+        vi: "Ai có thể xem giá trị trường nhạy cảm?"
+      },
+      answer: [
+        {
+          type: "p",
+          text: {
+            en: "Sensitive fields start hidden in dynamic tables. In employee and customer lists and details, their values show as dots for most people; the company owner, Skyceer staff, and the person the record belongs to see the real values. People who can edit the record see the real values in the edit form, so only give edit access to people who should see them.",
+            vi: "Trường nhạy cảm mặc định ẩn trong bảng động. Trong danh sách và chi tiết nhân viên, khách hàng, giá trị của chúng hiển thị dưới dạng dấu chấm với hầu hết mọi người; chủ công ty, nhân viên Skyceer và chính người trong hồ sơ sẽ thấy giá trị thật. Người có quyền sửa hồ sơ sẽ thấy giá trị thật trong biểu mẫu sửa, vì vậy chỉ cấp quyền sửa cho người nên xem chúng."
+          }
+        }
+      ]
+    },
+    {
+      slug: "sensitive-search-export",
+      question: {
+        en: "Can I search, filter, or export sensitive field values?",
+        vi: "Tôi có thể tìm kiếm, lọc hoặc xuất giá trị trường nhạy cảm không?"
+      },
+      answer: [
+        {
+          type: "p",
+          text: {
+            en: "Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, Skyceer staff, and the person themselves.",
+            vi: "Trường gắn nhãn nhạy cảm bị loại khỏi tìm kiếm và bộ lọc, nên bạn không thể tìm hồ sơ bằng số tài khoản ngân hàng lưu trong trường nhạy cảm; hãy tìm theo tên, mã hoặc các cột tiêu chuẩn. Trường gắn nhãn không phải dữ liệu cá nhân hoặc cơ bản — kể cả trường chưa gắn nhãn — tìm kiếm và lọc bình thường. File xuất bỏ qua cột đang ẩn, và giá trị nhạy cảm bị che với mọi người trừ chủ công ty, nhân viên Skyceer và chính người trong hồ sơ."
+          }
+        }
+      ]
+    },
+    {
       slug: "columns-order-filters",
       question: {
         en: "How do I hide, reorder, or filter columns?",

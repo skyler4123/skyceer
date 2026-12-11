@@ -48,7 +48,7 @@ class Companies::CustomersController < Companies::ApplicationController
     customer = current_company.customers.find(params[:id])
     respond_to do |format|
       format.html { render html: "", layout: true }
-      format.json { render json: { customer: format_customer(customer) } }
+      format.json { render json: { customer: format_customer(customer, mask_sensitive: false) } }
     end
   end
 
@@ -85,8 +85,8 @@ class Companies::CustomersController < Companies::ApplicationController
     )
   end
 
-  def format_customer(customer)
-    customer.as_json(only: [
+  def format_customer(customer, mask_sensitive: true)
+    hash = customer.as_json(only: [
       :id, :name, :email, :description, :code, :category_id,
       :lifecycle_status, :workflow_status, :business_type,
       :created_at, :updated_at,
@@ -99,6 +99,7 @@ class Companies::CustomersController < Companies::ApplicationController
     ]).merge(
       category: customer.category&.as_json(only: [ :id, :name ])
     )
+    mask_sensitive ? customer.masked_property_values(hash, allowed: sensitive_fields_allowed?(customer)) : hash
   end
 
   def format_customers(customers)

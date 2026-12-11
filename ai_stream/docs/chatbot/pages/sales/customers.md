@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [sales-orders, sales-invoices, sales-customer-profiles, sales-refunds, concept-dynamic-specialization, task-create-a-specialized-kind]
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Customers
@@ -41,6 +41,9 @@ inserted after the name.
 
 The customer detail page shows the code badge, **Email**, **Type**, **Status**,
 **Category**, the category fields under **Properties**, and **Edit Customer**.
+Category fields labelled sensitive start hidden in tables and show masked in lists and
+details unless you are the company owner or the customer the record belongs to. Fields
+with no sensitive label are treated as not personal data and behave normally.
 
 ## Buttons and destinations
 
@@ -56,10 +59,26 @@ The customer detail page shows the code badge, **Email**, **Type**, **Status**,
 
 ## Rules and consequences
 
+- The Export button tooltip warns that sensitive values are masked for most people and hidden columns are skipped in the file.
+
+- The customer form shows a reminder under Properties when the category has fields: sensitive fields stay hidden and masked, and when none are labelled sensitive the reminder says fields are treated as not personal data by default.
+
+- The list page shows a "Sensitive fields are protected" notice when the selected category has sensitive fields; when none are labelled sensitive it shows a reminder that fields are treated as not personal data by default.
+
+
 - A customer name is required.
 - The customer type describes the relationship, for example a small business or an
   individual.
 - The category decides which extra fields appear under **Properties**.
+- Search and filters skip values in fields labelled sensitive on customer records;
+  fields labelled not personal data or basic — including unlabelled fields — search
+  and filter normally. Use the name, code, and configured standard columns to find a
+  record when its value sits in a sensitive field.
+- To work with sensitive fields safely: label them in **Platform** → **Dynamic
+  Properties** before entering data, give edit access only to people who should see real
+  values in forms, and do not rely on searching or exporting sensitive values — exports
+  skip hidden columns and mask sensitive values for everyone except the company owner,
+  Skyceer staff, and the customer the record belongs to.
 - A specialized kind of customer — a student, a patient, a wholesale
   buyer — is a category on customers, not a separate screen. Create it in
   **Platform** → **Categories**, then define its fields in

@@ -20,6 +20,8 @@ RSpec.feature "Authentication", type: :feature, js: true do
         fill_in "Email", with: new_user_params[:email]
         fill_in "Password", with: new_user_params[:password]
         fill_in "Password confirmation", with: new_user_params[:password_confirmation]
+        find("#terms-accepted").set(true)
+        find("#privacy-accepted").set(true)
         click_button "Sign Up"
       end
 
@@ -38,6 +40,8 @@ RSpec.feature "Authentication", type: :feature, js: true do
   describe "Sign in with normal user" do
     let(:user) { create(:user, system_role: :company_owner, password: 'Password@1234', password_confirmation: 'Password@1234') }
     let!(:before_session_count) { user.sessions.count }
+
+    before { ConsentRecord.record_signup_acceptances!(user, locale: "en", source: "spec") }
 
     it "signs me in", retry: 3, retry_wait: 10 do
       visit sign_in_path

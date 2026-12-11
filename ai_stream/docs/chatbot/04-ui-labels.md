@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2133
-last_verified: 2026-12-10
+labels: 2158
+last_verified: 2026-12-11
 ---
 
 # UI labels
@@ -19,6 +19,8 @@ Never invent a translation for a label that is not here.
 | 15-Min Quick Room | Phòng nhanh 15 phút |
 | About this page | Về trang này |
 | Absent | Vắng mặt |
+| Accept policies | Chấp nhận chính sách |
+| Accepted | Đã chấp nhận |
 | Access fee | Phí truy cập |
 | Access Roles | Vai trò truy cập |
 | Account | Tài khoản |
@@ -390,6 +392,7 @@ Never invent a translation for a label that is not here.
 | Confirmed | Đã xác nhận |
 | Connected | Đã Kết Nối |
 | Continue count | Tiếp tục kiểm kê |
+| Continue to Skyceer | Tiếp tục vào Skyceer |
 | Contract Renewal | Gia hạn hợp đồng |
 | Contractor | Nhà thầu |
 | Contractor · IT Telecom | Nhà thầu · IT Viễn thông |
@@ -731,6 +734,7 @@ Never invent a translation for a label that is not here.
 | Failed to load payment methods | Tải danh sách phương thức thanh toán thất bại |
 | Failed to load permission log | Không tải được nhật ký quyền |
 | Failed to load permission logs | Không tải được nhật ký quyền |
+| Failed to load privacy settings | Không tải được cài đặt quyền riêng tư |
 | Failed to load products | Không thể tải sản phẩm |
 | Failed to load property mappings | Không thể tải ánh xạ thuộc tính |
 | Failed to load purchase form data | Không thể tải dữ liệu biểu mẫu |
@@ -768,6 +772,7 @@ Never invent a translation for a label that is not here.
 | Failed to queue rollback | Không thể bắt đầu hoàn tác |
 | Failed to reject request | Không thể từ chối yêu cầu |
 | Failed to remove the discount | Bỏ giảm giá thất bại |
+| Failed to save | Không lưu được |
 | Failed to save rating | Không thể lưu đánh giá |
 | Failed to save setup | Không lưu được thiết lập |
 | Failed to save tax code | Không lưu được mã thuế |
@@ -854,6 +859,7 @@ Never invent a translation for a label that is not here.
 | Good evening | Chào buổi tối |
 | Good morning | Chào buổi sáng |
 | Graded | Đã chấm |
+| Granted | Đã đồng ý |
 | Grid view | Xem dạng lưới |
 | Gross margin | Biên lợi nhuận gộp |
 | Gross Pay | Lương gộp |
@@ -898,6 +904,9 @@ Never invent a translation for a label that is not here.
 | How properties work | Cách thuộc tính hoạt động |
 | How the rate applies | Cách áp dụng thuế suất |
 | How this payroll is calculated | Cách tính bảng lương này |
+| I accept the Privacy Policy | Tôi chấp nhận Chính sách quyền riêng tư |
+| I accept the Terms of Service | Tôi chấp nhận Điều khoản dịch vụ |
+| I have read and agree to the  | Tôi đã đọc và đồng ý với  |
 | Idle | Trống |
 | Image | Hình ảnh |
 | Images | Hình ảnh |
@@ -1058,6 +1067,7 @@ Never invent a translation for a label that is not here.
 | Mark ready | Đánh dấu sẵn sàng |
 | Mark received | Đánh dấu đã nhận |
 | Marked inside: | Đánh dấu vào lúc: |
+| Marketing emails | Email tiếp thị |
 | Max | Tối đa |
 | Max Cap | Giảm Tối Đa |
 | Maximum | Tối đa |
@@ -1240,6 +1250,7 @@ Never invent a translation for a label that is not here.
 | No urgent tickets | Không có thẻ khẩn cấp |
 | No warehouse stock | Kho không còn hàng |
 | None | Không |
+| Not accepted yet | Chưa chấp nhận |
 | Not Assigned | Chưa giao |
 | Not available | Không khả dụng |
 | Not available in the mobile app yet | Chưa khả dụng trong ứng dụng di động |
@@ -1249,7 +1260,10 @@ Never invent a translation for a label that is not here.
 | Not computed yet | Chưa tính |
 | Not configured | Chưa Cấu Hình |
 | Not enough paid order history yet | Chưa đủ lịch sử đơn hàng đã thanh toán |
+| Not granted | Chưa đồng ý |
 | Not invoiced | Chưa có hóa đơn |
+| Not personal data | Không phải dữ liệu cá nhân |
+| Not personal data (default) | Không phải dữ liệu cá nhân (mặc định) |
 | Not recorded | Chưa ghi nhận |
 | Not requested | Chưa yêu cầu |
 | Not Set | Chưa thiết lập |
@@ -1406,6 +1420,8 @@ Never invent a translation for a label that is not here.
 | Permission Log | Nhật ký quyền |
 | Permission Logs | Nhật ký quyền |
 | Permissions | Quyền |
+| Personal data | Dữ liệu cá nhân |
+| Personal data (basic) | Dữ liệu cá nhân (cơ bản) |
 | Phone | Điện thoại |
 | Phone Hold | Giữ hàng qua điện thoại |
 | Phone Number | Số điện thoại |
@@ -1461,6 +1477,9 @@ Never invent a translation for a label that is not here.
 | Print visitor badge | In thẻ khách |
 | Priority | Ưu tiên |
 | Priority Feed | Dòng ưu tiên |
+| Privacy & Data | Quyền riêng tư & Dữ liệu |
+| Privacy and consent | Quyền riêng tư và đồng ý |
+| Privacy Policy | Chính sách quyền riêng tư |
 | Problem rows downloaded | Đã tải các dòng có lỗi |
 | Process | Quy Trình |
 | Processing | Đang xử lý |
@@ -1492,6 +1511,7 @@ Never invent a translation for a label that is not here.
 | Purchase | Mua hàng |
 | Purchase advanced | Đã cập nhật quy trình |
 | Purchases | Mua Hàng |
+| Purpose (optional) | Mục đích (tùy chọn) |
 | QC RFID Gate Scan | Quét RFID tại cổng QC |
 | QR | QR |
 | Qty: | SL: |
@@ -1661,6 +1681,7 @@ Never invent a translation for a label that is not here.
 | Save Order | Lưu đơn hàng |
 | Save pre-registration | Lưu đăng ký trước |
 | Save Preferences | Lưu Tùy Chọn |
+| Save preferences | Lưu lựa chọn |
 | Save Product | Lưu sản phẩm |
 | Save progress | Lưu tiến độ |
 | Save Property Mapping | Lưu ánh xạ thuộc tính |
@@ -1716,6 +1737,8 @@ Never invent a translation for a label that is not here.
 | Selected Questions | Câu hỏi đã chọn |
 | Selected Room Inspector | Chi tiết phòng đã chọn |
 | Send invitation | Gửi lời mời |
+| Sensitive | Nhạy cảm |
+| Sensitive personal data | Dữ liệu cá nhân nhạy cảm |
 | Sensor connected | Cảm biến đã kết nối |
 | Sensor not connected | Cảm biến chưa kết nối |
 | Server Room B2 access granted · Key K-14 out | Đã cấp quyền phòng máy chủ B2 · Chìa K-14 đã lấy |
@@ -1914,6 +1937,7 @@ Never invent a translation for a label that is not here.
 | Tenant Organization | Tổ chức thuê |
 | Tenant: | Khách thuê: |
 | Terminal locked | Thiết bị đã khóa |
+| Terms of Service | Điều khoản dịch vụ |
 | Text | Văn bản |
 | Text answer | Trả lời tự luận |
 | Thanks for your rating | Cảm ơn đánh giá của bạn |
@@ -2124,6 +2148,7 @@ Never invent a translation for a label that is not here.
 | Who it applies to | Đối tượng áp dụng |
 | Whole number | Số nguyên |
 | Width | Độ rộng |
+| Withdrawn | Đã rút lại |
 | Withholding Tax & Social | Thuế khấu trừ & xã hội |
 | Work & Attendance | Công việc & Chấm công |
 | Work Email | Email công việc |

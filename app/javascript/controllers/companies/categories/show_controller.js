@@ -38,6 +38,7 @@ export default class Companies_Categories_ShowController extends Companies_Layou
 
     const companyId = window.location.pathname.split("/")[2]
     const propertyMappingCount = c.property_mappings?.[0]?.metadata?.properties?.length || 0
+    const sensitiveNotice = Helpers.sensitiveFieldsNoticeHTML(c.property_mappings || [], c.resource_name)
 
     return `
       <div class="p-4 overflow-y-auto">
@@ -46,6 +47,8 @@ export default class Companies_Categories_ShowController extends Companies_Layou
             <span class="material-symbols-outlined text-[18px]!">arrow_back</span>
             ${translate("Back to Categories")}
           </a>
+
+          ${sensitiveNotice ? `<div class="mb-6">${sensitiveNotice}</div>` : ""}
 
           <div class="flex flex-col items-center gap-4 sm:flex-row sm:items-start mb-6">
             <div class="size-24 shrink-0 overflow-hidden rounded-xl bg-primary/10 flex items-center justify-center">

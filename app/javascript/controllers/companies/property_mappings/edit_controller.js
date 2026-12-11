@@ -68,6 +68,10 @@ export default class Companies_PropertyMappings_EditController extends Companies
     if (!m) return `<div class="p-8 text-center">${translate("Property mapping not found.")}</div>`
 
     const companyId = window.location.pathname.split("/")[2]
+    const resourceName = m.resource_name || currentCategories().find((category) => category.id === m.category_id)?.resource_name || ""
+    const sensitiveNotice = Helpers.sensitiveFieldsNoticeHTML(
+      [{ resource_name: resourceName, properties: this.propertyMetadata }], resourceName || null
+    )
 
     const fields = `
       <input type="hidden" name="property_mapping[metadata][properties_submitted]" value="1">
@@ -79,6 +83,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
           <p class="mt-1 text-sm text-muted-foreground">${translate("Define the extra fields your team can fill in for this category. The storage key is assigned automatically — you only choose a type and a display name.")}</p>
         </div>
 
+        ${sensitiveNotice}
         ${this.helpCardHTML()}
         ${this.mappingDetailsHTML(m)}
         ${this.computedColumnsHTML()}
@@ -330,6 +335,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
         <td class="px-4 py-3">
           <div class="flex flex-col items-start gap-1">
             <span class="text-xs text-muted-foreground">${escapeHtml(summary)}</span>
+            ${entry.personal_data_class === "sensitive" ? `<span class="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 text-[11px] font-bold text-danger" ${tooltip(translate("Sensitive personal data"))}><span class="material-symbols-outlined text-[13px]!">privacy_tip</span>${translate("Sensitive")}</span>` : ""}
             <button type="button"
               data-action="click->${this.identifier}#toggleSettings"
               data-key="${escapeHtml(entry.key)}"
@@ -392,6 +398,30 @@ export default class Companies_PropertyMappings_EditController extends Companies
         </div>
 
         ${uiType === "enum" ? this.enumSettingsHTML(entry, index) : this.standardSettingsHTML(entry, index, uiType)}
+
+        <div class="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-line bg-muted/30 p-3 sm:grid-cols-2">
+          <div class="space-y-1">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground" for="property_mapping_metadata_properties_${index}_personal_data_class"
+              ${tooltip(translate("What this field means for privacy protection — see the three choices below."))}>${translate("Personal data")}</label>
+            <select id="property_mapping_metadata_properties_${index}_personal_data_class" name="property_mapping[metadata][properties][${index}][personal_data_class]"
+              class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-primary outline-none">
+              <option value="none" ${!entry.personal_data_class || entry.personal_data_class === "none" ? "selected" : ""}>${translate("Not personal data")}</option>
+              <option value="basic" ${entry.personal_data_class === "basic" ? "selected" : ""}>${translate("Personal data (basic)")}</option>
+              <option value="sensitive" ${entry.personal_data_class === "sensitive" ? "selected" : ""}>${translate("Sensitive personal data")}</option>
+            </select>
+            <div class="space-y-1 text-[11px] text-muted-foreground">
+              <p><span class="font-bold text-foreground">${translate("Not personal data (default)")}</span> — ${translate("e.g. shoe size, team name. Shown and searchable normally. If this field will hold bank, health, ID or salary data, choose Sensitive personal data instead.")}</p>
+              <p><span class="font-bold text-foreground">${translate("Personal data (basic)")}</span> — ${translate("names, emails, phones. Shown to people with page access.")}</p>
+              <p><span class="font-bold text-foreground">${translate("Sensitive personal data")}</span> — ${translate("bank, health, ID, salary. Hidden in tables, masked for most people, kept out of search.")}</p>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground" for="property_mapping_metadata_properties_${index}_purpose">${translate("Purpose (optional)")}</label>
+            <input id="property_mapping_metadata_properties_${index}_purpose" type="text" name="property_mapping[metadata][properties][${index}][purpose]" value="${escapeHtml(entry.purpose || "")}"
+              placeholder="${translate("e.g. Payroll, contact details")}"
+              class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-primary outline-none placeholder:text-muted-foreground">
+          </div>
+        </div>
 
         <p class="mt-3 flex items-start gap-1 text-[11px] text-muted-foreground">
           <span class="material-symbols-outlined text-[14px]!">info</span>
@@ -594,6 +624,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
               `).join("")}
             </select>
             <p id="new-property-hint" class="text-xs text-muted-foreground">${this.addPropertyHintHTML(selectedType)}</p>
+            <p class="text-xs text-muted-foreground">${translate("Will this field hold bank, health, ID, or salary data? After adding it, open Configure and label it Sensitive.")}</p>
           </div>
 
           <button type="button"

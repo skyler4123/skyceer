@@ -17,6 +17,12 @@ module SessionsController::OmniauthConcern
     user = User.from_omniauth(auth_data)
 
     if user.persisted?
+      # The sign-in/sign-up pages show the Google notice ("By continuing with
+      # Google you agree to the Terms and Privacy Policy"), so record the
+      # required acceptances idempotently — covers Google-only sign-ups and
+      # pre-policy accounts signing in with Google for the first time.
+      ConsentRecord.record_signup_acceptances!(user, locale: I18n.locale.to_s, source: "google_oauth")
+
       # 1. Mirror your exact session token generation architecture
       @session = user.sessions.create!(single_access_token: SecureRandom.hex(20))
       user.update!(single_access_token: @session.single_access_token)

@@ -50,7 +50,7 @@ class Companies::EmployeeSubprofilesController < Companies::ApplicationControlle
 
     respond_to do |format|
       format.html { render html: "", layout: true }
-      format.json { render json: { employee_subprofile: format_record(record) } }
+      format.json { render json: { employee_subprofile: format_record(record, mask_sensitive: false) } }
     end
   end
 
@@ -125,8 +125,8 @@ class Companies::EmployeeSubprofilesController < Companies::ApplicationControlle
     )
   end
 
-  def format_record(record)
-    record.as_json(only: [
+  def format_record(record, mask_sensitive: true)
+    hash = record.as_json(only: [
       :id, :name, :description, :code, :category_id, :branch_id, :employee_id, :employee_profile_id,
       :business_type, :lifecycle_status, :workflow_status,
       :phone_number, :email, :created_at, :updated_at,
@@ -140,6 +140,7 @@ class Companies::EmployeeSubprofilesController < Companies::ApplicationControlle
       category: record.category&.as_json(only: [ :id, :name ]),
       employee: record.employee&.as_json(only: [ :id, :name ])
     )
+    mask_sensitive ? record.masked_property_values(hash, allowed: sensitive_fields_allowed?(record)) : hash
   end
 
   def format_collection(records)

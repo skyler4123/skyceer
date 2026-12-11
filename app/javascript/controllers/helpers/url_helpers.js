@@ -23,6 +23,9 @@ export const new_identity_password_reset_path = () => `/identity/password_reset/
 export const identity_password_reset_path = () => `/identity/password_reset`
 export const sign_out_path = () => `/sign_out`
 export const auth_google_oauth2_path = () => `/auth/google_oauth2`
+export const privacy_path = () => `/privacy`
+export const terms_path = () => `/terms`
+export const privacy_center_path = () => `/privacy_center`
 
 export const admin_dashboard_path = () => `/admin/dashboard`
 export const admin_companies_path = () => `/admin/companies`

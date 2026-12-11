@@ -85,9 +85,8 @@ export default class Identity_PasswordResets_NewController extends Controller {
           <div class="flex flex-col items-center justify-between gap-4 md:flex-row">
             <p class="text-sm text-muted-foreground">© 2025 Skyceer Technologies Inc. All rights reserved.</p>
             <div class="flex items-center gap-4">
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Privacy Policy</a>
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Security Center</a>
-              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="#">Trust Center</a>
+              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.privacy_path()}">${translate("Privacy Policy")}</a>
+              <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.terms_path()}">${translate("Terms of Service")}</a>
             </div>
           </div>
         </div>

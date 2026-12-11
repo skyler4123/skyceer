@@ -1149,3 +1149,56 @@ export const downloadCSV = (records, columns, filename) => {
   link.click()
   URL.revokeObjectURL(link.href)
 }
+
+// --- PDP sensitive-field notice (dynamic properties/tables) ---
+const PDP_PERSON_RESOURCE_NAMES = ["employees", "customers", "employee_profiles", "employee_subprofiles", "customer_profiles", "customer_subprofiles", "users"]
+
+// Effective-sensitive slot keys for one cached PropertyMapping: explicitly
+// labelled sensitive only. Unlabeled entries default to none on every
+// resource (mirrors PropertyMapping#effective_personal_data_class).
+export const effectiveSensitivePropertyKeys = (mapping) => {
+  if (!mapping) return []
+  return (mapping.properties || mapping.metadata?.properties || [])
+    .filter((entry) => entry.personal_data_class === "sensitive")
+    .map((entry) => entry.key)
+}
+
+export const sensitiveFieldsNoticeHTML = (mappings, resourceName = null, categories = []) => {
+  const resourceOf = (mapping) =>
+    mapping.resource_name || mapping.category?.resource_name ||
+    categories.find((category) => category.id === mapping.category_id)?.resource_name || ""
+  const relevant = (mappings || []).filter((mapping) =>
+    !resourceName || resourceOf(mapping) === resourceName
+  )
+  const person = resourceName
+    ? PDP_PERSON_RESOURCE_NAMES.includes(resourceName)
+    : relevant.some((mapping) => PDP_PERSON_RESOURCE_NAMES.includes(resourceOf(mapping)))
+  const box = (text) => `<p class="flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]! text-muted-foreground">privacy_tip</span><span>${text}</span></p>`
+
+  if (!relevant.some((mapping) => effectiveSensitivePropertyKeys(mapping, categories).length > 0)) {
+    const hasProperties = relevant.some((mapping) => (mapping.properties || mapping.metadata?.properties || []).length > 0)
+    if (!person || !hasProperties) return ""
+
+    return box(translate("No fields are labelled sensitive in this category yet. Fields are treated as not personal data by default — label bank, health, ID or salary fields in Dynamic Properties so Skyceer hides, masks and excludes them from search."))
+  }
+
+  const text = person
+    ? translate("Sensitive fields are protected. Skyceer hides them from tables, masks them for most people, and excludes them from search. Only the company owner, Skyceer staff, and the person themselves see real values in lists and details.")
+    : translate("Some fields are labelled sensitive and start hidden in tables. Label fields in Dynamic Properties to protect what they contain.")
+
+  return box(text)
+}
+
+// Reminder shown under the Properties heading on person record forms/show
+// pages when the category has custom fields: sensitive fields are protected;
+// unlabelled fields are treated as not personal data (the default).
+export const sensitiveFieldsFormNoteHTML = (propertyEntries, resourceName) => {
+  if (!propertyEntries?.length) return ""
+
+  const hasSensitive = effectiveSensitivePropertyKeys({ resource_name: resourceName, properties: propertyEntries }).length > 0
+  const text = hasSensitive
+    ? translate("Sensitive fields stay hidden in lists and masked for most people. Only enter sensitive data you are authorised to process.")
+    : translate("No fields are labelled sensitive in this category yet. Fields are treated as not personal data by default — label bank, health, ID or salary fields in Dynamic Properties so Skyceer hides, masks and excludes them from search.")
+
+  return `<p class="mb-4 flex items-start gap-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]!">privacy_tip</span><span>${text}</span></p>`
+}
