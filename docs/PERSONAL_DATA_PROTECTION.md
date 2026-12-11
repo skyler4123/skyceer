@@ -68,6 +68,19 @@ employee sensitive fields (payroll reads them server-side only) — the
 registry spec fails if that exposure changes. Dynamic slots/metadata remain
 sensitive-capable by default; per-category labelling is backlog (§8).
 
+**Dynamic-property classification (2026-12-10):** `PropertyMapping` entries
+now carry `personal_data_class` (`none/basic/sensitive`) + optional
+`purpose`, labelled in the Property Mapping editor. Unlabeled entries on
+person resources (employees/customers/profiles) default to **sensitive**;
+elsewhere to `none`. Enforcement: sensitive columns sync into TableConfigs
+as hidden; sensitive slot values are masked (`••••••`) in employee/customer
+read payloads (index/show) unless the actor is platform staff, the company
+owner, or the linked user themself (edit payloads stay unmasked for holders
+of the update permission so forms round-trip); person-model property slots
+are excluded from Meilisearch indexes and dynamic search/filters (search by
+name/email/phone/code still works). **Ops:** person-model Meilisearch
+indexes must be reindexed after deploy to drop previously indexed slots.
+
 ## 4. Engineering obligations
 
 ### 4.1 Consent & onboarding UX
@@ -241,9 +254,10 @@ Priority order for follow-up work items (each needs its own plan/spec).
 Status is tracked in the **PDP feature backlog in `docs/TODO.md`**
 (PDP-1…PDP-8); this list is the contract-side summary:
 
-1. **Classify** every remaining personal-data surface (dynamic-property
-   uses per category, profile buckets, indexes, exports, log sinks) —
-   output: extend the §3 registry from the 2026-12-10 base audit.
+1. **Classify** every remaining personal-data surface (profile buckets,
+   indexes, exports, log sinks, suppliers/tickets) and generate the
+   inventory from the registry — dynamic-property labelling shipped
+   2026-12-10 (§3); extend the §3 registry from the 2026-12-10 base audit.
 2. **Legal paperwork** (with counsel/DPO): Privacy Policy split by
    Controller/Processor role, standard tenant DPA, DPIA dossier,
    cross-border transfer dossier(s) for current hosting/sub-processors.

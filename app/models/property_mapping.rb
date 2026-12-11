@@ -35,6 +35,13 @@
 #     "key" => "property_boolean_1",
 #     "name" => "is_e_invoice_sent",
 #     "type" => "boolean"
+#   },
+#   {
+#     "key" => "property_string_2",
+#     "name" => "bank_account",
+#     "type" => "string",
+#     "personal_data_class" => "sensitive",
+#     "purpose" => "Payroll payout"
 #   }
 # ]
 #
@@ -54,13 +61,19 @@ class PropertyMapping < ApplicationRecord
   include CategoryConcern
 
   # Allowed metadata keys per property type in metadata["properties"].
+  # personal_data_class/purpose are PDP labelling (docs/PERSONAL_DATA_PROTECTION.md):
+  # none/basic/sensitive + why the field is collected. Unlabeled entries on
+  # person resources are treated as sensitive (see effective_personal_data_class).
   SUPPORTED_KEYS = {
-    property_string:  %w[input_type placeholder suffix prefix default].freeze,
-    property_integer: %w[input_type placeholder suffix prefix default min max options].freeze,
-    property_decimal: %w[input_type placeholder suffix prefix default currency precision].freeze,
-    property_boolean: %w[input_type placeholder suffix prefix default true_label false_label].freeze,
-    property_datetime: %w[input_type placeholder suffix prefix default format timezone].freeze
+    property_string:  %w[input_type placeholder suffix prefix default personal_data_class purpose].freeze,
+    property_integer: %w[input_type placeholder suffix prefix default min max options personal_data_class purpose].freeze,
+    property_decimal: %w[input_type placeholder suffix prefix default currency precision personal_data_class purpose].freeze,
+    property_boolean: %w[input_type placeholder suffix prefix default true_label false_label personal_data_class purpose].freeze,
+    property_datetime: %w[input_type placeholder suffix prefix default format timezone personal_data_class purpose].freeze
   }.freeze
+
+  PERSONAL_DATA_CLASSES = %w[none basic sensitive].freeze
+  PERSON_RESOURCE_NAMES = %w[employees customers employee_profiles employee_subprofiles customer_profiles customer_subprofiles users].freeze
 
   # Allowed input_type values per property type.
   VALID_INPUT_TYPES = {
@@ -126,6 +139,27 @@ class PropertyMapping < ApplicationRecord
     resource_name.presence || category&.resource_name
   end
 
+  def personal_resource?
+    PERSON_RESOURCE_NAMES.include?(effective_resource_name.to_s)
+  end
+
+  # Declared class wins; unlabeled entries on person resources default to
+  # sensitive, on other resources to none.
+  def effective_personal_data_class(entry)
+    declared = entry["personal_data_class"].to_s
+    return declared if PERSONAL_DATA_CLASSES.include?(declared)
+
+    personal_resource? ? "sensitive" : "none"
+  end
+
+  def property_entry_for(key)
+    (properties || []).find { |entry| entry["key"].to_s == key.to_s }
+  end
+
+  def sensitive_property_keys
+    (properties || []).select { |entry| effective_personal_data_class(entry) == "sensitive" }.map { |entry| entry["key"] }
+  end
+
   def sync_table_configs
     props = self.properties || []
     pm_property_keys = props.select { |pm| pm["key"].to_s.start_with?("property_") }
@@ -151,6 +185,12 @@ class PropertyMapping < ApplicationRecord
           end
 
         next unless entry
+
+        if key.start_with?("property_") && effective_personal_data_class(entry) == "sensitive" && col["visible"] != false
+          col["visible"] = false
+          changed = true
+        end
+
         next if entry["name"].blank? || entry["name"] == col["name"]
 
         col["name"] = entry["name"]
@@ -163,7 +203,7 @@ class PropertyMapping < ApplicationRecord
         columns << {
           "key" => key,
           "name" => pm_entry["name"],
-          "visible" => true
+          "visible" => effective_personal_data_class(pm_entry) != "sensitive"
         }
         changed = true
       end
@@ -219,6 +259,14 @@ class PropertyMapping < ApplicationRecord
         if unexpected.any?
           errors.add(:metadata, "properties element #{idx}: unsupported keys #{unexpected.join(", ")} for #{key}. Supported: #{supported.join(", ")}")
         end
+      end
+
+      classification = entry["personal_data_class"]
+      if classification.present? && !PERSONAL_DATA_CLASSES.include?(classification.to_s)
+        errors.add(:metadata, "properties element #{idx}: personal_data_class must be one of: #{PERSONAL_DATA_CLASSES.join(", ")}")
+      end
+      if entry["purpose"].to_s.length > 140
+        errors.add(:metadata, "properties element #{idx}: purpose is too long (maximum 140 characters)")
       end
 
       input_type = entry["input_type"]

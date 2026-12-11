@@ -37,6 +37,8 @@ export default class Companies_Categories_EditController extends Companies_Layou
     if (!c) return `<div class="p-8 text-center">${translate("Category not found.")}</div>`
 
     const companyId = window.location.pathname.split("/")[2]
+    const mapping = c.property_mappings?.[0] || (currentPropertyMappings() || []).find((m) => m.category_id === c.id)
+    const sensitiveNotice = Helpers.sensitiveFieldsNoticeHTML(mapping ? [mapping] : [], c.resource_name)
 
     const resourceOptions = (ENUMS?.category?.resource_names || []).map(r => ({
       name: r.charAt(0).toUpperCase() + r.slice(1),
@@ -47,6 +49,7 @@ export default class Companies_Categories_EditController extends Companies_Layou
       <div class="space-y-6">
         <h2 class="text-xl font-bold text-foreground">${translate("Edit Category")}</h2>
         <p class="text-sm text-muted-foreground">${c.name}</p>
+        ${sensitiveNotice}
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-1">

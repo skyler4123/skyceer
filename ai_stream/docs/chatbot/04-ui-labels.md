@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2151
-last_verified: 2026-12-10
+labels: 2158
+last_verified: 2026-12-11
 ---
 
 # UI labels
@@ -1262,6 +1262,8 @@ Never invent a translation for a label that is not here.
 | Not enough paid order history yet | Chưa đủ lịch sử đơn hàng đã thanh toán |
 | Not granted | Chưa đồng ý |
 | Not invoiced | Chưa có hóa đơn |
+| Not labelled | Chưa phân loại |
+| Not personal data | Không phải dữ liệu cá nhân |
 | Not recorded | Chưa ghi nhận |
 | Not requested | Chưa yêu cầu |
 | Not Set | Chưa thiết lập |
@@ -1418,6 +1420,8 @@ Never invent a translation for a label that is not here.
 | Permission Log | Nhật ký quyền |
 | Permission Logs | Nhật ký quyền |
 | Permissions | Quyền |
+| Personal data | Dữ liệu cá nhân |
+| Personal data (basic) | Dữ liệu cá nhân (cơ bản) |
 | Phone | Điện thoại |
 | Phone Hold | Giữ hàng qua điện thoại |
 | Phone Number | Số điện thoại |
@@ -1507,6 +1511,7 @@ Never invent a translation for a label that is not here.
 | Purchase | Mua hàng |
 | Purchase advanced | Đã cập nhật quy trình |
 | Purchases | Mua Hàng |
+| Purpose (optional) | Mục đích (tùy chọn) |
 | QC RFID Gate Scan | Quét RFID tại cổng QC |
 | QR | QR |
 | Qty: | SL: |
@@ -1732,6 +1737,8 @@ Never invent a translation for a label that is not here.
 | Selected Questions | Câu hỏi đã chọn |
 | Selected Room Inspector | Chi tiết phòng đã chọn |
 | Send invitation | Gửi lời mời |
+| Sensitive | Nhạy cảm |
+| Sensitive personal data | Dữ liệu cá nhân nhạy cảm |
 | Sensor connected | Cảm biến đã kết nối |
 | Sensor not connected | Cảm biến chưa kết nối |
 | Server Room B2 access granted · Key K-14 out | Đã cấp quyền phòng máy chủ B2 · Chìa K-14 đã lấy |

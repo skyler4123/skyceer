@@ -26,6 +26,23 @@ module PropertyMappingConcern
     validate :category_matches_property_mapping_category
   end
 
+  # PDP: slot keys whose effective class is sensitive (see PropertyMapping).
+  def sensitive_property_keys
+    property_mapping&.sensitive_property_keys || []
+  end
+
+  # PDP: mask sensitive slot values in a serialized hash unless the actor is
+  # allowed to see them (owner/platform staff/self — decided by controllers).
+  # Read payloads only: edit forms must receive real values to round-trip.
+  def masked_property_values(values, allowed:)
+    return values if allowed
+
+    sensitive = sensitive_property_keys
+    values.each_with_object({}) do |(key, value), masked|
+      masked[key] = sensitive.include?(key.to_s) && value.present? ? "••••••" : value
+    end
+  end
+
   private
 
   def ensure_property_mapping

@@ -80,10 +80,11 @@ chatbot corpus v14. Everything below is **not** implemented yet.
 - [ ] **PDP-1 · Classification extension + dynamic-field labelling** — extend
   `PERSONAL_DATA_FIELDS` to profiles/subprofiles, suppliers, tickets,
   PaperTrail `versions`, log tables, Meilisearch indexes, and file storage;
-  generate the inventory from the registry instead of hand-kept prose. Tenant
-  admins label sensitivity/purpose when creating dynamic fields in Property
-  Mapping UI; unlabeled fields are treated as sensitive (enforced, not just
-  documented).
+  generate the inventory from the registry instead of hand-kept prose.
+  Dynamic-field labelling shipped 2026-12-10 (`personal_data_class` +
+  `purpose` on PropertyMapping, editor UI, unlabeled person-resource fields
+  default sensitive, sensitive columns hidden in TableConfigs, person slots
+  excluded from Meilisearch) — reindex person models after deploy.
 - [ ] **PDP-2 · Consent schema evolution + mobile** — add `jurisdiction` and
   `legal_entity` to `consent_records` (policy_key stays the purpose; do not
   rename issued key values), support the policy matrix (jurisdiction × locale
@@ -101,7 +102,9 @@ chatbot corpus v14. Everything below is **not** implemented yet.
 - [ ] **PDP-5 · Protection layer** — decide who sees tax/bank/salary fields
   unmasked (owner/accountant/payroll role) and add serializer-level masking
   by ABAC role (today Employee/Customer sensitive fields are excluded from
-  those APIs for everyone); field-level encryption/KMS evaluation for named
+  those APIs for everyone; sensitive dynamic slots shipped masked in
+  read payloads 2026-12-10 — owner/staff/self unmasked, edit forms raw);
+  field-level encryption/KMS evaluation for named
   fields; sensitive-read audit logging (payroll views, exports).
 - [ ] **PDP-6 · Subject rights / DSAR** — wire the existing unused
   `DataSubjectRequest` scaffold (model + table): intake with identity

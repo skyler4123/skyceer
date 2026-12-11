@@ -91,4 +91,15 @@ class Companies::ApplicationController < ApplicationController
   def current_employee
     @current_employee
   end
+
+  # PDP: who may see unmasked sensitive dynamic-property values on a person
+  # record — platform staff, the company owner, or the linked user themself.
+  # Everyone else gets masked values in read payloads (index/show); edit
+  # payloads stay unmasked for holders of the resource update permission.
+  def sensitive_fields_allowed?(record)
+    return true if current_user&.platform_staff?
+    return true if current_user&.system_role_company_owner?
+
+    record.respond_to?(:user_id) && record.user_id.present? && record.user_id == current_user&.id
+  end
 end

@@ -58,7 +58,7 @@ export const PAGE_HELP = {
     purpose: "Keep detailed customer information in buckets that do not bloat the customer record.",
     how: [
       "A profile belongs to one customer and one category.",
-      "The category decides the profile's fields and list columns.",
+      "Its category decides fields; label sensitive fields in Dynamic Properties.",
       "Subprofiles hang under a profile for a second level of detail."
     ],
     links: [
@@ -72,7 +72,7 @@ export const PAGE_HELP = {
     how: [
       "The customer category decides which extra fields the form asks for.",
       "Orders, invoices, and events link back to the customer.",
-      "Profiles and subprofiles hold detail that would bloat this table."
+      "Sensitive category fields stay hidden and masked except owner/self."
     ],
     links: [
       { label: "Orders", icon: "order_approve", path: (cid) => Helpers.company_orders_path(cid) },
@@ -84,7 +84,7 @@ export const PAGE_HELP = {
     purpose: "Add a second layer of customer detail for a specific domain or service.",
     how: [
       "Each subprofile hangs under one customer profile.",
-      "Its category decides the fields and list columns."
+      "Its category decides fields; label sensitive fields in Dynamic Properties."
     ],
     links: [
       { label: "Customer Profiles", icon: "badge", path: (cid) => Helpers.company_customer_profiles_path(cid) },
@@ -135,7 +135,7 @@ export const PAGE_HELP = {
     purpose: "Keep detailed employee information in buckets that do not bloat the employee record.",
     how: [
       "A profile belongs to one employee and one category.",
-      "The category decides the profile's fields and list columns.",
+      "Its category decides fields; label sensitive fields in Dynamic Properties.",
       "Subprofiles hang under a profile for a second level of detail."
     ],
     links: [
@@ -149,7 +149,7 @@ export const PAGE_HELP = {
     how: [
       "A role sets what an employee can do; policies refine it.",
       "The employee category adds the extra fields you defined.",
-      "Deleting an employee archives the record; orders keep their history."
+      "Sensitive category fields stay hidden and masked except owner/self."
     ],
     links: [
       { label: "Roles", icon: "badge", path: (cid) => Helpers.company_roles_path(cid) },
@@ -161,7 +161,7 @@ export const PAGE_HELP = {
     purpose: "Add a second layer of employee detail for a specific domain or role.",
     how: [
       "Each subprofile hangs under one employee profile.",
-      "Its category decides the fields and list columns."
+      "Its category decides fields; label sensitive fields in Dynamic Properties."
     ],
     links: [
       { label: "Employee Profiles", icon: "badge", path: (cid) => Helpers.company_employee_profiles_path(cid) },
@@ -465,7 +465,7 @@ export const PAGE_HELP = {
     how: [
       "A mapping belongs to one category and lists its custom fields.",
       "The field type decides the input, validation, and column format.",
-      "Deleting a mapping hides its fields; stored values are not erased."
+      "Label bank, health, or ID fields Sensitive; unlabelled person fields default sensitive."
     ],
     links: [
       { label: "Categories", icon: "category", path: (cid) => Helpers.company_categories_path(cid) },
@@ -477,7 +477,7 @@ export const PAGE_HELP = {
     purpose: "Choose which columns each category shows, in what order, and with which filters.",
     how: [
       "One table config belongs to one category and drives that list page.",
-      "Hiding a column keeps its data; only the view changes.",
+      "Sensitive columns start hidden; hiding keeps the data.",
       "Computed columns are read-only and cannot be searched."
     ],
     links: [

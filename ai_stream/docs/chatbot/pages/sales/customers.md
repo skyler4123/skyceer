@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [sales-orders, sales-invoices, sales-customer-profiles, sales-refunds, concept-dynamic-specialization, task-create-a-specialized-kind]
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Customers
@@ -41,6 +41,9 @@ inserted after the name.
 
 The customer detail page shows the code badge, **Email**, **Type**, **Status**,
 **Category**, the category fields under **Properties**, and **Edit Customer**.
+Category fields labelled sensitive — and unlabelled category fields on customer
+records — start hidden in tables and show masked in lists and details unless you are
+the company owner or the customer the record belongs to.
 
 ## Buttons and destinations
 
@@ -56,10 +59,20 @@ The customer detail page shows the code badge, **Email**, **Type**, **Status**,
 
 ## Rules and consequences
 
+- The list page shows a "Sensitive fields are protected" notice when the selected category has sensitive fields.
+
+
 - A customer name is required.
 - The customer type describes the relationship, for example a small business or an
   individual.
 - The category decides which extra fields appear under **Properties**.
+- Search and filters do not search category-field values on customer records; use the
+  name, code, and configured standard columns instead.
+- To work with sensitive fields safely: label them in **Platform** → **Dynamic
+  Properties** before entering data, give edit access only to people who should see real
+  values in forms, and do not rely on searching or exporting sensitive values — exports
+  skip hidden columns and mask sensitive values for everyone except the company owner,
+  Skyceer staff, and the customer the record belongs to.
 - A specialized kind of customer — a student, a patient, a wholesale
   buyer — is a category on customers, not a separate screen. Create it in
   **Platform** → **Categories**, then define its fields in

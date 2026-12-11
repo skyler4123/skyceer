@@ -249,7 +249,13 @@ export default class Companies_LayoutController extends Controller {
 
   renderContent() {
     if (!this.hasContentTarget) return;
-    this.contentTarget.innerHTML = this.contentHTML();
+    // PDP: on dynamic-table index pages for person resources, show the
+    // sensitive-fields notice when the resource has effective-sensitive
+    // dynamic fields (see Helpers.sensitiveFieldsNoticeHTML).
+    const parts = pathname().split("/").filter(Boolean)
+    const isIndexPage = parts.length === 3 && parts[0] === "companies"
+    const notice = isIndexPage ? Helpers.sensitiveFieldsNoticeHTML(currentPropertyMappings(), parts[2], currentCategories()) : ""
+    this.contentTarget.innerHTML = `${notice ? `<div class="px-4 pt-4">${notice}</div>` : ""}${this.contentHTML()}`;
   }
 
 

@@ -1149,3 +1149,37 @@ export const downloadCSV = (records, columns, filename) => {
   link.click()
   URL.revokeObjectURL(link.href)
 }
+
+// --- PDP sensitive-field notice (dynamic properties/tables) ---
+const PDP_PERSON_RESOURCE_NAMES = ["employees", "customers", "employee_profiles", "employee_subprofiles", "customer_profiles", "customer_subprofiles", "users"]
+
+// Effective-sensitive slot keys for one cached PropertyMapping: labelled
+// sensitive, or unlabelled on a person resource (mirrors the Ruby model).
+export const effectiveSensitivePropertyKeys = (mapping, categories = []) => {
+  if (!mapping) return []
+  const resourceName = mapping.resource_name || mapping.category?.resource_name ||
+    categories.find((category) => category.id === mapping.category_id)?.resource_name || ""
+  const person = PDP_PERSON_RESOURCE_NAMES.includes(resourceName)
+  return (mapping.properties || mapping.metadata?.properties || [])
+    .filter((entry) => entry.personal_data_class === "sensitive" || (!entry.personal_data_class && person))
+    .map((entry) => entry.key)
+}
+
+export const sensitiveFieldsNoticeHTML = (mappings, resourceName = null, categories = []) => {
+  const resourceOf = (mapping) =>
+    mapping.resource_name || mapping.category?.resource_name ||
+    categories.find((category) => category.id === mapping.category_id)?.resource_name || ""
+  const relevant = (mappings || []).filter((mapping) =>
+    !resourceName || resourceOf(mapping) === resourceName
+  )
+  const person = resourceName
+    ? PDP_PERSON_RESOURCE_NAMES.includes(resourceName)
+    : relevant.some((mapping) => PDP_PERSON_RESOURCE_NAMES.includes(resourceOf(mapping)))
+  if (!relevant.some((mapping) => effectiveSensitivePropertyKeys(mapping, categories).length > 0)) return ""
+
+  const text = person
+    ? translate("Sensitive fields are protected. Skyceer hides them from tables, masks them for most people, and excludes them from search. Only the company owner, Skyceer staff, and the person themselves see real values in lists and details.")
+    : translate("Some fields are labelled sensitive and start hidden in tables. Label fields in Dynamic Properties to protect what they contain.")
+
+  return `<p class="flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]! text-muted-foreground">privacy_tip</span><span>${text}</span></p>`
+}

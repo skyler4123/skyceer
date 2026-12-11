@@ -34,7 +34,7 @@ RSpec.shared_examples "client cache invalidation" do |resource_name:|
 
   before do
     property_mapping.update!(metadata: { "properties" => [
-      { "key" => "property_string_1", "name" => "Original Field", "type" => "string" }
+      { "key" => "property_string_1", "name" => "Original Field", "type" => "string", "personal_data_class" => "none" }
     ] })
 
     page.execute_script("localStorage.clear()")
@@ -62,6 +62,9 @@ RSpec.shared_examples "client cache invalidation" do |resource_name:|
     select "Text", from: "new-property-type"
     find("button", text: "Add Property").click
     fill_in "property_mapping[metadata][properties][1][name]", with: "Added Field"
+    # PDP: unlabeled fields on person resources default to sensitive (hidden
+    # in tables); label this generic cache-test field as not personal data.
+    select "Not personal data", from: "property_mapping_metadata_properties_1_personal_data_class"
     click_button "Save Changes"
     expect(page).to have_content("Property mapping updated successfully", wait: 10)
 
@@ -76,6 +79,8 @@ RSpec.shared_examples "client cache invalidation" do |resource_name:|
     expect(page).to have_selector("#new-property-type", wait: 10)
 
     fill_in "property_mapping[metadata][properties][0][name]", with: "Renamed Field"
+    within("tr[data-property-key='property_string_1']") { click_button "Configure" }
+    select "Not personal data", from: "property_mapping_metadata_properties_0_personal_data_class"
     click_button "Save Changes"
     expect(page).to have_content("Property mapping updated successfully", wait: 10)
 

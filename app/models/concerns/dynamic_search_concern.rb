@@ -33,10 +33,16 @@ module DynamicSearchConcern
     include Meilisearch::Rails
 
     standard_columns  = column_names & STANDARD_COLUMNS
-    string_columns    = column_names & PROPERTY_STRING_COLUMNS
-    number_columns    = column_names & (PROPERTY_INTEGER_COLUMNS + PROPERTY_DECIMAL_COLUMNS)
-    boolean_columns   = column_names & PROPERTY_BOOLEAN_COLUMNS
-    datetime_columns  = column_names & PROPERTY_DATETIME_COLUMNS
+    # PDP: dynamic property slots on person records can hold sensitive data
+    # (bank details, health, IDs) and must not be copied into Meilisearch,
+    # where they would become searchable/filterable second copies. Person
+    # models keep name/email/phone search via the standard columns only.
+    person_model = %w[Employee Customer EmployeeProfile EmployeeSubprofile CustomerProfile CustomerSubprofile].include?(name)
+    by_slot = ->(columns) { person_model ? [] : (column_names & columns) }
+    string_columns    = by_slot.call(PROPERTY_STRING_COLUMNS)
+    number_columns    = by_slot.call(PROPERTY_INTEGER_COLUMNS + PROPERTY_DECIMAL_COLUMNS)
+    boolean_columns   = by_slot.call(PROPERTY_BOOLEAN_COLUMNS)
+    datetime_columns  = by_slot.call(PROPERTY_DATETIME_COLUMNS)
     extra_filterable  = respond_to?(:ms_extra_filterable_columns) ? Array(ms_extra_filterable_columns) & column_names : []
 
     indexed_attributes = standard_columns + string_columns + number_columns + boolean_columns + datetime_columns + extra_filterable
