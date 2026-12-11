@@ -4,6 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Admin::AiChatMessages", type: :request do
   let(:admin) { create(:user, :admin) }
+  let!(:system_record) { System.find_or_create_by!(code: "system_ai_admin_spec") { |s| s.name = "Spec System" } }
   let(:company) { create(:company) }
   let(:other_company) { create(:company) }
   let(:owner) { company.user }
@@ -171,7 +172,7 @@ RSpec.describe "Admin::AiChatMessages", type: :request do
       expect(question.triage_status).to eq("planned")
       expect(question.labels).to eq(%w[docs-gap faq])
       expect(question.notes).to eq("Add to FAQ")
-      expect(question.reviewed_by).to eq(admin)
+      expect(question.reviewed_by).to eq(Employees::CreateSystemEmployeeService.call(user: admin))
       expect(question.reviewed_at).to be_present
     end
 

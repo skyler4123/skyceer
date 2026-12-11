@@ -101,6 +101,9 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   90-day purge: tombstone → purge DB/indexes/storage/`versions` with
   per-system erasure receipts, retry-safe/dead-letter handling, tenant
   offboarding job, backup expiry. Supersedes roadmap #84 below.
+  Account-level slice shipped 2026-12-11 (normal-user erasure + opaque-ID
+  tombstones; see `docs/superpowers/plans/2026-12-11-user-account-erasure.md`);
+  tenant/company purge remains.
 - [ ] **PDP-5 · Protection layer** — decide who sees tax/bank/salary fields
   unmasked (owner/accountant/payroll role) and add serializer-level masking
   by ABAC role (today Employee/Customer sensitive fields are excluded from
@@ -108,11 +111,14 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   read payloads 2026-12-10 — owner/staff/self unmasked, edit forms raw);
   field-level encryption/KMS evaluation for named
   fields; sensitive-read audit logging (payroll views, exports).
-- [ ] **PDP-6 · Subject rights / DSAR** — wire the existing unused
-  `DataSubjectRequest` scaffold (model + table): intake with identity
-  verification, per-jurisdiction SLA clocks, controller-vs-processor routing,
-  job-based export (step-up auth, rate-limited, expiring download), erasure
-  via PDP-4. Cross-link roadmap #97 (PITR backups & tenant export).
+- [ ] **PDP-6 · Subject rights / DSAR** — wire the existing (now
+  receipt-writing) `DataSubjectRequest` scaffold (model + table): intake with
+  identity verification, per-jurisdiction SLA clocks,
+  controller-vs-processor routing, job-based export (step-up auth,
+  rate-limited, expiring download). Account erasure for normal users shipped
+  2026-12-11 (dedicated page + `Users::AccountErasureService`); export and
+  tenant-side erasure via PDP-4 remain. Cross-link roadmap #97 (PITR backups
+  & tenant export).
 - [ ] **PDP-7 · Sub-processor register** — maintained register (vendor,
   region, data classes, DPA/no-training status, transfer mechanism, change
   notifications) instead of the prose list in the policy; fonts are already

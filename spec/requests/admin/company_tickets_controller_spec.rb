@@ -6,6 +6,7 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
   let(:company) { create(:company) }
   let(:owner_employee) { company.employees.find_by(business_type: "owner") }
   let(:admin) { create(:user, :admin) }
+  let!(:system_record) { System.find_or_create_by!(code: "system_admin_ticket_spec") { |s| s.name = "Spec System" } }
   let!(:ticket) do
     CompanyTicket.create!(company: company, employee: owner_employee,
       name: "Printer is down", priority: :urgent)
@@ -68,7 +69,7 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
   describe "GET #show" do
     it "returns the ticket with actor names on logs and forced-download attachments" do
       comment = CompanyTicketComment.create_for!(ticket: ticket,
-        author: owner_employee, message: "with file")
+        employee: owner_employee, message: "with file")
       comment.file_attachment.attach(io: StringIO.new("fake-xlsx"),
         filename: "a.xlsx",
         content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -123,7 +124,8 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
       )
       body = JSON.parse(response.body)["company_ticket_comment"]
       expect(body["message"]).to eq("On it")
-      expect(body["author_type"]).to eq("User")
+      expect(body["author_system"]).to eq(true)
+      expect(body["employee_id"]).to be_present
       expect(body).to have_key("author_name")
       expect(body).to have_key("created_at")
       expect(body["attachments"]).to eq([])

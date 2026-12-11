@@ -5,7 +5,10 @@ require "openssl"
 
 # Short-lived, stateless browser token for the Go chat streamer.
 #
-# Format: v1.<base64url(JSON claims)>.<HMAC-SHA256 hex>
+# Format: v2.<base64url(JSON claims)>.<HMAC-SHA256 hex>
+#
+# Claims identify the Employee in their Company only (emp + cid) — chat
+# belongs to the company, so the login User is never in the token.
 #
 # The browser never sees the provider key or the model: the Go service trades
 # this token for the internal config after verifying the signature. The token
@@ -13,16 +16,15 @@ require "openssl"
 module Ai
   module Chat
     class Token
-      VERSION = "v1"
+      VERSION = "v2"
       AUDIENCE = "ai-chat"
-      REQUIRED_CLAIMS = %w[sub emp cid jti].freeze
+      REQUIRED_CLAIMS = %w[emp cid jti].freeze
 
       class << self
-        def issue(user:, employee:, company:, now: Time.current, audience: AUDIENCE)
+        def issue(employee:, company:, now: Time.current, audience: AUDIENCE)
           issued_at = now.to_i
           claims = {
             "aud" => audience,
-            "sub" => user.id,
             "emp" => employee.id,
             "cid" => company.id,
             "iat" => issued_at,

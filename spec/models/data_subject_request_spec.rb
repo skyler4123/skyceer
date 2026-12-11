@@ -9,7 +9,7 @@ RSpec.describe DataSubjectRequest, type: :model do
   end
 
   describe "associations" do
-    it { should belong_to(:company) }
+    it { should belong_to(:company).optional }
     it { should belong_to(:customer).optional }
     it { should belong_to(:employee).optional }
     it { should belong_to(:user).optional }

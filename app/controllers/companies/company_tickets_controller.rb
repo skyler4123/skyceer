@@ -53,7 +53,7 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
       format.json do
         begin
           ticket = current_company.company_tickets.visible_to(current_employee).includes(
-            :employee, :assigned_user, { ticket_comments: :author }, { ticket_logs: :actor }
+            :employee, :assigned_user, { ticket_comments: :employee }, { ticket_logs: :actor }
           ).find(params[:id])
         rescue ActiveRecord::RecordNotFound
           return render json: { errors: [ "Ticket not found" ] }, status: :not_found
@@ -260,8 +260,9 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
   end
 
   def format_comment(comment)
-    comment.as_json(only: [ :id, :message, :author_type, :author_id, :created_at ]).merge(
+    comment.as_json(only: [ :id, :message, :employee_id, :created_at ]).merge(
       "author_name" => comment_author_name(comment),
+      "author_system" => comment.employee&.system_employee? || false,
       "attachments" => comment.display_attachments.map { |a| format_attachment(a) }
     )
   end
@@ -304,9 +305,7 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
   end
 
   def comment_author_name(comment)
-    author = comment.author
-    return nil unless author
-    author.respond_to?(:name) ? author.name : author.email
+    comment.employee&.name
   end
 
   def log_actor_name(log)

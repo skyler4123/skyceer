@@ -27,7 +27,7 @@ func TestControlPlaneAuthorizePostsTokenWithoutBody(t *testing.T) {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"user_id":"user-1","company_id":"company-1"}`))
+		_, _ = w.Write([]byte(`{"employee_id":"employee-1","company_id":"company-1"}`))
 	}))
 	defer server.Close()
 
@@ -36,7 +36,7 @@ func TestControlPlaneAuthorizePostsTokenWithoutBody(t *testing.T) {
 		t.Fatalf("Authorize: %v", err)
 	}
 
-	if principal.UserID != "user-1" || principal.CompanyID != "company-1" {
+	if principal.EmployeeID != "employee-1" || principal.CompanyID != "company-1" {
 		t.Fatalf("principal = %+v", principal)
 	}
 }
@@ -61,7 +61,7 @@ func TestControlPlaneAuthorizePassesSuspensionThrough(t *testing.T) {
 
 func TestControlPlaneAuthorizeRejectsIncompletePrincipal(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"user_id":"user-1"}`))
+		_, _ = w.Write([]byte(`{"employee_id":"employee-1"}`))
 	}))
 	defer server.Close()
 

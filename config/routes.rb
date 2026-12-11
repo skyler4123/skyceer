@@ -403,6 +403,8 @@ Rails.application.routes.draw do
   get "privacy", to: "legal#privacy", as: :privacy
   get "terms", to: "legal#terms", as: :terms
   resource :privacy_center, only: %i[ show update ], controller: "privacy_centers"
+  get "privacy_center/delete_account", to: "privacy_centers#delete_account", as: :delete_account_privacy_center
+  delete "privacy_center/delete_account", to: "privacy_centers#destroy_account"
   resources :sessions, only: [ :index, :show, :destroy ]
   resource  :password, only: [ :edit, :update ]
   namespace :identity do

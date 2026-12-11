@@ -20,7 +20,6 @@ module Internal
         company = Company.find_by(id: @claims["cid"])
         employee = Employee.find_by(
           id: @claims["emp"],
-          user_id: @claims["sub"],
           company_id: @claims["cid"]
         )
 
@@ -37,7 +36,7 @@ module Internal
           return render json: { errors: [ "AI is not configured." ] }, status: :service_unavailable
         end
 
-        render json: { user_id: employee.user_id, company_id: company.id }
+        render json: { employee_id: employee.id, company_id: company.id }
       end
 
       private

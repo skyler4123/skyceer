@@ -223,7 +223,7 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
       <div class="flex flex-col gap-1 border-b border-line py-3 last:border-0">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm font-bold text-foreground">${escapeHtml(comment.author_name || "—")}</span>
-          ${comment.author_type === "User"
+          ${comment.author_system
             ? `<span class="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">${translate("Skyceer Support")}</span>`
             : ""}
           <span class="text-xs text-muted-foreground">${comment.created_at ? utcTime(comment.created_at) : ""}</span>

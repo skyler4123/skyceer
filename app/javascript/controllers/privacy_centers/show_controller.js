@@ -86,6 +86,12 @@ export default class PrivacyCenters_ShowController extends Controller {
             </div>
           </div>
 
+          <div class="mt-6 rounded-xl border border-danger/40 bg-card p-6">
+            <h2 class="text-base font-bold text-foreground">${translate("Delete account")}</h2>
+            <p class="mt-2 text-sm text-muted-foreground">${translate("Permanently delete your Skyceer sign-in account. Your employee and customer records stay with your company.")}</p>
+            <a class="mt-3 inline-block text-sm font-bold text-danger hover:underline cursor-pointer" href="${Helpers.delete_account_path()}">${translate("Delete your Skyceer account")}</a>
+          </div>
+
           <a class="mt-6 inline-block text-sm font-medium text-primary hover:underline cursor-pointer" href="/">${translate("Continue to Skyceer")}</a>
         </div>
       </div>

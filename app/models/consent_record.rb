@@ -10,7 +10,8 @@
 # current state for a purpose is its latest row. Writes go through
 # .record! / .record_signup_acceptances! with an idempotency key so retries
 # (mobile, OAuth callbacks) cannot double-record.
-# Main associations: belongs_to :user; belongs_to :company (optional).
+# Main associations: belongs_to :user (optional — user_id is kept as an
+# opaque tombstone after account erasure); belongs_to :company (optional).
 class ConsentRecord < ApplicationRecord
   # --- Constants ---
   REQUIRED_POLICY_KEYS = %w[privacy_policy terms_of_service].freeze
@@ -24,7 +25,7 @@ class ConsentRecord < ApplicationRecord
   enum :action, CONSENT_ACTIONS, prefix: true
 
   # --- Associations ---
-  belongs_to :user
+  belongs_to :user, optional: true
   belongs_to :company, optional: true
 
   # --- Validations ---

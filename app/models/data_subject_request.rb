@@ -3,8 +3,8 @@
 # DataSubjectRequest — Atomic purpose: one privacy request (access, erasure, portability, rectification) from a data subject, with its deadline and outcome.
 #
 # Why it exists: a deletion request has a legal clock and must be provable: who asked, what was done, when. Handling it by email makes the company unable to answer an auditor or a regulator months later.
-# How it works: belongs to a company and to whichever subject type applies (customer, employee or user) — exactly one is set by validation. Status is an enum so an in-flight request is distinguishable from a rejected one; `completed_at` is the evidence.
-# Main associations: belongs_to :company, :customer (optional), :employee (optional), :user (optional).
+# How it works: belongs to a company (optional for account-level erasure receipts) and to whichever subject type applies (customer, employee or user) — exactly one is set by validation. Status is an enum so an in-flight request is distinguishable from a rejected one; `completed_at` is the evidence. After account erasure `user_id` is kept as an opaque tombstone with no live User row.
+# Main associations: belongs_to :company (optional), :customer (optional), :employee (optional), :user (optional).
 class DataSubjectRequest < ApplicationRecord
   attribute :permission_resource_name, :string, default: -> { self.name }
 
@@ -13,7 +13,7 @@ class DataSubjectRequest < ApplicationRecord
   enum :status, DATA_SUBJECT_REQUEST_STATUSES, prefix: true, default: :received
 
   # --- Associations ---
-  belongs_to :company
+  belongs_to :company, optional: true
   belongs_to :customer, optional: true
   belongs_to :employee, optional: true
   belongs_to :user, optional: true

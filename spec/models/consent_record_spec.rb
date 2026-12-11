@@ -57,6 +57,19 @@ RSpec.describe ConsentRecord, type: :model do
     end
   end
 
+  describe "tombstone retention" do
+    it "keeps consent rows with the opaque user_id after the user is destroyed" do
+      ConsentRecord.record_signup_acceptances!(user, locale: "en", source: "spec")
+      user_id = user.id
+
+      user.destroy!
+
+      rows = ConsentRecord.where(user_id: user_id)
+      expect(rows.count).to eq(2)
+      expect(rows.first.user).to be_nil
+    end
+  end
+
   describe "policy version guard" do
     it "matches the version published in the JS legal content module" do
       js = File.read(Rails.root.join("app/javascript/controllers/helpers/legal_content.js"))

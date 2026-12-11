@@ -41,7 +41,7 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
 
   def show
     ticket = CompanyTicket.includes(
-      :company, :employee, :assigned_user, { ticket_comments: :author }, { ticket_logs: :actor }
+      :company, :employee, :assigned_user, { ticket_comments: :employee }, { ticket_logs: :actor }
     ).find(params[:id])
 
     respond_to do |format|
@@ -81,11 +81,15 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
     begin
       message = params.require(:company_ticket_comment).permit(:message)[:message]
       comment = CompanyTicketComment.create_for!(
-        ticket: ticket, author: current_user, message: message,
+        ticket: ticket,
+        employee: Employees::CreateSystemEmployeeService.call(user: current_user),
+        message: message,
         files: params.dig(:company_ticket_comment, :file_attachments)
       )
     rescue ActionController::ParameterMissing
       return render json: { errors: [ "comment message is required" ] }, status: :unprocessable_content
+    rescue Employees::Error => e
+      return render json: { errors: [ e.message ] }, status: :unprocessable_content
     rescue ActiveRecord::RecordInvalid => e
       return render json: { errors: e.record.errors.full_messages }, status: :unprocessable_content
     end
@@ -159,9 +163,9 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
   end
 
   def format_comment(comment)
-    comment.as_json(only: [ :id, :message, :author_type, :author_id, :created_at ]).merge(
-      "author_name" => comment.author.respond_to?(:name) && comment.author.name.present? ?
-        comment.author.name : comment.author.try(:email),
+    comment.as_json(only: [ :id, :message, :employee_id, :created_at ]).merge(
+      "author_name" => comment.employee&.name,
+      "author_system" => comment.employee&.system_employee? || false,
       "attachments" => comment.display_attachments.map { |a| format_attachment(a) }
     )
   end

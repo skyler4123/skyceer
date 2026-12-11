@@ -1,17 +1,18 @@
 # frozen_string_literal: true
 
 # CompanyTicketComment — Atomic purpose: one message on a CompanyTicket, authored
-# by an Employee (tenant) or User (Skyceer staff), with at most one image or file.
+# by an Employee — a tenant employee, or a system_employee (Skyceer staff
+# identity in the system company) — with at most one image or file.
 #
 # Why it exists: keeps the support conversation and attachments separate from the
-# ticket and records the first staff response for SLA.
-# How it works: belongs to company/company_ticket and polymorphic author; after
-# create stamps first_responded_at when a User replies and writes a
+# ticket and records the first staff response for SLA. Authorship is
+# Employee-only so ticket history never keys off a login User.
+# How it works: belongs to company/company_ticket/employee; after create
+# stamps first_responded_at when a system employee replies and writes a
 # CompanyTicketLog. Attachments use built-in Active Storage slots (image XOR
 # file).
-# Main associations: belongs_to :company, :company_ticket (required);
-# belongs_to :author, polymorphic: true; has_one_attached :image_attachment,
-# :file_attachment.
+# Main associations: belongs_to :company, :company_ticket, :employee
+# (required); has_one_attached :image_attachment, :file_attachment.
 class CompanyTicketComment < ApplicationRecord
   attribute :permission_resource_name, :string, default: -> { self.name }
 
@@ -30,11 +31,10 @@ class CompanyTicketComment < ApplicationRecord
   # --- Associations ---
   belongs_to :company
   belongs_to :company_ticket
-  belongs_to :author, polymorphic: true
+  belongs_to :employee
 
   # --- Validations ---
   validates :message, presence: true
-  validate :author_must_be_employee_or_user
   validate :author_in_ticket_company
   validate :ticket_same_company
   validate :acceptable_image_attachment
@@ -43,8 +43,8 @@ class CompanyTicketComment < ApplicationRecord
 
   after_create :stamp_first_response_and_log
 
-  def self.create_for!(ticket:, author:, message:, files: [])
-    comment = new(company: ticket.company, company_ticket: ticket, author: author, message: message)
+  def self.create_for!(ticket:, employee:, message:, files: [])
+    comment = new(company: ticket.company, company_ticket: ticket, employee: employee, message: message)
     Array(files).reject(&:blank?).each { |f| comment.attach_routed(f) } if files.present?
     comment.save!
     comment
@@ -114,24 +114,18 @@ class CompanyTicketComment < ApplicationRecord
   end
 
   def stamp_first_response_and_log
-    if author_type == "User" && company_ticket.first_responded_at.nil?
+    if employee&.system_employee? && company_ticket.first_responded_at.nil?
       company_ticket.update!(first_responded_at: Time.current)
     end
-    CompanyTicketLog.record!(ticket: company_ticket, action: :commented, actor: author)
-  end
-
-  def author_must_be_employee_or_user
-    return if %w[Employee User].include?(author_type)
-
-    errors.add(:author, "must be an Employee or User")
+    CompanyTicketLog.record!(ticket: company_ticket, action: :commented, actor: employee)
   end
 
   def author_in_ticket_company
-    return unless author_type == "Employee" && author && company_ticket
+    return unless employee && company_ticket
+    return if employee.system_employee?
+    return if employee.company_id == company_ticket.company_id
 
-    if author.company_id != company_ticket.company_id
-      errors.add(:author, "must belong to the ticket's company")
-    end
+    errors.add(:employee, "must belong to the ticket's company")
   end
 
   def ticket_same_company

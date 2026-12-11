@@ -116,6 +116,16 @@ account). Company `country`/`currency` are mapped from the System's
 `System::SYSTEM_COMPANY_COUNTRIES` / `SYSTEM_COMPANY_CURRENCIES`; an unmapped
 value falls back to the `Company` enum defaults.
 
+**System employees (2026-12-11):** every platform staff user (`admin` /
+`super_admin`) can hold a *system_employee* — an `Employee` record in the
+system company, weakly linked to the staff User — created find-or-create by
+`Employees::CreateSystemEmployeeService`. Support-ticket comments are
+authored only by Employees, so staff replies are authored by the staff
+member's system_employee (`Employee#system_employee?`); the system-company
+owner Employee acts as the generic Skyceer author fallback. System/staff
+accounts are Skyceer-owned: they are excluded from the normal-user
+account-deletion flow (`Users::AccountErasureService` refuses them).
+
 ### Seed resilience
 
 Reseeding wipes all companies/users but preserves `System` rows. One line in

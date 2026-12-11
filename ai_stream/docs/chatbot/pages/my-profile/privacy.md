@@ -18,7 +18,8 @@ last_verified: 2026-12-11
 
 This page shows which version of the Terms of Service and Privacy Policy your account has
 accepted, lets you accept a newer version when one is published, and controls the optional
-marketing emails consent for your own account.
+marketing emails consent for your own account. At the bottom, the **Delete account** section
+links to a dedicated page for permanently deleting your own Skyceer sign-in account.
 
 ## Where do I find it?
 
@@ -29,7 +30,9 @@ Open **My Profile** → **Privacy & Data** in the sidebar on the web.
 The current version of the Terms of Service and the Privacy Policy, and whether your account
 has accepted each one, with the date. When your account still needs to accept the current
 versions, an action box asks you to tick both policy boxes. Below that, the **Marketing
-emails** choice shows whether marketing consent is currently on or off.
+emails** choice shows whether marketing consent is currently on or off, and a **Delete
+account** section explains that account deletion is permanent and links to the dedicated
+delete-account page.
 
 ## Buttons and destinations
 
@@ -39,6 +42,7 @@ emails** choice shows whether marketing consent is currently on or off.
 | Policy links | **Terms of Service** / **Privacy Policy** | Opens the full policy text | Opens the policy page |
 | Save preferences | **Save preferences** | Saves the Marketing emails choice; turning it on records consent, turning it off withdraws it | Updates the page in place |
 | Continue | **Continue to Skyceer** | Leaves this page | Opens the home page |
+| Delete account link | **Delete your Skyceer account** | Opens the dedicated page that explains and performs permanent account deletion for normal users | Opens the delete-account page |
 
 ## Rules and consequences
 
@@ -53,6 +57,13 @@ emails** choice shows whether marketing consent is currently on or off.
 - When the policies change version, this page asks you to accept the new versions again.
 - This page manages your own account choices. It does not change what your company can see
   in its employee and customer records.
+- Account deletion is available only to normal users. Company owners and Skyceer staff or
+  system accounts cannot delete from that page; the page explains why instead of showing
+  the deletion form. Deleting your account removes your Skyceer sign-in identity only —
+  your employee record (role, schedule, attendance, payroll) and customer record (orders,
+  contact details) stay with your company, listed by company name on the delete page.
+  Contact your company to delete those records. Skyceer keeps consent records and a
+  deletion receipt with internal IDs only (no name or email) as proof.
 
 ## If something goes wrong
 
@@ -80,4 +91,4 @@ still apply to your account.
 
 ## Not available yet
 
-- Downloading your account data or deleting your account from this page.
+- Downloading your account data from this page.

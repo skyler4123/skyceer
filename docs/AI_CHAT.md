@@ -14,7 +14,7 @@ Three components, one responsibility each:
 | Component | Owns |
 |---|---|
 | Rails (`Companies::ChatsController`, `Internal::Ai::ChatAuthorizationsController`, `Internal::Ai::RuntimeConfigsController`, `Ai::Chat::Config`) | Page access, short-lived browser tokens, quotas, question capture, the provider key and model, the admin status page |
-| Go `ai_stream/` | Corpus, catalog, selector, prompt, per-user stream lock, cached provider config, Gemini streaming, status/check endpoints |
+| Go `ai_stream/` | Corpus, catalog, selector, prompt, per-employee stream lock, cached provider config, Gemini streaming, status/check endpoints |
 | `deep-chat` on the page | Message UI, one stream per tab, `AbortController` on stop/new message/unload |
 
 ```text
@@ -22,9 +22,9 @@ Browser /companies/:id/chat
   -> POST /companies/:id/chat/token          (session cookie + CSRF)
        <- { stream_url, token, expires_at }  TTL 90s; no key/model
   -> POST {stream_url}  Authorization: Bearer <token>
-       Go: verify HMAC + claims, acquire the one-stream-per-user lock
+       Go: verify HMAC + claims, acquire the one-stream-per-employee lock
   -> POST /internal/ai/chat_authorize         (X-Internal-Auth + bearer token, no body)
-       <- { user_id, company_id }             (or 403 suspended / 503 unconfigured)
+       <- { employee_id, company_id }             (or 403 suspended / 503 unconfigured)
   -> Go: cached runtime config (pulled from Rails on boot, TTL, 401/403, check)
   -> Go: read corpus -> selector -> prompt
   -> Gemini streamGenerateContent?alt=sse
@@ -76,11 +76,11 @@ opens; the failure appears when the first question is sent.
    from the `language_code` cookie, `metadata.model` from
    `Ai::Chat::Config::MODEL`) and enqueues the Meilisearch indexing job. Platform
    staff get `204` and are not stored.
-4. `Companies::ChatsController#token` applies the per-user caps first — 5
+4. `Companies::ChatsController#token` applies the per-employee caps first — 5
    questions/minute and 50 per company-local day, backed by `Rails.global_cache`;
    staff are exempt. Over a cap it returns `429 { "errors": [...] }` and no stream
    starts. Otherwise it issues a 90-second HMAC token with
-   `aud=ai-chat, sub, emp, cid` (`Ai::Chat::Token`) and returns
+   `aud=ai-chat, emp, cid` (`Ai::Chat::Token` v2) and returns
    `{ stream_url, token, expires_at }`. The provider key and model are not in this
    response.
 
@@ -99,7 +99,7 @@ stream again is the authorization call in Step 3.
    contacted.
 4. The body is capped at 64 KB, then validated: 1–40 messages, roles `user` or
    `assistant`, 20,000 characters total. Bad input is `422` or `413`.
-5. `streamGuard` acquires the one-stream-per-user lock; a second concurrent stream
+5. `streamGuard` acquires the one-stream-per-employee lock; a second concurrent stream
    gets `409`.
 
 #### Step 3 — Go asks Rails to authorize the stream
@@ -109,9 +109,9 @@ stream again is the authorization call in Step 3.
    does not need the conversation.
 2. `Internal::Ai::ChatAuthorizationsController#show` re-verifies the internal
    secret and the token, looks up the company and the employee (the employee must
-   still belong to that company and user), and checks suspension.
+   still belong to that company), and checks suspension.
 3. Outcomes: `401` bad secret or token, `403` suspended company, `503` no provider
-   key configured, `200 { user_id, company_id }`.
+   key configured, `200 { employee_id, company_id }`.
 4. Go returns JSON **before SSE headers**, so the browser gets a clean API error
    rather than a broken stream. `403` and `503` pass through; a Rails `401` becomes
    `502` (the browser sees “Unauthorized.” but not whether the token or the
@@ -219,7 +219,7 @@ conversation; Rails stores only questions.
 - Admin → AI Providers reads the streamer's key-free status (corpus stats, config
   sync, last answer token counts) and the local question counts.
 - Each question costs two provider calls: the selector (~10k input tokens) and the
-  answer (~5–10k normally, ~25k when the label map is selected). The per-user caps
+  answer (~5–10k normally, ~25k when the label map is selected). The per-employee caps
   are the only spend control.
 
 ### 1.2 Diagnosing one question
@@ -265,11 +265,12 @@ For corpus authoring rules, the catalog, retrieval quality, and the eval set, se
 
 ### 2.1 Browser token
 
-Format: `v1.<base64url(JSON claims)>.<HMAC-SHA256 hex>`, signed with
-`AI_STREAM_TOKEN_SECRET`.
+Format: `v2.<base64url(JSON claims)>.<HMAC-SHA256 hex>`, signed with
+`AI_STREAM_TOKEN_SECRET`. Chat belongs to the company, so the token carries
+no login-user subject:
 
 ```json
-{ "aud": "ai-chat", "sub": "<user id>", "emp": "<employee id>", "cid": "<company id>",
+{ "aud": "ai-chat", "emp": "<employee id>", "cid": "<company id>",
   "iat": 0, "exp": 0, "jti": "<uuid>" }
 ```
 
@@ -294,7 +295,7 @@ Format: `v1.<base64url(JSON claims)>.<HMAC-SHA256 hex>`, signed with
 and `Authorization: Bearer <token>`, no body. Response is `Cache-Control: no-store`.
 
 ```json
-{ "user_id": "...", "company_id": "..." }
+{ "employee_id": "...", "company_id": "..." }
 ```
 
 - Rails checks the employee still belongs to the company, the company is not
@@ -412,7 +413,7 @@ Rails never calls Gemini.
 
 | File | Role |
 |---|---|
-| `app/controllers/companies/chats_controller.rb` | `show` shell + `token` JSON (per-user rate limits) + `record_message` question capture |
+| `app/controllers/companies/chats_controller.rb` | `show` shell + `token` JSON (per-employee rate limits) + `record_message` question capture |
 | `app/controllers/admin/ai_chat_messages_controller.rb` | Admin-only question log index + triage PATCH |
 | `app/controllers/admin/ai_providers_controller.rb` | Merges Rails config with the streamer's status and local usage; proxies the check |
 | `app/models/ai_chat_message.rb` | Question log model: validations, snapshots, label normalization/counts, fingerprint |
@@ -464,7 +465,7 @@ Behavior:
 - `GET /internal/ai/status`, `POST /internal/ai/check` — internal secret only.
 - CORS is exact-origin; unknown origins get `403` before any work.
 - `http.MaxBytesReader` caps the body, then roles/length are validated.
-- One stream per `sub` in an in-memory `sync.Mutex` map; released on return.
+- One stream per `emp` (employee) in an in-memory `sync.Mutex` map; released on return.
 - The stream is: authorize → cached config → corpus snapshot → selector (when
   there is a user message) → prompt → Gemini. Config failures return JSON before
   SSE headers.
@@ -611,7 +612,7 @@ Manual smoke test:
 | Feature (admin) | `spec/features/admin/ai_providers/index_spec.rb` — corpus/streamer card, unreachable degrade, valid/rejected check, unconfigured, owner redirect; `spec/features/admin/ai_chat_messages/index_spec.rb` — log list, filters, triage, XSS, empty state |
 | Model | `spec/models/ai_chat_message_spec.rb` — validations, defaults, snapshots, labels, fingerprint, label counts |
 | Service | `spec/services/ai/chat/token_spec.rb`, `spec/services/ai/chat/config_spec.rb`, `spec/services/ai/streamer_client_spec.rb` — token matrix, runtime payload, fingerprint, limits, client timeouts/errors |
-| Request | `spec/requests/companies/chats_controller_spec.rb` — capture, token rates (minute/day, local-midnight reset, per-user isolation, staff exemption); `spec/requests/internal/ai/chat_authorizations_controller_spec.rb` — authorize contract; `spec/requests/internal/ai/runtime_configs_controller_spec.rb` — two-secret payload; `spec/requests/admin/ai_providers_controller_spec.rb` — status merge, check proxy, unreachable |
+| Request | `spec/requests/companies/chats_controller_spec.rb` — capture, token rates (minute/day, local-midnight reset, per-employee isolation, staff exemption); `spec/requests/internal/ai/chat_authorizations_controller_spec.rb` — authorize contract; `spec/requests/internal/ai/runtime_configs_controller_spec.rb` — two-secret payload; `spec/requests/admin/ai_providers_controller_spec.rb` — status merge, check proxy, unreachable |
 | Seed | `spec/services/seed/ai_chat_message_service_spec.rb` — demo log volume, statuses, languages, reviewed stamps, fingerprints, dates, conversations, metadata, employee fallback |
 | Go | `ai_stream/*_test.go` — token matrix, SSE bytes, corpus parser (incl. the real corpus), catalog, selector, prompt, config cache, authorize/config calls, status/check, Gemini streaming and retry |
 
@@ -735,7 +736,7 @@ corpus is the only source, and its guard scripts are what keep answers true.
 ## 10. Known limits and next work
 
 - No credit deduction: AI usage is free to companies. Abuse is bounded by
-  per-user caps only — 5 questions/minute and 50 per company-local day
+  per-employee caps only — 5 questions/minute and 50 per company-local day
   (`Ai::Chat::Config`), enforced on the token endpoint with `Rails.global_cache`.
   The Gemini key quota is external and managed at the provider; if billing is
   ever needed, add controller-only credit deduction (see `docs/CREDIT_DEDUCTION.md`).
@@ -758,7 +759,7 @@ corpus is the only source, and its guard scripts are what keep answers true.
 - Each question makes two provider requests: one selector call (~10k input
   tokens) and one answer call (~5–10k input tokens normally, ~25k when the label
   map is selected). The 500 RPD free tier therefore supports roughly 250
-  questions/day for the whole project, before the per-user caps; watch the
+  questions/day for the whole project, before the per-employee caps; watch the
   project's TPM as well as RPM.
 - Vietnamese questions select `ui-labels` (~22k extra tokens) so answers use the
   official translations. That is deliberate: an invented translation is worse than

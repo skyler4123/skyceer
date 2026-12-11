@@ -45,7 +45,7 @@ func TestStreamReturns503WhenConfigMissing(t *testing.T) {
 	rails := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/internal/ai/chat_authorize":
-			_, _ = w.Write([]byte(`{"user_id":"user-1","company_id":"company-1"}`))
+			_, _ = w.Write([]byte(`{"employee_id":"employee-1","company_id":"company-1"}`))
 		case "/internal/ai/runtime_config":
 			w.WriteHeader(http.StatusServiceUnavailable)
 			_, _ = w.Write([]byte(`{"errors":["AI is not configured."]}`))
@@ -163,7 +163,7 @@ func TestStreamRefreshesConfigOnUnauthorized(t *testing.T) {
 	rails := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/internal/ai/chat_authorize":
-			_, _ = w.Write([]byte(`{"user_id":"user-1","company_id":"company-1"}`))
+			_, _ = w.Write([]byte(`{"employee_id":"employee-1","company_id":"company-1"}`))
 		case "/internal/ai/runtime_config":
 			runtimeHits++
 			key := "key-1"
@@ -211,7 +211,7 @@ func runtimeRails(geminiURL, key string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/internal/ai/chat_authorize":
-			_, _ = w.Write([]byte(`{"user_id":"user-1","company_id":"company-1"}`))
+			_, _ = w.Write([]byte(`{"employee_id":"employee-1","company_id":"company-1"}`))
 		case "/internal/ai/runtime_config":
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(runtimeConfigJSON(geminiURL, key)))
@@ -263,21 +263,21 @@ func TestValidMessagesRejectsBadInput(t *testing.T) {
 	}
 }
 
-func TestStreamGuardAllowsOneStreamPerUser(t *testing.T) {
+func TestStreamGuardAllowsOneStreamPerEmployee(t *testing.T) {
 	guard := newStreamGuard()
 
-	if !guard.acquire("user-1") {
+	if !guard.acquire("employee-1") {
 		t.Fatal("first stream should acquire")
 	}
-	if guard.acquire("user-1") {
+	if guard.acquire("employee-1") {
 		t.Fatal("second stream should be rejected")
 	}
-	if !guard.acquire("user-2") {
-		t.Fatal("another user should acquire")
+	if !guard.acquire("employee-2") {
+		t.Fatal("another employee should acquire")
 	}
 
-	guard.release("user-1")
-	if !guard.acquire("user-1") {
+	guard.release("employee-1")
+	if !guard.acquire("employee-1") {
 		t.Fatal("released stream should be re-acquirable")
 	}
 }

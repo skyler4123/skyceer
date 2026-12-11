@@ -13,7 +13,7 @@
 # normalized hash for future "most asked" grouping. Labels are free-form,
 # normalized, and capped; triage_status tracks the staff review workflow.
 # Main associations: belongs_to :company; belongs_to :employee (optional);
-# belongs_to :reviewed_by (User, optional).
+# belongs_to :reviewed_by (system employee, optional).
 class AiChatMessage < ApplicationRecord
   include AiChatMessage::SearchConcern
 
@@ -41,7 +41,7 @@ class AiChatMessage < ApplicationRecord
   # --- Associations ---
   belongs_to :company
   belongs_to :employee, optional: true
-  belongs_to :reviewed_by, class_name: "User", optional: true
+  belongs_to :reviewed_by, class_name: "Employee", optional: true
 
   # --- Validations ---
   validates :content, presence: true, length: { maximum: MAX_CONTENT_LENGTH }

@@ -5,6 +5,7 @@ require "rails_helper"
 RSpec.describe "Companies::CompanyTicketsController", type: :request do
   let(:company) { create(:company) }
   let(:owner_employee) { company.employees.find_by(business_type: "owner") }
+  let!(:system_record) { System.find_or_create_by!(code: "system_company_ticket_spec") { |s| s.name = "Spec System" } }
   let!(:ticket) do
     CompanyTicket.create!(company: company, employee: owner_employee,
       name: "Printer is down", description: "3rd floor", ticket_category: :technical)
@@ -135,7 +136,7 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
   describe "GET #show" do
     it "returns the ticket with comments, logs and attachment flags" do
       comment = CompanyTicketComment.create_for!(ticket: ticket,
-        author: owner_employee, message: "looking")
+        employee: owner_employee, message: "looking")
       comment.image_attachment.attach(io: StringIO.new("fake png"), filename: "shot.png",
         content_type: "image/png")
 
@@ -151,7 +152,8 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
 
     it "returns each log's actor name and actor type" do
       staff = create(:user, :admin)
-      CompanyTicketComment.create_for!(ticket: ticket, author: staff, message: "on it")
+      CompanyTicketComment.create_for!(ticket: ticket,
+        employee: Employees::CreateSystemEmployeeService.call(user: staff), message: "on it")
 
       get company_company_ticket_path(company, ticket), as: :json
 
@@ -161,13 +163,13 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
 
       expect(created["actor_name"]).to eq(owner_employee.name)
       expect(created["actor_type"]).to eq("Employee")
-      expect(commented["actor_type"]).to eq("User")
+      expect(commented["actor_type"]).to eq("Employee")
       expect(commented["actor_name"]).to be_present
     end
 
     it "renders excel attachments with image false" do
       comment = CompanyTicketComment.create_for!(ticket: ticket,
-        author: owner_employee, message: "doc")
+        employee: owner_employee, message: "doc")
       comment.file_attachment.attach(io: StringIO.new("fake-xlsx"), filename: "a.xlsx",
         content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 

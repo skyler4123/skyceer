@@ -26,6 +26,7 @@ export const auth_google_oauth2_path = () => `/auth/google_oauth2`
 export const privacy_path = () => `/privacy`
 export const terms_path = () => `/terms`
 export const privacy_center_path = () => `/privacy_center`
+export const delete_account_path = () => `/privacy_center/delete_account`
 
 export const admin_dashboard_path = () => `/admin/dashboard`
 export const admin_companies_path = () => `/admin/companies`

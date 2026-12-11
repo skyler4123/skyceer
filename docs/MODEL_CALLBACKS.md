@@ -270,7 +270,7 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
-| `after_create :stamp_first_response_and_log` | — | `stamp_first_response_and_log` | When the author is a `User` (Skyceer staff) and the ticket has no `first_responded_at`, stamps it; employee comments never stamp. Always writes the audit `CompanyTicketLog` (`action: :commented`, actor = comment author). |
+| `after_create :stamp_first_response_and_log` | — | `stamp_first_response_and_log` | When the author is a system employee (Skyceer staff identity in the system company) and the ticket has no `first_responded_at`, stamps it; tenant employee comments never stamp. Always writes the audit `CompanyTicketLog` (`action: :commented`, actor = comment author employee). |
 
 ---
 

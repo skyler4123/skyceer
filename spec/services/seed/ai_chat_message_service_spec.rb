@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Seed::AiChatMessageService do
   let(:reviewer) { create(:user, :admin) }
+  let!(:system_record) { System.find_or_create_by!(code: "system_ai_seed_spec") { |s| s.name = "Spec System" } }
   let(:us_company) { create(:company).tap { |c| c.update_columns(country: Company.countries[:us]) } }
   let(:vn_company) { create(:company).tap { |c| c.update_columns(country: Company.countries[:vn]) } }
   let(:owner_only_company) { create(:company) }
@@ -38,7 +39,7 @@ RSpec.describe Seed::AiChatMessageService do
       described_class.create_samples!(companies: [ us_company ], reviewers: [ reviewer ])
 
       us_company.ai_chat_messages.where.not(triage_status: :unreviewed).find_each do |message|
-        expect(message.reviewed_by).to eq(reviewer)
+        expect(message.reviewed_by).to eq(Employees::CreateSystemEmployeeService.call(user: reviewer))
         expect(message.reviewed_at).to be_present
       end
       us_company.ai_chat_messages.triage_status_unreviewed.find_each do |message|

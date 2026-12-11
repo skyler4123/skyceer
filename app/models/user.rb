@@ -12,14 +12,12 @@
 # fresh. #company_owner resolves the parent/owner user.
 # Main associations: has_many :sessions, :sign_in_tokens, :companies, :employees,
 # :customers, :child_users (dependent: :destroy); belongs_to :parent_user
-# (optional); has_many :company_ticket_comments (as: :author,
-# restrict_with_error); has_many :assigned_company_tickets (nullify).
+# (optional); has_many :assigned_company_tickets (nullify).
 class User < ApplicationRecord
   # --- Concerns ---
   # Includes functionality for handling user avatars, likely from `app/models/user/avatar_concern.rb`.
   include User::CacheConcern
   include User::AvatarConcern
-  include User::ChatImagesConcern
   include AddressConcern
   include User::OmniauthConcern
   include User::RetailConcern
@@ -53,7 +51,9 @@ class User < ApplicationRecord
   end
 
   has_many :sessions, dependent: :destroy
-  has_many :consent_records, dependent: :destroy
+  # Consent rows are proof: they survive account erasure as opaque-ID
+  # tombstones (user_id kept, FK dropped), so no dependent option here.
+  has_many :consent_records
   has_many :sign_in_tokens, dependent: :destroy
 
   has_many :companies, dependent: :destroy
@@ -63,9 +63,6 @@ class User < ApplicationRecord
   has_many :child_users, class_name: "User", foreign_key: "parent_user_id", dependent: :destroy
   has_many :assigned_company_tickets, class_name: "CompanyTicket",
            foreign_key: :assigned_user_id, dependent: :nullify
-  # restrict: staff replies must survive staff cleanup (first_responded_at
-  # points at them). Soft flows are unaffected.
-  has_many :company_ticket_comments, as: :author, dependent: :restrict_with_error
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, allow_nil: true, length: { minimum: 12 }
 

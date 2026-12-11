@@ -45,7 +45,11 @@ class Admin::AiChatMessagesController < Admin::ApplicationController
 
     message = AiChatMessage.find(params[:id])
     message.assign_attributes(update_params)
-    message.reviewed_by = current_user
+    begin
+      message.reviewed_by = Employees::CreateSystemEmployeeService.call(user: current_user)
+    rescue Employees::Error => e
+      return render json: { errors: [ e.message ] }, status: :unprocessable_content
+    end
     message.reviewed_at = Time.current
 
     if message.save
@@ -166,7 +170,7 @@ class Admin::AiChatMessagesController < Admin::ApplicationController
       employee: message.employee && { id: message.employee.id, name: message.employee.name },
       reviewed_by: message.reviewed_by && {
         id: message.reviewed_by.id,
-        name: message.reviewed_by.name.presence || message.reviewed_by.email
+        name: message.reviewed_by.name.presence || message.reviewed_by.email.presence
       },
       reviewed_at: message.reviewed_at,
       created_at: message.created_at

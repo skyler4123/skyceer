@@ -13,15 +13,15 @@ import (
 
 // tokenVersion and tokenAudience mirror Ai::Chat::Token in Rails.
 const (
-	tokenVersion  = "v1"
+	tokenVersion  = "v2"
 	tokenAudience = "ai-chat"
 )
 
-// Claims are the verified contents of a chat token. UserID, EmployeeID, and
-// CompanyID are strings because Rails identifiers are UUIDs.
+// Claims are the verified contents of a chat token. EmployeeID and
+// CompanyID are strings because Rails identifiers are UUIDs. Chat belongs
+// to the company, so the token carries no login user subject.
 type Claims struct {
 	Audience   string `json:"aud"`
-	UserID     string `json:"sub"`
 	EmployeeID string `json:"emp"`
 	CompanyID  string `json:"cid"`
 	IssuedAt   int64  `json:"iat"`
@@ -31,7 +31,7 @@ type Claims struct {
 
 var errInvalidToken = errors.New("invalid token")
 
-// verifyToken accepts only the canonical v1 format, checks the HMAC before
+// verifyToken accepts only the canonical v2 format, checks the HMAC before
 // parsing the payload, then enforces the audience, expiry, and required claims.
 // Every failure returns the same error so callers cannot distinguish causes.
 func verifyToken(token, secret string, now time.Time) (*Claims, error) {
@@ -62,7 +62,6 @@ func verifyToken(token, secret string, now time.Time) (*Claims, error) {
 
 	if claims.Audience != tokenAudience ||
 		claims.ExpiresAt <= now.Unix() ||
-		claims.UserID == "" ||
 		claims.EmployeeID == "" ||
 		claims.CompanyID == "" ||
 		claims.JTI == "" {
