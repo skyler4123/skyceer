@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 )
@@ -22,13 +23,12 @@ func makeToken(t *testing.T, secret string, claims Claims) string {
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write([]byte(encoded))
 
-	return "v1." + encoded + "." + hex.EncodeToString(mac.Sum(nil))
+	return tokenVersion + "." + encoded + "." + hex.EncodeToString(mac.Sum(nil))
 }
 
 func validClaims(now time.Time) Claims {
 	return Claims{
 		Audience:   tokenAudience,
-		UserID:     "user-1",
 		EmployeeID: "employee-1",
 		CompanyID:  "company-1",
 		IssuedAt:   now.Unix(),
@@ -46,7 +46,7 @@ func TestVerifyTokenAcceptsValidToken(t *testing.T) {
 		t.Fatalf("expected valid token, got %v", err)
 	}
 
-	if claims.UserID != "user-1" || claims.CompanyID != "company-1" {
+	if claims.EmployeeID != "employee-1" || claims.CompanyID != "company-1" {
 		t.Fatalf("unexpected claims: %+v", claims)
 	}
 }
@@ -79,6 +79,16 @@ func TestVerifyTokenRejectsWrongAudience(t *testing.T) {
 
 	if _, err := verifyToken(token, "secret", now); err == nil {
 		t.Fatal("expected wrong audience to be rejected")
+	}
+}
+
+func TestVerifyTokenRejectsV1Tokens(t *testing.T) {
+	now := time.Now()
+	token := makeToken(t, "secret", validClaims(now))
+	v1Token := "v1." + strings.TrimPrefix(token, tokenVersion+".")
+
+	if _, err := verifyToken(v1Token, "secret", now); err == nil {
+		t.Fatal("expected v1 token to be rejected")
 	}
 }
 

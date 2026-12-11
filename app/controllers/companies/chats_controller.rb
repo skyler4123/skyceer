@@ -15,15 +15,17 @@
 # Skyceer staff only (Admin::AiChatMessagesController); companies cannot read the
 # log. See docs/AI_CHAT.md.
 class Companies::ChatsController < Companies::ApplicationController
-  # Per-user usage protection. One token = one question, so these count
-  # questions. Declared minute-first: a request stopped by the burst limit never
-  # reaches the daily filter, because a rendered before_action halts the chain.
-  # The Gemini key quota itself is managed at the provider; these caps stop one
-  # employee from draining it for everyone. See docs/AI_CHAT.md.
+  # Per-employee usage protection (chat belongs to the company, and one
+  # login can hold separate Employee records in several companies). One
+  # token = one question, so these count questions. Declared minute-first:
+  # a request stopped by the burst limit never reaches the daily filter,
+  # because a rendered before_action halts the chain. The Gemini key quota
+  # itself is managed at the provider; these caps stop one employee from
+  # draining it for everyone. See docs/AI_CHAT.md.
   rate_limit to: ::Ai::Chat::Config::REQUESTS_PER_MINUTE,
     within: 1.minute,
     name: "questions_minute",
-    by: -> { current_user.id },
+    by: -> { current_employee&.id || current_user.id },
     store: Rails.global_cache,
     with: -> { render_chat_limit(:minute) },
     only: :token,
@@ -34,7 +36,7 @@ class Companies::ChatsController < Companies::ApplicationController
   rate_limit to: ::Ai::Chat::Config::QUESTIONS_PER_DAY,
     within: 1.day,
     name: "questions_day",
-    by: -> { "user:#{current_user.id}:#{LocalTime.today(current_company)}" },
+    by: -> { "employee:#{current_employee&.id || current_user.id}:#{LocalTime.today(current_company)}" },
     store: Rails.global_cache,
     with: -> { render_chat_limit(:day) },
     only: :token,
@@ -53,7 +55,6 @@ class Companies::ChatsController < Companies::ApplicationController
     render json: {
       stream_url: AI_STREAM_URL,
       token: ::Ai::Chat::Token.issue(
-        user: current_user,
         employee: current_employee,
         company: current_company,
         now: now

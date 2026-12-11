@@ -142,7 +142,7 @@ func (k *knowledge) errorText() string {
 	return k.degraded
 }
 
-// streamGuard keeps at most one active stream per user on this instance. It is
+// streamGuard keeps at most one active stream per employee on this instance. It is
 // intentionally in-memory: production multi-instance coordination is a later
 // work item (docs/AI_CHAT.md).
 type streamGuard struct {
@@ -154,22 +154,22 @@ func newStreamGuard() *streamGuard {
 	return &streamGuard{active: make(map[string]struct{})}
 }
 
-func (g *streamGuard) acquire(userID string) bool {
+func (g *streamGuard) acquire(employeeID string) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	if _, busy := g.active[userID]; busy {
+	if _, busy := g.active[employeeID]; busy {
 		return false
 	}
 
-	g.active[userID] = struct{}{}
+	g.active[employeeID] = struct{}{}
 	return true
 }
 
-func (g *streamGuard) release(userID string) {
+func (g *streamGuard) release(employeeID string) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	delete(g.active, userID)
+	delete(g.active, employeeID)
 }
 
 type app struct {
@@ -270,11 +270,11 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !a.streams.acquire(claims.UserID) {
+	if !a.streams.acquire(claims.EmployeeID) {
 		a.writeJSON(w, http.StatusConflict, apiError{Errors: []string{"Another chat is already active. Wait for it to finish."}})
 		return
 	}
-	defer a.streams.release(claims.UserID)
+	defer a.streams.release(claims.EmployeeID)
 
 	ctx, cancel := context.WithTimeout(r.Context(), a.config.streamTimeout)
 	defer cancel()
@@ -282,7 +282,7 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 	principal, err := a.controlPlane.Authorize(ctx, bearerToken(r))
 	if err != nil {
 		status, message := providerStatus(err)
-		log.Printf("ai stream authorization failed user=%s company=%s status=%d", claims.UserID, claims.CompanyID, status)
+		log.Printf("ai stream authorization failed employee=%s company=%s status=%d", claims.EmployeeID, claims.CompanyID, status)
 		a.writeJSON(w, status, apiError{Errors: []string{message}})
 		return
 	}
@@ -290,7 +290,7 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 	config, err := a.configCache.Get(ctx)
 	if err != nil {
 		status, message := providerStatus(err)
-		log.Printf("ai stream config failed user=%s company=%s status=%d", claims.UserID, claims.CompanyID, status)
+		log.Printf("ai stream config failed employee=%s company=%s status=%d", claims.EmployeeID, claims.CompanyID, status)
 		a.writeJSON(w, status, apiError{Errors: []string{message}})
 		return
 	}
@@ -307,15 +307,15 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 		return writeSSE(w, controller, chunk)
 	}
 
-	log.Printf("ai stream start user=%s company=%s provider=%s messages=%d", principal.UserID, principal.CompanyID, config.Provider, len(messages))
+	log.Printf("ai stream start employee=%s company=%s provider=%s messages=%d", principal.EmployeeID, principal.CompanyID, config.Provider, len(messages))
 
 	if err := a.streamAnswer(ctx, config, prompt, messages, emit, &emitted); err != nil {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || ctx.Err() != nil {
-			log.Printf("ai stream aborted user=%s company=%s", principal.UserID, principal.CompanyID)
+			log.Printf("ai stream aborted employee=%s company=%s", principal.EmployeeID, principal.CompanyID)
 			return
 		}
 
-		log.Printf("ai stream failed user=%s company=%s: %v", principal.UserID, principal.CompanyID, err)
+		log.Printf("ai stream failed employee=%s company=%s: %v", principal.EmployeeID, principal.CompanyID, err)
 		_ = emit(Chunk{Error: err.Error()})
 		return
 	}

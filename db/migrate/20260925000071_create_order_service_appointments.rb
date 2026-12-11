@@ -11,6 +11,12 @@ class CreateOrderServiceAppointments < ActiveRecord::Migration[8.0]
       t.string :name
       t.string :description
       t.string :code
+      t.uuid :tax_code_id, null: true, index: true
+      t.string :tax_name
+      t.integer :tax_rate_bp, null: false, default: 0
+      t.boolean :tax_inclusive, null: false, default: false
+      t.bigint :taxable_cents, null: false, default: 0
+      t.bigint :tax_cents, null: false, default: 0
       t.string :external_id, index: true
       t.integer :lifecycle_status, index: true
       t.integer :workflow_status, index: true

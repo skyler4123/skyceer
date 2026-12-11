@@ -58,7 +58,7 @@ RSpec.feature "Companies::CompanyTickets Live Updates", type: :feature, js: true
       "window.WEBSOCKET.handleIncomingPublication(" \
       "Object.keys(window.WEBSOCKET.listeners)[0], " \
       "{ event: 'company_ticket_commented', id: arguments[0], " \
-      "payload: { comment: { id: 'ghost', message: 'Ghost msg', author_type: 'User', " \
+      "payload: { comment: { id: 'ghost', message: 'Ghost msg', author_system: true, " \
       "author_name: 'Ghost', created_at: new Date().toISOString(), attachments: [] } } })",
       other.id.to_s
     )

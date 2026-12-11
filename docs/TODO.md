@@ -101,6 +101,9 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   90-day purge: tombstone → purge DB/indexes/storage/`versions` with
   per-system erasure receipts, retry-safe/dead-letter handling, tenant
   offboarding job, backup expiry. Supersedes roadmap #84 below.
+  Account-level slice shipped 2026-12-11 (normal-user erasure + opaque-ID
+  tombstones; see `docs/superpowers/plans/2026-12-11-user-account-erasure.md`);
+  tenant/company purge remains.
 - [ ] **PDP-5 · Protection layer** — decide who sees tax/bank/salary fields
   unmasked (owner/accountant/payroll role) and add serializer-level masking
   by ABAC role (today Employee/Customer sensitive fields are excluded from
@@ -108,11 +111,14 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   read payloads 2026-12-10 — owner/staff/self unmasked, edit forms raw);
   field-level encryption/KMS evaluation for named
   fields; sensitive-read audit logging (payroll views, exports).
-- [ ] **PDP-6 · Subject rights / DSAR** — wire the existing unused
-  `DataSubjectRequest` scaffold (model + table): intake with identity
-  verification, per-jurisdiction SLA clocks, controller-vs-processor routing,
-  job-based export (step-up auth, rate-limited, expiring download), erasure
-  via PDP-4. Cross-link roadmap #97 (PITR backups & tenant export).
+- [ ] **PDP-6 · Subject rights / DSAR** — wire the existing (now
+  receipt-writing) `DataSubjectRequest` scaffold (model + table): intake with
+  identity verification, per-jurisdiction SLA clocks,
+  controller-vs-processor routing, job-based export (step-up auth,
+  rate-limited, expiring download). Account erasure for normal users shipped
+  2026-12-11 (dedicated page + `Users::AccountErasureService`); export and
+  tenant-side erasure via PDP-4 remain. Cross-link roadmap #97 (PITR backups
+  & tenant export).
 - [ ] **PDP-7 · Sub-processor register** — maintained register (vendor,
   region, data classes, DPA/no-training status, transfer mechanism, change
   notifications) instead of the prose list in the policy; fonts are already
@@ -124,6 +130,28 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   audit logs at measured volume thresholds; tenant home-region pinning
   (platform roadmap dependency; `companies` has no region today). Related
   roadmap items: #82 SSO/MFA, #83 IP whitelisting & session policies.
+- [ ] **PROD-INFRA · Production compose migration — DO Managed DB + object storage (RELEASE GATE)**
+  Do not deploy public production from the current `docker-compose.production.yml`
+  (self-hosted `postgres`/`rustfs`/`stograge` services, infra ports published,
+  secrets committed in the file and git history, Traefik dashboard API insecure).
+  Target (decided 2026-12-11): web/jobs on a DigitalOcean Droplet (Singapore),
+  primary + queue databases on a DigitalOcean Managed PostgreSQL cluster
+  (Singapore), files in Cloudflare R2 (`apac` location *hint* — best effort, not
+  a residency guarantee per Cloudflare docs) or DO Spaces `sgp1` if region-pinned
+  SG storage is required (decision open). Checklist: provision PG18 cluster
+  (verify `uuidv7()` + `pgcrypto` allowlist), primary+queue DBs and
+  least-privilege app user created outside the app (`db:prepare` CREATEDB check),
+  droplet-only trusted source, `sslmode=verify-full`, pool sizing (PgBouncer
+  session mode only after prepared-statement/lock verification); remove
+  `postgres`/RustFS services, point storage endpoint at R2/Spaces; rotate every
+  compose-committed secret (Centrifugo, Meilisearch master key, Valkey, DB);
+  unpublish infra ports (5432/7700/6379/8000), protect/remove Traefik dashboard,
+  real TLS certs; declare droplet legs (Meilisearch/Valkey/Centrifugo/SQLite
+  cable-cache volumes) in the data-flow map; verify managed-backup retention
+  days + SG region against the published 90-day policy wording; configure
+  production SMTP (currently unset). Update `legal_content.js` provider wording
+  + policy versions, PDP doc §§4.3/5, STORAGE/deployment docs, chatbot privacy
+  page (corpus bump). Cross-ref PDP-3 (dossiers) and PDP-7 (register).
 
 ---
 

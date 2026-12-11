@@ -7,7 +7,7 @@ RSpec.describe "Internal::Ai::ChatAuthorizations", type: :request do
   let(:user) { company.user }
   let(:employee) { company.employees.find_by(user: user) }
   let(:token) do
-    Ai::Chat::Token.issue(user: user, employee: employee, company: company)
+    Ai::Chat::Token.issue(employee: employee, company: company)
   end
   let(:headers) do
     {
@@ -26,7 +26,7 @@ RSpec.describe "Internal::Ai::ChatAuthorizations", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.headers["Cache-Control"]).to include("no-store")
     expect(response.parsed_body).to eq(
-      "user_id" => user.id,
+      "employee_id" => employee.id,
       "company_id" => company.id
     )
   end
@@ -59,7 +59,6 @@ RSpec.describe "Internal::Ai::ChatAuthorizations", type: :request do
 
   it "rejects an expired bearer token" do
     expired = Ai::Chat::Token.issue(
-      user: user,
       employee: employee,
       company: company,
       now: Time.current - Ai::Chat::Config::TOKEN_TTL - 5
@@ -74,7 +73,6 @@ RSpec.describe "Internal::Ai::ChatAuthorizations", type: :request do
     other_company = create(:company)
     other_employee = other_company.employees.find_by(user: other_company.user)
     mismatched = Ai::Chat::Token.issue(
-      user: other_company.user,
       employee: other_employee,
       company: company
     )

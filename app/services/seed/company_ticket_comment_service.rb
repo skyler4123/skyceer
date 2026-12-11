@@ -2,15 +2,15 @@ class Seed::CompanyTicketCommentService
   def self.new(
     company:,
     company_ticket:,
-    author:,
+    employee:,
     message: "Seeded comment"
   )
-    raise "Cannot create comment: No ticket or author provided." if company_ticket.nil? || author.nil?
+    raise "Cannot create comment: No ticket or employee provided." if company_ticket.nil? || employee.nil?
 
     CompanyTicketComment.new(
       company: company,
       company_ticket: company_ticket,
-      author: author,
+      employee: employee,
       message: message
     )
   end

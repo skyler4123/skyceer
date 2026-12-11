@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-faq, system-help-center, coming-soon-chat-help-desk]
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Chat
@@ -97,7 +97,7 @@ must check the AI provider's billing and quota; retrying immediately will not he
 You sent 5 questions within one minute. Wait a minute, then send the message again.
 
 **"You've reached today's limit of 50 questions. Try again tomorrow."**
-You used the daily question allowance for your user. It resets at your company's midnight;
+You used the daily question allowance for your employee record in this company. It resets at your company's midnight;
 you can send questions again after that. Skyceer staff accounts are exempt.
 
 **"AI is not configured."**

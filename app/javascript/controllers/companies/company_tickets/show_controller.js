@@ -225,8 +225,8 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
     const comments = (t.comments || []).map((c) => `
       <div class="flex flex-col gap-1 py-4 border-b border-line last:border-0">
         <div class="flex items-center gap-2">
-          <span class="text-sm font-bold text-foreground">${escapeHtml(c.author_name) || this.humanize(c.author_type)}</span>
-          ${c.author_type === "User" ? `<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">${translate("Skyceer Support")}</span>` : ""}
+          <span class="text-sm font-bold text-foreground">${escapeHtml(c.author_name) || ""}</span>
+          ${c.author_system ? `<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">${translate("Skyceer Support")}</span>` : ""}
           <span class="text-xs text-muted-foreground">${c.created_at ? Helpers.companyTime(c.created_at) : ""}</span>
         </div>
         <p class="text-sm text-foreground whitespace-pre-line">${escapeHtml(c.message)}</p>

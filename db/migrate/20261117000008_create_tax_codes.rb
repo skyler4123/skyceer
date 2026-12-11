@@ -30,5 +30,8 @@ class CreateTaxCodes < ActiveRecord::Migration[8.0]
     add_index :tax_codes, [ :company_id, :code ], unique: true
 
     add_foreign_key :products, :tax_codes, column: :tax_code_id
+    add_foreign_key :services, :tax_codes, column: :tax_code_id
+    add_foreign_key :order_product_appointments, :tax_codes, column: :tax_code_id
+    add_foreign_key :order_service_appointments, :tax_codes, column: :tax_code_id
   end
 end

@@ -57,7 +57,8 @@ RSpec.describe "Companies::CompanyTicketCommentsController", type: :request do
       )
       body = JSON.parse(response.body)["company_ticket_comment"]
       expect(body["message"]).to eq("any update?")
-      expect(body["author_type"]).to eq("Employee")
+      expect(body["author_system"]).to eq(false)
+      expect(body["employee_id"]).to be_present
       expect(body).to have_key("author_name")
       expect(body).to have_key("created_at")
       expect(body["attachments"]).to eq([])

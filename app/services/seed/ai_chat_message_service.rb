@@ -76,7 +76,7 @@ class Seed::AiChatMessageService
         triage_status: status,
         labels: LABEL_SETS[i % LABEL_SETS.length],
         notes: NOTES[status],
-        reviewed_by: reviewed ? reviewers[(company_index + i) % reviewers.length] : nil,
+        reviewed_by: reviewed ? reviewer_employee(reviewers[(company_index + i) % reviewers.length]) : nil,
         reviewed_at: reviewed ? created_at + 1.hour : nil,
         metadata: { "model" => ::Ai::Chat::Config::MODEL },
         created_at: created_at,
@@ -84,5 +84,13 @@ class Seed::AiChatMessageService
       )
     end
   end
-  private_class_method :seed_company
+  # Reviewers arrive as staff Users (demo service); rows store their
+  # system_employee identity like the live admin triage action.
+  def self.reviewer_employee(reviewer)
+    return reviewer if reviewer.is_a?(Employee)
+
+    Employees::CreateSystemEmployeeService.call(user: reviewer)
+  end
+
+  private_class_method :seed_company, :reviewer_employee
 end

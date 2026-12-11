@@ -132,7 +132,7 @@ class Employee < ApplicationRecord
   # restrict: support history must survive ex-employee cleanup (audit trail
   # for the company + admin pool). Soft-delete (discard) is unaffected.
   has_many :company_tickets, dependent: :restrict_with_error
-  has_many :company_ticket_comments, as: :author, dependent: :restrict_with_error
+  has_many :company_ticket_comments, dependent: :restrict_with_error
   # nullify: the question log keeps the row and employee_name snapshot after
   # ex-employee cleanup.
   has_many :ai_chat_messages, dependent: :nullify
@@ -159,6 +159,12 @@ class Employee < ApplicationRecord
 
   def subscribed_notification_tag_ids
     employee_notification_tag_appointments.pluck(:notification_tag_id)
+  end
+
+  # True when this employee is a Skyceer staff identity in the system company
+  # (see Employees::CreateSystemEmployeeService), not a tenant's employee.
+  def system_employee?
+    company&.system_company? || false
   end
 
   private

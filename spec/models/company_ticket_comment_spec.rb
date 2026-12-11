@@ -4,27 +4,29 @@ RSpec.describe CompanyTicketComment do
   let(:company) { create(:company) }
   let(:employee) { create(:employee, company: company) }
   let(:admin_user) { create(:user, :admin) }
+  let!(:system_record) { System.find_or_create_by!(code: "system_comment_spec") { |s| s.name = "Spec System" } }
+  let(:system_employee) { Employees::CreateSystemEmployeeService.call(user: admin_user) }
   let(:ticket) { CompanyTicket.create!(company: company, employee: employee, name: "VPN broken") }
 
   describe "validations" do
-    it "requires message and a polymorphic author" do
+    it "requires message and an employee author" do
       expect(CompanyTicketComment.new(company_ticket: ticket)).not_to be_valid
       expect(CompanyTicketComment.new(company: company, company_ticket: ticket,
-        author: employee, message: "")).not_to be_valid
+        employee: employee, message: "")).not_to be_valid
       expect(CompanyTicketComment.new(company: company, company_ticket: ticket,
-        author: employee, message: "hello")).to be_valid
+        employee: employee, message: "hello")).to be_valid
     end
 
-    it "accepts a User author" do
+    it "accepts a system employee author (Skyceer staff)" do
       comment = CompanyTicketComment.new(company: company, company_ticket: ticket,
-        author: admin_user, message: "looking into it")
+        employee: system_employee, message: "looking into it")
       expect(comment).to be_valid
     end
 
     it "rejects an employee from another company" do
       other_employee = create(:employee, company: create(:company))
       comment = CompanyTicketComment.new(company: company, company_ticket: ticket,
-        author: other_employee, message: "hi")
+        employee: other_employee, message: "hi")
       expect(comment).not_to be_valid
     end
 
@@ -34,46 +36,46 @@ RSpec.describe CompanyTicketComment do
       other_ticket = CompanyTicket.create!(company: other_company,
         employee: other_employee, name: "x")
       comment = CompanyTicketComment.new(company: company, company_ticket: other_ticket,
-        author: employee, message: "hi")
+        employee: employee, message: "hi")
       expect(comment).not_to be_valid
     end
   end
 
   describe "author deletion" do
     it "blocks hard-deleting an employee author while comments exist" do
-      CompanyTicketComment.create_for!(ticket: ticket, author: employee, message: "hi")
+      CompanyTicketComment.create_for!(ticket: ticket, employee: employee, message: "hi")
 
       expect(employee.destroy).to be(false)
       expect(CompanyTicketComment.count).to eq(1)
     end
 
-    it "blocks hard-deleting a staff author while comments exist" do
-      CompanyTicketComment.create_for!(ticket: ticket, author: admin_user, message: "hi")
+    it "blocks hard-deleting a system employee author while comments exist" do
+      CompanyTicketComment.create_for!(ticket: ticket, employee: system_employee, message: "hi")
 
-      expect(admin_user.destroy).to be(false)
+      expect(system_employee.destroy).to be(false)
       expect(CompanyTicketComment.count).to eq(1)
     end
   end
 
   describe ".create_for!" do
     it "derives company from the ticket and logs the comment" do
-      comment = CompanyTicketComment.create_for!(ticket: ticket, author: employee, message: "any update?")
+      comment = CompanyTicketComment.create_for!(ticket: ticket, employee: employee, message: "any update?")
 
       expect(comment.company).to eq(company)
       expect(ticket.ticket_logs.commented.count).to eq(1)
     end
 
-    it "stamps first_responded_at on the first User comment only" do
+    it "stamps first_responded_at on the first system employee comment only" do
       expect(ticket.first_responded_at).to be_nil
 
-      CompanyTicketComment.create_for!(ticket: ticket, author: employee, message: "bump")
+      CompanyTicketComment.create_for!(ticket: ticket, employee: employee, message: "bump")
       expect(ticket.reload.first_responded_at).to be_nil
 
-      CompanyTicketComment.create_for!(ticket: ticket, author: admin_user, message: "on it")
+      CompanyTicketComment.create_for!(ticket: ticket, employee: system_employee, message: "on it")
       first = ticket.reload.first_responded_at
       expect(first).to be_present
 
-      CompanyTicketComment.create_for!(ticket: ticket, author: admin_user, message: "update")
+      CompanyTicketComment.create_for!(ticket: ticket, employee: system_employee, message: "update")
       expect(ticket.reload.first_responded_at).to eq(first)
     end
   end
@@ -81,7 +83,7 @@ RSpec.describe CompanyTicketComment do
   describe "attachments" do
     def build_comment(message: "see attached")
       CompanyTicketComment.new(company: company, company_ticket: ticket,
-        author: employee, message: message)
+        employee: employee, message: message)
     end
 
     it "is valid with no attachments" do
@@ -183,14 +185,14 @@ RSpec.describe CompanyTicketComment do
 
     it "routes create_for! files by content type" do
       image = CompanyTicketComment.create_for!(
-        ticket: ticket, author: employee, message: "shot",
+        ticket: ticket, employee: employee, message: "shot",
         files: [ { io: StringIO.new("fake png"), filename: "shot.png", content_type: "image/png" } ]
       )
       expect(image.image_attachment).to be_attached
       expect(image.file_attachment).not_to be_attached
 
       sheet = CompanyTicketComment.create_for!(
-        ticket: ticket, author: employee, message: "sheet",
+        ticket: ticket, employee: employee, message: "sheet",
         files: [ { io: StringIO.new("x"), filename: "r.xlsx",
           content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } ]
       )
@@ -201,7 +203,7 @@ RSpec.describe CompanyTicketComment do
     it "serves a display variant capped at 800px for large images" do
       path = Rails.root.join("faker/images/randoms/567-500x1000.jpg")
       comment = CompanyTicketComment.create_for!(
-        ticket: ticket, author: employee, message: "big screenshot",
+        ticket: ticket, employee: employee, message: "big screenshot",
         files: [ File.open(path) ]
       )
 

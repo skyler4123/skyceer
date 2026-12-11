@@ -63,7 +63,7 @@ class Seed::CompanyTicketService
     status = STATUSES[index % STATUSES.length]
 
     CompanyTicketComment.create_for!(
-      ticket: ticket, author: employee, message: "Seeded request ##{index + 1} — please help."
+      ticket: ticket, employee: employee, message: "Seeded request ##{index + 1} — please help."
     )
 
     case status
@@ -73,13 +73,17 @@ class Seed::CompanyTicketService
       ticket.assign_to!(staff, actor: staff)
       ticket.transition_to!(status, actor: staff, note: "Seeded triage.")
       CompanyTicketComment.create_for!(
-        ticket: ticket, author: staff, message: "Seeded staff reply — looking into it."
+        ticket: ticket,
+        employee: Employees::CreateSystemEmployeeService.call(user: staff),
+        message: "Seeded staff reply — looking into it."
       )
       ticket.reload
     when :resolved, :closed
       ticket.assign_to!(staff, actor: staff)
       CompanyTicketComment.create_for!(
-        ticket: ticket, author: staff, message: "Seeded staff reply — fixed."
+        ticket: ticket,
+        employee: Employees::CreateSystemEmployeeService.call(user: staff),
+        message: "Seeded staff reply — fixed."
       )
       ticket.transition_to!(status, actor: staff, note: "Seeded resolution.")
       ticket.rate!((index % 5) + 1, employee: employee)

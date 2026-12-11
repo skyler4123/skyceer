@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2158
+labels: 2173
 last_verified: 2026-12-11
 ---
 
@@ -207,6 +207,7 @@ Never invent a translation for a label that is not here.
 | Back to Operation Configs | Quay lại cấu hình vận hành |
 | Back to Operations | Quay lại vận hành |
 | Back to Orders | Quay lại Đơn hàng |
+| Back to Privacy & Data | Quay lại Quyền riêng tư & Dữ liệu |
 | Back to Products | Quay lại Sản phẩm |
 | Back to Profile | Về Hồ sơ |
 | Back to Purchases | Quay Lại Mua Hàng |
@@ -224,6 +225,7 @@ Never invent a translation for a label that is not here.
 | Base contract rate | Mức lương hợp đồng |
 | Bay | Khoang |
 | Bay Volumetrics | Dung tích khoang |
+| Before you continue | Trước khi tiếp tục |
 | Below safety threshold | Dưới ngưỡng an toàn |
 | Below threshold | Dưới ngưỡng |
 | Best Score | Điểm cao nhất |
@@ -455,6 +457,7 @@ Never invent a translation for a label that is not here.
 | Customer not found | Không tìm thấy khách hàng |
 | Customer Profiles | Hồ sơ khách hàng |
 | Customer profiles | Hồ sơ khách hàng |
+| Customer record | Hồ sơ khách hàng |
 | Customer selected | Đã chọn khách hàng |
 | Customer Subprofiles | Hồ sơ phụ khách hàng |
 | Customer subprofiles | Hồ sơ phụ khách hàng |
@@ -490,11 +493,14 @@ Never invent a translation for a label that is not here.
 | Default tax code | Mã thuế mặc định |
 | Default value | Giá trị mặc định |
 | Delete | Xóa |
+| Delete account | Xóa tài khoản |
 | Delete group | Xóa nhóm |
 | Delete item | Xóa mục |
 | Delete KPI | Xóa KPI |
+| Delete my account | Xóa tài khoản của tôi |
 | Delete Role | Xóa vai trò |
 | Delete role | Xóa vai trò |
+| Delete your Skyceer account | Xóa tài khoản Skyceer của bạn |
 | Delivery | Giao hàng |
 | Delivery manifest pending review | Phiếu giao hàng đang chờ duyệt |
 | Density | Mật độ |
@@ -603,6 +609,7 @@ Never invent a translation for a label that is not here.
 | Employee name | Tên nhân viên |
 | Employee Profiles | Hồ sơ nhân viên |
 | Employee profiles | Hồ sơ nhân viên |
+| Employee record | Hồ sơ nhân viên |
 | Employee sign-in | Đăng nhập nhân viên |
 | Employee Subprofiles | Hồ sơ phụ nhân viên |
 | Employee subprofiles | Hồ sơ phụ nhân viên |
@@ -687,6 +694,7 @@ Never invent a translation for a label that is not here.
 | Failed to create import | Không tạo được lần nhập |
 | Failed to create order | Không thể tạo đơn hàng |
 | Failed to create stock pending | Không thể tạo phiếu giữ kho |
+| Failed to delete account | Không xóa được tài khoản |
 | Failed to delete file | Không thể xóa tệp |
 | Failed to delete folder | Không thể xóa thư mục |
 | Failed to delete import | Không xóa được lần nhập |
@@ -707,6 +715,7 @@ Never invent a translation for a label that is not here.
 | Failed to load customers | Không thể tải khách hàng |
 | Failed to load dashboard | Không tải được bảng điều khiển |
 | Failed to load dashboard configuration | Không tải được cấu hình bảng điều khiển |
+| Failed to load delete account page | Không tải được trang xóa tài khoản |
 | Failed to load departments | Không thể tải phòng ban |
 | Failed to load discount campaigns | Không thể tải chiến dịch giảm giá |
 | Failed to load documents | Không thể tải tài liệu |
@@ -1499,6 +1508,7 @@ Never invent a translation for a label that is not here.
 | Promotion | Khuyến Mãi |
 | Promotion Campaign | Chiến Dịch Khuyến Mãi |
 | Promotions | Khuyến Mãi |
+| Proof Skyceer keeps | Bằng chứng Skyceer lưu giữ |
 | Properties | Thuộc tính |
 | Property columns | Cột thuộc tính |
 | Property Fields | Trường thuộc tính |
@@ -1556,6 +1566,7 @@ Never invent a translation for a label that is not here.
 | Recorded via request | Ghi nhận qua yêu cầu |
 | Recording | Đang Ghi |
 | Records | Bản ghi |
+| Records that stay with a company: | Hồ sơ vẫn thuộc về công ty: |
 | Reference | Mã tham chiếu |
 | Reference (required) | Tham chiếu (bắt buộc) |
 | Reference answer for manual grading | Đáp án tham khảo để chấm thủ công |
@@ -2003,6 +2014,7 @@ Never invent a translation for a label that is not here.
 | True / False | Đúng / Sai |
 | Try again | Thử lại |
 | Type | Loại |
+| Type your account email to confirm | Nhập email tài khoản của bạn để xác nhận |
 | Unassigned | Chưa phân công |
 | Unassigned bookings | Đặt phòng chưa gán |
 | Unassigned items use | Mục chưa gán dùng |
@@ -2144,6 +2156,8 @@ Never invent a translation for a label that is not here.
 | WH Available | Kho sẵn có |
 | WH: | Kho: |
 | What it means | Ý nghĩa |
+| What Skyceer will delete | Skyceer sẽ xóa những gì |
+| What Skyceer will not delete | Skyceer sẽ không xóa những gì |
 | What you're importing | Bạn đang nhập gì |
 | Who it applies to | Đối tượng áp dụng |
 | Whole number | Số nguyên |
@@ -2164,6 +2178,7 @@ Never invent a translation for a label that is not here.
 | Yes | Có |
 | Yes / No | Có / Không |
 | Yes label | Nhãn Có |
+| Your account email | Email tài khoản của bạn |
 | Your Answer | Câu trả lời của bạn |
 | Your Managers | Quản lý của bạn |
 | Your rating | Đánh giá của bạn |

@@ -204,11 +204,23 @@ govern, and the 90-day purge/backup-overwrite retention schedule.
 actually be configured/built (Phase 2, §8) for the published wording to
 be true; until then the schedule is a commitment, not a mechanism.
 
-Still **not** implemented: soft-delete only (no retention/anonymization —
-`docs/TODO.md` #84), no consent-record subsystem beyond account policies
-and marketing, no field-level encryption, no hard-delete across
-DB/index/backups, no tenant DPA or DPIA/transfer dossier, no DPO
-appointment, no breach workflow, no subject-rights export/delete flows.
+Account erasure for **normal users** shipped 2026-12-11 (plan:
+`docs/superpowers/plans/2026-12-11-user-account-erasure.md`): a dedicated
+Privacy Center delete page + `Users::AccountErasureService` erase only the
+User credential layer, unlink Employee/Customer person records (which stay
+the company's responsibility, discard-only today), and keep consent rows +
+an erasure receipt as opaque-ID tombstones (FK dropped, no name/email).
+Support-ticket comments are Employee-authored only in the same change —
+Skyceer staff reply as a `system_employee` in the system company. Owners
+and system/staff accounts are excluded from account deletion.
+
+Still **not** implemented: company/tenant hard-delete across
+DB/index/storage/backups and retention/anonymization for company records
+(soft-delete only — `docs/TODO.md` #84), no consent-record subsystem beyond
+account policies and marketing, no field-level encryption, no tenant DPA or
+DPIA/transfer dossier, no DPO appointment, no breach workflow, no
+subject-rights export flows (intake/SLA clocks beyond the account-erasure
+receipt).
 §8 is the backlog; the items above exist so new work stops making the gap
 bigger.
 
@@ -281,7 +293,8 @@ Status is tracked in the **PDP feature backlog in `docs/TODO.md`**
    marketing grant/withdraw shipped 2026-12-10; remaining purposes
    (analytics, AI processing) and tenant-level DPA acceptance still to add.
 4. **Retention & hard delete** across DB/index/storage/backups (§4.4);
-   supersedes `docs/TODO.md` #84.
+   supersedes `docs/TODO.md` #84. Account-level erasure for normal users
+   shipped 2026-12-11 (§5); tenant/company purge and backup expiry remain.
 5. **Field-level encryption + audit logging** for sensitive classes (§4.2).
 6. **Subject-rights workflows** (§4.5) and **breach notification procedure**
    (verify deadline, authorities, templates; drill it).

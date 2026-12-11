@@ -124,7 +124,7 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
   scenario "blocks a question over the per-minute limit and explains why" do
     Rails.global_cache.delete_matched("rate-limit:companies/chats:questions_*")
     Rails.global_cache.increment(
-      "rate-limit:companies/chats:questions_minute:#{owner.id}",
+      "rate-limit:companies/chats:questions_minute:#{company.employees.find_by!(user: owner).id}",
       Ai::Chat::Config::REQUESTS_PER_MINUTE,
       expires_in: 1.minute
     )

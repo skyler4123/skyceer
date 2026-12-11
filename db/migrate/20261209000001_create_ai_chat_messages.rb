@@ -7,7 +7,7 @@ class CreateAiChatMessages < ActiveRecord::Migration[8.0]
     create_table :ai_chat_messages, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.references :company, null: false, foreign_key: true, type: :uuid
       t.references :employee, null: true, foreign_key: { on_delete: :nullify }, type: :uuid
-      t.references :reviewed_by, null: true, foreign_key: { to_table: :users, on_delete: :nullify }, type: :uuid
+      t.references :reviewed_by, null: true, foreign_key: { to_table: :employees, on_delete: :nullify }, type: :uuid
 
       t.string :company_name
       t.string :employee_name
@@ -37,6 +37,7 @@ class CreateAiChatMessages < ActiveRecord::Migration[8.0]
     add_index :ai_chat_messages, [ :employee_id, :created_at ]
     add_index :ai_chat_messages, [ :triage_status, :created_at ]
     add_index :ai_chat_messages, [ :conversation_id, :created_at ]
+    add_index :ai_chat_messages, :created_at
     add_index :ai_chat_messages, :content_fingerprint
     add_index :ai_chat_messages, :labels, using: :gin
   end

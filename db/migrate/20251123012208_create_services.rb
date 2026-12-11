@@ -16,6 +16,7 @@ class CreateServices < ActiveRecord::Migration[8.0]
       t.integer :currency
       t.integer :country
       t.integer :timezone
+      t.uuid :tax_code_id, null: true, index: true
 
       t.string :external_id, index: true
 

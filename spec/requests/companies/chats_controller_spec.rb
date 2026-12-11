@@ -156,10 +156,10 @@ RSpec.describe "Companies::Chats", type: :request do
         employee = company.employees.find_by(user: owner_user)
 
         expect(claims).to include(
-          "sub" => owner_user.id,
           "emp" => employee.id,
           "cid" => company.id
         )
+        expect(claims).not_to have_key("sub")
       end
     end
 
@@ -178,11 +178,12 @@ RSpec.describe "Companies::Chats", type: :request do
       end
     end
 
-    context "when the per-user limits are reached" do
+    context "when the per-employee limits are reached" do
       let(:json_headers) { { "Accept" => "application/json" } }
-      let(:minute_key) { "rate-limit:companies/chats:questions_minute:#{owner_user.id}" }
+      let(:owner_employee) { company.employees.find_by!(user: owner_user) }
+      let(:minute_key) { "rate-limit:companies/chats:questions_minute:#{owner_employee.id}" }
       let(:day_key) do
-        "rate-limit:companies/chats:questions_day:user:#{owner_user.id}:#{LocalTime.today(company)}"
+        "rate-limit:companies/chats:questions_day:employee:#{owner_employee.id}:#{LocalTime.today(company)}"
       end
 
       before do
@@ -248,7 +249,7 @@ RSpec.describe "Companies::Chats", type: :request do
         end
       end
 
-      it "does not block another user in the same company" do
+      it "does not block another employee in the same company" do
         Rails.global_cache.increment(
           minute_key, Ai::Chat::Config::REQUESTS_PER_MINUTE, expires_in: 1.minute
         )
@@ -263,17 +264,31 @@ RSpec.describe "Companies::Chats", type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      it "gives the same login a separate quota per employee record across companies" do
+        other_company = create(:company)
+        create(:employee, company: other_company, user: owner_user)
+        Rails.global_cache.increment(
+          minute_key, Ai::Chat::Config::REQUESTS_PER_MINUTE, expires_in: 1.minute
+        )
+
+        post_token
+        expect(response).to have_http_status(:too_many_requests)
+
+        post company_chat_token_path(other_company), headers: { "Accept" => "application/json" }
+        expect(response).to have_http_status(:ok)
+      end
+
       it "exempts platform staff from both limits" do
         staff = create(:user, :admin)
-        create(:employee, company: company, user: staff)
+        staff_employee = create(:employee, company: company, user: staff)
         get sign_in_for_test_path(email: staff.email)
 
         Rails.global_cache.increment(
-          "rate-limit:companies/chats:questions_minute:#{staff.id}",
+          "rate-limit:companies/chats:questions_minute:#{staff_employee.id}",
           Ai::Chat::Config::REQUESTS_PER_MINUTE, expires_in: 1.minute
         )
         Rails.global_cache.increment(
-          "rate-limit:companies/chats:questions_day:user:#{staff.id}:#{LocalTime.today(company)}",
+          "rate-limit:companies/chats:questions_day:employee:#{staff_employee.id}:#{LocalTime.today(company)}",
           Ai::Chat::Config::QUESTIONS_PER_DAY, expires_in: 1.day
         )
 

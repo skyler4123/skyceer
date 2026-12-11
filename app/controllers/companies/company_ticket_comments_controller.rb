@@ -15,7 +15,7 @@ class Companies::CompanyTicketCommentsController < Companies::ApplicationControl
 
     comment = CompanyTicketComment.create_for!(
       ticket: ticket,
-      author: current_employee,
+      employee: current_employee,
       message: comment_params[:message],
       files: comment_params[:file_attachments]
     )
@@ -43,8 +43,9 @@ class Companies::CompanyTicketCommentsController < Companies::ApplicationControl
   end
 
   def format_comment(comment)
-    comment.as_json(only: [ :id, :message, :author_type, :author_id, :created_at ]).merge(
-      "author_name" => comment.author.respond_to?(:name) ? comment.author.name : comment.author.try(:email),
+    comment.as_json(only: [ :id, :message, :employee_id, :created_at ]).merge(
+      "author_name" => comment.employee&.name,
+      "author_system" => comment.employee&.system_employee? || false,
       "attachments" => comment.display_attachments.map { |a| format_attachment(a) }
     )
   end

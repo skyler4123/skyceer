@@ -25,8 +25,8 @@ type SessionSetup struct {
 
 // Principal is the verified employee/company Rails returned for a token.
 type Principal struct {
-	UserID    string `json:"user_id"`
-	CompanyID string `json:"company_id"`
+	EmployeeID string `json:"employee_id"`
+	CompanyID  string `json:"company_id"`
 }
 
 type apiError struct {
@@ -84,7 +84,7 @@ func (c *ControlPlane) Authorize(ctx context.Context, token string) (*Principal,
 	}
 
 	var principal Principal
-	if err := json.Unmarshal(body, &principal); err != nil || principal.UserID == "" || principal.CompanyID == "" {
+	if err := json.Unmarshal(body, &principal); err != nil || principal.EmployeeID == "" || principal.CompanyID == "" {
 		return nil, &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
 	}
 

@@ -4,6 +4,7 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
   let(:company) { create(:company) }
   let(:owner) { company.user }
   let(:owner_employee) { company.employees.find_by(business_type: "owner") }
+  let!(:system_record) { System.find_or_create_by!(code: "system_ticket_feature_spec") { |s| s.name = "Spec System" } }
   let!(:ticket) do
     CompanyTicket.create!(company: company, employee: owner_employee,
       name: "VPN broken", description: "tunnel drops hourly", ticket_category: :technical)
@@ -105,7 +106,7 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
 
   scenario "renders user input as text, never as markup" do
     ticket.update!(name: '<img src=x onerror="window.__xss=1">')
-    CompanyTicketComment.create_for!(ticket: ticket, author: owner_employee,
+    CompanyTicketComment.create_for!(ticket: ticket, employee: owner_employee,
       message: '<script>window.__xss=2</script>')
 
     visit company_company_ticket_path(company, ticket)
@@ -127,7 +128,8 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
 
   scenario "names who performed each activity entry" do
     staff = create(:user, :admin)
-    CompanyTicketComment.create_for!(ticket: ticket, author: staff, message: "We are on it")
+    CompanyTicketComment.create_for!(ticket: ticket,
+      employee: Employees::CreateSystemEmployeeService.call(user: staff), message: "We are on it")
 
     visit company_company_ticket_path(company, ticket)
     expect(page).to have_content("VPN broken", wait: 10)

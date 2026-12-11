@@ -32,6 +32,11 @@ class CreateOrders < ActiveRecord::Migration[8.0]
       t.datetime :converted_at
       t.string :external_order_number
 
+      # --- Fulfillment ---
+      t.integer :fulfillment_channel, default: 0, null: false
+      t.integer :fulfillment_status, default: 0, null: false
+      t.datetime :handed_over_at
+
       # --- System Fields ---
       t.integer  :lifecycle_status, index: true
       t.integer  :workflow_status, index: true
@@ -52,6 +57,8 @@ class CreateOrders < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
+    add_index :orders, [ :branch_id, :fulfillment_channel ]
+    add_index :orders, [ :branch_id, :handed_over_at ]
     add_index :orders, [ :company_id, :document_type ]
     add_index :orders, [ :company_id, :employee_id, :created_at ],
               name: "index_orders_on_company_employee_created_at"

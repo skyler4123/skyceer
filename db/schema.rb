@@ -1790,8 +1790,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   create_table "company_ticket_comments", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "company_id", null: false
     t.uuid "company_ticket_id", null: false
-    t.string "author_type", null: false
-    t.uuid "author_id", null: false
+    t.uuid "employee_id", null: false
     t.text "message", null: false
     t.string "external_id"
     t.integer "lifecycle_status"
@@ -1803,13 +1802,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["author_type", "author_id"], name: "index_company_ticket_comments_on_author"
     t.index ["business_type"], name: "index_company_ticket_comments_on_business_type"
     t.index ["company_id", "created_at"], name: "index_company_ticket_comments_on_company_id_and_created_at"
     t.index ["company_id"], name: "index_company_ticket_comments_on_company_id"
     t.index ["company_ticket_id", "created_at"], name: "idx_on_company_ticket_id_created_at_33559addf0"
     t.index ["company_ticket_id"], name: "index_company_ticket_comments_on_company_ticket_id"
     t.index ["discarded_at"], name: "index_company_ticket_comments_on_discarded_at"
+    t.index ["employee_id"], name: "index_company_ticket_comments_on_employee_id"
     t.index ["external_id"], name: "index_company_ticket_comments_on_external_id"
     t.index ["lifecycle_status"], name: "index_company_ticket_comments_on_lifecycle_status"
     t.index ["workflow_status"], name: "index_company_ticket_comments_on_workflow_status"
@@ -1855,6 +1854,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.integer "priority", default: 1, null: false
     t.integer "status", default: 0, null: false
     t.integer "rate"
+    t.integer "visibility", default: 1, null: false
     t.datetime "first_responded_at"
     t.datetime "resolved_at"
     t.datetime "sla_due_at"
@@ -1869,7 +1869,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "visibility", default: 1, null: false
     t.index ["assigned_user_id"], name: "index_company_tickets_on_assigned_user_id"
     t.index ["business_type"], name: "index_company_tickets_on_business_type"
     t.index ["company_id", "assigned_user_id"], name: "index_company_tickets_on_company_id_and_assigned_user_id"
@@ -2813,7 +2812,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   end
 
   create_table "data_subject_requests", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
-    t.uuid "company_id", null: false
+    t.uuid "company_id"
     t.uuid "customer_id"
     t.uuid "employee_id"
     t.uuid "user_id"
@@ -5671,6 +5670,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
 
   create_table "notifications", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "company_id", null: false
+    t.uuid "recipient_employee_id"
     t.string "name", null: false
     t.text "description"
     t.integer "severity", default: 0, null: false
@@ -5689,7 +5689,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "recipient_employee_id"
     t.index ["business_type"], name: "index_notifications_on_business_type"
     t.index ["company_id", "created_at"], name: "index_notifications_on_company_id_and_created_at"
     t.index ["company_id", "recipient_employee_id"], name: "index_notifications_on_company_id_and_recipient_employee_id"
@@ -5888,6 +5887,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.string "name"
     t.string "description"
     t.string "code"
+    t.uuid "tax_code_id"
+    t.string "tax_name"
+    t.integer "tax_rate_bp", default: 0, null: false
+    t.boolean "tax_inclusive", default: false, null: false
+    t.bigint "taxable_cents", default: 0, null: false
+    t.bigint "tax_cents", default: 0, null: false
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -5898,12 +5903,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "tax_code_id"
-    t.string "tax_name"
-    t.integer "tax_rate_bp", default: 0, null: false
-    t.boolean "tax_inclusive", default: false, null: false
-    t.bigint "taxable_cents", default: 0, null: false
-    t.bigint "tax_cents", default: 0, null: false
     t.index ["business_type"], name: "index_order_product_appointments_on_business_type"
     t.index ["company_id", "order_id", "product_id"], name: "idx_order_product_appointments_triple"
     t.index ["company_id"], name: "index_order_product_appointments_on_company_id"
@@ -5961,6 +5960,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.string "name"
     t.string "description"
     t.string "code"
+    t.uuid "tax_code_id"
+    t.string "tax_name"
+    t.integer "tax_rate_bp", default: 0, null: false
+    t.boolean "tax_inclusive", default: false, null: false
+    t.bigint "taxable_cents", default: 0, null: false
+    t.bigint "tax_cents", default: 0, null: false
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -5971,12 +5976,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "tax_code_id"
-    t.string "tax_name"
-    t.integer "tax_rate_bp", default: 0, null: false
-    t.boolean "tax_inclusive", default: false, null: false
-    t.bigint "taxable_cents", default: 0, null: false
-    t.bigint "tax_cents", default: 0, null: false
     t.index ["business_type"], name: "index_order_service_appointments_on_business_type"
     t.index ["company_id", "order_id", "service_id"], name: "idx_order_service_appointments_triple"
     t.index ["company_id"], name: "index_order_service_appointments_on_company_id"
@@ -6110,6 +6109,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.decimal "currency_rate", precision: 18, scale: 10, default: "1.0"
     t.datetime "converted_at"
     t.string "external_order_number"
+    t.integer "fulfillment_channel", default: 0, null: false
+    t.integer "fulfillment_status", default: 0, null: false
+    t.datetime "handed_over_at"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
     t.integer "business_type"
@@ -6149,9 +6151,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.datetime "property_datetime_5"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "fulfillment_channel", default: 0, null: false
-    t.integer "fulfillment_status", default: 0, null: false
-    t.datetime "handed_over_at"
     t.index ["branch_id", "fulfillment_channel"], name: "index_orders_on_branch_id_and_fulfillment_channel"
     t.index ["branch_id", "handed_over_at"], name: "index_orders_on_branch_id_and_handed_over_at"
     t.index ["branch_id"], name: "index_orders_on_branch_id"
@@ -8178,6 +8177,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.integer "currency"
     t.integer "country"
     t.integer "timezone"
+    t.uuid "tax_code_id"
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -8218,7 +8218,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.datetime "property_datetime_5"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "tax_code_id"
     t.index ["branch_id"], name: "index_services_on_branch_id"
     t.index ["business_type"], name: "index_services_on_business_type"
     t.index ["category_id"], name: "index_services_on_category_id"
@@ -8276,9 +8275,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.jsonb "tender_lines", default: [], null: false
     t.text "note"
     t.datetime "closed_at"
+    t.jsonb "open_handovers_snapshot", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.jsonb "open_handovers_snapshot", default: [], null: false
     t.index ["branch_id", "business_date"], name: "index_shift_closes_on_branch_id_and_business_date", unique: true
     t.index ["company_id", "business_date"], name: "index_shift_closes_on_company_id_and_business_date"
   end
@@ -10515,8 +10514,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   add_foreign_key "address_user_appointments", "companies"
   add_foreign_key "address_user_appointments", "users"
   add_foreign_key "ai_chat_messages", "companies"
+  add_foreign_key "ai_chat_messages", "employees", column: "reviewed_by_id", on_delete: :nullify
   add_foreign_key "ai_chat_messages", "employees", on_delete: :nullify
-  add_foreign_key "ai_chat_messages", "users", column: "reviewed_by_id", on_delete: :nullify
   add_foreign_key "analytics", "companies"
   add_foreign_key "api_keys", "companies"
   add_foreign_key "api_keys", "employees", column: "created_by_employee_id"
@@ -10641,6 +10640,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   add_foreign_key "company_tag_appointments", "tags"
   add_foreign_key "company_ticket_comments", "companies"
   add_foreign_key "company_ticket_comments", "company_tickets"
+  add_foreign_key "company_ticket_comments", "employees"
   add_foreign_key "company_ticket_logs", "companies"
   add_foreign_key "company_ticket_logs", "company_tickets"
   add_foreign_key "company_tickets", "companies"
@@ -10655,7 +10655,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   add_foreign_key "company_wallet_logs", "company_wallets"
   add_foreign_key "company_wallets", "companies"
   add_foreign_key "consent_records", "companies"
-  add_foreign_key "consent_records", "users"
   add_foreign_key "cost_centers", "branches"
   add_foreign_key "cost_centers", "companies"
   add_foreign_key "cost_centers", "cost_centers", column: "parent_id"
@@ -10732,7 +10731,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   add_foreign_key "data_subject_requests", "companies"
   add_foreign_key "data_subject_requests", "customers"
   add_foreign_key "data_subject_requests", "employees"
-  add_foreign_key "data_subject_requests", "users"
   add_foreign_key "department_employee_appointments", "companies"
   add_foreign_key "department_employee_appointments", "departments"
   add_foreign_key "department_employee_appointments", "employees"
