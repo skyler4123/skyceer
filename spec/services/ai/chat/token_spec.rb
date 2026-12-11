@@ -9,29 +9,29 @@ RSpec.describe Ai::Chat::Token do
   let(:now) { Time.zone.parse("2026-12-08 10:00:00") }
 
   describe ".issue" do
-    it "returns a signed token carrying the user, employee, and company claims" do
-      token = described_class.issue(user: user, employee: employee, company: company, now: now)
+    it "returns a signed token carrying the employee and company claims" do
+      token = described_class.issue(employee: employee, company: company, now: now)
       claims = described_class.verify(token, now: now)
 
-      expect(token).to start_with("v1.")
+      expect(token).to start_with("v2.")
       expect(claims).to include(
         "aud" => "ai-chat",
-        "sub" => user.id,
         "emp" => employee.id,
         "cid" => company.id
       )
+      expect(claims).not_to have_key("sub")
       expect(claims["exp"]).to eq((now + Ai::Chat::Config::TOKEN_TTL).to_i)
       expect(claims["jti"]).to be_present
     end
   end
 
   describe ".verify" do
-    let(:token) { described_class.issue(user: user, employee: employee, company: company, now: now) }
+    let(:token) { described_class.issue(employee: employee, company: company, now: now) }
 
     it "rejects a tampered payload" do
       version, payload, signature = token.split(".")
       forged = Base64.urlsafe_encode64(
-        JSON.generate(JSON.parse(Base64.urlsafe_decode64(payload)).merge("sub" => SecureRandom.uuid)),
+        JSON.generate(JSON.parse(Base64.urlsafe_decode64(payload)).merge("emp" => SecureRandom.uuid)),
         padding: false
       )
 
@@ -52,7 +52,7 @@ RSpec.describe Ai::Chat::Token do
 
     it "rejects a token for another audience" do
       other = described_class.issue(
-        user: user, employee: employee, company: company, now: now, audience: "something-else"
+        employee: employee, company: company, now: now, audience: "something-else"
       )
 
       expect(described_class.verify(other, now: now)).to be_nil
