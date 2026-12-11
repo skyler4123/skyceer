@@ -1,10 +1,10 @@
 class CreateDataSubjectRequests < ActiveRecord::Migration[8.0]
   def change
     create_table :data_subject_requests, id: :uuid, default: -> { "uuidv7()" } do |t|
-      t.references :company, null: false, foreign_key: true, type: :uuid
+      t.references :company, null: true, foreign_key: true, type: :uuid
       t.references :customer, foreign_key: true, type: :uuid
       t.references :employee, foreign_key: true, type: :uuid
-      t.references :user, foreign_key: true, type: :uuid
+      t.references :user, type: :uuid
 
       # --- Request ---
       t.integer  :request_type, null: false, default: 0

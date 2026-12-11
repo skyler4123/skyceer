@@ -11,6 +11,7 @@ class CreateCompanyTickets < ActiveRecord::Migration[8.0]
       t.integer :priority, null: false, default: 1
       t.integer :status, null: false, default: 0
       t.integer :rate
+      t.integer :visibility, null: false, default: 1
       t.datetime :first_responded_at
       t.datetime :resolved_at
 
@@ -32,6 +33,8 @@ class CreateCompanyTickets < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
+    add_index :company_tickets, [ :company_id, :visibility ]
+    add_index :company_tickets, [ :company_id, :employee_id ]
     add_index :company_tickets, [ :company_id, :status ]
     add_index :company_tickets, [ :company_id, :assigned_user_id ]
     add_index :company_tickets, [ :company_id, :updated_at ]

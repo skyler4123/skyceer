@@ -3,7 +3,7 @@ class CreateCompanyTicketComments < ActiveRecord::Migration[8.0]
     create_table :company_ticket_comments, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.references :company, null: false, foreign_key: true, type: :uuid
       t.references :company_ticket, null: false, foreign_key: true, type: :uuid
-      t.references :author, polymorphic: true, null: false, type: :uuid
+      t.references :employee, null: false, foreign_key: true, type: :uuid
 
       t.text :message, null: false
 

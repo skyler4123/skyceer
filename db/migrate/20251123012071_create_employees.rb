@@ -10,7 +10,7 @@ class CreateEmployees < ActiveRecord::Migration[8.0]
       t.references :property_mapping, null: false, foreign_key: true, type: :uuid
 
       # --- Identity ---
-      t.string :email, null: true, index: { unique: true }
+      t.string :email, null: true
       t.string :name
       t.text   :description
       t.string :code, index: { unique: true }
@@ -50,6 +50,10 @@ class CreateEmployees < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
+    add_index :employees, [ :company_id, :email ],
+              unique: true,
+              where: "email IS NOT NULL",
+              name: "index_employees_on_company_id_and_email"
     add_index :employees, [ :company_id, :termination_date ]
 
     # employee_groups is created before employees, so its manager foreign key

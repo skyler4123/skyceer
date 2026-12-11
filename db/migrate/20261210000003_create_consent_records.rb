@@ -18,7 +18,6 @@ class CreateConsentRecords < ActiveRecord::Migration[8.1]
     add_index :consent_records, [ :user_id, :policy_key, :created_at ]
     add_index :consent_records, :idempotency_key, unique: true,
       where: "idempotency_key IS NOT NULL", name: "index_consent_records_idempotency"
-    add_foreign_key :consent_records, :users
     add_foreign_key :consent_records, :companies
   end
 end

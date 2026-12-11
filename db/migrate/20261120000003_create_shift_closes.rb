@@ -34,6 +34,7 @@ class CreateShiftCloses < ActiveRecord::Migration[8.0]
       t.jsonb :tender_lines, default: [], null: false
       t.text :note
       t.datetime :closed_at
+      t.jsonb :open_handovers_snapshot, default: [], null: false
       t.timestamps
     end
 

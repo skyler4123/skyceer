@@ -2,6 +2,7 @@ class CreateNotifications < ActiveRecord::Migration[8.0]
   def change
     create_table :notifications, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.references :company, null: false, foreign_key: true, type: :uuid
+      t.references :recipient_employee, null: true, foreign_key: { to_table: :employees }, type: :uuid
 
       t.string :name, null: false
       t.text :description
@@ -30,5 +31,6 @@ class CreateNotifications < ActiveRecord::Migration[8.0]
 
     add_index :notifications, [ :company_id, :created_at ]
     add_index :notifications, [ :subject_type, :subject_id ]
+    add_index :notifications, [ :company_id, :recipient_employee_id ]
   end
 end

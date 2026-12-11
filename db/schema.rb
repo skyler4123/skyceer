@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1790,6 +1790,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
   create_table "company_ticket_comments", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "company_id", null: false
     t.uuid "company_ticket_id", null: false
+    t.uuid "employee_id", null: false
     t.text "message", null: false
     t.string "external_id"
     t.integer "lifecycle_status"
@@ -1801,7 +1802,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "employee_id", null: false
     t.index ["business_type"], name: "index_company_ticket_comments_on_business_type"
     t.index ["company_id", "created_at"], name: "index_company_ticket_comments_on_company_id_and_created_at"
     t.index ["company_id"], name: "index_company_ticket_comments_on_company_id"
@@ -1854,6 +1854,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.integer "priority", default: 1, null: false
     t.integer "status", default: 0, null: false
     t.integer "rate"
+    t.integer "visibility", default: 1, null: false
     t.datetime "first_responded_at"
     t.datetime "resolved_at"
     t.datetime "sla_due_at"
@@ -1868,7 +1869,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "visibility", default: 1, null: false
     t.index ["assigned_user_id"], name: "index_company_tickets_on_assigned_user_id"
     t.index ["business_type"], name: "index_company_tickets_on_business_type"
     t.index ["company_id", "assigned_user_id"], name: "index_company_tickets_on_company_id_and_assigned_user_id"
@@ -5670,6 +5670,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
 
   create_table "notifications", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "company_id", null: false
+    t.uuid "recipient_employee_id"
     t.string "name", null: false
     t.text "description"
     t.integer "severity", default: 0, null: false
@@ -5688,7 +5689,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "recipient_employee_id"
     t.index ["business_type"], name: "index_notifications_on_business_type"
     t.index ["company_id", "created_at"], name: "index_notifications_on_company_id_and_created_at"
     t.index ["company_id", "recipient_employee_id"], name: "index_notifications_on_company_id_and_recipient_employee_id"
@@ -5887,6 +5887,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.string "name"
     t.string "description"
     t.string "code"
+    t.uuid "tax_code_id"
+    t.string "tax_name"
+    t.integer "tax_rate_bp", default: 0, null: false
+    t.boolean "tax_inclusive", default: false, null: false
+    t.bigint "taxable_cents", default: 0, null: false
+    t.bigint "tax_cents", default: 0, null: false
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -5897,12 +5903,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "tax_code_id"
-    t.string "tax_name"
-    t.integer "tax_rate_bp", default: 0, null: false
-    t.boolean "tax_inclusive", default: false, null: false
-    t.bigint "taxable_cents", default: 0, null: false
-    t.bigint "tax_cents", default: 0, null: false
     t.index ["business_type"], name: "index_order_product_appointments_on_business_type"
     t.index ["company_id", "order_id", "product_id"], name: "idx_order_product_appointments_triple"
     t.index ["company_id"], name: "index_order_product_appointments_on_company_id"
@@ -5960,6 +5960,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.string "name"
     t.string "description"
     t.string "code"
+    t.uuid "tax_code_id"
+    t.string "tax_name"
+    t.integer "tax_rate_bp", default: 0, null: false
+    t.boolean "tax_inclusive", default: false, null: false
+    t.bigint "taxable_cents", default: 0, null: false
+    t.bigint "tax_cents", default: 0, null: false
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -5970,12 +5976,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "tax_code_id"
-    t.string "tax_name"
-    t.integer "tax_rate_bp", default: 0, null: false
-    t.boolean "tax_inclusive", default: false, null: false
-    t.bigint "taxable_cents", default: 0, null: false
-    t.bigint "tax_cents", default: 0, null: false
     t.index ["business_type"], name: "index_order_service_appointments_on_business_type"
     t.index ["company_id", "order_id", "service_id"], name: "idx_order_service_appointments_triple"
     t.index ["company_id"], name: "index_order_service_appointments_on_company_id"
@@ -6109,6 +6109,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.decimal "currency_rate", precision: 18, scale: 10, default: "1.0"
     t.datetime "converted_at"
     t.string "external_order_number"
+    t.integer "fulfillment_channel", default: 0, null: false
+    t.integer "fulfillment_status", default: 0, null: false
+    t.datetime "handed_over_at"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
     t.integer "business_type"
@@ -6148,9 +6151,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.datetime "property_datetime_5"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "fulfillment_channel", default: 0, null: false
-    t.integer "fulfillment_status", default: 0, null: false
-    t.datetime "handed_over_at"
     t.index ["branch_id", "fulfillment_channel"], name: "index_orders_on_branch_id_and_fulfillment_channel"
     t.index ["branch_id", "handed_over_at"], name: "index_orders_on_branch_id_and_handed_over_at"
     t.index ["branch_id"], name: "index_orders_on_branch_id"
@@ -8177,6 +8177,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.integer "currency"
     t.integer "country"
     t.integer "timezone"
+    t.uuid "tax_code_id"
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -8217,7 +8218,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.datetime "property_datetime_5"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.uuid "tax_code_id"
     t.index ["branch_id"], name: "index_services_on_branch_id"
     t.index ["business_type"], name: "index_services_on_business_type"
     t.index ["category_id"], name: "index_services_on_category_id"
@@ -8275,9 +8275,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_075414) do
     t.jsonb "tender_lines", default: [], null: false
     t.text "note"
     t.datetime "closed_at"
+    t.jsonb "open_handovers_snapshot", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.jsonb "open_handovers_snapshot", default: [], null: false
     t.index ["branch_id", "business_date"], name: "index_shift_closes_on_branch_id_and_business_date", unique: true
     t.index ["company_id", "business_date"], name: "index_shift_closes_on_company_id_and_business_date"
   end
