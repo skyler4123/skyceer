@@ -25,7 +25,7 @@ You can map five types: text, whole number, decimal (up to four decimal places),
 
 ## How do I store sensitive personal data in a custom field safely?
 
-Open Dynamic Properties, open the field's Configure panel, and label it under Personal data: choose Sensitive personal data for bank details, health information, identity numbers, or salary, and add a short Purpose such as Payroll payout. Choose Personal data (basic) for contact details and Not personal data for fields like shoe size. Save with Save Changes. Fields you leave unlabelled on employee and customer records are treated as sensitive automatically, so they stay hidden and masked until you label them.
+Open Dynamic Properties, open the field's Configure panel, and label it under Personal data: choose Sensitive personal data for bank details, health information, identity numbers, or salary, and add a short Purpose such as Payroll payout. Choose Personal data (basic) for contact details and Not personal data (the default) for fields like shoe size. Save with Save Changes. Fields you leave unlabelled are treated as not personal data, so they show and search normally — label a field sensitive before putting bank, health, ID or salary data in it.
 
 **Where to go**
 
@@ -37,7 +37,7 @@ Sensitive fields start hidden in dynamic tables. In employee and customer lists 
 
 ## Can I search, filter, or export sensitive field values?
 
-Search and filters on employee and customer records do not search category-field values, so you cannot find a record by a bank account number; search by name, code, or the standard columns instead. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, Skyceer staff, and the person themselves. Skyceer hides and masks sensitive fields by default to protect your employees' and customers' private data from anyone who merely has page access.
+Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, Skyceer staff, and the person themselves.
 
 ## How do I hide, reorder, or filter columns?
 

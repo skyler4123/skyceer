@@ -11,8 +11,8 @@
 #   record        — lambda: .call(company:, category:, **column_attrs) creating one record
 
 RSpec.shared_examples "dynamic search query service" do
-  # PDP: property_* slots are not indexed/searchable on person models.
-  let(:person_model) { %w[Employee Customer EmployeeProfile EmployeeSubprofile CustomerProfile CustomerSubprofile].include?(index_class.name) }
+  # PDP Option B: person-model slots search/filter normally unless labelled
+  # sensitive for the category (covered in employees/search_query_service_spec).
   let(:company) { create(:company) }
   let(:category) { Seed::CategoryService.find_or_create_for(company: company, resource_name: resource_name) }
   let!(:table_config) do
@@ -53,7 +53,7 @@ RSpec.shared_examples "dynamic search query service" do
     end
 
     it "is true with a whitelisted filter" do
-      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be(!person_model)
+      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be(true)
     end
 
     it "is false with an unknown filter key" do
@@ -82,7 +82,7 @@ RSpec.shared_examples "dynamic search query service" do
       # update_columns bypasses validation — legacy rows predate the required key
       table_config.update_columns(metadata: { "columns" => cols })
 
-      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be(!person_model)
+      expect(service(filters: { "property_integer_1" => ":100" }).active?).to be(true)
     end
 
     it "is false when q is blank and no filters" do
@@ -122,39 +122,23 @@ RSpec.shared_examples "dynamic search query service" do
     end
 
     it "builds range expressions from min:max" do
-      if person_model
-        expect(service(filters: { "property_integer_1" => ":100" }).filter_string).not_to include("property_integer_1")
-      else
-        expect(service(filters: { "property_integer_1" => ":100" }).filter_string).to include("property_integer_1 < 100")
-        expect(service(filters: { "property_integer_1" => "100:500" }).filter_string).to include("property_integer_1 >= 100 AND property_integer_1 < 500")
-        expect(service(filters: { "property_integer_1" => "500:" }).filter_string).to include("property_integer_1 >= 500")
-      end
+      expect(service(filters: { "property_integer_1" => ":100" }).filter_string).to include("property_integer_1 < 100")
+      expect(service(filters: { "property_integer_1" => "100:500" }).filter_string).to include("property_integer_1 >= 100 AND property_integer_1 < 500")
+      expect(service(filters: { "property_integer_1" => "500:" }).filter_string).to include("property_integer_1 >= 500")
     end
 
     it "supports decimal bounds" do
-      if person_model
-        expect(service(filters: { "property_integer_1" => ":10.5" }).filter_string).not_to include("property_integer_1")
-      else
-        expect(service(filters: { "property_integer_1" => ":10.5" }).filter_string).to include("property_integer_1 < 10.5")
-      end
+      expect(service(filters: { "property_integer_1" => ":10.5" }).filter_string).to include("property_integer_1 < 10.5")
     end
 
     it "builds half-open year bounds for date filters" do
-      if person_model
-        expect(service(filters: { "property_datetime_1" => "2024:2025" }).filter_string).not_to include("property_datetime_1")
-      else
-        expect(service(filters: { "property_datetime_1" => "2024:2025" }).filter_string)
-          .to include("property_datetime_1 >= 2024-01-01T00:00:00Z AND property_datetime_1 < 2025-01-01T00:00:00Z")
-      end
+      expect(service(filters: { "property_datetime_1" => "2024:2025" }).filter_string)
+        .to include("property_datetime_1 >= 2024-01-01T00:00:00Z AND property_datetime_1 < 2025-01-01T00:00:00Z")
     end
 
     it "accepts boolean values" do
-      if person_model
-        expect(service(filters: { "property_boolean_1" => "true" }).filter_string).not_to include("property_boolean_1")
-      else
-        expect(service(filters: { "property_boolean_1" => "true" }).filter_string).to include("property_boolean_1 = true")
-        expect(service(filters: { "property_boolean_1" => "false" }).filter_string).to include("property_boolean_1 = false")
-      end
+      expect(service(filters: { "property_boolean_1" => "true" }).filter_string).to include("property_boolean_1 = true")
+      expect(service(filters: { "property_boolean_1" => "false" }).filter_string).to include("property_boolean_1 = false")
     end
 
     it "ignores hostile or malformed values" do
@@ -211,8 +195,6 @@ RSpec.shared_examples "dynamic search query service" do
     end
 
     it "applies range filters" do
-      skip "PDP: property slots are not indexed on person models" if person_model
-
       small = record.call(company: company, category: category, name: "Small Thing", property_integer_1: 50)
       large = record.call(company: company, category: category, name: "Large Thing", property_integer_1: 250)
       [ small, large ].each { |r| r.ms_index!(true) }
@@ -222,8 +204,6 @@ RSpec.shared_examples "dynamic search query service" do
     end
 
     it "combines q + filter with AND" do
-      skip "PDP: property slots are not indexed on person models" if person_model
-
       small = record.call(company: company, category: category, name: "Crimson Small", property_integer_1: 50)
       large = record.call(company: company, category: category, name: "Crimson Large", property_integer_1: 250)
       [ small, large ].each { |r| r.ms_index!(true) }

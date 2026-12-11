@@ -209,9 +209,11 @@ Mirrors the `CompanyTransaction` gating: the invoice's `payment_status` is deriv
 
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
-| `belongs_to :company, touch: true` | 55 | ActiveRecord `touch` | Touches the parent `Company` on create, update, and destroy of a PropertyMapping. Invalidates the client cache. |
-| `after_create :create_default_table_config` | 60 | `create_default_table_config` | Auto-creates a default `TableConfig` (with default `columns_metadata`) linked to the same `company` and `category`. Guarantees every PropertyMapping has at least one TableConfig. |
-| `validate :must_have_table_config` | 117 | `must_have_table_config` | Safety net — validates that at least one `TableConfig` exists for persisted records. Skipped for new records (where `after_create` hasn't run yet). |
+| `belongs_to :company, touch: true` | 102 | ActiveRecord `touch` | Touches the parent `Company` on create, update, and destroy of a PropertyMapping. Invalidates the client cache. |
+| `after_create :create_default_table_config` | 143 | `create_default_table_config` | Auto-creates a default `TableConfig` (with default `columns_metadata`) linked to the same `company` and `category`. Guarantees every PropertyMapping has at least one TableConfig. |
+| `after_update :sync_table_configs` (if metadata changed) | 144 | `sync_table_configs` | Re-syncs TableConfig columns with the mapping (names, removals, sensitive columns forced hidden). |
+| `after_update :enqueue_person_reindex_on_sensitive_change` (if metadata changed) | 145 | `enqueue_person_reindex_on_sensitive_change` | PDP: when the sensitive slot set changes on a person-resource mapping, enqueues `MeilisearchIndexJob` for every bound/category person record so sensitive values leave (or re-enter) the index. No-op when the sensitive set is unchanged. |
+| `validate :must_have_table_config` | 141 | `must_have_table_config` | Safety net — validates that at least one `TableConfig` exists for persisted records. Skipped for new records (where `after_create` hasn't run yet). |
 
 ---
 

@@ -55,7 +55,7 @@ Category**.
 
 ## Rules and consequences
 
-- When the category's fields include sensitive ones, the category pages show a "Sensitive fields are protected" notice explaining the protection.
+- When the category's fields include sensitive ones, the category pages show a "Sensitive fields are protected" notice explaining the protection. When none are labelled sensitive on a people category, they instead remind you that fields are treated as not personal data by default.
 
 - A category needs a name.
 - The **resource** fixes what the category groups: products, customers, employees,

@@ -966,8 +966,10 @@ CONSENT_SOURCES = %w[web mobile google_oauth spec].freeze
 # docs/PERSONAL_DATA_PROTECTION.md §3). Model class name => field classes.
 # spec/models/personal_data_registry_spec.rb guards that every listed field
 # is a real column and that Employee sensitive fields stay out of the
-# employees API payload. Dynamic property_* slots and metadata are treated
-# as sensitive-capable by default.
+# employees API payload. Dynamic property_* slots follow the tenant's
+# PropertyMapping label, defaulting to none (owner decision 2026-12-11, see
+# docs/PERSONAL_DATA_PROTECTION.md §3); metadata payloads stay
+# sensitive-capable wherever tenants put personal data in them.
 PERSONAL_DATA_FIELDS = {
   "User" => {
     basic: %w[email name first_name last_name username phone_number avatar],

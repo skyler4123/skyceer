@@ -62,8 +62,8 @@ RSpec.shared_examples "client cache invalidation" do |resource_name:|
     select "Text", from: "new-property-type"
     find("button", text: "Add Property").click
     fill_in "property_mapping[metadata][properties][1][name]", with: "Added Field"
-    # PDP: unlabeled fields on person resources default to sensitive (hidden
-    # in tables); label this generic cache-test field as not personal data.
+    # PDP: unlabeled fields default to none (shown/searchable); label this
+    # generic cache-test field explicitly as not personal data anyway.
     select "Not personal data", from: "property_mapping_metadata_properties_1_personal_data_class"
     click_button "Save Changes"
     expect(page).to have_content("Property mapping updated successfully", wait: 10)

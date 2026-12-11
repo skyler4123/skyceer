@@ -402,17 +402,15 @@ export default class Companies_PropertyMappings_EditController extends Companies
         <div class="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-line bg-muted/30 p-3 sm:grid-cols-2">
           <div class="space-y-1">
             <label class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground" for="property_mapping_metadata_properties_${index}_personal_data_class"
-              ${tooltip(translate("What this field means for privacy protection — see the four choices below."))}>${translate("Personal data")}</label>
+              ${tooltip(translate("What this field means for privacy protection — see the three choices below."))}>${translate("Personal data")}</label>
             <select id="property_mapping_metadata_properties_${index}_personal_data_class" name="property_mapping[metadata][properties][${index}][personal_data_class]"
               class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-primary outline-none">
-              <option value="" ${!entry.personal_data_class ? "selected" : ""}>${translate("Not labelled")}</option>
-              <option value="none" ${entry.personal_data_class === "none" ? "selected" : ""}>${translate("Not personal data")}</option>
+              <option value="none" ${!entry.personal_data_class || entry.personal_data_class === "none" ? "selected" : ""}>${translate("Not personal data")}</option>
               <option value="basic" ${entry.personal_data_class === "basic" ? "selected" : ""}>${translate("Personal data (basic)")}</option>
               <option value="sensitive" ${entry.personal_data_class === "sensitive" ? "selected" : ""}>${translate("Sensitive personal data")}</option>
             </select>
             <div class="space-y-1 text-[11px] text-muted-foreground">
-              <p><span class="font-bold text-foreground">${translate("Not labelled")}</span> — ${translate("treated as sensitive on employee/customer records; not personal elsewhere.")}</p>
-              <p><span class="font-bold text-foreground">${translate("Not personal data")}</span> — ${translate("e.g. shoe size, team name. Shown and searchable normally.")}</p>
+              <p><span class="font-bold text-foreground">${translate("Not personal data (default)")}</span> — ${translate("e.g. shoe size, team name. Shown and searchable normally. If this field will hold bank, health, ID or salary data, choose Sensitive personal data instead.")}</p>
               <p><span class="font-bold text-foreground">${translate("Personal data (basic)")}</span> — ${translate("names, emails, phones. Shown to people with page access.")}</p>
               <p><span class="font-bold text-foreground">${translate("Sensitive personal data")}</span> — ${translate("bank, health, ID, salary. Hidden in tables, masked for most people, kept out of search.")}</p>
             </div>

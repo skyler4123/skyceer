@@ -59,7 +59,7 @@ The detail page shows the code badge, **Type**, **Status**, **Category**, **Phon
 
 ## Rules and consequences
 
-- Sensitive category fields are protected: the list shows a "Sensitive fields are protected" notice, sensitive columns start hidden, values are masked except for the owner, Skyceer staff, and the person themselves, and search/filters skip category-field values.
+- Sensitive category fields are protected: the list shows a "Sensitive fields are protected" notice, sensitive columns start hidden, values are masked except for the owner, Skyceer staff, and the person themselves, and search/filters skip sensitive-labelled values. Fields with no sensitive label search normally.
 
 - A subprofile name is required, must be unique under its parent profile, and can be at
   most 255 characters.

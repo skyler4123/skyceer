@@ -38,8 +38,9 @@ and **Actions**, with an **All Categories** select and a search.
 The detail page shows the mapping and lets you edit the fields. The editor contains:
 
 - **Display Name** and **Type** for each property.
-- **Personal data** labelling in each property's settings: **Not personal data**,
-  **Personal data (basic)**, or **Sensitive personal data**, plus an optional **Purpose**.
+- **Personal data** labelling in each property's settings: **Not personal data** (the
+  default), **Personal data (basic)**, or **Sensitive personal data**, plus an optional
+  **Purpose**.
 - **Choices** for a choice list, with a number stored and a label shown, plus a default
   choice.
 - **Advanced** — display-only columns that are not stored on records and not searchable.
@@ -68,7 +69,7 @@ Creating a mapping asks only for **Name**, **Category**, **Resource**, and
 
 - When adding a property, a hint suggests labelling bank, health, ID, or salary fields Sensitive in its Configure panel.
 
-- The editor shows a "Sensitive fields are protected" notice when the mapping has sensitive fields (labelled sensitive, or unlabelled on employee and customer records).
+- The editor shows a "Sensitive fields are protected" notice when the mapping has fields labelled sensitive.
 
 - A property uses one typed storage slot, and the slot name stays hidden. Users only see
   the display name and the type.
@@ -84,10 +85,10 @@ Creating a mapping asks only for **Name**, **Category**, **Resource**, and
   form.
 - Removing a property hides it from the form; existing records keep their stored values.
 - Label a field **Sensitive personal data** when it stores things like bank details, health
-  information, identity numbers, or salary. Unlabelled fields on employee and customer
-  records are treated as sensitive. Sensitive fields start hidden in dynamic tables and
-  their values are masked in employee and customer lists and details, except for the
-  company owner and the person the record belongs to.
+  information, identity numbers, or salary. Unlabelled fields are treated as not personal
+  data (the default) and show and search normally. Sensitive fields start hidden in
+  dynamic tables and their values are masked in employee and customer lists and details,
+  except for the company owner and the person the record belongs to.
 - To protect a field: open its **Configure** panel, set **Personal data** to the right
   class, add a short **Purpose**, and choose **Save Changes**. Sensitive fields are then
   hidden from tables by default, masked for most people, and kept out of search.

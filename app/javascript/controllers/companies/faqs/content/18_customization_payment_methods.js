@@ -56,8 +56,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Open Dynamic Properties, open the field's Configure panel, and label it under Personal data: choose Sensitive personal data for bank details, health information, identity numbers, or salary, and add a short Purpose such as Payroll payout. Choose Personal data (basic) for contact details and Not personal data for fields like shoe size. Save with Save Changes. Fields you leave unlabelled on employee and customer records are treated as sensitive automatically, so they stay hidden and masked until you label them.",
-            vi: "Mở Thuộc tính động, mở bảng Configure của trường và gắn nhãn trong mục Dữ liệu cá nhân: chọn Dữ liệu cá nhân nhạy cảm cho thông tin ngân hàng, sức khỏe, số định danh hoặc lương, và thêm Mục đích ngắn gọn như Chi lương. Chọn Dữ liệu cá nhân (cơ bản) cho thông tin liên hệ và Không phải dữ liệu cá nhân cho trường như cỡ giày. Lưu bằng Lưu thay đổi. Trường bạn chưa gắn nhãn trên hồ sơ nhân viên và khách hàng sẽ tự động được coi là nhạy cảm, nên luôn ẩn và bị che cho đến khi bạn gắn nhãn."
+            en: "Open Dynamic Properties, open the field's Configure panel, and label it under Personal data: choose Sensitive personal data for bank details, health information, identity numbers, or salary, and add a short Purpose such as Payroll payout. Choose Personal data (basic) for contact details and Not personal data (the default) for fields like shoe size. Save with Save Changes. Fields you leave unlabelled are treated as not personal data, so they show and search normally — label a field sensitive before putting bank, health, ID or salary data in it.",
+            vi: "Mở Thuộc tính động, mở bảng Configure của trường và gắn nhãn trong mục Dữ liệu cá nhân: chọn Dữ liệu cá nhân nhạy cảm cho thông tin ngân hàng, sức khỏe, số định danh hoặc lương, và thêm Mục đích ngắn gọn như Chi lương. Chọn Dữ liệu cá nhân (cơ bản) cho thông tin liên hệ và Không phải dữ liệu cá nhân (mặc định) cho trường như cỡ giày. Lưu bằng Lưu thay đổi. Trường chưa gắn nhãn được coi là không phải dữ liệu cá nhân nên hiển thị và tìm kiếm bình thường — hãy gắn nhãn nhạy cảm trước khi đưa dữ liệu ngân hàng, sức khỏe, định danh hoặc lương vào trường."
           }
         },
         {
@@ -94,8 +94,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Search and filters on employee and customer records do not search category-field values, so you cannot find a record by a bank account number; search by name, code, or the standard columns instead. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, Skyceer staff, and the person themselves. Skyceer hides and masks sensitive fields by default to protect your employees' and customers' private data from anyone who merely has page access.",
-            vi: "Tìm kiếm và bộ lọc trên hồ sơ nhân viên, khách hàng không tìm theo giá trị trường danh mục, nên bạn không thể tìm hồ sơ bằng số tài khoản ngân hàng; hãy tìm theo tên, mã hoặc các cột tiêu chuẩn. File xuất bỏ qua cột đang ẩn, và giá trị nhạy cảm bị che với mọi người trừ chủ công ty, nhân viên Skyceer và chính người trong hồ sơ. Skyceer mặc định ẩn và che trường nhạy cảm để bảo vệ dữ liệu riêng tư của nhân viên và khách hàng khỏi bất kỳ ai chỉ có quyền truy cập trang."
+            en: "Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, Skyceer staff, and the person themselves.",
+            vi: "Trường gắn nhãn nhạy cảm bị loại khỏi tìm kiếm và bộ lọc, nên bạn không thể tìm hồ sơ bằng số tài khoản ngân hàng lưu trong trường nhạy cảm; hãy tìm theo tên, mã hoặc các cột tiêu chuẩn. Trường gắn nhãn không phải dữ liệu cá nhân hoặc cơ bản — kể cả trường chưa gắn nhãn — tìm kiếm và lọc bình thường. File xuất bỏ qua cột đang ẩn, và giá trị nhạy cảm bị che với mọi người trừ chủ công ty, nhân viên Skyceer và chính người trong hồ sơ."
           }
         }
       ]

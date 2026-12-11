@@ -305,7 +305,7 @@ Each element in `metadata["properties"]` is a Hash with these keys:
 | `currency`, `precision` | String / Integer | Optional display metadata for decimal properties. |
 | `true_label`, `false_label` | String | Optional labels for boolean properties. |
 | `format`, `timezone` | String | Optional display metadata for datetime properties. |
-| `personal_data_class` | String | PDP labelling (see `docs/PERSONAL_DATA_PROTECTION.md` §3): `none`, `basic`, or `sensitive`. Unlabeled fields on person resources (employees/customers/profiles) default to `sensitive`, elsewhere to `none`. Sensitive columns sync into TableConfigs hidden, values are masked in employee/customer read payloads, and person-model slots are excluded from Meilisearch. |
+| `personal_data_class` | String | PDP labelling (see `docs/PERSONAL_DATA_PROTECTION.md` §3): `none`, `basic`, or `sensitive`. Unlabeled fields default to `none` on every resource (owner decision 2026-12-11; tenants label sensitive fields explicitly, with in-product notices). Sensitive columns sync into TableConfigs hidden, values are masked in employee/customer read payloads, and sensitive slots are nulled in person-model Meilisearch documents at index time (`none`/`basic`/unlabeled slots stay searchable/filterable); relabelling enqueues a reindex of the mapping's records. |
 | `purpose` | String | Optional PDP purpose note (max 140 chars), e.g. "Payroll payout". |
 
 ### Choice Lists (Enum)

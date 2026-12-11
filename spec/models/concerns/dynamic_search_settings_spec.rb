@@ -40,6 +40,12 @@ RSpec.describe "DynamicSearchConcern settings" do
       expect(Customer.meilisearch_settings.get_setting(:searchable_attributes)).to include("email")
     end
 
+    it "indexes person-model slots like every other model (PDP Option B: sensitive values are nulled per record, not excluded)" do
+      settings = Employee.ms_index.settings
+      expect(settings["searchableAttributes"]).to include("property_string_1", "property_integer_1")
+      expect(settings["filterableAttributes"]).to include("property_integer_1", "property_boolean_1")
+    end
+
     it "indexes customer phone_number for text search" do
       searchable = Customer.meilisearch_settings.get_setting(:searchable_attributes)
       attributes = Customer.meilisearch_settings.get_setting(:attributes).keys.map(&:to_s)

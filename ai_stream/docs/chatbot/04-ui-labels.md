@@ -1262,8 +1262,8 @@ Never invent a translation for a label that is not here.
 | Not enough paid order history yet | Chưa đủ lịch sử đơn hàng đã thanh toán |
 | Not granted | Chưa đồng ý |
 | Not invoiced | Chưa có hóa đơn |
-| Not labelled | Chưa phân loại |
 | Not personal data | Không phải dữ liệu cá nhân |
+| Not personal data (default) | Không phải dữ liệu cá nhân (mặc định) |
 | Not recorded | Chưa ghi nhận |
 | Not requested | Chưa yêu cầu |
 | Not Set | Chưa thiết lập |

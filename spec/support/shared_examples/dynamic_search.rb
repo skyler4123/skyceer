@@ -3,11 +3,11 @@ RSpec.shared_examples "dynamic meilisearch model" do |model_class, builder|
     let(:company) { create(:company) }
     let(:record) { instance_exec(company, &builder) }
     let(:immutable) { record.class.ancestors.include?(ImmutableRecordConcern) }
-    # PDP: dynamic property slots on person models are excluded from the
-    # Meilisearch index (they can hold sensitive data), so person records
-    # are searched by name/code here instead of property_string_1.
-    let(:person_model) { %w[Employee Customer EmployeeProfile EmployeeSubprofile CustomerProfile CustomerSubprofile].include?(model_class.name) }
-
+    # PDP Option B: person-model slots are indexed like every other model;
+    # only slots labelled sensitive for a record's mapping are nulled in its
+    # indexed document (see spec/models/property_mapping_pdp_spec.rb). The
+    # factory/default mappings here carry no sensitive labels, so person
+    # records are searchable by property_string_1 like all other models.
     before { model_class.ms_clear_index! }
     after  { model_class.ms_clear_index! }
 
@@ -16,9 +16,7 @@ RSpec.shared_examples "dynamic meilisearch model" do |model_class, builder|
 
       search_term = "UniqueSearchTerm#{SecureRandom.hex(4)}"
 
-      if person_model && model_class.column_names.include?("name") && !immutable
-        record.update!(name: search_term)
-      elsif model_class.column_names.include?("property_string_1") && !immutable
+      if model_class.column_names.include?("property_string_1") && !immutable
         record.update!(property_string_1: search_term)
       elsif model_class.column_names.include?("name")
         if immutable
@@ -43,7 +41,6 @@ RSpec.shared_examples "dynamic meilisearch model" do |model_class, builder|
     it "supports numeric filter ranges on property_integer_1" do
       next unless model_class.column_names.include?("property_integer_1")
       next if immutable
-      next if person_model
 
       record.update!(property_integer_1: 37)
       record.ms_index!(true)
@@ -58,11 +55,10 @@ RSpec.shared_examples "dynamic meilisearch model" do |model_class, builder|
 
       first_value = "FirstValue#{SecureRandom.hex(3)}"
       second_value = "SecondValue#{SecureRandom.hex(3)}"
-      attribute = person_model ? :name : :property_string_1
 
-      record.update!(attribute => first_value)
+      record.update!(property_string_1: first_value)
       record.ms_index!(true)
-      record.update!(attribute => second_value)
+      record.update!(property_string_1: second_value)
       record.ms_index!(true)
 
       hits = model_class.ms_raw_search(second_value)["hits"]

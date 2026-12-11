@@ -65,21 +65,35 @@ phone/avatar; `Employee` sensitive `monthly_salary_cents`,
 `monthly_allowance_cents`, `bank_account`, `tax_id`; `Customer` sensitive
 `tax_id`, `vat_id`. The employees API payload deliberately excludes the
 employee sensitive fields (payroll reads them server-side only) — the
-registry spec fails if that exposure changes. Dynamic slots/metadata remain
-sensitive-capable by default; per-category labelling is backlog (§8).
+registry spec fails if that exposure changes. Dynamic slots follow the
+tenant's per-field label (below), defaulting to `none`; metadata/jsonb
+payloads remain sensitive-capable wherever a tenant puts personal data in
+them, so new stores still need the §6 STOP gate.
 
-**Dynamic-property classification (2026-12-10):** `PropertyMapping` entries
-now carry `personal_data_class` (`none/basic/sensitive`) + optional
-`purpose`, labelled in the Property Mapping editor. Unlabeled entries on
-person resources (employees/customers/profiles) default to **sensitive**;
-elsewhere to `none`. Enforcement: sensitive columns sync into TableConfigs
-as hidden; sensitive slot values are masked (`••••••`) in employee/customer
-read payloads (index/show) unless the actor is platform staff, the company
-owner, or the linked user themself (edit payloads stay unmasked for holders
-of the update permission so forms round-trip); person-model property slots
-are excluded from Meilisearch indexes and dynamic search/filters (search by
-name/email/phone/code still works). **Ops:** person-model Meilisearch
-indexes must be reindexed after deploy to drop previously indexed slots.
+**Dynamic-property classification (2026-12-10; default revised 2026-12-11):**
+`PropertyMapping` entries carry `personal_data_class`
+(`none/basic/sensitive`) + optional `purpose`, labelled in the Property
+Mapping editor. **Owner decision 2026-12-11:** unlabeled entries default to
+`none` on every resource, including person resources — most dynamic data is
+not sensitive, default-sensitive hurt UX and search performance before
+release, and the product carries notices (editor help, list/form reminders)
+telling tenants to label bank/health/ID/salary fields sensitive. Residual
+risk accepted by the owner: unlabelled sensitive data stays visible and
+searchable until labelled; the tenant (Controller for its people data) owns
+correct marking, Skyceer (Processor) enforces the label; counsel/DPIA
+confirmation is PDP-3 (§8), not yet obtained. Enforcement for
+sensitive-labelled slots: columns sync into TableConfigs as hidden; values
+are masked (`••••••`) in employee/customer read payloads (index/show) unless
+the actor is platform staff, the company owner, or the linked user themself
+(edit payloads stay unmasked for holders of the update permission so forms
+round-trip); in Meilisearch documents for person models, sensitive slots are
+**nulled at index time** (`DynamicSearchConcern`) so the raw value is never
+copied into the index, while `none`/`basic`/unlabeled slots index, search
+and filter normally (pre-PDP performance preserved — no DB search fallback).
+Relabelling a mapping enqueues a reindex of its bound person records, so a
+value leaves/enters the index when its label flips. **Ops:** person-model
+Meilisearch indexes must be reindexed after deploy (settings regain the
+slot attributes; existing documents are rebuilt with the transform).
 
 ## 4. Engineering obligations
 
@@ -178,7 +192,9 @@ append-only `consent_records` table with sign-up gating (email + Google),
 existing-user re-acceptance via the Privacy Center (My Profile → Privacy &
 Data, marketing grant/withdraw), footer links, just-in-time notices
 (export/import/AI chat/payroll), the classification registry above, and
-self-hosted web fonts (no Google Fonts requests; §4.6).
+self-hosted web fonts (no Google Fonts requests; §4.6). Dynamic-property
+labelling followed 2026-12-10/11 with the §3 default revised to `none` and
+per-record Meilisearch nulling for sensitive slots (Option B).
 Policy facts confirmed by the owner 2026-12-10: no postal address
 published (skyceer.com), privacy contact pkphung2001@gmail.com,
 DigitalOcean hosting in Singapore, Cloudflare R2 storage, Google Gemini

@@ -465,7 +465,7 @@ export const PAGE_HELP = {
     how: [
       "A mapping belongs to one category and lists its custom fields.",
       "The field type decides the input, validation, and column format.",
-      "Label bank, health, or ID fields Sensitive; unlabelled person fields default sensitive."
+      "Fields are not personal data by default. Label bank, health, or ID fields Sensitive so Skyceer hides, masks and excludes them from search."
     ],
     links: [
       { label: "Categories", icon: "category", path: (cid) => Helpers.company_categories_path(cid) },

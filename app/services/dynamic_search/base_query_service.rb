@@ -24,11 +24,10 @@ class DynamicSearch::BaseQueryService
   # (docs/CONSTANTS.md) — promote to constants.rb if a second caller appears.
   MS_SEARCH_MAX_IDS = 1000
 
-  # PDP: dynamic property slots on person records can hold sensitive data and
-  # are excluded from Meilisearch indexes (DynamicSearchConcern), so search
-  # attributes/filters on property_* keys are skipped for these models
-  # instead of reaching Meilisearch with non-indexed attributes.
-  PERSON_MODELS = %w[Employee Customer EmployeeProfile EmployeeSubprofile CustomerProfile CustomerSubprofile].freeze
+  # PDP: slots labelled sensitive in the resolved category's mapping are
+  # skipped as search attributes/filters (defence in depth — their values are
+  # already nulled in person-model index documents, see DynamicSearchConcern).
+  # Unlabeled/none/basic slots search normally on every model.
 
   # Subclasses must override: the ActiveRecord model indexed via DynamicSearchConcern.
   def self.model
@@ -108,12 +107,18 @@ class DynamicSearch::BaseQueryService
 
   def search_attribute_keys
     keys = columns.select { |c| c["search"] == true }.map { |c| c["key"] }
-    keys = keys.reject { |key| person_model? && key.to_s.start_with?("property_") }
+    keys = keys.reject { |key| sensitive_property_keys.include?(key.to_s) }
     keys.presence
   end
 
-  def person_model?
-    PERSON_MODELS.include?(self.class.model.name)
+  # PDP: sensitive slot keys for the resolved TableConfig's mapping (its own
+  # property_mapping, else the category's default). Empty when no config or
+  # mapping resolves — index-side nulling still protects sensitive values.
+  def sensitive_property_keys
+    return @sensitive_property_keys if defined?(@sensitive_property_keys)
+
+    mapping = table_config&.property_mapping || table_config&.category&.default_property_mapping
+    @sensitive_property_keys = mapping&.sensitive_property_keys || []
   end
 
   # Handles both ActionController::Parameters (form requests) and plain Hashes (JSON APIs/specs).
@@ -140,7 +145,7 @@ class DynamicSearch::BaseQueryService
 
   def filter_expressions
     requested_filters.filter_map do |key, value|
-      next if person_model? && key.to_s.start_with?("property_")
+      next if sensitive_property_keys.include?(key.to_s)
 
       col = column_with_filter(key)
       next if col.blank? || value.blank?

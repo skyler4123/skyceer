@@ -41,9 +41,9 @@ inserted after the name.
 
 The customer detail page shows the code badge, **Email**, **Type**, **Status**,
 **Category**, the category fields under **Properties**, and **Edit Customer**.
-Category fields labelled sensitive — and unlabelled category fields on customer
-records — start hidden in tables and show masked in lists and details unless you are
-the company owner or the customer the record belongs to.
+Category fields labelled sensitive start hidden in tables and show masked in lists and
+details unless you are the company owner or the customer the record belongs to. Fields
+with no sensitive label are treated as not personal data and behave normally.
 
 ## Buttons and destinations
 
@@ -61,17 +61,19 @@ the company owner or the customer the record belongs to.
 
 - The Export button tooltip warns that sensitive values are masked for most people and hidden columns are skipped in the file.
 
-- The customer form shows a reminder under Properties when the category has fields: sensitive fields stay hidden and masked, and unlabelled fields are treated as sensitive.
+- The customer form shows a reminder under Properties when the category has fields: sensitive fields stay hidden and masked, and when none are labelled sensitive the reminder says fields are treated as not personal data by default.
 
-- The list page shows a "Sensitive fields are protected" notice when the selected category has sensitive fields.
+- The list page shows a "Sensitive fields are protected" notice when the selected category has sensitive fields; when none are labelled sensitive it shows a reminder that fields are treated as not personal data by default.
 
 
 - A customer name is required.
 - The customer type describes the relationship, for example a small business or an
   individual.
 - The category decides which extra fields appear under **Properties**.
-- Search and filters do not search category-field values on customer records; use the
-  name, code, and configured standard columns instead.
+- Search and filters skip values in fields labelled sensitive on customer records;
+  fields labelled not personal data or basic — including unlabelled fields — search
+  and filter normally. Use the name, code, and configured standard columns to find a
+  record when its value sits in a sensitive field.
 - To work with sensitive fields safely: label them in **Platform** → **Dynamic
   Properties** before entering data, give edit access only to people who should see real
   values in forms, and do not rely on searching or exporting sensitive values — exports

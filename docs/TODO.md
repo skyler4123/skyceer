@@ -81,10 +81,12 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   `PERSONAL_DATA_FIELDS` to profiles/subprofiles, suppliers, tickets,
   PaperTrail `versions`, log tables, Meilisearch indexes, and file storage;
   generate the inventory from the registry instead of hand-kept prose.
-  Dynamic-field labelling shipped 2026-12-10 (`personal_data_class` +
-  `purpose` on PropertyMapping, editor UI, unlabeled person-resource fields
-  default sensitive, sensitive columns hidden in TableConfigs, person slots
-  excluded from Meilisearch) — reindex person models after deploy.
+  Dynamic-field labelling shipped 2026-12-10, default revised 2026-12-11 to
+  `none` on every resource (owner decision — see PDP doc §3 residual risk).
+  Sensitive-labelled columns hide in TableConfigs, values mask in read
+  payloads, and sensitive slots are nulled in person-model Meilisearch
+  documents at index time while none/unlabeled slots stay searchable;
+  relabelling enqueues a reindex — reindex person models after deploy.
 - [ ] **PDP-2 · Consent schema evolution + mobile** — add `jurisdiction` and
   `legal_entity` to `consent_records` (policy_key stays the purpose; do not
   rename issued key values), support the policy matrix (jurisdiction × locale

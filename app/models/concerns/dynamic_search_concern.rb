@@ -33,19 +33,23 @@ module DynamicSearchConcern
     include Meilisearch::Rails
 
     standard_columns  = column_names & STANDARD_COLUMNS
-    # PDP: dynamic property slots on person records can hold sensitive data
-    # (bank details, health, IDs) and must not be copied into Meilisearch,
-    # where they would become searchable/filterable second copies. Person
-    # models keep name/email/phone search via the standard columns only.
-    person_model = %w[Employee Customer EmployeeProfile EmployeeSubprofile CustomerProfile CustomerSubprofile].include?(name)
-    by_slot = ->(columns) { person_model ? [] : (column_names & columns) }
-    string_columns    = by_slot.call(PROPERTY_STRING_COLUMNS)
-    number_columns    = by_slot.call(PROPERTY_INTEGER_COLUMNS + PROPERTY_DECIMAL_COLUMNS)
-    boolean_columns   = by_slot.call(PROPERTY_BOOLEAN_COLUMNS)
-    datetime_columns  = by_slot.call(PROPERTY_DATETIME_COLUMNS)
+    # PDP (owner decision 2026-12-11): person-model slots stay indexed and
+    # searchable like every other model — performance is unchanged. The
+    # protection is per record, below: a slot whose effective class is
+    # sensitive for that record's mapping is nulled in the indexed document,
+    # so the sensitive value is never copied into Meilisearch (where it would
+    # become a probeable second copy outside payload masking). none/basic
+    # (including unlabeled, the default) slots index normally. Relabelling a
+    # mapping enqueues a reindex of its records (PropertyMapping callback).
+    person_model      = %w[Employee Customer EmployeeProfile EmployeeSubprofile CustomerProfile CustomerSubprofile].include?(name)
+    string_columns    = column_names & PROPERTY_STRING_COLUMNS
+    number_columns    = column_names & (PROPERTY_INTEGER_COLUMNS + PROPERTY_DECIMAL_COLUMNS)
+    boolean_columns   = column_names & PROPERTY_BOOLEAN_COLUMNS
+    datetime_columns  = column_names & PROPERTY_DATETIME_COLUMNS
+    slot_columns      = string_columns + number_columns + boolean_columns + datetime_columns
     extra_filterable  = respond_to?(:ms_extra_filterable_columns) ? Array(ms_extra_filterable_columns) & column_names : []
 
-    indexed_attributes = standard_columns + string_columns + number_columns + boolean_columns + datetime_columns + extra_filterable
+    indexed_attributes = standard_columns + slot_columns + extra_filterable
     searchable_columns = (standard_columns & %w[name description code title email phone_number]) + string_columns + number_columns
     filterable_columns = (standard_columns & %w[company_id category_id branch_id workflow_status business_type]) +
       number_columns + boolean_columns + datetime_columns + extra_filterable
@@ -54,7 +58,16 @@ module DynamicSearchConcern
       synchronous: false,
       enqueue: ->(record, remove) { MeilisearchIndexJob.perform_later(record.class.name, record.id, remove) }
     ) do
-      attribute(*indexed_attributes)
+      if person_model
+        attribute(*(standard_columns + extra_filterable))
+        slot_columns.each do |slot|
+          attribute slot.to_sym do
+            sensitive_property_keys.include?(slot) ? nil : public_send(slot)
+          end
+        end
+      else
+        attribute(*indexed_attributes)
+      end
 
       searchable_attributes searchable_columns
       filterable_attributes filterable_columns

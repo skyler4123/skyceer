@@ -12,7 +12,7 @@ RSpec.feature "Dynamic sensitive-field notices (PDP)", type: :feature, js: true 
       "categories" => company.categories.reset.map { |c| JSON.parse(c.to_json) },
       "branches" => [], "departments" => [], "roles" => []
     )
-    payload = { user: JSON.parse(owner.to_json), companies: [company_data], enums: {}, employees: [] }
+    payload = { user: JSON.parse(owner.to_json), companies: [ company_data ], enums: {}, employees: [] }
     page.execute_script("localStorage.setItem('client_cache_data', arguments[0])", payload.to_json)
     page.execute_script("localStorage.setItem('client_cache_version', 'forced')")
     page.execute_script("document.cookie = 'client_cache_version=forced; path=/'")
@@ -21,7 +21,7 @@ RSpec.feature "Dynamic sensitive-field notices (PDP)", type: :feature, js: true 
   scenario "employees index shows the sensitive-fields notice for a person category" do
     employee = create(:employee, company: company)
     employee.category.default_property_mapping.update!(metadata: { "properties" => [
-      { "key" => "property_string_1", "name" => "Bank account", "type" => "string" }
+      { "key" => "property_string_1", "name" => "Bank account", "type" => "string", "personal_data_class" => "sensitive" }
     ] })
 
     sign_in(owner)
@@ -62,7 +62,7 @@ RSpec.feature "Dynamic sensitive-field notices (PDP)", type: :feature, js: true 
   scenario "employee form reminds about sensitive fields under Properties" do
     employee = create(:employee, company: company)
     employee.category.default_property_mapping.update!(metadata: { "properties" => [
-      { "key" => "property_string_1", "name" => "Bank account", "type" => "string" }
+      { "key" => "property_string_1", "name" => "Bank account", "type" => "string", "personal_data_class" => "sensitive" }
     ] })
 
     sign_in(owner)
@@ -72,17 +72,19 @@ RSpec.feature "Dynamic sensitive-field notices (PDP)", type: :feature, js: true 
     expect(page).to have_content(/Sensitive fields stay hidden in lists/, wait: 10)
   end
 
-  scenario "employees index shows the not-labelled-yet reminder when all fields are labelled none" do
+  scenario "employees index shows the default-none reminder when no field is labelled sensitive" do
     employee = create(:employee, company: company)
     employee.category.default_property_mapping.update!(metadata: { "properties" => [
-      { "key" => "property_string_1", "name" => "Cost Center", "type" => "string", "personal_data_class" => "none" }
+      { "key" => "property_string_1", "name" => "Cost Center", "type" => "string" }
     ] })
 
     sign_in(owner)
     visit company_employees_path(company)
 
     expect(page).to have_selector('table', wait: 10)
-    expect(page).to have_content(/No sensitive fields are labelled in this category yet/)
+    expect(page).to have_content(/No fields are labelled sensitive in this category yet/)
+    expect(page).to have_content(/treated as not personal data by default/)
+    expect(page).to have_no_content(/Sensitive fields are protected/)
   end
 
   scenario "table config editor badges sensitive columns and disables their search/filter controls" do
