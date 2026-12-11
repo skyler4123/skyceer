@@ -87,6 +87,9 @@ func TestSelectorSendsRecentTurnsAndCatalog(t *testing.T) {
 	if !strings.Contains(prompt, "Vietnamese") {
 		t.Fatal("prompt is missing the label/Vietnamese rule")
 	}
+	if !strings.Contains(prompt, "span several screens") {
+		t.Fatal("prompt is missing the multi-screen how-to rule")
+	}
 }
 
 func TestSelectorTruncatesLongMessages(t *testing.T) {

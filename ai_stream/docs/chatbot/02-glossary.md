@@ -3,7 +3,7 @@ id: glossary
 title: Glossary
 kind: root
 source: Product terms
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 ---
 
 # Glossary
@@ -45,7 +45,8 @@ and is the only one who can open the owner-only screens.
 ## Role
 
 A named access profile, such as a cashier or a manager. What a role can do is
-decided by the policies switched on for it.
+decided by the policies switched on for it on the Permissions screen. An
+employee receives a role when the employee record is created.
 
 ## Policy
 
@@ -55,7 +56,9 @@ listed for reference and switched on for a role on the Permissions screen.
 ## Permission
 
 The link between a role and a policy: with this permission, an employee in this role
-may do this thing. Permissions are changed per role, not per employee.
+may do this thing. Permissions are changed per role, not per employee. To set one
+up: create the role, switch its policies on, then choose it when creating the
+employee.
 
 ## Operation
 

@@ -341,7 +341,7 @@ func (a *app) answerPrompt(ctx context.Context, messages []Message, config Sessi
 			BaseURL: config.BaseURL,
 			Timeout: selectorTimeout,
 		}
-		entries = catalog.Fetch(selector.Select(ctx, messages, catalog))
+		entries = catalog.ExpandCompanions(catalog.Fetch(selector.Select(ctx, messages, catalog)))
 	}
 
 	return BuildPrompt(corpus, entries, question)

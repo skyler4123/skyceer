@@ -28,6 +28,7 @@ type Document struct {
 	SidebarItem string
 	Mobile      string
 	Audience    []string
+	Related     []string
 	Sections    []string
 	Purpose     string
 	Labels      int
@@ -53,6 +54,11 @@ type corpusManifest struct {
 	Exclude  []string
 	Expected map[string]int
 }
+
+// maxPurposeRunes caps the catalog purpose sent to the selector. It is the
+// routing signal for a document, so it is long enough to name the workflow
+// a page belongs to without sending whole documents.
+const maxPurposeRunes = 400
 
 // purposeHeadings maps a document kind to the heading whose first
 // paragraph is the catalog purpose (the selector's routing signal).
@@ -354,6 +360,7 @@ func parseDocument(root, relative string) (Document, error) {
 		SidebarItem: front["sidebar_item"],
 		Mobile:      front["mobile"],
 		Audience:    parseStringList(front["audience"]),
+		Related:     parseStringList(front["related"]),
 		Sections:    headingTitles(body),
 		Purpose:     purpose,
 		Labels:      labels,
@@ -479,7 +486,7 @@ func purposeFrom(body string, heading string) string {
 			continue
 		}
 
-		return truncateRunes(paragraph, 240)
+		return truncateRunes(paragraph, maxPurposeRunes)
 	}
 
 	return ""

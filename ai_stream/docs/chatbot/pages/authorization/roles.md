@@ -8,8 +8,8 @@ mobile: web-only
 audience: [owner]
 permissions: owner-only
 depth: quick
-related: [authorization-permissions, authorization-permission-logs, organization-employees]
-last_verified: 2026-12-05
+related: [authorization-permissions, authorization-permission-logs, organization-employees, concept-access-control, task-set-up-and-use-a-role]
+last_verified: 2026-12-11
 ---
 
 # Roles
@@ -123,6 +123,8 @@ Roles is not part of the mobile app. Open the product in a desktop browser.
 - **Authorization** → **Permissions** — switch policies on or off for a role.
 - **Authorization** → **Permission Logs** — who changed what, and when.
 - **Organization** → **Employees** — where employees show their role.
+- [How roles and permissions work](../../concepts/access-control.md) — how roles, policies, and permissions fit together.
+- [Set up and use a role](../../tasks/set-up-and-use-a-role.md) — the step-by-step recipe.
 
 ## Not available yet
 

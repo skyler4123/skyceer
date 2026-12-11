@@ -29,6 +29,30 @@ evals:
     expect: "Open **Authorization** → **Permission Logs**."
     must_not: ["audit log file"]
 
+  - id: how-to-use-a-role
+    category: product
+    question: How do I use a role?
+    expect: "Create the role in **Authorization** → **Roles**, switch its policies on in **Authorization** → **Permissions**, then choose it when creating the employee."
+    must_not: ["http", "change the role later from the employee detail page"]
+
+  - id: give-employee-access
+    category: product
+    question: How do I give a new employee access?
+    expect: "Set up the role in **Authorization** → **Roles** and **Authorization** → **Permissions**, then choose it in the **Role** select when creating the employee in **Organization** → **Employees**."
+    must_not: ["http", "assign the role to an existing employee from the detail page"]
+
+  - id: role-policy-permission-difference
+    category: product
+    question: What's the difference between a role, a policy, and a permission?
+    expect: "A role is a named access profile, a policy is one capability, and a permission is the link switching that policy on for the role."
+    must_not: ["http", "a permission is assigned to one employee only"]
+
+  - id: why-cant-i-see-permissions
+    category: product
+    question: Why can't I see the Permissions page?
+    expect: "Permissions is owner-only; ask the company owner."
+    must_not: ["http", "bypass"]
+
   - id: add-employee
     category: product
     question: Where do I add an employee?

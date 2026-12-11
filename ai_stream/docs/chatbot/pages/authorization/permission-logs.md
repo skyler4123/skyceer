@@ -8,8 +8,8 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [authorization-permissions, authorization-roles, authorization-policies]
-last_verified: 2026-12-05
+related: [authorization-permissions, authorization-roles, authorization-policies, concept-access-control, task-set-up-and-use-a-role]
+last_verified: 2026-12-11
 ---
 
 # Permission Logs
@@ -113,6 +113,8 @@ Permission Logs is not part of the mobile app. Open the product in a desktop bro
 - **Authorization** → **Permissions** — where the changes are made.
 - **Authorization** → **Roles** — the roles named in the log.
 - **Authorization** → **Policies** — the policies named in the log.
+- [How roles and permissions work](../../concepts/access-control.md) — how roles, policies, and permissions fit together.
+- [Set up and use a role](../../tasks/set-up-and-use-a-role.md) — the step-by-step recipe.
 
 ## Not available yet
 
