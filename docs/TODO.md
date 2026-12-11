@@ -124,6 +124,28 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   audit logs at measured volume thresholds; tenant home-region pinning
   (platform roadmap dependency; `companies` has no region today). Related
   roadmap items: #82 SSO/MFA, #83 IP whitelisting & session policies.
+- [ ] **PROD-INFRA · Production compose migration — DO Managed DB + object storage (RELEASE GATE)**
+  Do not deploy public production from the current `docker-compose.production.yml`
+  (self-hosted `postgres`/`rustfs`/`stograge` services, infra ports published,
+  secrets committed in the file and git history, Traefik dashboard API insecure).
+  Target (decided 2026-12-11): web/jobs on a DigitalOcean Droplet (Singapore),
+  primary + queue databases on a DigitalOcean Managed PostgreSQL cluster
+  (Singapore), files in Cloudflare R2 (`apac` location *hint* — best effort, not
+  a residency guarantee per Cloudflare docs) or DO Spaces `sgp1` if region-pinned
+  SG storage is required (decision open). Checklist: provision PG18 cluster
+  (verify `uuidv7()` + `pgcrypto` allowlist), primary+queue DBs and
+  least-privilege app user created outside the app (`db:prepare` CREATEDB check),
+  droplet-only trusted source, `sslmode=verify-full`, pool sizing (PgBouncer
+  session mode only after prepared-statement/lock verification); remove
+  `postgres`/RustFS services, point storage endpoint at R2/Spaces; rotate every
+  compose-committed secret (Centrifugo, Meilisearch master key, Valkey, DB);
+  unpublish infra ports (5432/7700/6379/8000), protect/remove Traefik dashboard,
+  real TLS certs; declare droplet legs (Meilisearch/Valkey/Centrifugo/SQLite
+  cable-cache volumes) in the data-flow map; verify managed-backup retention
+  days + SG region against the published 90-day policy wording; configure
+  production SMTP (currently unset). Update `legal_content.js` provider wording
+  + policy versions, PDP doc §§4.3/5, STORAGE/deployment docs, chatbot privacy
+  page (corpus bump). Cross-ref PDP-3 (dossiers) and PDP-7 (register).
 
 ---
 
