@@ -1,4 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
+import { companyTicketActivityHTML, companyTicketVisibilityBadge, companyTicketVisibilityBadgeDescription, companyTicketVisibilityDescription, companyTicketVisibilityOptions } from "controllers/helpers/company_ticket_helpers"
 
 // Ticket detail — thread, attachments, activity log, comment box, rating,
 // and the creator-only visibility control.
@@ -143,7 +144,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
 
   handleVisibilityChange(event) {
     const description = event.target.closest("form")?.querySelector("[data-visibility-description]")
-    if (description) description.textContent = Helpers.companyTicketVisibilityDescription(event.target.value)
+    if (description) description.textContent = companyTicketVisibilityDescription(event.target.value)
   }
 
   humanize(value) {
@@ -156,7 +157,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
   }
 
   activityBlockHTML(ticket) {
-    return Helpers.companyTicketActivityHTML({
+    return companyTicketActivityHTML({
       logs: ticket.logs || [],
       open: this.activityOpen,
       toggleAction: `toggle->${this.identifier}#handleActivityToggle`,
@@ -169,13 +170,13 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
       return `
         <div class="mt-6 pt-6 border-t border-line">
           <p class="text-xs font-medium text-muted-foreground">${translate("Visibility")}</p>
-          <div class="mt-1">${Helpers.companyTicketVisibilityBadge(ticket.visibility)}</div>
-          <p class="mt-2 text-xs text-muted-foreground">${Helpers.companyTicketVisibilityBadgeDescription(ticket.visibility)}</p>
+          <div class="mt-1">${companyTicketVisibilityBadge(ticket.visibility)}</div>
+          <p class="mt-2 text-xs text-muted-foreground">${companyTicketVisibilityBadgeDescription(ticket.visibility)}</p>
           <p class="mt-1 text-xs text-muted-foreground">${translate("Only the creator can change visibility.")}</p>
         </div>`
     }
 
-    const options = Helpers.companyTicketVisibilityOptions()
+    const options = companyTicketVisibilityOptions()
     const fields = `
       <div class="space-y-2">
         <label class="text-xs font-medium text-muted-foreground">${translate("Visibility")}</label>
@@ -183,7 +184,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
           class="w-full px-3 py-2 text-sm border border-line rounded-lg bg-card text-foreground">
           ${options.map((option) => `<option value="${option.value}" ${option.value === ticket.visibility ? "selected" : ""}>${option.label}</option>`).join("")}
         </select>
-        <p class="text-xs text-muted-foreground" data-visibility-description>${Helpers.companyTicketVisibilityDescription(ticket.visibility)}</p>
+        <p class="text-xs text-muted-foreground" data-visibility-description>${companyTicketVisibilityDescription(ticket.visibility)}</p>
         <p class="text-xs text-muted-foreground">${translate("Skyceer Support can always see every ticket.")}</p>
       </div>
       <button type="submit" class="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium text-sm cursor-pointer">

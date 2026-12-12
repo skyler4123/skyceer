@@ -1,4 +1,3 @@
-import Swal from 'sweetalert2';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -6,10 +5,22 @@ import Toastify from 'toastify-js';
 import { capitalize, isDefined } from "controllers/helpers/data_helpers" 
 import { new_company_category_path, new_company_branch_path, new_company_customer_path, new_company_employee_path, new_company_supplier_path, new_company_warehouse_path } from "controllers/helpers/url_helpers"
 import { currentLanguageCode } from "controllers/helpers/language_helpers"
-import qrcode from "qrcode"
+import { dictionary } from "controllers/helpers/dictionary"
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
+
+// SweetAlert2 (107 KB) backs only openModal/confirmAction/closeModal, so it
+// loads on first use instead of on every page.
+let loadedSwal = null
+let swalPromise = null
+const loadSwal = () => {
+  swalPromise ??= import("sweetalert2").then((module) => {
+    loadedSwal = module.default
+    return module.default
+  })
+  return swalPromise
+}
 
 /**
  * Fetches JSON data from a URL with built-in support for query params, CSRF tokens, and JSON bodies.
@@ -240,7 +251,7 @@ export const addAttribute = (element, attribute, value) => {
  * @param {object} [rest] - Any other SweetAlert2 options (backdrop, timer, etc.)
  */
 export const openModal = ({ html = "Model!", customClass = {}, ...rest }) => {
-  Swal.fire({
+  return loadSwal().then((Swal) => Swal.fire({
     // 1. Default Settings (Can be overridden by ...rest)
     showConfirmButton: false,
     showCloseButton: false,
@@ -258,18 +269,19 @@ export const openModal = ({ html = "Model!", customClass = {}, ...rest }) => {
       htmlContainer: '!p-0 !overflow-visible',
       ...customClass
     }
-  });
+  }));
 }
 
 /**
  * Closes any open SweetAlert2 modal or popover.
  */
-export const closeSwal = () => Swal.close()
+export const closeSwal = () => loadedSwal?.close()
 
 /**
  * Closes any open SweetAlert2 modal or popover. Alias for closeSwal.
+ * No-op when SweetAlert2 was never loaded (no dialog can be open then).
  */
-export const closeModal = () => Swal.close()
+export const closeModal = () => loadedSwal?.close()
 
 /**
  * Confirmation dialog for destructive actions. Returns the SweetAlert result
@@ -282,14 +294,14 @@ export const confirmAction = ({
   confirmButtonText = "Confirm",
   cancelButtonText = "Cancel"
 } = {}) => {
-  return Swal.fire({
+  return loadSwal().then((Swal) => Swal.fire({
     title,
     text,
     icon,
     showCancelButton: true,
     confirmButtonText,
     cancelButtonText
-  })
+  }))
 }
 
 export const closeModalAction = () => `data-action="click->modal#close"`
@@ -1076,7 +1088,7 @@ export const dynamicFiltersHTML = ({ filterCols = [], urlParams, mappingLookup =
  * * @param {HTMLElement} element - The parent layout placeholder box (e.g., a Tailwind <div>)
  * @param {string} text - The raw data string payload to serialize (Defaults to fallback root)
  */
-export const renderQrCode = (element, text = "https://skyceer.com") => {
+export const renderQrCode = async (element, text = "https://skyceer.com") => {
   if (!element) {
     console.error("❌ Target placeholder container is missing.");
     return;
@@ -1094,9 +1106,11 @@ export const renderQrCode = (element, text = "https://skyceer.com") => {
   const computedCellSize = Math.max(2, Math.floor(containerWidth / 37));
 
   try {
+    // QR generator (56 KB) loads on demand; only POS checkout and top-ups render QR codes.
+    const { default: qrcode } = await import("qrcode");
     const typeNumber = 0;
     const errorCorrectionLevel = "M"; // Medium balance layout
-    
+
     const qr = qrcode(typeNumber, errorCorrectionLevel);
     qr.addData(text);
     qr.make();

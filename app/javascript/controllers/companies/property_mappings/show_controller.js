@@ -1,4 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
+import { propertySettingsSummary, propertyTypeIcon, propertyTypeLabel, propertyTypeTooltip, uiTypeForEntry } from "controllers/helpers/property_mapping_helpers"
 
 // Property Mapping show page — friendly names/types/setup summaries, no raw keys.
 // Computed columns are displayed read-only (docs/COMPUTED_COLUMNS.md).
@@ -69,18 +70,18 @@ export default class Companies_PropertyMappings_ShowController extends Companies
             </thead>
             <tbody>
               ${metadata.map(field => {
-                const uiType = Helpers.uiTypeForEntry(field)
+                const uiType = uiTypeForEntry(field)
                 return `
                   <tr class="border-b border-line last:border-0 hover:bg-muted/50">
                     <td class="py-3 px-4 text-sm font-medium text-foreground">${escapeHtml(field.name || '-')}</td>
                     <td class="py-3 px-4">
                       <span class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary"
-                        ${tooltip(Helpers.propertyTypeTooltip(uiType))}>
-                        <span class="material-symbols-outlined text-[14px]!">${Helpers.propertyTypeIcon(uiType)}</span>
-                        ${Helpers.propertyTypeLabel(uiType)}
+                        ${tooltip(propertyTypeTooltip(uiType))}>
+                        <span class="material-symbols-outlined text-[14px]!">${propertyTypeIcon(uiType)}</span>
+                        ${propertyTypeLabel(uiType)}
                       </span>
                     </td>
-                    <td class="py-3 px-4 text-sm text-muted-foreground">${escapeHtml(Helpers.propertySettingsSummary(field))}</td>
+                    <td class="py-3 px-4 text-sm text-muted-foreground">${escapeHtml(propertySettingsSummary(field))}</td>
                   </tr>
                 `
               }).join('')}
@@ -111,8 +112,8 @@ export default class Companies_PropertyMappings_ShowController extends Companies
                   <td class="py-3 px-4 text-sm font-medium text-foreground">${escapeHtml(translate(field.name || "-"))}</td>
                   <td class="py-3 px-4">
                     <span class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
-                      <span class="material-symbols-outlined text-[14px]!">${Helpers.propertyTypeIcon(field.type)}</span>
-                      ${Helpers.propertyTypeLabel(field.type)}
+                      <span class="material-symbols-outlined text-[14px]!">${propertyTypeIcon(field.type)}</span>
+                      ${propertyTypeLabel(field.type)}
                     </span>
                   </td>
                   <td class="py-3 px-4">

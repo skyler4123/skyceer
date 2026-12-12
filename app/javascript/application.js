@@ -3,7 +3,38 @@ import "@hotwired/turbo-rails"
 import "controllers"
 
 // -----------------------------------------------------------------------------------------------------
-import * as Helpers from "controllers/helpers"
+// Core helpers only: modules whose exports are read synchronously via the
+// window globals below or the window.Helpers namespace on every page.
+// Domain helpers (property_mapping, table_config, import, company_ticket)
+// are NOT imported here; controllers import them directly so pages that
+// don't need them don't download them.
+import * as AuthHelpers from "controllers/helpers/auth_helpers"
+import * as ControllerHelpers from "controllers/helpers/controller_helpers"
+import * as DataHelpers from "controllers/helpers/data_helpers"
+import * as DictionaryHelpers from "controllers/helpers/dictionary"
+import * as EnumsHelpers from "controllers/helpers/enums"
+import * as LanguageHelpers from "controllers/helpers/language_helpers"
+import * as MoneyHelpers from "controllers/helpers/money_helpers"
+import * as PageHelpHelpers from "controllers/helpers/page_help_helpers"
+import * as TimeHelpers from "controllers/helpers/time_helpers"
+import * as UiHelpers from "controllers/helpers/ui_helpers"
+import * as UrlHelpers from "controllers/helpers/url_helpers"
+import * as WorkflowColorHelpers from "controllers/helpers/workflow_colors"
+
+const Helpers = {
+  ...AuthHelpers,
+  ...ControllerHelpers,
+  ...DataHelpers,
+  ...DictionaryHelpers,
+  ...EnumsHelpers,
+  ...LanguageHelpers,
+  ...MoneyHelpers,
+  ...PageHelpHelpers,
+  ...TimeHelpers,
+  ...UiHelpers,
+  ...UrlHelpers,
+  ...WorkflowColorHelpers
+}
 
 // 1. The Namespace
 window.Helpers = Helpers;
