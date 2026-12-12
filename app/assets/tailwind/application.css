@@ -153,3 +153,73 @@
     background: white;
   }
 }
+
+/* Legal pages (/privacy, /terms): typography for marked-rendered Markdown
+   from config/legal/*.md. Colors use the semantic token vars above so the
+   page follows light/dark mode without separate rules. The leading
+   blockquote is the "short version" box. */
+.legal-doc {
+  margin-top: 1.5rem;
+}
+
+.legal-doc > :first-child {
+  margin-top: 0;
+}
+
+.legal-doc h2 {
+  margin-top: 2rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.legal-doc p {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.625rem;
+  color: var(--muted-foreground);
+}
+
+.legal-doc ul,
+.legal-doc ol {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.625rem;
+  color: var(--muted-foreground);
+}
+
+.legal-doc ul {
+  list-style-type: disc;
+}
+
+.legal-doc ol {
+  list-style-type: decimal;
+}
+
+.legal-doc li + li {
+  margin-top: 0.5rem;
+}
+
+.legal-doc blockquote {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--muted);
+  padding: 1rem 1.25rem;
+  color: var(--foreground);
+}
+
+.legal-doc blockquote p {
+  margin-top: 0;
+  color: var(--foreground);
+}
+
+.legal-doc blockquote ul {
+  color: var(--foreground);
+}
+
+.legal-doc a {
+  color: var(--primary);
+  text-decoration: underline;
+}

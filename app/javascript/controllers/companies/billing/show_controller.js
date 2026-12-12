@@ -1,3 +1,7 @@
+// Companies_Billing_ShowController — System → Billing (wallet + order history).
+// Depends on BE: Companies::BillingController#show (wallet/orders JSON) and
+//   #cancel_auto_renewal (PATCH, owner-only: turns off the active plan's
+//   auto_renew; the current plan and its credits are untouched).
 import Companies_LayoutController from "controllers/companies/layout_controller"
 
 export default class Companies_Billing_ShowController extends Companies_LayoutController {
@@ -32,6 +36,19 @@ export default class Companies_Billing_ShowController extends Companies_LayoutCo
       }
       return false
     })
+  }
+
+  async cancelAutoRenewal(event) {
+    if (event) event.preventDefault()
+
+    try {
+      const response = await fetchJson(Helpers.company_billing_cancel_auto_renewal_path(currentCompany().id), { method: "PATCH" })
+      toast({ type: "success", message: response.message || "" })
+    } catch (error) {
+      toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to cancel auto-renewal") })
+    }
+
+    await this.loadData()
   }
 
   formatCents(cents) {
@@ -135,7 +152,19 @@ export default class Companies_Billing_ShowController extends Companies_LayoutCo
             </div>
           </div>
           ${hasPlan
-            ? `<p class="text-[10px] text-muted-foreground mt-3">${translate("Plan credits are used first and expire when the plan term ends. Self-serve plans are not available yet.")}</p>`
+            ? `<p class="text-[10px] text-muted-foreground mt-3">${translate("Plan credits are used first and expire when the plan term ends. Self-serve plans are not available yet.")}</p>
+               <p class="text-[10px] text-muted-foreground mt-1">${wallet.subscription_auto_renew === true ? translate("Auto-renewal: On") : translate("Auto-renewal: Off")}</p>
+               ${wallet.subscription_auto_renew === true && wallet.viewer_is_company_owner === true
+                 ? `<button
+                      type="button"
+                      data-action="click->${this.identifier}#cancelAutoRenewal"
+                      class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-danger hover:bg-danger/90 text-danger-foreground rounded-lg font-medium text-xs whitespace-nowrap cursor-pointer"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">autorenew</span>
+                      ${translate("Cancel auto-renewal")}
+                    </button>
+                    <p class="text-[10px] text-muted-foreground mt-2">${translate("Turning this off stops the next term's credit grant. Your current plan credits stay usable until the plan ends, then unused credits expire. Pay-as-you-go top-ups still work any time.")}</p>`
+                 : ""}`
             : ""}
         </div>
 

@@ -21,6 +21,9 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
     expect(page).to have_content(PRIVACY_POLICY_VERSION)
     expect(page).to have_content(/What we collect|We collect/i)
     expect(page).to have_link("Terms of Service", href: terms_path)
+    expect(page).to have_css(".legal-doc h2", text: "What we collect")
+    expect(page).to have_css(".legal-doc blockquote")
+    expect(page).not_to have_content("## What we collect")
   end
 
   scenario "terms page renders in Vietnamese when the language is vi" do
@@ -32,6 +35,21 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
 
     expect(page).to have_content(/Điều khoản dịch vụ/, wait: 10)
     expect(page).to have_content(TERMS_POLICY_VERSION)
+    expect(page).to have_css(".legal-doc h2", text: "Tài khoản của bạn")
+    expect(page).to have_css(".legal-doc h2", text: "Phụ lục A")
+  end
+
+  scenario "terms page states credit, subscription cancellation and data-processing annex rules" do
+    visit terms_path
+
+    expect(page).to have_content("Charges and credits", wait: 10)
+    expect(page).to have_content("top-up payments and purchased credits are not refundable")
+    expect(page).to have_content("does not cover usage beyond the credits granted")
+    expect(page).to have_content("may turn off auto-renewal at any time in the app")
+    expect(page).to have_content("does not cancel or shorten the current plan")
+    expect(page).to have_content("Fees already paid for a plan period are not refunded")
+    expect(page).to have_css(".legal-doc h2", text: "Annex A")
+    expect(page).to have_content("your company is the data controller and Skyceer is its data processor")
   end
 
   scenario "sign-up policy and marketing options explain themselves with tooltips" do

@@ -1,8 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
-import { marked } from "marked"
-import DOMPurify from "dompurify"
-
-const renderBody = (source = "") => DOMPurify.sanitize(marked.parse(String(source ?? "")))
+import { renderMarkdown } from "controllers/helpers/markdown_helpers"
 
 export default class Companies_Documents_NewController extends Companies_LayoutController {
   // Depends on BE: Companies::DocumentsController#create (multipart POST)
@@ -124,7 +121,7 @@ export default class Companies_Documents_NewController extends Companies_LayoutC
   updatePreview(event) {
     const preview = this.element.querySelector('#markdown-preview')
     if (preview) {
-      const rendered = renderBody(event.target.value || '')
+      const rendered = renderMarkdown(event.target.value || '')
       preview.innerHTML = rendered || `<p class="text-sm text-muted-foreground">${translate("Nothing to preview yet.")}</p>`
     }
   }

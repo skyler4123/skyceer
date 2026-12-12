@@ -215,9 +215,14 @@ The wallet stores credit balance **numbers only** (atomic-purpose pattern — no
   stores `credits_expired`, forfeits the remaining plan bucket, and either
   replaces the bucket with the earliest due paid scheduled plan's full grant or
   leaves it at 0. One transition per run; a backlog catches up over runs.
-- `auto_renew` is stored but inert. There is no self-serve purchase UI/route in
-  this release; the read-only plan balance appears on Billing, Usage, Dashboard,
-  and Admin credits.
+- `auto_renew` is stored intent (PurchaseService creates plans with it on).
+  The company owner can turn it off in System → Billing
+  (`CompanySubscriptions::CancelAutoRenewalService` via
+  `Companies::BillingController#cancel_auto_renewal`); the current plan, its
+  credits and already-paid scheduled plans are unaffected. The renewal
+  charge/grant engine is not implemented yet. There is no self-serve purchase
+  UI/route in this release; the plan balance appears on Billing, Usage,
+  Dashboard, and Admin credits.
 
 ### Low-Level API (the only wallet mutation entry points)
 

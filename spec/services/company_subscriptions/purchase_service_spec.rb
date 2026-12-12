@@ -53,6 +53,7 @@ RSpec.describe CompanySubscriptions::PurchaseService do
       expect(subscription.money_amount_cents).to eq(500)
       expect(subscription.credit_amount).to eq(600_000)
       expect(subscription.starts_at).to be_present
+      expect(subscription.auto_renew).to be(true)
       expect(subscription.expiration_date).to eq(subscription.starts_at + 30.days)
       expect(subscription.company_order).to eq(order)
 

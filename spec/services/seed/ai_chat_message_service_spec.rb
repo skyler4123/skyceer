@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Seed::AiChatMessageService do
   let(:reviewer) { create(:user, :admin) }
-  let!(:system_record) { System.find_or_create_by!(code: "system_ai_seed_spec") { |s| s.name = "Spec System" } }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
   let(:us_company) { create(:company).tap { |c| c.update_columns(country: Company.countries[:us]) } }
   let(:vn_company) { create(:company).tap { |c| c.update_columns(country: Company.countries[:vn]) } }
   let(:owner_only_company) { create(:company) }

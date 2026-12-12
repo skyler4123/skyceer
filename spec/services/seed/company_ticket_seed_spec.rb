@@ -11,8 +11,8 @@ RSpec.describe "company ticket seeding" do
   let(:company_user) { create(:user, :company_owner) }
   let(:company) { Seed::CompanyService.new(user: company_user, country: :us, business_type: :retail).tap(&:save!) }
   let(:employee) { create(:employee, company: company) }
-  let(:staff) { Seed::UserService.create(system_role: :admin) }
-  let!(:system_record) { System.find_or_create_by!(code: "system_ticket_seed_spec") { |s| s.name = "Spec System" } }
+  let(:staff) { Seed::UserService.create(system_role: :admin, email: SKYCEER_ADMIN_EMAILS.first) }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
 
   it "builds tickets and comments through the builders" do
     ticket = Seed::CompanyTicketService.create(company: company, employee: employee,

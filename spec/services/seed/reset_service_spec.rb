@@ -8,7 +8,7 @@ RSpec.describe Seed::ResetService do
     end
 
     it "deletes company data and keeps system rows" do
-      system = System.create!(code: "system_reset_spec", name: "Reset Spec", country: :us, currency: :usd)
+      system = System.create!(code: "system_global", name: "Reset Spec", country: :us, currency: :usd)
       company = Seed::CompanyService.new(
         user: create(:user, :company_owner), country: :us, business_type: :retail
       ).tap(&:save!)

@@ -93,10 +93,14 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   × legal entity), and record/force re-acceptance on mobile sign-in (today
   mobile records nothing and is not gated; web-only soft redirect accepted
   2026-12-10).
-- [ ] **PDP-3 · Legal + ops paperwork** — tenant DPA template, DPIA dossier,
-  cross-border transfer dossier(s), breach notification procedure (verify
-  deadline/authorities with counsel); configure DigitalOcean backups to the
-  published 90-day overwrite so the policy wording is true.
+- [ ] **PDP-3 · Legal + ops paperwork** — tenant DPA template shipped
+  2026-12-12 as Annex A inside the Terms of Service (EN/VI, processor terms for
+  Company Data; subscription cancellation = stop auto-renewal only, current
+  plan runs to term end, no refunds for top-ups or paid plan periods). Still
+  open: DPIA dossier, cross-border transfer dossier(s), breach notification
+  procedure (verify deadline/authorities with counsel); configure
+  DigitalOcean backups to the published 90-day overwrite so the policy
+  wording is true.
 - [ ] **PDP-4 · Retention & hard-delete saga** — implements the published
   90-day purge: tombstone → purge DB/indexes/storage/`versions` with
   per-system erasure receipts, retry-safe/dead-letter handling, tenant
@@ -153,8 +157,8 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   real TLS certs; declare droplet legs (Meilisearch/Valkey/Centrifugo/SQLite
   cable-cache volumes) in the data-flow map; verify managed-backup retention
   days + SG region against the published 90-day policy wording; configure
-  production SMTP (currently unset). Update `legal_content.js` provider wording
-  + policy versions, PDP doc §§4.3/5, STORAGE/deployment docs, chatbot privacy
+  production SMTP (currently unset). Update `config/legal/*.md` provider wording
+  + policy versions (and the matching Ruby version constants), PDP doc §§4.3/5, STORAGE/deployment docs, chatbot privacy
   page (corpus bump). Cross-ref PDP-3 (dossiers) and PDP-7 (register).
 
 ---
@@ -668,8 +672,10 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
         (`CompanySubscription` queue, plan wallet bucket, Auto Balance job,
         `+20%` monthly plan). Self-serve purchase/payment UI is intentionally
         deferred; only read-only plan credits appear on Billing/Usage/Dashboard/
-        Admin. `auto_renew` is stored but inert. See
-        `docs/superpowers/specs/2026-12-09-company-subscriptions-design.md`.
+        Admin. Owner-only **Cancel auto-renewal** on Billing shipped
+        2026-12-12 (flips `auto_renew` off; current plan/credits untouched);
+        the renewal charge/grant engine still ships with self-serve purchase.
+        See `docs/superpowers/specs/2026-12-09-company-subscriptions-design.md`.
 - [ ] **99 · In-app interactive walkthroughs** ❌ — nothing.
 - [ ] **100 · Document Management System (DMS)** 🟡 — nested `Folder` +
       `StoredFile` (Active Storage, MIME/size limits, polymorphic attachable) +

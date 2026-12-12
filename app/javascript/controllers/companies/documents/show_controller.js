@@ -1,8 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
-import { marked } from "marked"
-import DOMPurify from "dompurify"
-
-const renderBody = (source = "") => DOMPurify.sanitize(marked.parse(String(source ?? "")))
+import { renderMarkdown } from "controllers/helpers/markdown_helpers"
 
 export default class Companies_Documents_ShowController extends Companies_LayoutController {
   // Depends on BE: Companies::DocumentsController#show (document JSON with body_markdown + urls)
@@ -161,7 +158,7 @@ export default class Companies_Documents_ShowController extends Companies_Layout
           </div>
 
           <article class="mt-6 border-t border-line pt-6 max-w-none">
-            ${d.body_markdown ? renderBody(d.body_markdown) : `<p class="text-sm text-muted-foreground">${translate("No content yet.")}</p>`}
+            ${d.body_markdown ? renderMarkdown(d.body_markdown) : `<p class="text-sm text-muted-foreground">${translate("No content yet.")}</p>`}
           </article>
 
           ${attachmentsHTML}

@@ -7,10 +7,15 @@ on:
     branches: [ main ]
 
 # --- The Usage Saver Configuration ---
-# 1. Group jobs by workflow name + Git reference (branch/PR target).
-# 2. cancel-in-progress: true will instantly kill any older active workflow in this group.
+# 1. Group by workflow + target branch. pull_request events carry base_ref
+#    (main) and push events carry ref_name (main), so every stacked PR run
+#    targeting main and every merge push run share ONE group. github.ref
+#    cannot be used here: for pull_request it is refs/pull/<n>/merge,
+#    unique per PR, so stacked PR runs could never cancel each other.
+# 2. cancel-in-progress: true instantly kills any older active workflow in
+#    this group, so merging a stack runs only the latest CI.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.base_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:

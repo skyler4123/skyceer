@@ -80,7 +80,7 @@ Controllers add their own `before_action` on top of `authenticate`:
 
 | Route | Guard | Denied behavior |
 |-------|-------|-----------------|
-| `/jobs` (Mission Control dashboard) | `JobsController#require_super_admin` — signed-in `system_role: super_admin` only, then the engine's HTTP Basic auth (`MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD`) | Signed out → `/sign_in`; signed in without the role (including plain `admin`) → `/`; missing Basic credentials → `401` |
+| `/jobs` (Mission Control dashboard) | `JobsController#require_super_admin` — signed-in `platform_super_admin?` (the `super_admin` role **and** an allowlisted email, §9) only, then the engine's HTTP Basic auth (`MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD`) | Signed out → `/sign_in`; signed in without qualifying staff access (including plain `admin`) → `/`; missing Basic credentials → `401` |
 
 `JobsController` skips `:authenticate` because that guard redirects to `root_path`, which inside the mounted engine resolves back to the dashboard. Its guard uses `main_app.root_path` / `main_app.sign_in_path` so the redirects leave the engine.
 
@@ -188,7 +188,69 @@ The client cache never includes `password_digest` or `single_access_token`
 
 ---
 
-## 9. See Also
+## 9. Skyceer staff allowlists (onboarding checker)
+
+Platform staff access is controlled from code — there is no onboarding UI or
+process. Two frozen constants in `config/initializers/constants.rb` list the
+only emails that may hold a staff `system_role`:
+
+| Constant | Role it qualifies |
+|---|---|
+| `SKYCEER_SUPER_ADMIN_EMAILS` | `super_admin` |
+| `SKYCEER_ADMIN_EMAILS` | `admin` |
+
+Semantics:
+
+- `User#platform_super_admin?` = `super_admin` role **and** email on the super
+  list. `User#platform_staff?` = `platform_super_admin?` **or** (`admin` role
+  **and** email on the admin list). The lists never cross: an admin-list email
+  with the `super_admin` role (or vice versa) qualifies for nothing.
+- Validation: creating or updating a `User` to a staff role with an off-list
+  email fails (`Email is not authorized for Skyceer staff access`). Non-staff
+  roles are unaffected. The `<code>@system.com` system-company users are list
+  entries too (see `docs/SYSTEM_COMPANY.md`).
+- Authentication is unchanged: an off-list staff-role account can still sign
+  in as a normal account, but reaches no staff surface — every gate checks the
+  predicates above (`Admin::`, `Mobile::Admin::`, `/jobs`, system-employee
+  creation, ticket assignment). `User#accessible_companies` and `#permissions`
+  use the same checker, so an off-list role grants no cross-company access.
+- The allowlist is server-side only: never sent to the frontend or logged.
+  Frontend role checks are UX redirects; the backend predicates are the truth.
+
+**Onboarding a staff member:**
+
+1. Add their work email to the matching constant (code change + deploy).
+   Emails only — never passwords.
+2. Create the account (console), with a random password the member replaces
+   through the normal forgot-password flow:
+
+   ```ruby
+   pw = SecureRandom.hex(20)
+   User.create!(email: "name@skyceer.com", system_role: :admin,
+                name: "Full Name", verified: true,
+                password: pw, password_confirmation: pw)
+   ```
+
+3. Demo/seed staff (`super_admin_1/2@system.com`, `admin_1/2@system.com`)
+   come from the same lists via `Seed::DemoService`.
+
+**Offboarding:** demote the `User` first (`system_role` to a non-staff role,
+or delete the account) — while the role is staff and the email is off-list,
+validation blocks updates to the row — then remove the email from the
+constant. Removing the email alone also revokes staff access on the next
+request; demote-first just keeps the row clean and updatable.
+
+**Deploy warning:** any pre-existing staff-role `User` in the database whose
+email is not listed loses staff access immediately on deploy (and cannot be
+updated until demoted). List production staff emails before deploying.
+
+Personal data: email is basic personal data; Skyceer is Controller for its
+own staff accounts; the lists never leave the server (see
+`docs/PERSONAL_DATA_PROTECTION.md`).
+
+---
+
+## 10. See Also
 
 - `docs/CACHE.md` — Complete cache documentation (ram_cache, local_cache, sync_cache, global_cache, client cache)
 - (Cache::RecordsConcern removed; records are loaded via normal DB queries)

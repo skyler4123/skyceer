@@ -25,10 +25,40 @@ RSpec.describe "Legal pages and privacy center", type: :request do
       expect(response).to have_http_status(:ok)
 
       get privacy_path(format: :json)
-      expect(JSON.parse(response.body)).to include("policy_key" => "privacy_policy", "version" => PRIVACY_POLICY_VERSION)
+      body = JSON.parse(response.body)
+      expect(body).to include(
+        "policy_key" => "privacy_policy", "version" => PRIVACY_POLICY_VERSION,
+        "title" => "Privacy Policy", "locale" => "en", "other_title" => "Terms of Service"
+      )
+      expect(body["markdown"]).to include("## Who we are")
 
       get terms_path(format: :json)
-      expect(JSON.parse(response.body)).to include("policy_key" => "terms_of_service", "version" => TERMS_POLICY_VERSION)
+      terms_body = JSON.parse(response.body)
+      expect(terms_body).to include("policy_key" => "terms_of_service", "version" => TERMS_POLICY_VERSION)
+      expect(terms_body["markdown"]).to include("## Annex A")
+      expect(terms_body["markdown"]).to include("turn off auto-renewal at any time in the app")
+    end
+
+    it "serves the Vietnamese document for locale=vi" do
+      get privacy_path(format: :json), params: { locale: "vi" }
+
+      body = JSON.parse(response.body)
+      expect(response).to have_http_status(:ok)
+      expect(body).to include("locale" => "vi", "title" => "Chính sách quyền riêng tư", "other_title" => "Điều khoản dịch vụ")
+      expect(body["markdown"]).to include("## Chúng tôi là ai")
+
+      get terms_path(format: :json), params: { locale: "vi" }
+      terms_body = JSON.parse(response.body)
+      expect(terms_body).to include("locale" => "vi", "version" => TERMS_POLICY_VERSION)
+      expect(terms_body["markdown"]).to include("## Phụ lục A")
+    end
+
+    it "falls back to the English document for an unsupported locale" do
+      get privacy_path(format: :json), params: { locale: "fr" }
+
+      body = JSON.parse(response.body)
+      expect(response).to have_http_status(:ok)
+      expect(body).to include("locale" => "en", "title" => "Privacy Policy")
     end
   end
 

@@ -49,6 +49,7 @@ live in `docs/ENVIRONMENT.md`. Env-backed constants always live in
 | Cache TTLs | `CACHE_DEFAULT_EXPIRY` (in `config/initializers/constants.rb`) |
 | Billing defaults & pricing | `DEFAULT_FREE_TIER_ALLOWANCES`, `US_PRICES` / `VN_PRICES` / `PRICES_BY_COUNTRY` (in `app/models/billing_resource.rb`) |
 | Array configs | `ALLOWED_TABLE_ALIGNS`, `PROPERTY_MAPPING_SUPPORTED_KEYS` |
+| Staff email allowlists | `SKYCEER_SUPER_ADMIN_EMAILS` / `SKYCEER_ADMIN_EMAILS` — the only emails allowed to hold the `super_admin`/`admin` roles (emails only, never passwords; see `docs/AUTHENTICATION.md` §9) |
 | Enum mappings | `TIMEZONES`, `CURRENCIE_CODES`, `LIFECYCLE_STATUS`, `WORKFLOW_STATUS`, `COMPANY_WORKFLOW_STATUS` |
 | Credit purchase tiers | `CREDIT_RATES` — per-country `{ money_cents => credits }` map |
 | Company subscription plans | `COMPANY_SUBSCRIPTION_PLANS` — per-country/term plan snapshots (`base_money_amount_cents`, `base_credit_amount`, `duration_days`, `discount_basis_points`, `enabled`); `COMPANY_SUBSCRIPTION_BONUS_BASIS_POINTS` is the +20% default |

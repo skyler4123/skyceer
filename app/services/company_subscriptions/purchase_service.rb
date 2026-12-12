@@ -77,6 +77,10 @@ module CompanySubscriptions
           country: @company.country,
           starts_at: starts_at,
           expiration_date: starts_at + plan[:duration_days].days,
+          # Stored renewal intent: the owner can turn this off in System →
+          # Billing (Companies::BillingController#cancel_auto_renewal). The
+          # renewal charge itself ships with the self-serve purchase surface.
+          auto_renew: true,
           status: :pending
         )
 

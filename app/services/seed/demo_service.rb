@@ -30,11 +30,13 @@ class Seed::DemoService
   end
 
   def self.seed_demo_data!
-    # User
-    super_admin_1 = User.find_by(email: "super_admin_1@system.com") || Seed::UserService.create(email: "super_admin_1@system.com", system_role: :super_admin)
-    super_admin_2 = User.find_by(email: "super_admin_2@system.com") || Seed::UserService.create(email: "super_admin_2@system.com", system_role: :super_admin)
-    admin_1 = User.find_by(email: "admin_1@system.com") || Seed::UserService.create(email: "admin_1@system.com", system_role: :admin)
-    admin_2 = User.find_by(email: "admin_2@system.com") || Seed::UserService.create(email: "admin_2@system.com", system_role: :admin)
+    # User — demo staff come from the allowlists (constants.rb), first entries.
+    super_admin_1_email, super_admin_2_email = SKYCEER_SUPER_ADMIN_EMAILS.first(2)
+    admin_1_email, admin_2_email = SKYCEER_ADMIN_EMAILS.first(2)
+    super_admin_1 = User.find_by(email: super_admin_1_email) || Seed::UserService.create(email: super_admin_1_email, system_role: :super_admin)
+    super_admin_2 = User.find_by(email: super_admin_2_email) || Seed::UserService.create(email: super_admin_2_email, system_role: :super_admin)
+    admin_1 = User.find_by(email: admin_1_email) || Seed::UserService.create(email: admin_1_email, system_role: :admin)
+    admin_2 = User.find_by(email: admin_2_email) || Seed::UserService.create(email: admin_2_email, system_role: :admin)
 
     user_1 = User.find_by(email: "user_1@company1.com") || Seed::UserService.create(email: "user_1@company1.com", system_role: :company_owner)
     user_2 = User.find_by(email: "user_1@company2.com") || Seed::UserService.create(email: "user_1@company2.com", system_role: :company_owner)

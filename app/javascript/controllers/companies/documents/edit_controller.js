@@ -1,8 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
-import { marked } from "marked"
-import DOMPurify from "dompurify"
-
-const renderBody = (source = "") => DOMPurify.sanitize(marked.parse(String(source ?? "")))
+import { renderMarkdown } from "controllers/helpers/markdown_helpers"
 
 export default class Companies_Documents_EditController extends Companies_LayoutController {
   // Depends on BE: Companies::DocumentsController#edit (document JSON) + #update (multipart PATCH)
@@ -67,7 +64,7 @@ export default class Companies_Documents_EditController extends Companies_Layout
   updatePreview(event) {
     const preview = this.element.querySelector('#markdown-preview')
     if (preview) {
-      const rendered = renderBody(event.target.value || '')
+      const rendered = renderMarkdown(event.target.value || '')
       preview.innerHTML = rendered || `<p class="text-sm text-muted-foreground">${translate("Nothing to preview yet.")}</p>`
     }
   }
@@ -177,7 +174,7 @@ export default class Companies_Documents_EditController extends Companies_Layout
               data-preview="markdown"
               class="w-full min-h-[300px] px-4 py-3 border border-line rounded-lg bg-muted overflow-y-auto"
             >
-              ${renderBody(d.body_markdown || '')}
+              ${renderMarkdown(d.body_markdown || '')}
             </div>
           </div>
         </div>

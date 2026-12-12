@@ -71,12 +71,32 @@ RSpec.describe ConsentRecord, type: :model do
   end
 
   describe "policy version guard" do
-    it "matches the version published in the JS legal content module" do
-      js = File.read(Rails.root.join("app/javascript/controllers/helpers/legal_content.js"))
+    def legal_front_matter(locale, name)
+      content = File.read(Rails.root.join("config/legal", locale, "#{name}.md"))
+      YAML.safe_load(content[/\A---\s*\n(.*?)\n---/m, 1])
+    end
 
-      expect(js).to include(%(LEGAL_POLICY_VERSION = "#{PRIVACY_POLICY_VERSION}"))
-      expect(js).not_to include("[VERIFY")
-      expect(PRIVACY_POLICY_VERSION).to eq(TERMS_POLICY_VERSION)
+    it "matches the version published in every Markdown legal document" do
+      %w[en vi].each do |locale|
+        privacy = legal_front_matter(locale, "privacy")
+        terms = legal_front_matter(locale, "terms")
+
+        expect(privacy["version"]).to eq(PRIVACY_POLICY_VERSION)
+        expect(privacy["policy_key"]).to eq("privacy_policy")
+        expect(privacy["locale"]).to eq(locale)
+        expect(terms["version"]).to eq(TERMS_POLICY_VERSION)
+        expect(terms["policy_key"]).to eq("terms_of_service")
+        expect(terms["locale"]).to eq(locale)
+      end
+    end
+
+    it "has no unverified placeholders in the legal documents" do
+      files = Dir[Rails.root.join("config/legal/**/*.md")]
+
+      expect(files).not_to be_empty
+      files.each do |path|
+        expect(File.read(path)).not_to include("[VERIFY")
+      end
     end
   end
 end

@@ -425,8 +425,8 @@ export const edit_company_payment_method_appointment_path = (companyId, id) =>
 export const company_payment_method_appointment_path = (companyId, id) =>
   `/companies/${companyId}/payment_method_appointments/${id}`
 
-// PLACEHOLDER — future Token implementation. Billing page itself is future work.
 export const company_billing_path = (companyId) => `/companies/${companyId}/billing`
+export const company_billing_cancel_auto_renewal_path = (companyId) => `/companies/${companyId}/billing/cancel_auto_renewal`
 
 export const company_usage_path = (companyId) => `/companies/${companyId}/usage`
 export const company_faq_path = (companyId) => `/companies/${companyId}/faq`

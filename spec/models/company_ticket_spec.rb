@@ -96,7 +96,7 @@ RSpec.describe CompanyTicket do
       ticket = build_ticket
       ticket.save!
       ticket.assign_to!(admin_user, actor: admin_user)
-      other = create(:user, :admin)
+      other = create(:user, :admin, email: SKYCEER_ADMIN_EMAILS.second)
 
       expect {
         ticket.assign_to!(other, actor: other)

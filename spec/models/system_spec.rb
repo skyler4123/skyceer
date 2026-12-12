@@ -2,7 +2,7 @@
 require 'rails_helper'
 
 RSpec.describe System, type: :model do
-  subject { System.new(code: "system_test") }
+  subject { System.new(code: "system_global") }
 
   describe "validations" do
     it { should validate_presence_of(:code) }
@@ -42,9 +42,9 @@ RSpec.describe System, type: :model do
     end
 
     it "creates a dedicated super_admin user and a system company on create" do
-      system = System.create!(code: "system_spec", name: "Spec System", country: :us, currency: :usd)
+      system = System.create!(code: "system_us", name: "Spec System", country: :us, currency: :usd)
 
-      user = User.find_by(email: "system_spec@system.com")
+      user = User.find_by(email: "system_us@system.com")
       expect(user).to be_present
       expect(user.system_role).to eq("super_admin")
 
@@ -66,8 +66,8 @@ RSpec.describe System, type: :model do
     end
 
     it "maps system country/currency to company country/currency" do
-      global = System.create!(code: "system_global_spec", name: "Global Spec", country: :global, currency: :usd)
-      vn = System.create!(code: "system_vn_spec", name: "VN Spec", country: :vn, currency: :vnd)
+      global = System.create!(code: "system_global", name: "Global Spec", country: :global, currency: :usd)
+      vn = System.create!(code: "system_vn", name: "VN Spec", country: :vn, currency: :vnd)
 
       expect(global.company).to be_country_us
       expect(global.company).to be_currency_usd
@@ -76,7 +76,7 @@ RSpec.describe System, type: :model do
     end
 
     it "does not recreate the company when ensure_company! runs again" do
-      system = System.create!(code: "system_idem_spec", name: "Idem Spec", country: :us, currency: :usd)
+      system = System.create!(code: "system_us", name: "Idem Spec", country: :us, currency: :usd)
       company_id = system.company_id
 
       system.ensure_company!
@@ -85,7 +85,7 @@ RSpec.describe System, type: :model do
     end
 
     it "recreates the company when the company is wiped (seed heal path)" do
-      system = System.create!(code: "system_heal_spec", name: "Heal Spec", country: :us, currency: :usd)
+      system = System.create!(code: "system_us", name: "Heal Spec", country: :us, currency: :usd)
       old_company_id = system.company_id
 
       # Mirror Seed::ResetService: referential integrity disabled, rows deleted
@@ -99,7 +99,7 @@ RSpec.describe System, type: :model do
 
       expect(system.reload.company).to be_present
       expect(system.company_id).not_to eq(old_company_id)
-      expect(system.company.user).to eq(User.find_by(email: "system_heal_spec@system.com"))
+      expect(system.company.user).to eq(User.find_by(email: "system_us@system.com"))
     end
   end
 end
