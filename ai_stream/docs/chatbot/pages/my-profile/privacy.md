@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [my-profile-employee, my-profile-payroll, platform-imports]
-last_verified: 2026-12-11
+last_verified: 2026-12-12
 ---
 
 # Privacy & Data
@@ -39,7 +39,7 @@ account** section explains that scheduling deletion signs you out and locks sign
 
 | Control | Exact label | What it does | Destination |
 |---|---|---|---|
-| Accept policies | **Accept policies** | Records your acceptance of the current Terms of Service and Privacy Policy versions for your account | Updates the page in place |
+| Accept policies | **Accept policies** | Records your acceptance of the current Terms of Service and Privacy Policy versions for your account | Opens the home page |
 | Policy links | **Terms of Service** / **Privacy Policy** | Opens the full policy text | Opens the policy page |
 | Save preferences | **Save preferences** | Saves the Marketing emails choice; turning it on records consent, turning it off withdraws it | Updates the page in place |
 | Continue | **Continue to Skyceer** | Leaves this page | Opens the home page |

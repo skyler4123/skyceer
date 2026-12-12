@@ -114,8 +114,10 @@ export default class PrivacyCenters_ShowController extends Controller {
         method: "PATCH",
         body: { accept_policies: "1", terms_accepted: "1", privacy_accepted: "1" }
       })
-      toast({ type: "success", message: this.state.message || translate("Preferences saved") })
-      this.render()
+      // Leave for the homepage instead of staying with a toast: the sign-in
+      // gate's red flash alert lives in the layout, which an in-place render
+      // cannot clear. A full navigation drops it.
+      if (!this.state.pending_reacceptance) window.location.href = Helpers.root_path()
     } catch (error) {
       toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to save") })
     }
