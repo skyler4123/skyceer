@@ -10,6 +10,10 @@ services:
       SKIP_DB_SEED: true
       TEST_RUN_INSIDE_DOCKER: true
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      # Run the Solid Queue supervisor inside Puma (single-server deployment).
+      # Caveat: `web` here runs rspec, not a server, so the supervisor only
+      # boots when a JS feature spec boots Capybara's Puma server.
+      SOLID_QUEUE_IN_PUMA: "1"
     volumes:
       - .:/rails
       - sqlite_storage:/rails/storage
@@ -20,17 +24,19 @@ services:
       - websocket
       - meilisearch
 
-  job:
-    build: .
-    command: bash -c "sleep 20 && bundle exec rails db:prepare && bin/jobs"
-    environment:
-      RAILS_ENV: test
-      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-    volumes:
-      - .:/rails
-      - sqlite_storage:/rails/storage
-    depends_on:
-      - web
+  # Background jobs run inside `web` via SOLID_QUEUE_IN_PUMA. Uncomment this
+  # service and remove SOLID_QUEUE_IN_PUMA from `web` to split jobs out again.
+  # job:
+  #   build: .
+  #   command: bash -c "sleep 20 && bundle exec rails db:prepare && bin/jobs"
+  #   environment:
+  #     RAILS_ENV: test
+  #     RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+  #   volumes:
+  #     - .:/rails
+  #     - sqlite_storage:/rails/storage
+  #   depends_on:
+  #     - web
 
   postgres:
     image: postgres:18.3

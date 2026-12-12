@@ -1,11 +1,17 @@
 package main
 
 import (
+	"slices"
 	"sort"
 	"strings"
 )
 
 const maxSelected = 5
+
+// companionConceptID is the access-control concept the answer prompt always
+// carries alongside a related page, so workflow questions are grounded even
+// when the selector does not choose the concept itself.
+const companionConceptID = "concept-access-control"
 
 const labelsPurpose = "English to Vietnamese labels shown in the product. " +
 	"Use for questions about a label or its translation."
@@ -31,6 +37,7 @@ type CatalogEntry struct {
 	SidebarPath string
 	Purpose     string
 	Questions   []string
+	Related     []string
 	Document    *Document
 }
 
@@ -62,6 +69,7 @@ func BuildCatalog(corpus *Corpus) *Catalog {
 			SidebarPath: sidebarPath(document, kind),
 			Purpose:     entryPurpose(document, kind),
 			Questions:   entryQuestions(document, kind),
+			Related:     document.Related,
 			Document:    &document,
 		})
 	}
@@ -116,6 +124,34 @@ func (c *Catalog) Fetch(ids []string) []CatalogEntry {
 	return entries
 }
 
+// ExpandCompanions deterministically appends the access-control concept
+// when any selected entry relates to it and it was not selected itself. It
+// only ever appends that one entry (append, never displace a selected
+// page), and it is a no-op when the corpus has no concept doc or no
+// selected entry relates to it. It does not recurse into the concept's own
+// related ids.
+func (c *Catalog) ExpandCompanions(entries []CatalogEntry) []CatalogEntry {
+	companion, ok := c.byID[companionConceptID]
+	if !ok {
+		return entries
+	}
+
+	triggered := false
+	for _, entry := range entries {
+		if entry.ID == companionConceptID {
+			return entries
+		}
+		if slices.Contains(entry.Related, companionConceptID) {
+			triggered = true
+		}
+	}
+	if !triggered {
+		return entries
+	}
+
+	return append(append([]CatalogEntry(nil), entries...), companion)
+}
+
 func (c *Catalog) PromptText() string {
 	return c.promptText
 }
@@ -158,6 +194,9 @@ func (c *Catalog) buildPromptText() string {
 		}
 		if len(entry.Questions) > 0 {
 			lines = append(lines, "asks: "+strings.Join(entry.Questions, " | "))
+		}
+		if len(entry.Related) > 0 {
+			lines = append(lines, "related: "+strings.Join(entry.Related, ", "))
 		}
 
 		blocks = append(blocks, strings.Join(lines, "\n"))

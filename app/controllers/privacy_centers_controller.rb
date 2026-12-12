@@ -1,15 +1,23 @@
 # app/controllers/privacy_centers_controller.rb
 # Serves Stimulus: privacy_centers--show (Privacy Center page),
-#                  privacy_centers--delete-account (delete account page)
+#                  privacy_centers--delete-account (delete account page),
+#                  privacy_centers--restore-account (restore page)
 # Endpoints: GET /privacy_center (show) — Shell-First shell + JSON state;
 #            PATCH /privacy_center (update) — record policy acceptances and
 #            marketing grant/withdraw events for the signed-in user;
 #            GET /privacy_center/delete_account (delete_account) — eligibility
 #            + linked companies for the signed-in user;
-#            DELETE /privacy_center/delete_account (destroy_account) — erase
-#            a normal user's account via Users::AccountErasureService.
+#            DELETE /privacy_center/delete_account (destroy_account) — schedule
+#            a normal user's account purge via Users::AccountErasureService;
+#            GET /privacy_center/restore_account (restore_account) — emailed
+#            restore-link state (no auth); POST same path
+#            (restore_account_perform) — cancel the purge (no auth).
 
 class PrivacyCentersController < ApplicationController
+  # The restore link is emailed precisely because the account is locked out;
+  # these actions must work without a session.
+  skip_before_action :authenticate, only: %i[ restore_account restore_account_perform ]
+
   def show
     respond_to do |format|
       format.html { render html: "", layout: true }
@@ -47,17 +55,39 @@ class PrivacyCentersController < ApplicationController
     end
 
     begin
-      Users::AccountErasureService.call(user: current_user)
+      purge = Users::AccountErasureService.schedule(user: current_user)
     rescue Users::AccountErasureService::Error => e
       return render json: { errors: [ e.message ] }, status: :unprocessable_content
     end
 
     render json: {
       success: true,
-      message: "Your Skyceer account has been deleted. Your employee and customer records remain with your company."
+      message: "Your Skyceer account deletion is scheduled for #{purge.purge_at.iso8601}. We emailed you a restore link — restore within #{purge.grace_period_days} days or your account will be permanently deleted. Your employee and customer records remain with your company."
     }
   rescue ActionController::ParameterMissing => e
     render json: { errors: [ e.message ] }, status: :unprocessable_content
+  end
+
+  def restore_account
+    respond_to do |format|
+      format.html { render html: "", layout: true }
+      format.json { render json: restore_account_state }
+    end
+  end
+
+  def restore_account_perform
+    purge = PurgeUser.find_by_token_for(:account_restore, params[:token].to_s)
+
+    begin
+      Users::AccountErasureService.restore(purge_user: purge)
+    rescue Users::AccountErasureService::Error => e
+      return render json: { errors: [ e.message ] }, status: :unprocessable_content
+    end
+
+    render json: {
+      success: true,
+      message: "Your Skyceer account has been restored. You can sign in again."
+    }
   end
 
   private
@@ -80,6 +110,7 @@ class PrivacyCentersController < ApplicationController
       {
         privacy_version: PRIVACY_POLICY_VERSION,
         terms_version: TERMS_POLICY_VERSION,
+        grace_period_days: ACCOUNT_DELETION_GRACE_DAYS,
         pending_reacceptance: ConsentRecord.pending_reacceptance?(current_user),
         consents: {
           privacy_policy: policy_status("privacy_policy"),
@@ -96,8 +127,21 @@ class PrivacyCentersController < ApplicationController
         eligible: eligibility[:eligible],
         reason: eligibility[:reason]&.to_s,
         email: current_user.email,
+        grace_period_days: ACCOUNT_DELETION_GRACE_DAYS,
+        scheduled_purge_at: ACCOUNT_DELETION_GRACE_DAYS.days.from_now.iso8601,
         linked_companies: linked_companies
       }
+    end
+
+    def restore_account_state
+      purge = PurgeUser.find_by_token_for(:account_restore, params[:token].to_s)
+      return { valid: false, reason: "invalid_or_expired", grace_period_days: ACCOUNT_DELETION_GRACE_DAYS } unless purge
+
+      base = { purge_at: purge.purge_at&.iso8601, grace_period_days: purge.grace_period_days }
+      return base.merge(valid: false, reason: "not_restorable") unless purge.status_pending?
+      return base.merge(valid: false, reason: "expired") unless purge.purge_at.future?
+
+      base.merge(valid: true, reason: nil)
     end
 
     # Companies where this user's weakly linked person records remain after

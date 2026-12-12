@@ -8,6 +8,9 @@ services:
     environment:
       RAILS_ENV: test
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      # Parity with the other stacks (jobs inside Puma). This one-shot
+      # db:prepare container never boots Puma, so it is a no-op here.
+      SOLID_QUEUE_IN_PUMA: "1"
     depends_on:
       - postgres
 

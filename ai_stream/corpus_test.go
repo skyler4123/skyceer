@@ -176,6 +176,31 @@ func TestLoadCorpusPurposeAndSections(t *testing.T) {
 	}
 }
 
+func TestLoadCorpusPurposeTruncatesAt400Runes(t *testing.T) {
+	longPurpose := strings.Repeat("word ", 120)
+	page := strings.Replace(testPageDoc,
+		"This is where shifts are planned\nand attendance is reviewed.",
+		longPurpose, 1)
+
+	corpus, err := LoadCorpus(writeCorpus(t, map[string]string{
+		"_meta/ingest.yml":   testManifest,
+		"root.md":            testRootDoc,
+		"pages/hr/shifts.md": page,
+		"faq/01_start.md":    testFAQDoc,
+	}))
+	if err != nil {
+		t.Fatalf("LoadCorpus: %v", err)
+	}
+
+	document := corpus.Documents[1]
+	if got := len([]rune(document.Purpose)); got != 400 {
+		t.Fatalf("purpose runes = %d, want 400 (%q)", got, document.Purpose)
+	}
+	if !strings.HasSuffix(document.Purpose, "...") {
+		t.Fatalf("purpose = %q, want omission marker", document.Purpose)
+	}
+}
+
 func TestLoadCorpusCataloguesConceptAndTask(t *testing.T) {
 	corpus, err := LoadCorpus(writeCorpus(t, map[string]string{
 		"_meta/ingest.yml":           testManifest,

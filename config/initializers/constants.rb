@@ -913,6 +913,12 @@ DATA_SUBJECT_REQUEST_TYPES = { access: 0, erasure: 1, portability: 2, rectificat
 # Privacy request lifecycle.
 DATA_SUBJECT_REQUEST_STATUSES = { received: 0, in_progress: 1, completed: 2, rejected: 3 }.freeze
 
+# Days a user has to undo a scheduled account deletion before PurgeUser purges it.
+ACCOUNT_DELETION_GRACE_DAYS = 30
+
+# Scheduled user-purge lifecycle.
+PURGE_USER_STATUSES = { pending: 0, processing: 1, completed: 2, cancelled: 3, dead_letter: 4 }.freeze
+
 # Outbound notification transport.
 NOTIFICATION_CHANNEL_KINDS = { email: 0, slack: 1, teams: 2, zalo: 3, whatsapp: 4, push: 5, sms: 6 }.freeze
 

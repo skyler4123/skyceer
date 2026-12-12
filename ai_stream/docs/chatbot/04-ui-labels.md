@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2173
+labels: 2190
 last_verified: 2026-12-11
 ---
 
@@ -47,6 +47,7 @@ Never invent a translation for a label that is not here.
 | Active Freight Docks | Bến hàng đang hoạt động |
 | Active POS | POS đang hoạt động |
 | Active POS Counters | Quầy POS đang hoạt động |
+| Active queue | Đang chờ xử lý |
 | Active Register & POS Status | Trạng thái quầy thu ngân & POS |
 | Activity | Hoạt động |
 | Actual | Thực tế |
@@ -213,6 +214,7 @@ Never invent a translation for a label that is not here.
 | Back to Purchases | Quay Lại Mua Hàng |
 | Back to Roles | Quay lại Vai trò |
 | Back to Services | Quay lại Dịch vụ |
+| Back to sign in | Quay lại đăng nhập |
 | Back to Stock Pendings | Về danh sách giữ kho |
 | Back to Suppliers | Quay Lại Nhà Cung Cấp |
 | Back to Support Tickets | Về Phiếu Hỗ Trợ |
@@ -273,6 +275,7 @@ Never invent a translation for a label that is not here.
 | Campaign updated | Đã cập nhật chiến dịch |
 | Cancel | Hủy |
 | Cancel booking | Hủy đặt phòng |
+| Cancel purge | Hủy xóa |
 | Cancellation failed | Hủy thanh toán thất bại |
 | Cancelled | Đã hủy |
 | Candidate · Design Lead | Ứng viên · Trưởng thiết kế |
@@ -483,6 +486,7 @@ Never invent a translation for a label that is not here.
 | Day window | Khung ngày |
 | Days | Ngày |
 | Days of cover | Số ngày tồn kho |
+| Dead letter | Chờ xử lý tay |
 | Decimal number | Số thập phân |
 | Decimal places | Số chữ số thập phân |
 | Deductions | Khấu trừ |
@@ -497,10 +501,10 @@ Never invent a translation for a label that is not here.
 | Delete group | Xóa nhóm |
 | Delete item | Xóa mục |
 | Delete KPI | Xóa KPI |
-| Delete my account | Xóa tài khoản của tôi |
 | Delete Role | Xóa vai trò |
 | Delete role | Xóa vai trò |
 | Delete your Skyceer account | Xóa tài khoản Skyceer của bạn |
+| Deleted user | Người dùng đã bị xóa |
 | Delivery | Giao hàng |
 | Delivery manifest pending review | Phiếu giao hàng đang chờ duyệt |
 | Density | Mật độ |
@@ -753,6 +757,7 @@ Never invent a translation for a label that is not here.
 | Failed to load refund | Tải hoàn tiền thất bại |
 | Failed to load refund form data | Tải dữ liệu biểu mẫu hoàn tiền thất bại |
 | Failed to load refunds | Tải danh sách hoàn tiền thất bại |
+| Failed to load restore account page | Không tải được trang khôi phục tài khoản |
 | Failed to load result | Không tải được kết quả |
 | Failed to load roles | Không tải được danh sách vai trò |
 | Failed to load services | Không thể tải dịch vụ |
@@ -781,6 +786,7 @@ Never invent a translation for a label that is not here.
 | Failed to queue rollback | Không thể bắt đầu hoàn tác |
 | Failed to reject request | Không thể từ chối yêu cầu |
 | Failed to remove the discount | Bỏ giảm giá thất bại |
+| Failed to restore account | Không khôi phục được tài khoản |
 | Failed to save | Không lưu được |
 | Failed to save rating | Không thể lưu đánh giá |
 | Failed to save setup | Không lưu được thiết lập |
@@ -1004,6 +1010,7 @@ Never invent a translation for a label that is not here.
 | Last comprehensive cycle audit completed | Lần kiểm toán chu kỳ toàn diện gần nhất hoàn thành |
 | Last computed | Tính lần cuối |
 | Last count | Lần kiểm kê gần nhất |
+| Last error | Lỗi gần nhất |
 | Last Month | Tháng trước |
 | Last month | Tháng trước |
 | Last quarter | Quý trước |
@@ -1271,6 +1278,7 @@ Never invent a translation for a label that is not here.
 | Not enough paid order history yet | Chưa đủ lịch sử đơn hàng đã thanh toán |
 | Not granted | Chưa đồng ý |
 | Not invoiced | Chưa có hóa đơn |
+| Not now | Để sau |
 | Not personal data | Không phải dữ liệu cá nhân |
 | Not personal data (default) | Không phải dữ liệu cá nhân (mặc định) |
 | Not recorded | Chưa ghi nhận |
@@ -1521,6 +1529,8 @@ Never invent a translation for a label that is not here.
 | Purchase | Mua hàng |
 | Purchase advanced | Đã cập nhật quy trình |
 | Purchases | Mua Hàng |
+| Purge date | Ngày xóa |
+| Purge now | Xóa ngay |
 | Purpose (optional) | Mục đích (tùy chọn) |
 | QC RFID Gate Scan | Quét RFID tại cổng QC |
 | QR | QR |
@@ -1620,6 +1630,8 @@ Never invent a translation for a label that is not here.
 | Resource Name | Tên tài nguyên |
 | Restaurant | Nhà hàng |
 | Restock requisitions need attention | Các yêu cầu bổ sung hàng cần xử lý |
+| Restore my account | Khôi phục tài khoản của tôi |
+| Restore your Skyceer account | Khôi phục tài khoản Skyceer của bạn |
 | Result | Kết quả |
 | Resume Exam | Tiếp tục làm bài |
 | Retail | Bán lẻ |
@@ -1714,6 +1726,7 @@ Never invent a translation for a label that is not here.
 | Scan RFID | Quét RFID |
 | Scan to Pay | Quét Mã QR Để Thanh Toán |
 | Schedule | Lịch trình |
+| Schedule account deletion | Lên lịch xóa tài khoản |
 | Schedule Count | Lên lịch kiểm kê |
 | Scheduled | Đã lên lịch |
 | Scheduled At | Chạy Lúc |
@@ -2091,6 +2104,7 @@ Never invent a translation for a label that is not here.
 | Used this month | Đã dùng tháng này |
 | Used Today | Đã Dùng Hôm Nay |
 | User Account | Tài khoản người dùng |
+| User Purges | Danh sách xóa người dùng |
 | Username | Tên đăng nhập |
 | Users | Người dùng |
 | Valid | Hợp lệ |
@@ -2178,6 +2192,9 @@ Never invent a translation for a label that is not here.
 | Yes | Có |
 | Yes / No | Có / Không |
 | Yes label | Nhãn Có |
+| Yes, cancel purge | Đúng, hủy xóa |
+| Yes, purge now | Đúng, xóa ngay |
+| Yes, retry purge | Đúng, thử lại |
 | Your account email | Email tài khoản của bạn |
 | Your Answer | Câu trả lời của bạn |
 | Your Managers | Quản lý của bạn |

@@ -8,7 +8,7 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [organization-branches, organization-departments, organization-employee-groups, authorization-roles]
+related: [organization-branches, organization-departments, organization-employee-groups, authorization-roles, concept-access-control, task-set-up-and-use-a-role]
 last_verified: 2026-12-11
 ---
 
@@ -198,6 +198,8 @@ Profile behind a password step.
 - [Departments](departments.md) — the units the employee belongs to.
 - [Employee Groups](employee-groups.md) — the teams the employee is part of.
 - [Roles](../authorization/roles.md) — the access profile shown on the record.
+- [How roles and permissions work](../../concepts/access-control.md) — how roles, policies, and permissions fit together.
+- [Set up and use a role](../../tasks/set-up-and-use-a-role.md) — the step-by-step recipe, including choosing the role at creation.
 
 ## Not available yet
 

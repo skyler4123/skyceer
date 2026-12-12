@@ -8,8 +8,8 @@ mobile: web-only
 audience: [owner]
 permissions: owner-only
 depth: quick
-related: [authorization-roles, authorization-policies, authorization-permission-logs]
-last_verified: 2026-12-05
+related: [authorization-roles, authorization-policies, authorization-permission-logs, concept-access-control, task-set-up-and-use-a-role]
+last_verified: 2026-12-11
 ---
 
 # Permissions
@@ -71,9 +71,9 @@ recalculated from the saved state.
 - A role can hold a resource only once. Trying to add it again is refused.
 - Switching a policy off removes that action for everyone in the role, not just one
   employee.
-- Tag conditions narrow a policy to people who carry the matching notification tags.
-  Several conditions are combined with AND, so all of them must match. No conditions
-  means no tag filtering.
+- Tag conditions add key-and-value filters to a policy. Several conditions are
+  combined with AND, so all of them must match. No conditions means no tag
+  filtering.
 - Every change is recorded in **Permission Logs** with your name and the time.
 - Saving reloads the page so the counts and toggle colours match the saved state.
 
@@ -118,6 +118,8 @@ Permissions is not part of the mobile app. Open the product in a desktop browser
 - **Authorization** → **Roles** — create and rename the roles listed here.
 - **Authorization** → **Policies** — the read-only list of policies.
 - **Authorization** → **Permission Logs** — the history of what changed here.
+- [How roles and permissions work](../../concepts/access-control.md) — how roles, policies, and permissions fit together.
+- [Set up and use a role](../../tasks/set-up-and-use-a-role.md) — the step-by-step recipe.
 
 ## Not available yet
 

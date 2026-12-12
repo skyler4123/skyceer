@@ -120,6 +120,38 @@ Steps to create a specialized kind of an existing record.
 Create the category first.
 `
 
+const catalogLinkedPage = `---
+id: linked-page
+title: Linked Page
+kind: sidebar
+group: Authorization
+sidebar_item: Linked
+related: [concept-access-control]
+last_verified: '2026-12-09'
+---
+
+# Linked Page
+
+## What is this page for?
+
+A page linked to the access concept.
+`
+
+const catalogAccessConcept = `---
+id: concept-access-control
+title: How roles and permissions work
+kind: concept
+related: [linked-page]
+last_verified: '2026-12-09'
+---
+
+# How roles and permissions work
+
+## What is this concept for?
+
+How a role is used.
+`
+
 const catalogLabels = `---
 id: ui-labels
 title: UI labels
@@ -157,13 +189,13 @@ func catalogCorpusWithSpecialization(t *testing.T) *Corpus {
 	t.Helper()
 
 	corpus, err := LoadCorpus(writeCorpus(t, map[string]string{
-		"_meta/ingest.yml":              catalogManifest,
-		"root.md":                       testRootDoc,
-		"04-ui-labels.md":               catalogLabels,
-		"pages/a.md":                    catalogPageA,
-		"concepts/specialization.md":    catalogConcept,
-		"tasks/specialize.md":           catalogTask,
-		"faq/01_start.md":               catalogFAQ,
+		"_meta/ingest.yml":           catalogManifest,
+		"root.md":                    testRootDoc,
+		"04-ui-labels.md":            catalogLabels,
+		"pages/a.md":                 catalogPageA,
+		"concepts/specialization.md": catalogConcept,
+		"tasks/specialize.md":        catalogTask,
+		"faq/01_start.md":            catalogFAQ,
 	}))
 	if err != nil {
 		t.Fatalf("LoadCorpus: %v", err)
@@ -208,8 +240,8 @@ func TestCatalogConceptAndTaskEntries(t *testing.T) {
 
 	prompt := catalog.PromptText()
 	for _, wantLine := range []string{
-		"[concept] concept-specialization | Specializing a record kind | Concept\nuse: How a specialized kind is built from a standard record.",
-		"[task] task-specialize | Create a specialized kind | Task\nuse: Steps to create a specialized kind of an existing record.",
+		"[concept] concept-specialization | Specializing a record kind | Concept\nuse: How a specialized kind is built from a standard record.\nrelated: a-page",
+		"[task] task-specialize | Create a specialized kind | Task\nuse: Steps to create a specialized kind of an existing record.\nrelated: concept-specialization",
 	} {
 		if !strings.Contains(prompt, wantLine) {
 			t.Fatalf("prompt is missing:\n%s\n\nprompt:\n%s", wantLine, prompt)
@@ -220,6 +252,78 @@ func TestCatalogConceptAndTaskEntries(t *testing.T) {
 	if summary.Concepts != 1 || summary.Tasks != 1 {
 		t.Fatalf("summary counts = %+v, want 1 concept and 1 task", summary)
 	}
+}
+
+func catalogCorpusWithAccessControl(t *testing.T) *Corpus {
+	t.Helper()
+
+	corpus, err := LoadCorpus(writeCorpus(t, map[string]string{
+		"_meta/ingest.yml":           catalogManifest,
+		"root.md":                    testRootDoc,
+		"04-ui-labels.md":            catalogLabels,
+		"pages/a.md":                 catalogPageA,
+		"pages/z.md":                 catalogPageZ,
+		"pages/linked.md":            catalogLinkedPage,
+		"concepts/access-control.md": catalogAccessConcept,
+		"faq/01_start.md":            catalogFAQ,
+	}))
+	if err != nil {
+		t.Fatalf("LoadCorpus: %v", err)
+	}
+
+	return corpus
+}
+
+func entryIDs(entries []CatalogEntry) []string {
+	ids := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		ids = append(ids, entry.ID)
+	}
+
+	return ids
+}
+
+func TestCatalogExpandCompanions(t *testing.T) {
+	catalog := BuildCatalog(catalogCorpusWithAccessControl(t))
+
+	t.Run("appends the concept when a selected page relates to it", func(t *testing.T) {
+		entries := catalog.ExpandCompanions(catalog.Fetch([]string{"linked-page"}))
+		if got, want := entryIDs(entries), []string{"linked-page", "concept-access-control"}; !slices.Equal(got, want) {
+			t.Fatalf("ids = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("appends beyond the five-id selection cap without displacing", func(t *testing.T) {
+		selected := catalog.Fetch([]string{"a-page", "z-page", "linked-page", "faq-start", "ui-labels"})
+		entries := catalog.ExpandCompanions(selected)
+		want := []string{"a-page", "z-page", "linked-page", "faq-start", "ui-labels", "concept-access-control"}
+		if got := entryIDs(entries); !slices.Equal(got, want) {
+			t.Fatalf("ids = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("leaves an existing selection unchanged", func(t *testing.T) {
+		selected := catalog.Fetch([]string{"concept-access-control", "linked-page"})
+		entries := catalog.ExpandCompanions(selected)
+		if got, want := entryIDs(entries), []string{"concept-access-control", "linked-page"}; !slices.Equal(got, want) {
+			t.Fatalf("ids = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("leaves unrelated selections unchanged", func(t *testing.T) {
+		entries := catalog.ExpandCompanions(catalog.Fetch([]string{"z-page"}))
+		if got, want := entryIDs(entries), []string{"z-page"}; !slices.Equal(got, want) {
+			t.Fatalf("ids = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("is a no-op when the corpus has no concept doc", func(t *testing.T) {
+		plain := BuildCatalog(catalogCorpus(t))
+		entries := plain.ExpandCompanions([]CatalogEntry{{ID: "linked-page", Related: []string{"concept-access-control"}}})
+		if got, want := entryIDs(entries), []string{"linked-page"}; !slices.Equal(got, want) {
+			t.Fatalf("ids = %v, want %v", got, want)
+		}
+	})
 }
 
 func TestCatalogOrdersPagesFaqLabels(t *testing.T) {

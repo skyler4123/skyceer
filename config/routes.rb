@@ -44,6 +44,13 @@ Rails.application.routes.draw do
       end
     end
     resources :company_credits, only: %i[index]
+    resources :purge_users, only: %i[index] do
+      member do
+        post :cancel
+        post :purge_now
+        post :retry
+      end
+    end
     resources :promo_campaigns do
       member do
         post :run_now
@@ -405,6 +412,8 @@ Rails.application.routes.draw do
   resource :privacy_center, only: %i[ show update ], controller: "privacy_centers"
   get "privacy_center/delete_account", to: "privacy_centers#delete_account", as: :delete_account_privacy_center
   delete "privacy_center/delete_account", to: "privacy_centers#destroy_account"
+  get "privacy_center/restore_account", to: "privacy_centers#restore_account", as: :restore_account_privacy_center
+  post "privacy_center/restore_account", to: "privacy_centers#restore_account_perform"
   resources :sessions, only: [ :index, :show, :destroy ]
   resource  :password, only: [ :edit, :update ]
   namespace :identity do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -7628,6 +7628,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_000003) do
     t.index ["warehouse_id"], name: "index_purchases_on_warehouse_id"
     t.index ["workflow_status"], name: "index_purchases_on_workflow_status"
     t.index ["workflow_step_id"], name: "index_purchases_on_workflow_step_id"
+  end
+
+  create_table "purge_users", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "company_id"
+    t.integer "grace_period_days", default: 30, null: false
+    t.datetime "requested_at", null: false
+    t.datetime "purge_at", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "next_attempt_at"
+    t.datetime "locked_at"
+    t.datetime "reminder_sent_at"
+    t.datetime "completed_at"
+    t.datetime "cancelled_at"
+    t.text "last_error"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_type"], name: "index_purge_users_on_business_type"
+    t.index ["discarded_at"], name: "index_purge_users_on_discarded_at"
+    t.index ["lifecycle_status"], name: "index_purge_users_on_lifecycle_status"
+    t.index ["status", "purge_at"], name: "index_purge_users_on_status_and_purge_at"
+    t.index ["user_id"], name: "index_purge_users_one_active_per_user", unique: true, where: "(status = ANY (ARRAY[0, 1]))"
+    t.index ["workflow_status"], name: "index_purge_users_on_workflow_status"
   end
 
   create_table "quality_checks", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|

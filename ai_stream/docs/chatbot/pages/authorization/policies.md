@@ -8,8 +8,8 @@ mobile: web-only
 audience: [employee]
 permissions: permission-based
 depth: quick
-related: [authorization-permissions, authorization-roles, authorization-permission-logs]
-last_verified: 2026-12-05
+related: [authorization-permissions, authorization-roles, authorization-permission-logs, concept-access-control, task-set-up-and-use-a-role]
+last_verified: 2026-12-11
 ---
 
 # Policies
@@ -92,6 +92,8 @@ Policies is not part of the mobile app. Open the product in a desktop browser.
 - **Authorization** → **Permissions** — switch a policy on or off for a role.
 - **Authorization** → **Roles** — create and rename roles.
 - **Authorization** → **Permission Logs** — the history of permission changes.
+- [How roles and permissions work](../../concepts/access-control.md) — how roles, policies, and permissions fit together.
+- [Set up and use a role](../../tasks/set-up-and-use-a-role.md) — the step-by-step recipe.
 
 ## Not available yet
 

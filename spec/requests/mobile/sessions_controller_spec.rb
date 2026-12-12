@@ -48,6 +48,18 @@ RSpec.describe "Mobile sign-in", type: :request do
     expect(response).to redirect_to(mobile_company_home_path(company))
   end
 
+  it "refuses sign-in while the account is scheduled for deletion" do
+    employee_user = create(:user)
+    create(:employee, company: company, user: employee_user)
+    Users::AccountErasureService.schedule(user: employee_user)
+
+    post mobile_sign_in_path, params: { email: employee_user.email, password: "Password@1234" }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("scheduled for deletion")
+    expect(Session.where(user_id: employee_user.id).count).to eq(0)
+  end
+
   it "returns 422 and keeps the email when the account has no employee profile" do
     staff = create(:user, :admin)
 

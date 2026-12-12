@@ -55,6 +55,9 @@ class User < ApplicationRecord
   # tombstones (user_id kept, FK dropped), so no dependent option here.
   has_many :consent_records
   has_many :sign_in_tokens, dependent: :destroy
+  # Scheduled account purges survive the user as opaque tombstones (no FK);
+  # the completed row is operational audit, not a cascade target.
+  has_many :purge_users
 
   has_many :companies, dependent: :destroy
   has_many :employees, dependent: :destroy
@@ -115,6 +118,15 @@ class User < ApplicationRecord
   # Platform staff: admin portal, ticket assignment, and cross-company access.
   def platform_staff?
     system_role_admin? || system_role_super_admin?
+  end
+
+  # The pending/processing PurgeUser locking this account out, if any.
+  def pending_purge_user
+    purge_users.active.order(created_at: :desc).first
+  end
+
+  def scheduled_for_deletion?
+    pending_purge_user.present?
   end
 
   # Version aggregate for the mobile company switcher cache. The employee count

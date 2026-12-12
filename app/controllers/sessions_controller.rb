@@ -25,6 +25,11 @@ class SessionsController < ApplicationController
 
   def create
     if user = User.authenticate_by(email: params[:email], password: params[:password])
+      if user.scheduled_for_deletion?
+        redirect_to sign_in_path, alert: "This account is scheduled for deletion. Check your email for the restore link to restore it."
+        return
+      end
+
       @session = user.sessions.create!(single_access_token: SecureRandom.hex(20))
       user.update!(single_access_token: @session.single_access_token)
 

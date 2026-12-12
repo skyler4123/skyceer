@@ -1,0 +1,11 @@
+<p>Hey there,</p>
+
+<p>Reminder: your Skyceer account will be permanently deleted on <strong><%= @purge_at.strftime("%B %-d, %Y") %></strong>. If you want to keep your account, restore it before then:</p>
+
+<p><%= link_to "Restore my account", restore_account_privacy_center_url(token: @signed_id) %></p>
+
+<p>After that date the restore link no longer works and your sign-in account is permanently deleted. Your employee or customer record with your company is not affected by this.</p>
+
+<hr>
+
+<p>Have questions or need help? Just reply to this email and our support team will help you sort it out.</p>

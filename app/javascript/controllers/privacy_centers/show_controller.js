@@ -88,7 +88,7 @@ export default class PrivacyCenters_ShowController extends Controller {
 
           <div class="mt-6 rounded-xl border border-danger/40 bg-card p-6">
             <h2 class="text-base font-bold text-foreground">${translate("Delete account")}</h2>
-            <p class="mt-2 text-sm text-muted-foreground">${translate("Permanently delete your Skyceer sign-in account. Your employee and customer records stay with your company.")}</p>
+            <p class="mt-2 text-sm text-muted-foreground">${translate("Schedule the deletion of your Skyceer sign-in account. You can restore it from the emailed link within {days} days; your employee and customer records stay with your company.").replace("{days}", state.grace_period_days ?? 30)}</p>
             <a class="mt-3 inline-block text-sm font-bold text-danger hover:underline cursor-pointer" href="${Helpers.delete_account_path()}">${translate("Delete your Skyceer account")}</a>
           </div>
 
@@ -114,8 +114,10 @@ export default class PrivacyCenters_ShowController extends Controller {
         method: "PATCH",
         body: { accept_policies: "1", terms_accepted: "1", privacy_accepted: "1" }
       })
-      toast({ type: "success", message: this.state.message || translate("Preferences saved") })
-      this.render()
+      // Leave for the homepage instead of staying with a toast: the sign-in
+      // gate's red flash alert lives in the layout, which an in-place render
+      // cannot clear. A full navigation drops it.
+      if (!this.state.pending_reacceptance) window.location.href = Helpers.root_path()
     } catch (error) {
       toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to save") })
     }

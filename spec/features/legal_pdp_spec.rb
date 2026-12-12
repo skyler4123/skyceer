@@ -100,9 +100,30 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
     accept_required_policies
     click_button "Accept policies"
 
-    expect(page).to have_content(/accepted/i, wait: 10)
+    expect(page).to have_current_path(root_path, wait: 10)
+    expect(page).not_to have_selector("#alert")
     expect(user.consent_records.where(policy_key: "privacy_policy", action: "accepted", policy_version: PRIVACY_POLICY_VERSION)).to exist
     expect(user.consent_records.where(policy_key: "terms_of_service", action: "accepted", policy_version: TERMS_POLICY_VERSION)).to exist
+  end
+
+  scenario "existing user who accepts only one policy stays on the privacy center and records nothing" do
+    user = create(:user, system_role: :company_owner, password: 'Password@1234', password_confirmation: 'Password@1234')
+
+    visit sign_in_path
+    within 'form[role="sign-in-form"]', wait: 10 do
+      find('input[name="email"]', wait: 5).set(user.email)
+      find('input[name="password"]', wait: 5).set(user.password)
+      click_button "Sign In"
+    end
+
+    expect(page).to have_current_path(privacy_center_path, wait: 10)
+    find('#terms-accepted', wait: 10).set(true)
+    click_button "Accept policies"
+
+    expect(page).to have_current_path(privacy_center_path, wait: 10)
+    expect(page).to have_content("Please accept both the Terms of Service and the Privacy Policy.", wait: 10)
+    expect(user.consent_records.where(policy_key: "privacy_policy")).not_to exist
+    expect(user.consent_records.where(policy_key: "terms_of_service")).not_to exist
   end
 
   scenario "privacy center grants and withdraws marketing consent from the saved preference" do

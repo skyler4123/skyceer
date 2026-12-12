@@ -35,4 +35,30 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.body.encoded).not_to include("20 minutes")
     end
   end
+
+  describe "account deletion mails" do
+    let(:deleting_user) { create(:user) }
+    let(:purge) { PurgeUser.create!(user: deleting_user) }
+
+    it "sends a working restore link in the scheduled mail" do
+      mail = described_class.with(purge_user: purge).account_deletion_scheduled
+
+      expect(mail.to).to eq([ deleting_user.email ])
+      expect(mail.subject).to include("scheduled")
+
+      token = mail.body.encoded[/token=([^"<\s]+)/, 1]
+      expect(token).to be_present
+      expect(PurgeUser.find_by_token_for(:account_restore, token)).to eq(purge)
+    end
+
+    it "sends a working restore link in the reminder mail" do
+      mail = described_class.with(purge_user: purge).account_deletion_reminder
+
+      expect(mail.to).to eq([ deleting_user.email ])
+      expect(mail.subject).to include("deleted soon")
+
+      token = mail.body.encoded[/token=([^"<\s]+)/, 1]
+      expect(PurgeUser.find_by_token_for(:account_restore, token)).to eq(purge)
+    end
+  end
 end

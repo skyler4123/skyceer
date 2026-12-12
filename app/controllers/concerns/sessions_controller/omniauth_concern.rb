@@ -16,7 +16,9 @@ module SessionsController::OmniauthConcern
     auth_data = request.env["omniauth.auth"]
     user = User.from_omniauth(auth_data)
 
-    if user.persisted?
+    if user.persisted? && user.scheduled_for_deletion?
+      redirect_to sign_in_path, alert: "This account is scheduled for deletion. Check your email for the restore link to restore it."
+    elsif user.persisted?
       # The sign-in/sign-up pages show the Google notice ("By continuing with
       # Google you agree to the Terms and Privacy Policy"), so record the
       # required acceptances idempotently — covers Google-only sign-ups and
