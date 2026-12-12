@@ -75,7 +75,8 @@ a policy-appointment backfill) before staff roles can open the Operations tab;
 new companies receive it from their init service.
 
 The staff workspace (`/mobile/admin/*`) is not company-scoped. It requires
-`User#platform_staff?` (`system_role` `super_admin` or `admin`); signed-out
+`User#platform_staff?` (`super_admin`/`admin` role **and** an allowlisted
+staff email — `docs/AUTHENTICATION.md` §9); signed-out
 visitors are redirected to `/mobile/admin/sign_in`, signed-in non-staff users get
 `404`. Staff tickets are the cross-company pool from
 `Admin::CompanyTicketsController`, so staff see every company's tickets

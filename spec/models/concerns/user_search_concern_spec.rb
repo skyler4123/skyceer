@@ -79,7 +79,7 @@ RSpec.describe "User::SearchConcern" do
 
   describe "filtering" do
     it "supports filterable scopes on system_role and country" do
-      user = create(:user, system_role: :super_admin, name: "Meili Filtered #{SecureRandom.hex(4)}")
+      user = create(:user, :super_admin, name: "Meili Filtered #{SecureRandom.hex(4)}")
       user.ms_index!(true)
 
       hits = User.ms_raw_search(user.name, filter: "system_role = \"super_admin\"")["hits"]

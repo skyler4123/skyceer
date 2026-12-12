@@ -4,7 +4,7 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
   let(:company) { create(:company) }
   let(:owner) { company.user }
   let(:owner_employee) { company.employees.find_by(business_type: "owner") }
-  let!(:system_record) { System.find_or_create_by!(code: "system_ticket_feature_spec") { |s| s.name = "Spec System" } }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
   let!(:ticket) do
     CompanyTicket.create!(company: company, employee: owner_employee,
       name: "VPN broken", description: "tunnel drops hourly", ticket_category: :technical)

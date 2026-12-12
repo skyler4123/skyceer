@@ -858,9 +858,9 @@ class Seed::RetailEnrichService
   def create_support_ticket_data(employees = @retail.employees.where.not(business_type: :owner).limit(6).to_a)
     return if employees.empty?
 
-    staff = User.find_by(system_role: :super_admin) ||
-      User.find_by(system_role: :admin) ||
-      Seed::UserService.create(system_role: :admin)
+    staff = User.find_by(email: SKYCEER_SUPER_ADMIN_EMAILS.first) ||
+      User.find_by(email: SKYCEER_ADMIN_EMAILS.first) ||
+      Seed::UserService.create(email: SKYCEER_ADMIN_EMAILS.first, system_role: :admin)
 
     6.times do |i|
       Seed::CompanyTicketService.create_sample_thread(

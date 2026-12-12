@@ -10,7 +10,7 @@ RSpec.describe Employees::CreateSystemEmployeeService do
     Company.skip_init = true
   end
 
-  let!(:system_record) { System.create!(code: "system_svc_spec", name: "Spec System") }
+  let!(:system_record) { System.create!(code: "system_global", name: "Spec System") }
   let!(:system_company) { system_record.company }
   let!(:staff) { create(:user, :admin) }
 

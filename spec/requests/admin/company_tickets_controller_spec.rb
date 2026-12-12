@@ -6,7 +6,7 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
   let(:company) { create(:company) }
   let(:owner_employee) { company.employees.find_by(business_type: "owner") }
   let(:admin) { create(:user, :admin) }
-  let!(:system_record) { System.find_or_create_by!(code: "system_admin_ticket_spec") { |s| s.name = "Spec System" } }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
   let!(:ticket) do
     CompanyTicket.create!(company: company, employee: owner_employee,
       name: "Printer is down", priority: :urgent)
@@ -99,7 +99,7 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
 
     it "rejects a second admin taking the ticket with 422" do
       ticket.assign_to!(admin, actor: admin)
-      other_admin = create(:user, :admin)
+      other_admin = create(:user, :admin, email: SKYCEER_ADMIN_EMAILS.second)
       get sign_in_for_test_path(email: other_admin.email)
 
       post assign_admin_company_ticket_path(ticket), as: :json

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.feature "Admin::CompanyTickets Live Updates", type: :feature, js: true do
-  let!(:system_record) { System.find_or_create_by!(code: "system_admin_ticket_ws_spec") { |s| s.name = "Spec System" } }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
   let(:company) { create(:company) }
   let(:owner_employee) { company.employees.find_by(business_type: "owner") }
   let(:admin) { create(:user, :admin) }

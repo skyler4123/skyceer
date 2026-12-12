@@ -6,7 +6,7 @@ class RedirectController < ApplicationController
   # Serves Stimulus: users--avatar-popover (fallback link), companies/sidebars
   # (My Profile → Employee fallback).
   def profile
-    if current_user.system_role_admin? || current_user.system_role_super_admin?
+    if current_user.platform_staff?
       redirect_to admin_dashboard_path
     elsif (employee = current_user.employees.kept.first)
       redirect_to company_employee_path(employee.company_id, employee)

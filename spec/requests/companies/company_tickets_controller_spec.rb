@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Companies::CompanyTicketsController", type: :request do
   let(:company) { create(:company) }
   let(:owner_employee) { company.employees.find_by(business_type: "owner") }
-  let!(:system_record) { System.find_or_create_by!(code: "system_company_ticket_spec") { |s| s.name = "Spec System" } }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
   let!(:ticket) do
     CompanyTicket.create!(company: company, employee: owner_employee,
       name: "Printer is down", description: "3rd floor", ticket_category: :technical)

@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "Admin::AiChatMessages", type: :request do
   let(:admin) { create(:user, :admin) }
-  let!(:system_record) { System.find_or_create_by!(code: "system_ai_admin_spec") { |s| s.name = "Spec System" } }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
   let(:company) { create(:company) }
   let(:other_company) { create(:company) }
   let(:owner) { company.user }

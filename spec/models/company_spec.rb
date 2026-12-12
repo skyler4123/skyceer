@@ -350,13 +350,13 @@ RSpec.describe Company, type: :model do
     end
 
     it "does not demote the owner user's system_role when system_owned" do
-      company_user.update!(system_role: :super_admin)
+      company_user.update!(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
       build_company(company_user).tap { |c| c.system_owned = true }.tap(&:save!)
       expect(company_user.reload.system_role).to eq("super_admin")
     end
 
     it "demotes the owner user to company_owner for normal companies (control)" do
-      company_user.update!(system_role: :super_admin)
+      company_user.update!(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
       build_company(company_user).tap(&:save!)
       expect(company_user.reload.system_role).to eq("company_owner")
     end

@@ -341,6 +341,27 @@ PASSWORD_RESET_TOKEN_EXPIRY = 15.minutes
 # must set their own password through the reset link.
 INVITED_USER_PASSWORD_LENGTH = 24
 
+# --- Skyceer staff email allowlists ---
+# The only email addresses allowed to hold a staff system_role. A User is
+# staff only when the DB role AND the list entry agree (User#platform_staff?);
+# creating or updating a User to super_admin/admin with any other email is
+# invalid. Onboarding: add the work email here (code change), then create the
+# User with that email and role. Offboarding: demote the User first, then
+# remove the email — removing the email alone revokes staff access at the
+# next checker call and leaves the row un-updatable until demoted. Emails
+# only — never passwords. See docs/AUTHENTICATION.md.
+SKYCEER_SUPER_ADMIN_EMAILS = [
+  "super_admin_1@system.com",
+  "super_admin_2@system.com",
+  "system_global@system.com",
+  "system_us@system.com",
+  "system_vn@system.com"
+].freeze
+SKYCEER_ADMIN_EMAILS = [
+  "admin_1@system.com",
+  "admin_2@system.com"
+].freeze
+
 # The Operations and Operation Configs index payloads are company-level and
 # change rarely. Explicit deletes keep them fresh; the TTL is a backstop.
 OPERATIONS_CACHE_EXPIRY = 1.day

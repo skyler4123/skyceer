@@ -116,6 +116,12 @@ account). Company `country`/`currency` are mapped from the System's
 `System::SYSTEM_COMPANY_COUNTRIES` / `SYSTEM_COMPANY_CURRENCIES`; an unmapped
 value falls back to the `Company` enum defaults.
 
+The three system user emails (`system_global@system.com`,
+`system_us@system.com`, `system_vn@system.com`) are entries in
+`SKYCEER_SUPER_ADMIN_EMAILS`, so the staff-email validation on `User` passes
+(see `docs/AUTHENTICATION.md` §9). A future `System` code needs its
+`<code>@system.com` email added to that constant before the System is created.
+
 **System employees (2026-12-11):** every platform staff user (`admin` /
 `super_admin`) can hold a *system_employee* — an `Employee` record in the
 system company, weakly linked to the staff User — created find-or-create by

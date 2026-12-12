@@ -14,7 +14,7 @@ class JobsController < ApplicationController
   # Two gates: this role check runs first, then the engine's HTTP Basic auth
   # (config/initializers/mission_control.rb) before any page renders.
   def require_super_admin
-    return if current_user&.system_role_super_admin?
+    return if current_user&.platform_super_admin?
 
     if current_user
       redirect_to main_app.root_path

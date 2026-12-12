@@ -75,18 +75,83 @@ describe "name uniqueness" do
   end
 
   describe "#platform_staff?" do
-    it "returns true for super_admin" do
-      expect(User.new(system_role: :super_admin)).to be_platform_staff
+    it "returns true for a super_admin whose email is on the super admin list" do
+      user = User.new(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      expect(user).to be_platform_staff
     end
 
-    it "returns true for admin" do
-      expect(User.new(system_role: :admin)).to be_platform_staff
+    it "returns true for an admin whose email is on the admin list" do
+      user = User.new(system_role: :admin, email: SKYCEER_ADMIN_EMAILS.first)
+      expect(user).to be_platform_staff
+    end
+
+    it "returns false for a super_admin whose email is not on any staff list" do
+      user = User.new(system_role: :super_admin, email: "not_staff@example.com")
+      expect(user).not_to be_platform_staff
+    end
+
+    it "returns false for an admin whose email is not on any staff list" do
+      user = User.new(system_role: :admin, email: "not_staff@example.com")
+      expect(user).not_to be_platform_staff
+    end
+
+    it "returns false when the role and the list disagree" do
+      expect(User.new(system_role: :admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)).not_to be_platform_staff
+      expect(User.new(system_role: :super_admin, email: SKYCEER_ADMIN_EMAILS.first)).not_to be_platform_staff
+      expect(User.new(system_role: :company_owner, email: SKYCEER_SUPER_ADMIN_EMAILS.first)).not_to be_platform_staff
     end
 
     it "returns false for company roles" do
       %i[company_owner company_employee company_customer].each do |role|
         expect(User.new(system_role: role)).not_to be_platform_staff
       end
+    end
+  end
+
+  describe "#platform_super_admin?" do
+    it "returns true only for a super_admin on the super admin list" do
+      user = User.new(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      expect(user).to be_platform_super_admin
+    end
+
+    it "returns false for a listed admin" do
+      user = User.new(system_role: :admin, email: SKYCEER_ADMIN_EMAILS.first)
+      expect(user).not_to be_platform_super_admin
+    end
+
+    it "returns false for a super_admin off the list" do
+      user = User.new(system_role: :super_admin, email: "not_staff@example.com")
+      expect(user).not_to be_platform_super_admin
+    end
+  end
+
+  describe "staff email allowlist validation" do
+    it "allows creating a staff user whose email is on the matching list" do
+      user = build(:user, system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      expect(user).to be_valid
+    end
+
+    it "rejects creating a super_admin whose email is not on the super admin list" do
+      user = build(:user, system_role: :super_admin, email: "not_staff@example.com")
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to include("is not authorized for Skyceer staff access")
+    end
+
+    it "rejects creating an admin whose email is on the super admin list (lists do not cross)" do
+      user = build(:user, system_role: :admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to include("is not authorized for Skyceer staff access")
+    end
+
+    it "rejects promoting an existing user to a staff role off the lists" do
+      user = create(:user)
+      expect(user.update(system_role: :admin)).to be(false)
+      expect(user.reload.system_role).to eq("company_employee")
+    end
+
+    it "still allows non-staff users with any email" do
+      user = build(:user, system_role: :company_owner, email: "owner@example.com")
+      expect(user).to be_valid
     end
   end
 

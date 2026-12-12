@@ -4,7 +4,7 @@ RSpec.describe CompanyTicketComment do
   let(:company) { create(:company) }
   let(:employee) { create(:employee, company: company) }
   let(:admin_user) { create(:user, :admin) }
-  let!(:system_record) { System.find_or_create_by!(code: "system_comment_spec") { |s| s.name = "Spec System" } }
+  let!(:system_record) { System.find_or_create_by!(code: "system_global") { |s| s.name = "Spec System" } }
   let(:system_employee) { Employees::CreateSystemEmployeeService.call(user: admin_user) }
   let(:ticket) { CompanyTicket.create!(company: company, employee: employee, name: "VPN broken") }
 

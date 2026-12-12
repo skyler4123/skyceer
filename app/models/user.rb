@@ -68,6 +68,7 @@ class User < ApplicationRecord
            foreign_key: :assigned_user_id, dependent: :nullify
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, allow_nil: true, length: { minimum: 12 }
+  validate :staff_email_must_be_allowlisted
 
   # ----------------------------------------------------------------------------------------------------
   validates :name, uniqueness: true, allow_blank: true
@@ -99,9 +100,9 @@ class User < ApplicationRecord
   def accessible_companies
     case system_role&.to_sym
     when :super_admin
-      Company.all # Or [] if you want to keep them separated
+      platform_super_admin? ? Company.all : []
     when :admin
-      Company.all # Or [] if you want to keep them separated
+      platform_staff? ? Company.all : []
     when :company_owner
       companies # Uses the association directly
     when :company_employee
@@ -116,8 +117,14 @@ class User < ApplicationRecord
   end
 
   # Platform staff: admin portal, ticket assignment, and cross-company access.
+  # Staff requires BOTH the DB role and the email allowlist entry
+  # (SKYCEER_SUPER_ADMIN_EMAILS / SKYCEER_ADMIN_EMAILS); the lists never cross.
   def platform_staff?
-    system_role_admin? || system_role_super_admin?
+    platform_super_admin? || (system_role_admin? && SKYCEER_ADMIN_EMAILS.include?(email))
+  end
+
+  def platform_super_admin?
+    system_role_super_admin? && SKYCEER_SUPER_ADMIN_EMAILS.include?(email)
   end
 
   # The pending/processing PurgeUser locking this account out, if any.
@@ -150,9 +157,9 @@ class User < ApplicationRecord
   def permissions
     case system_role&.to_sym
     when :super_admin
-      :all # Or [] if you want to keep them separated
+      platform_super_admin? ? :all : {}
     when :admin
-      :all # Or [] if you want to keep them separated
+      platform_staff? ? :all : {}
     when :company_owner
       :all # Uses the association directly
     when :company_employee
@@ -192,6 +199,15 @@ class User < ApplicationRecord
   # ----------------------------------------------------------------------------------------------------
 
   private
+
+  # A staff role is only creatable/updatable with an email on the matching
+  # allowlist (see constants.rb). Non-staff roles are unaffected.
+  def staff_email_must_be_allowlisted
+    return unless system_role_super_admin? || system_role_admin?
+    return if platform_staff?
+
+    errors.add(:email, "is not authorized for Skyceer staff access")
+  end
 
   def refresh_cache
     attrs = attributes
