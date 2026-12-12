@@ -1,10 +1,11 @@
 # docker-compose.yml
 #
 # DEV WORKFLOW (services only): web + job run locally via `bin/dev` for fast
-# iteration — do NOT start the `web`/`job` containers in dev. Start infra only:
+# iteration — do NOT start the `web` container in dev. Start infra only:
 #   docker compose up -d postgres redis stograge websocket meilisearch mock-api
 #   bin/dev
-# Full-stack compose (web/job containers) is for seed-test / rspec-test files only.
+# Full-stack compose (the `web` container, jobs inside Puma) is for
+# seed-test / rspec-test files only.
 #
 # docker compose up -d
 # RAILS_MASTER_KEY=$(cat config/credentials/development.key) docker compose up -d
@@ -21,6 +22,8 @@ services:
     environment:
       RAILS_ENV: development
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      # Run the Solid Queue supervisor inside Puma (single-server deployment).
+      SOLID_QUEUE_IN_PUMA: "1"
     volumes:
       - .:/rails:z
       - sqlite_storage:/rails/storage
@@ -36,19 +39,21 @@ services:
       - websocket
       - meilisearch
 
-  job:
-    build: .
-    command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
-    environment:
-      RAILS_ENV: development
-      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-    volumes:
-      - .:/rails:z
-      - sqlite_storage:/rails/storage
-    depends_on:
-      - web
-      - websocket
-      - meilisearch
+  # Background jobs run inside `web` via SOLID_QUEUE_IN_PUMA. Uncomment this
+  # service and remove SOLID_QUEUE_IN_PUMA from `web` to split jobs out again.
+  # job:
+  #   build: .
+  #   command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
+  #   environment:
+  #     RAILS_ENV: development
+  #     RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+  #   volumes:
+  #     - .:/rails:z
+  #     - sqlite_storage:/rails/storage
+  #   depends_on:
+  #     - web
+  #     - websocket
+  #     - meilisearch
 
   postgres:
     image: postgres:18.3
