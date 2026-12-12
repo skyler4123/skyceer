@@ -285,6 +285,7 @@ export const dictionary = () => {
     "Draft — not visible to readers": { vi: "Bản nháp — độc giả chưa thấy" },
     "Failed to load documents": { vi: "Không thể tải tài liệu" },
     "Failed to load document.": { vi: "Không thể tải tài liệu." },
+    "Failed to load this policy.": { vi: "Không thể tải chính sách này." },
     "Document not found.": { vi: "Không tìm thấy tài liệu." },
     "Untitled Document": { vi: "Tài liệu chưa đặt tên" },
     "Nothing to preview yet.": { vi: "Chưa có gì để xem trước." },

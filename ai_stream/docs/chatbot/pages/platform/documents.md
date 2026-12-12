@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [platform-categories, storage-folders, organization-employees]
-last_verified: 2026-12-05
+last_verified: 2026-12-12
 ---
 
 # Documents

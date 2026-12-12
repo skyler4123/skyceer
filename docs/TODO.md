@@ -153,8 +153,8 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   real TLS certs; declare droplet legs (Meilisearch/Valkey/Centrifugo/SQLite
   cable-cache volumes) in the data-flow map; verify managed-backup retention
   days + SG region against the published 90-day policy wording; configure
-  production SMTP (currently unset). Update `legal_content.js` provider wording
-  + policy versions, PDP doc §§4.3/5, STORAGE/deployment docs, chatbot privacy
+  production SMTP (currently unset). Update `config/legal/*.md` provider wording
+  + policy versions (and the matching Ruby version constants), PDP doc §§4.3/5, STORAGE/deployment docs, chatbot privacy
   page (corpus bump). Cross-ref PDP-3 (dossiers) and PDP-7 (register).
 
 ---

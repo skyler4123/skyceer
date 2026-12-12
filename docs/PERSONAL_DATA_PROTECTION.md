@@ -187,7 +187,7 @@ the policy only for sign-in (and Gemini for AI, §4.3).
 ## 5. What “later” means (not yet implemented)
 
 Implemented 2026-12-10 (first 🟢 batch): Privacy Policy + Terms pages
-(EN/VN, `app/javascript/controllers/helpers/legal_content.js`), the
+(EN/VI Markdown in `config/legal/{en,vi}/*.md`, rendered by the legal page controllers), the
 append-only `consent_records` table with sign-up gating (email + Google),
 existing-user re-acceptance via the Privacy Center (My Profile → Privacy &
 Data, marketing grant/withdraw), footer links, just-in-time notices

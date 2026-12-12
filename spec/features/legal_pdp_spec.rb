@@ -21,6 +21,9 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
     expect(page).to have_content(PRIVACY_POLICY_VERSION)
     expect(page).to have_content(/What we collect|We collect/i)
     expect(page).to have_link("Terms of Service", href: terms_path)
+    expect(page).to have_css(".legal-doc h2", text: "What we collect")
+    expect(page).to have_css(".legal-doc blockquote")
+    expect(page).not_to have_content("## What we collect")
   end
 
   scenario "terms page renders in Vietnamese when the language is vi" do
@@ -32,6 +35,7 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
 
     expect(page).to have_content(/Điều khoản dịch vụ/, wait: 10)
     expect(page).to have_content(TERMS_POLICY_VERSION)
+    expect(page).to have_css(".legal-doc h2", text: "Tài khoản của bạn")
   end
 
   scenario "sign-up policy and marketing options explain themselves with tooltips" do
