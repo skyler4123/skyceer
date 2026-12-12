@@ -1,4 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
+import { EXTRA_COLUMN_TYPES, PROPERTY_SLOTS, PROPERTY_TYPES, enumOptionsFor, nextAvailableSlot, nextEnumValue, propertySettingsFor, propertySettingsSummary, propertySlotsForType, propertyTypeDescription, propertyTypeExample, propertyTypeIcon, propertyTypeLabel, propertyTypeTooltip, slotsRemaining, storageTypeFor, uiTypeForEntry } from "controllers/helpers/property_mapping_helpers"
 
 // Property Mapping editor.
 // Type-first property picker (no raw property_* keys in the UI), expandable
@@ -228,9 +229,9 @@ export default class Companies_PropertyMappings_EditController extends Companies
             <div class="mt-3 flex flex-wrap gap-2">
               ${columns.map(column => `
                 <span class="inline-flex items-center gap-1 rounded-md border border-line bg-card px-2 py-1 text-xs font-medium text-foreground">
-                  <span class="material-symbols-outlined text-[14px]">${Helpers.propertyTypeIcon(column.type)}</span>
+                  <span class="material-symbols-outlined text-[14px]">${propertyTypeIcon(column.type)}</span>
                   ${escapeHtml(translate(column.name))}
-                  <span class="text-muted-foreground">· ${Helpers.propertyTypeLabel(column.type)}</span>
+                  <span class="text-muted-foreground">· ${propertyTypeLabel(column.type)}</span>
                 </span>
               `).join("")}
             </div>
@@ -252,7 +253,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
           <span class="inline-flex items-center gap-1 self-start rounded-full border border-line bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground sm:self-auto"
             ${tooltip(translate("Each property uses one typed storage slot. The slot name stays hidden."))}>
             <span class="material-symbols-outlined text-[14px]!">database</span>
-            ${this.propertyMetadata.length} ${translate("of")} ${Helpers.PROPERTY_SLOTS.length}
+            ${this.propertyMetadata.length} ${translate("of")} ${PROPERTY_SLOTS.length}
           </span>
         </div>
 
@@ -306,16 +307,16 @@ export default class Companies_PropertyMappings_EditController extends Companies
   }
 
   propertyRowHTML(entry, index) {
-    const uiType = Helpers.uiTypeForEntry(entry)
+    const uiType = uiTypeForEntry(entry)
     const expanded = this.expandedKey === entry.key
-    const summary = Helpers.propertySettingsSummary(entry)
+    const summary = propertySettingsSummary(entry)
     const configureLabel = uiType === "enum" ? translate("Edit choices") : translate("Configure")
 
     return `
       <tr class="border-b border-line align-top last:border-0" data-property-key="${escapeHtml(entry.key)}">
         <td class="px-4 py-3">
           <input type="hidden" name="property_mapping[metadata][properties][${index}][key]" value="${escapeHtml(entry.key)}">
-          <input type="hidden" name="property_mapping[metadata][properties][${index}][type]" value="${escapeHtml(entry.type || Helpers.storageTypeFor(uiType))}">
+          <input type="hidden" name="property_mapping[metadata][properties][${index}][type]" value="${escapeHtml(entry.type || storageTypeFor(uiType))}">
           ${uiType === "enum" ? `<input type="hidden" name="property_mapping[metadata][properties][${index}][input_type]" value="select">` : ""}
           <input type="text" name="property_mapping[metadata][properties][${index}][name]" value="${escapeHtml(entry.name || "")}" required
             data-property-field="name"
@@ -326,9 +327,9 @@ export default class Companies_PropertyMappings_EditController extends Companies
 
         <td class="px-4 py-3">
           <span class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary"
-            ${tooltip(Helpers.propertyTypeTooltip(uiType))}>
-            <span class="material-symbols-outlined text-[14px]!">${Helpers.propertyTypeIcon(uiType)}</span>
-            ${Helpers.propertyTypeLabel(uiType)}
+            ${tooltip(propertyTypeTooltip(uiType))}>
+            <span class="material-symbols-outlined text-[14px]!">${propertyTypeIcon(uiType)}</span>
+            ${propertyTypeLabel(uiType)}
           </span>
         </td>
 
@@ -375,16 +376,16 @@ export default class Companies_PropertyMappings_EditController extends Companies
   }
 
   propertySettingsPanelHTML(entry, index) {
-    const uiType = Helpers.uiTypeForEntry(entry)
+    const uiType = uiTypeForEntry(entry)
 
     return `
       <div class="rounded-lg border border-line bg-card p-4" data-property-settings="${escapeHtml(entry.key)}">
         <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[18px]! text-muted-foreground">${Helpers.propertyTypeIcon(uiType)}</span>
+            <span class="material-symbols-outlined text-[18px]! text-muted-foreground">${propertyTypeIcon(uiType)}</span>
             <div>
               <h4 class="text-sm font-bold text-foreground">${translate("Settings for")} ${escapeHtml(entry.name || translate("this property"))}</h4>
-              <p class="text-xs text-muted-foreground">${Helpers.propertyTypeLabel(uiType)}</p>
+              <p class="text-xs text-muted-foreground">${propertyTypeLabel(uiType)}</p>
             </div>
           </div>
           <button type="button"
@@ -432,7 +433,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
   }
 
   standardSettingsHTML(entry, index, uiType) {
-    const settings = Helpers.propertySettingsFor(uiType)
+    const settings = propertySettingsFor(uiType)
     if (settings.length === 0) {
       return `<p class="text-sm text-muted-foreground">${translate("No extra settings")}</p>`
     }
@@ -497,7 +498,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
   }
 
   enumSettingsHTML(entry, index) {
-    const options = Helpers.enumOptionsFor(entry)
+    const options = enumOptionsFor(entry)
     const lastOption = options.length <= 1
     const defaultOptions = options.map((option) => `
       <option value="${escapeHtml(option.value)}" ${String(entry.default) === String(option.value) ? "selected" : ""}>${escapeHtml(option.label || option.value)}</option>
@@ -584,9 +585,9 @@ export default class Companies_PropertyMappings_EditController extends Companies
   }
 
   addPropertyAreaHTML() {
-    const types = Helpers.PROPERTY_TYPES.map((type) => ({
+    const types = PROPERTY_TYPES.map((type) => ({
       ...type,
-      remaining: Helpers.slotsRemaining(type.value, this.propertyMetadata, this.usedPropertyKeys())
+      remaining: slotsRemaining(type.value, this.propertyMetadata, this.usedPropertyKeys())
     }))
     const available = types.filter((type) => type.remaining > 0)
 
@@ -620,7 +621,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
               class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-primary outline-none"
               ${tooltip(translate("Choose the type of value this new property will store."))}>
               ${types.map((type) => `
-                <option value="${type.value}" ${type.remaining === 0 ? "disabled" : ""} ${type.value === selectedType ? "selected" : ""}>${Helpers.propertyTypeLabel(type.value)}${type.remaining === 0 ? ` — ${translate("full")}` : ""}</option>
+                <option value="${type.value}" ${type.remaining === 0 ? "disabled" : ""} ${type.value === selectedType ? "selected" : ""}>${propertyTypeLabel(type.value)}${type.remaining === 0 ? ` — ${translate("full")}` : ""}</option>
               `).join("")}
             </select>
             <p id="new-property-hint" class="text-xs text-muted-foreground">${this.addPropertyHintHTML(selectedType)}</p>
@@ -640,9 +641,9 @@ export default class Companies_PropertyMappings_EditController extends Companies
   }
 
   addPropertyHintHTML(type) {
-    const remaining = Helpers.slotsRemaining(type, this.propertyMetadata, this.usedPropertyKeys())
-    const total = Helpers.propertySlotsForType(type).length
-    return `${Helpers.propertyTypeDescription(type)} ${Helpers.propertyTypeExample(type)} ${remaining} ${translate("of")} ${total} ${translate("slots left")}.`
+    const remaining = slotsRemaining(type, this.propertyMetadata, this.usedPropertyKeys())
+    const total = propertySlotsForType(type).length
+    return `${propertyTypeDescription(type)} ${propertyTypeExample(type)} ${remaining} ${translate("of")} ${total} ${translate("slots left")}.`
   }
 
   extraColumnsSectionHTML() {
@@ -715,8 +716,8 @@ export default class Companies_PropertyMappings_EditController extends Companies
           <select name="property_mapping[metadata][extra_columns][${index}][type]" data-extra-field="type"
             class="w-full min-w-[150px] rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-primary outline-none"
             ${tooltip(translate("How the extra column is displayed. It does not store record values."))}>
-            ${Helpers.EXTRA_COLUMN_TYPES.map((type) => `
-              <option value="${type.value}" ${type.value === (entry.type || "string") ? "selected" : ""}>${Helpers.propertyTypeLabel(type.value)}</option>
+            ${EXTRA_COLUMN_TYPES.map((type) => `
+              <option value="${type.value}" ${type.value === (entry.type || "string") ? "selected" : ""}>${propertyTypeLabel(type.value)}</option>
             `).join("")}
           </select>
         </td>
@@ -744,8 +745,8 @@ export default class Companies_PropertyMappings_EditController extends Companies
             <select id="new-extra-column-type"
               class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-primary outline-none"
               ${tooltip(translate("Choose how the new extra column is displayed."))}>
-              ${Helpers.EXTRA_COLUMN_TYPES.map((type) => `
-                <option value="${type.value}" ${type.value === this.newExtraType ? "selected" : ""}>${Helpers.propertyTypeLabel(type.value)}</option>
+              ${EXTRA_COLUMN_TYPES.map((type) => `
+                <option value="${type.value}" ${type.value === this.newExtraType ? "selected" : ""}>${propertyTypeLabel(type.value)}</option>
               `).join("")}
             </select>
           </div>
@@ -771,8 +772,8 @@ export default class Companies_PropertyMappings_EditController extends Companies
   }
 
   defaultNewPropertyType() {
-    const type = Helpers.PROPERTY_TYPES.find((candidate) => (
-      Helpers.slotsRemaining(candidate.value, this.propertyMetadata, this.usedPropertyKeys()) > 0
+    const type = PROPERTY_TYPES.find((candidate) => (
+      slotsRemaining(candidate.value, this.propertyMetadata, this.usedPropertyKeys()) > 0
     ))
     return type?.value || null
   }
@@ -790,7 +791,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
 
     this.captureDOMState()
 
-    const slot = Helpers.nextAvailableSlot(type, this.propertyMetadata, this.usedPropertyKeys())
+    const slot = nextAvailableSlot(type, this.propertyMetadata, this.usedPropertyKeys())
     if (!slot) {
       toast({ type: "error", message: translate("All slots for this type have been used. Remove a property or create a new category mapping.") })
       return
@@ -798,7 +799,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
 
     const entry = {
       key: slot.key,
-      type: Helpers.storageTypeFor(type),
+      type: storageTypeFor(type),
       name: ""
     }
 
@@ -861,7 +862,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
     if (!entry) return
 
     if (!Array.isArray(entry.options)) entry.options = []
-    entry.options.push({ value: Helpers.nextEnumValue(entry), label: "" })
+    entry.options.push({ value: nextEnumValue(entry), label: "" })
     this.expandedKey = key
     this.rerenderProperties()
 
@@ -934,7 +935,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
           updated[input.dataset.setting] = input.value
         })
 
-        if (Helpers.uiTypeForEntry(entry) === "enum") {
+        if (uiTypeForEntry(entry) === "enum") {
           updated.options = Array.from(panel.querySelectorAll("[data-enum-option-row]")).map((optionRow) => ({
             value: optionRow.querySelector('[data-option-field="value"]')?.value ?? "",
             label: optionRow.querySelector('[data-option-field="label"]')?.value ?? ""
@@ -971,7 +972,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
         errors.push(translate("Every property needs a display name."))
       }
 
-      if (Helpers.uiTypeForEntry(entry) !== "enum") {
+      if (uiTypeForEntry(entry) !== "enum") {
         if (this.isPresent(entry.min) && this.isPresent(entry.max) && Number(entry.min) > Number(entry.max)) {
           errors.push(translate("Minimum cannot be greater than maximum."))
         }
@@ -985,7 +986,7 @@ export default class Companies_PropertyMappings_EditController extends Companies
         return
       }
 
-      const options = Helpers.enumOptionsFor(entry)
+      const options = enumOptionsFor(entry)
       if (options.length === 0) {
         errors.push(translate("Every choice list needs at least one choice."))
         return

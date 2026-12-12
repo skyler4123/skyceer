@@ -1,4 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
+import { companyTicketVisibilityBadge } from "controllers/helpers/company_ticket_helpers"
 
 // Help Center ticket list — enum filters (status/priority/category).
 // The server scopes the list to company-wide + the current employee's tickets
@@ -128,7 +129,7 @@ export default class Companies_CompanyTickets_IndexController extends Companies_
                       class="font-medium text-foreground hover:text-primary transition-colors cursor-pointer">
                       ${escapeHtml(value) || translate("Untitled ticket")}
                     </a>
-                    ${Helpers.companyTicketVisibilityBadge(record.visibility)}
+                    ${companyTicketVisibilityBadge(record.visibility)}
                   </div>`,
                 ticket_category: (value) => `<span class="text-sm text-muted-foreground">${value ? this.humanize(value) : "—"}</span>`,
                 priority: (value) => `${Helpers.statusBadge(value || "medium")}`,

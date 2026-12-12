@@ -1,4 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
+import { companyTicketVisibilityOptions } from "controllers/helpers/company_ticket_helpers"
 
 // New support ticket — traditional submit (data-turbo=false); the server
 // redirects to the ticket page on success (DASHBOARD_PATTERN convention).
@@ -50,7 +51,7 @@ export default class Companies_CompanyTickets_NewController extends Companies_La
     // Fallbacks keep the selects usable when the reference fetch fails (FLAKY_TESTS §6).
     const categories = this.categories.length > 0 ? this.categories : ["billing", "technical", "account", "feature_request", "other"]
     const priorities = this.priorities.length > 0 ? this.priorities : ["low", "medium", "high", "urgent"]
-    const visibilityOptions = Helpers.companyTicketVisibilityOptions()
+    const visibilityOptions = companyTicketVisibilityOptions()
       .filter((option) => this.visibilities.length === 0 || this.visibilities.includes(option.value))
 
     const fields = `

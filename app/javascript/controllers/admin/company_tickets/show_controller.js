@@ -1,5 +1,6 @@
 import Admin_LayoutController from "controllers/admin/layout_controller"
 import { ticketAttachmentError } from "controllers/helpers/ticket_helpers"
+import { companyTicketActivityHTML } from "controllers/helpers/company_ticket_helpers"
 
 // Admin ticket detail — handle, comment, resolve/close/reopen.
 // Subscribes to the ticket's company channel for live replies. Company ticket
@@ -134,7 +135,7 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
   }
 
   activityBlockHTML(ticket) {
-    return Helpers.companyTicketActivityHTML({
+    return companyTicketActivityHTML({
       logs: ticket.logs || [],
       open: this.activityOpen,
       toggleAction: `toggle->${this.identifier}#handleActivityToggle`,
