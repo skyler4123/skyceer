@@ -33,7 +33,10 @@ RSpec.describe "Legal pages and privacy center", type: :request do
       expect(body["markdown"]).to include("## Who we are")
 
       get terms_path(format: :json)
-      expect(JSON.parse(response.body)).to include("policy_key" => "terms_of_service", "version" => TERMS_POLICY_VERSION)
+      terms_body = JSON.parse(response.body)
+      expect(terms_body).to include("policy_key" => "terms_of_service", "version" => TERMS_POLICY_VERSION)
+      expect(terms_body["markdown"]).to include("## Annex A")
+      expect(terms_body["markdown"]).to include("turn off auto-renewal at any time in the app")
     end
 
     it "serves the Vietnamese document for locale=vi" do
@@ -43,6 +46,11 @@ RSpec.describe "Legal pages and privacy center", type: :request do
       expect(response).to have_http_status(:ok)
       expect(body).to include("locale" => "vi", "title" => "Chính sách quyền riêng tư", "other_title" => "Điều khoản dịch vụ")
       expect(body["markdown"]).to include("## Chúng tôi là ai")
+
+      get terms_path(format: :json), params: { locale: "vi" }
+      terms_body = JSON.parse(response.body)
+      expect(terms_body).to include("locale" => "vi", "version" => TERMS_POLICY_VERSION)
+      expect(terms_body["markdown"]).to include("## Phụ lục A")
     end
 
     it "falls back to the English document for an unsupported locale" do

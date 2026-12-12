@@ -975,7 +975,7 @@ SUBCONTRACT_STATUSES = { draft: 0, sent: 1, partially_received: 2, received: 3, 
 # =============================================================================
 
 PRIVACY_POLICY_VERSION = "2026-12-10-v1".freeze
-TERMS_POLICY_VERSION = "2026-12-10-v1".freeze
+TERMS_POLICY_VERSION = "2026-12-12-v1".freeze
 
 # Consent purposes tracked in consent_records. Required acceptances
 # (privacy_policy, terms_of_service) gate account creation; marketing is

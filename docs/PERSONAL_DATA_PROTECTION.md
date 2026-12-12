@@ -200,6 +200,11 @@ published (skyceer.com), privacy contact pkphung2001@gmail.com,
 DigitalOcean hosting in Singapore, Cloudflare R2 storage, Google Gemini
 AI, Google sign-in, no analytics/marketing trackers, laws of Vietnam
 govern, and the 90-day purge/backup-overwrite retention schedule.
+Tenant DPA shipped 2026-12-12 as **Annex A inside the Terms of Service**
+(EN/VI Markdown, same `terms_of_service` consent): processor terms for
+Company Data (instructions, confidentiality, security, sub-processors,
+rights assistance, breach notification to the company, 90-day
+purge/return). DPIA and cross-border transfer dossiers remain PDP-3.
 **Ops caveat:** the 90-day backup overwrite and the purge job must
 actually be configured/built (Phase 2, §8) for the published wording to
 be true; until then the schedule is a commitment, not a mechanism.
@@ -265,7 +270,7 @@ PDP-4 tenant offboarding):**
 Still **not** implemented: company/tenant hard-delete across
 DB/index/storage/backups and retention/anonymization for company records
 (soft-delete only — `docs/TODO.md` #84), no consent-record subsystem beyond
-account policies and marketing, no field-level encryption, no tenant DPA or
+account policies and marketing, no field-level encryption, no
 DPIA/transfer dossier, no DPO appointment, no breach workflow, no
 subject-rights export flows (intake/SLA clocks beyond the account-erasure
 receipt).
@@ -335,7 +340,8 @@ Status is tracked in the **PDP feature backlog in `docs/TODO.md`**
    inventory from the registry — dynamic-property labelling shipped
    2026-12-10 (§3); extend the §3 registry from the 2026-12-10 base audit.
 2. **Legal paperwork** (with counsel/DPO): Privacy Policy split by
-   Controller/Processor role, standard tenant DPA, DPIA dossier,
+   Controller/Processor role, standard tenant DPA (shipped 2026-12-12 as
+   Annex A inside the Terms of Service), DPIA dossier,
    cross-border transfer dossier(s) for current hosting/sub-processors.
 3. **Consent subsystem (remainder)**: account policy acceptance and
    marketing grant/withdraw shipped 2026-12-10; remaining purposes

@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-usage, system-billing, platform-payment-methods]
-last_verified: 2026-12-09
+last_verified: 2026-12-12
 ---
 
 # Top Up
@@ -59,6 +59,8 @@ browser moves to the gateway page.
 - A method marked **Not available** cannot be used for a top-up yet.
 - Top Up does not sell subscription plans. A plan can only be applied by Skyceer for now; when
   one is applied, its credits appear on **Billing** and **Usage**.
+- A top-up is a one-time purchase: there is no recurring charge to cancel, and purchased
+  credits are not refundable.
 
 ## If something goes wrong
 

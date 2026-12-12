@@ -89,6 +89,20 @@ RSpec.feature "Companies::Billing", type: :feature, js: true do
       expect(page).to have_no_button("Subscribe")
       expect(page).to have_no_link("Subscribe")
       expect(page).to have_no_button("Buy plan")
+      expect(page).to have_no_button("Cancel auto-renewal")
+    end
+
+    scenario "owner cancels auto-renewal and the current plan stays active" do
+      active_plan.update!(auto_renew: true)
+
+      visit company_billing_path(company)
+
+      expect(page).to have_content("Auto-renewal: On", wait: 10)
+      click_button "Cancel auto-renewal"
+
+      expect(page).to have_content("Auto-renewal: Off", wait: 10)
+      expect(active_plan.reload.auto_renew).to be(false)
+      expect(active_plan.reload.status_active?).to be(true)
     end
   end
 end

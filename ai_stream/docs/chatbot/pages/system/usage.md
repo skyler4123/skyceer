@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-top-up, system-billing, system-faq]
-last_verified: 2026-12-09
+last_verified: 2026-12-12
 ---
 
 # Usage
@@ -62,6 +62,10 @@ The page has no top-up action of its own. Credits are bought from **System** →
 - The hourly figure is a partial amount inside the daily figure, not an extra charge.
 - Balances are per company, not per employee.
 - There is no self-serve way to buy a subscription plan yet.
+- To stop a plan renewing, the company owner turns off auto-renewal on **System** → **Billing**.
+  That stops the next term's credit grant only; the current plan stays active until its end
+  date, and fees already paid are not refunded. A plan does not cover usage beyond the credits
+  granted. Purchased top-up credits are not refundable either.
 
 ## If something goes wrong
 

@@ -88,7 +88,6 @@ RSpec.describe ConsentRecord, type: :model do
         expect(terms["policy_key"]).to eq("terms_of_service")
         expect(terms["locale"]).to eq(locale)
       end
-      expect(PRIVACY_POLICY_VERSION).to eq(TERMS_POLICY_VERSION)
     end
 
     it "has no unverified placeholders in the legal documents" do

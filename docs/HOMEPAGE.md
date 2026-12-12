@@ -322,7 +322,7 @@ controller deletion (§6).
 | `app/javascript/controllers/home/header/authentication_controller.js` | Avatar-only slot inside `#header-signedin` |
 | `app/javascript/controllers/sessions/new_controller.js` | Sign-in page form |
 | `app/javascript/controllers/registrations/new_controller.js` | Sign-up page form (+ `?email=` prefill; Terms/Privacy acceptance boxes + optional marketing box, server-gated in `RegistrationsController#create`) |
-| `app/javascript/controllers/legal/privacy_controller.js` / `terms_controller.js` + `helpers/legal_content.js` (shell) + `helpers/markdown_helpers.js` | Privacy Policy / Terms of Service pages (EN/VI Markdown in `config/legal/{en,vi}/*.md` served by `LegalController` JSON; versions mirror `PRIVACY_POLICY_VERSION` / `TERMS_POLICY_VERSION`) |
+| `app/javascript/controllers/legal/privacy_controller.js` / `terms_controller.js` + `helpers/legal_content.js` (shell) + `helpers/markdown_helpers.js` | Privacy Policy / Terms of Service pages (EN/VI Markdown in `config/legal/{en,vi}/*.md` served by `LegalController` JSON; versions mirror `PRIVACY_POLICY_VERSION` / `TERMS_POLICY_VERSION`; Terms carry the tenant DPA as Annex A and the subscription-cancellation / no-refund credit rules) |
 | `app/javascript/controllers/companies/new_controller.js` | Company creation page form |
 | `app/controllers/sessions_controller.rb` | `new` shell + `create` (failures → `sign_in_path`) |
 | `app/controllers/registrations_controller.rb` | `new` shell + `create` (failures → `sign_up_path`) |

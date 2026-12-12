@@ -337,7 +337,9 @@ Rails.application.routes.draw do
         post :enable_logging
         post :disable_logging
       end
-      resource :billing, only: :show, controller: :billing
+      resource :billing, only: :show, controller: :billing do
+        patch :cancel_auto_renewal
+      end
       resource :faq, only: :show, controller: :faqs
 
       # AI Assistant > Chat. The token action issues a short-lived browser
