@@ -422,6 +422,14 @@ now matches a stock by `company_id + warehouse_id + product_id` only.
 
 ---
 
+### PurgeUser (`app/models/purge_user.rb`)
+
+| Callback | Line | Method | Description |
+|----------|------|--------|-------------|
+| `before_validation :derive_schedule, on: :create` | 50 | `derive_schedule` | Stamps `requested_at` (when blank) and derives `purge_at = requested_at + grace_period_days.days` (when blank), so the deadline always comes from the snapshotted column, never a hard-coded duration. Explicit `purge_at` values are preserved. |
+
+---
+
 ### User (`app/models/user.rb`)
 
 | Callback | Line | Block/Method | Description |

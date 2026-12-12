@@ -47,6 +47,10 @@ default: &default
     class: CompanySubscriptions::AutoBalanceJob
     queue: default
     schedule: every 5 minutes
+  purge_users_due_sweeper:
+    class: PurgeUsers::DueSweeperJob
+    queue: default
+    schedule: every day at 4am
 
 
 development:

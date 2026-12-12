@@ -214,6 +214,54 @@ Support-ticket comments are Employee-authored only in the same change —
 Skyceer staff reply as a `system_employee` in the system company. Owners
 and system/staff accounts are excluded from account deletion.
 
+**Delayed purge (shipped 2026-12-11, plan
+`docs/superpowers/plans/2026-12-11-purge-user.md`):** confirming deletion no
+longer erases instantly. It creates a `PurgeUser` row (`purge_users`):
+`grace_period_days` snapshotted from `ACCOUNT_DELETION_GRACE_DAYS` (30) and
+`purge_at` derived from that column — changing the constant later affects
+only new schedules, never deadlines already emailed to users. Scheduling
+destroys every session and locks sign-in (web, Google, mobile) for the whole
+window; nothing irreversible happens (person links, MFA, appointments
+intact), so the emailed restore link (signed token bound to the row,
+restore-only page, no auth) cancels the purge. A daily
+`PurgeUsers::DueSweeperJob` claims due rows (guarded status flip, stale
+reset, one reminder 7 days before `purge_at`) and enqueues per-record
+`PurgeUserJob`s; the worker re-checks eligibility, runs the original erase
+steps, and completes the row in the same transaction. Failures back off
+(`attempts`/`next_attempt_at`) and dead-letter for manual handling — never
+silently restored or purged. The email stays reserved during the window
+(same-email re-registration blocked by the unique index). Platform staff
+manage the queue at `/admin/purge_users` (sidebar "User Purges"): monitor
+by status and cancel / purge-now / retry rows, with each admin action
+stamped into the row's `metadata["admin_actions"]` (staff ID + timestamp).
+
+**Extension recipe — adding the next `PurgeX` (e.g. `PurgeCompany` for
+PDP-4 tenant offboarding):**
+
+1. New table `purge_<resources>` + model `Purge<Resource>` with this same
+   contract: opaque subject id (no FK, row survives the destroy as audit),
+   `grace_period_days` snapshot (resource retention source may be a constant
+   or a per-company policy — decide per resource), derived `purge_at`,
+   `status` (pending/processing/completed/cancelled/dead_letter),
+   `attempts`/`next_attempt_at`/`locked_at`/`last_error`, partial unique
+   index for one active purge per subject, standard system-fields block.
+2. Schedule phase in the resource's service (one transaction): eligibility
+   check → create row → immediate tombstone effects for that resource
+   (revoke sessions/tokens, block every sign-in/access entry point, remove
+   from search/cache) — report these in the model header.
+3. Restore path only if the resource has an undo window: signed token bound
+   to the row + restore-only confirm page, deadline enforced server-side
+   from `purge_at`, never by mail timing.
+4. `Purge<Resource>s::DueSweeperJob` in `config/recurring.yml`: stale reset,
+   guarded claim in batches (partial index on due rows), per-record enqueue.
+5. Per-record worker: idempotent step checklist in dependency order (DB rows
+   → Meilisearch documents → storage objects → `versions` → cache/Kredis),
+   per-system receipts on the `DataSubjectRequest`/domain receipt, backoff
+   then dead-letter. "Already gone" is success, not failure.
+6. Specs feature → model → request (including sign-in/access refusal while
+   scheduled and direct-API bypass attempts), then this doc + `docs/TODO.md`
+   PDP-4 + chatbot page docs (user-visible changes only) in the same change.
+
 Still **not** implemented: company/tenant hard-delete across
 DB/index/storage/backups and retention/anonymization for company records
 (soft-delete only — `docs/TODO.md` #84), no consent-record subsystem beyond
@@ -293,8 +341,9 @@ Status is tracked in the **PDP feature backlog in `docs/TODO.md`**
    marketing grant/withdraw shipped 2026-12-10; remaining purposes
    (analytics, AI processing) and tenant-level DPA acceptance still to add.
 4. **Retention & hard delete** across DB/index/storage/backups (§4.4);
-   supersedes `docs/TODO.md` #84. Account-level erasure for normal users
-   shipped 2026-12-11 (§5); tenant/company purge and backup expiry remain.
+   supersedes `docs/TODO.md` #84. Account-level scheduled purge for normal
+   users shipped 2026-12-11 (§5, `PurgeUser` + 30-day undo); tenant/company
+   purge (`PurgeCompany`) and backup expiry remain.
 5. **Field-level encryption + audit logging** for sensitive classes (§4.2).
 6. **Subject-rights workflows** (§4.5) and **breach notification procedure**
    (verify deadline, authorities, templates; drill it).

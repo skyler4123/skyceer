@@ -7,6 +7,12 @@ class Sessions::PasswordlessesController < ApplicationController
   end
 
   def edit
+    if @user.scheduled_for_deletion?
+      revoke_tokens
+      redirect_to sign_in_path, alert: "This account is scheduled for deletion. Check your email for the restore link to restore it."
+      return
+    end
+
     session_record = @user.sessions.create!
     cookies.signed.permanent[:session_token] = { value: session_record.id, httponly: true }
 
@@ -15,8 +21,12 @@ class Sessions::PasswordlessesController < ApplicationController
 
   def create
     if @user = User.find_by(email: params[:email], verified: true)
-      send_passwordless_email
-      redirect_to sign_in_path, notice: "Check your email for sign in instructions"
+      if @user.scheduled_for_deletion?
+        redirect_to sign_in_path, alert: "This account is scheduled for deletion. Check your email for the restore link to restore it."
+      else
+        send_passwordless_email
+        redirect_to sign_in_path, notice: "Check your email for sign in instructions"
+      end
     else
       redirect_to new_sessions_passwordless_path, alert: "You can't sign in until you verify your email"
     end

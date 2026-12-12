@@ -23,6 +23,24 @@ class UserMailer < ApplicationMailer
     mail to: @user.email, subject: "Your sign in link"
   end
 
+  def account_deletion_scheduled
+    @purge_user = params[:purge_user]
+    @user = @purge_user.user
+    @signed_id = @purge_user.generate_token_for(:account_restore)
+    @purge_at = @purge_user.purge_at
+
+    mail to: @user.email, subject: "Your Skyceer account deletion is scheduled"
+  end
+
+  def account_deletion_reminder
+    @purge_user = params[:purge_user]
+    @user = @purge_user.user
+    @signed_id = @purge_user.generate_token_for(:account_restore)
+    @purge_at = @purge_user.purge_at
+
+    mail to: @user.email, subject: "Your Skyceer account will be deleted soon"
+  end
+
   # Sent when an owner provisions a login for an employee (or resends it).
   # The account already exists with an unguessable random password; this link
   # is the only way for the employee to set a usable password.

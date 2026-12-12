@@ -1,0 +1,11 @@
+<p>Hey there,</p>
+
+<p>Your Skyceer account deletion is scheduled. You are signed out everywhere, and your account will be permanently deleted on <strong><%= @purge_at.strftime("%B %-d, %Y") %></strong> unless you restore it first:</p>
+
+<p><%= link_to "Restore my account", restore_account_privacy_center_url(token: @signed_id) %></p>
+
+<p>If you did not request this, restore your account right away and secure your sign-in. Only someone with access to this email account can use this link.</p>
+
+<hr>
+
+<p>Have questions or need help? Just reply to this email and our support team will help you sort it out.</p>

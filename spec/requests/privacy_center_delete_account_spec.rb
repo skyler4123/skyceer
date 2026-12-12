@@ -29,6 +29,7 @@ RSpec.describe "PrivacyCenter delete account", type: :request do
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
       expect(body["eligible"]).to be(true)
+      expect(body["grace_period_days"]).to eq(ACCOUNT_DELETION_GRACE_DAYS)
       expect(body["linked_companies"]).to eq([
         { "company_id" => company.id, "name" => company.name, "kinds" => %w[customer employee] }
       ])
@@ -70,19 +71,25 @@ RSpec.describe "PrivacyCenter delete account", type: :request do
       expect(user.reload).to be_present
     end
 
-    it "deletes the account, unlinks person records, and keeps consent proof" do
+    it "schedules the deletion, destroys sessions, and keeps the account and links intact" do
       ConsentRecord.record_signup_acceptances!(user, locale: "en", source: "spec")
       get sign_in_for_test_path(email: user.email)
 
       expect {
         delete delete_account_privacy_center_path(format: :json), params: delete_params(email: user.email)
-      }.to change(User, :count).by(-1)
+      }.to change(PurgeUser, :count).by(1)
 
       expect(response).to have_http_status(:ok)
-      expect(JSON.parse(response.body)["message"]).to be_present
-      expect(employee.reload.user).to be_nil
-      expect(customer.reload.user).to be_nil
-      expect(ConsentRecord.where(user_id: user.id).count).to eq(2)
+      expect(JSON.parse(response.body)["message"]).to include("scheduled")
+      expect(user.reload).to be_present
+      expect(employee.reload.user).to eq(user)
+      expect(customer.reload.user).to eq(user)
+      expect(Session.where(user_id: user.id).count).to eq(0)
+
+      purge = PurgeUser.sole
+      expect(purge.status_pending?).to be(true)
+      expect(purge.grace_period_days).to eq(ACCOUNT_DELETION_GRACE_DAYS)
+      expect(purge.purge_at).to be_future
     end
 
     it "refuses a company owner even with correct confirmation" do

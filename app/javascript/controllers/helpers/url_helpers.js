@@ -27,6 +27,7 @@ export const privacy_path = () => `/privacy`
 export const terms_path = () => `/terms`
 export const privacy_center_path = () => `/privacy_center`
 export const delete_account_path = () => `/privacy_center/delete_account`
+export const restore_account_path = () => `/privacy_center/restore_account`
 
 export const admin_dashboard_path = () => `/admin/dashboard`
 export const admin_companies_path = () => `/admin/companies`
@@ -47,6 +48,10 @@ export const new_admin_payment_method_path = () => `/admin/payment_methods/new`
 export const admin_payment_method_path = (id) => `/admin/payment_methods/${id}`
 export const edit_admin_payment_method_path = (id) => `/admin/payment_methods/${id}/edit`
 export const create_admin_payment_methods_path = () => `/admin/payment_methods`
+export const admin_purge_users_path = () => `/admin/purge_users`
+export const cancel_admin_purge_user_path = (id) => `/admin/purge_users/${id}/cancel`
+export const purge_now_admin_purge_user_path = (id) => `/admin/purge_users/${id}/purge_now`
+export const retry_admin_purge_user_path = (id) => `/admin/purge_users/${id}/retry`
 export const admin_ai_providers_path = () => `/admin/ai_providers`
 export const check_admin_ai_provider_path = (key) => `/admin/ai_providers/${key}/check`
 export const admin_ai_chat_messages_path = () => `/admin/ai_chat_messages`

@@ -31,6 +31,10 @@ class Mobile::SessionsController < Mobile::BaseController
 
     return render_invalid_credentials unless user
 
+    if user.scheduled_for_deletion?
+      return render_sign_in_failure("This account is scheduled for deletion. Check your email for the restore link to restore it.")
+    end
+
     employee = mobile_employee_for(user)
     return render_missing_employee_profile unless employee
 

@@ -101,9 +101,13 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   90-day purge: tombstone → purge DB/indexes/storage/`versions` with
   per-system erasure receipts, retry-safe/dead-letter handling, tenant
   offboarding job, backup expiry. Supersedes roadmap #84 below.
-  Account-level slice shipped 2026-12-11 (normal-user erasure + opaque-ID
-  tombstones; see `docs/superpowers/plans/2026-12-11-user-account-erasure.md`);
-  tenant/company purge remains.
+  Account-level slice shipped 2026-12-11: immediate normal-user erasure
+  (see `docs/superpowers/plans/2026-12-11-user-account-erasure.md`), then
+  delayed purge via `PurgeUser` (30-day undo window, daily sweeper →
+  per-record purge; see `docs/superpowers/plans/2026-12-11-purge-user.md`
+  and the `PurgeX` extension recipe in
+  `docs/PERSONAL_DATA_PROTECTION.md` §5). Tenant/company purge
+  (`PurgeCompany`) and backup expiry remain.
 - [ ] **PDP-5 · Protection layer** — decide who sees tax/bank/salary fields
   unmasked (owner/accountant/payroll role) and add serializer-level masking
   by ABAC role (today Employee/Customer sensitive fields are excluded from

@@ -4,12 +4,14 @@ import { Controller } from "@hotwired/stimulus"
 // /privacy_center/delete_account shell + .json eligibility state) +
 // #destroy_account (DELETE same path, confirmation via email re-entry).
 // Dedicated delete-account page: detailed EN/VN explanation of exactly what
-// Skyceer deletes (the User credential layer) and what it does not (the
-// employee/customer records that belong to the company), then an explicit
-// confirmation form. Nothing auto-submits; the submit button stays disabled
-// until the acknowledgement is ticked and the account email matches.
+// Skyceer deletes (the User credential layer, after the undo window) and what
+// it does not (the employee/customer records that belong to the company),
+// then an explicit confirmation form. Confirming schedules the purge and
+// locks the account; undo happens from the emailed restore link/page.
+// Nothing auto-submits; the submit button stays disabled until the
+// acknowledgement is ticked and the account email matches.
 export default class PrivacyCenters_DeleteAccountController extends Controller {
-  /** @type {{ eligible?: boolean, reason?: string | null, email?: string, linked_companies?: Array<{ company_id: string, name: string, kinds: string[] }> } | null} */
+  /** @type {{ eligible?: boolean, reason?: string | null, email?: string, grace_period_days?: number, scheduled_purge_at?: string, linked_companies?: Array<{ company_id: string, name: string, kinds: string[] }> } | null} */
   state = null
 
   async connect() {
@@ -59,9 +61,17 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
     `
   }
 
+  graceDays() {
+    return this.state?.grace_period_days ?? 30
+  }
+
+  scheduledDateText() {
+    return this.state?.scheduled_purge_at ? Helpers.dateOnly(this.state.scheduled_purge_at) : ""
+  }
+
   deleteListHTML() {
     const items = [
-      translate("Your Skyceer account and sign-in identity (name, email, phone number, avatar, password)."),
+      translate("Your Skyceer account and sign-in identity (name, email, phone number, avatar, password) — permanently deleted after {days} days unless you restore it.").replace("{days}", this.graceDays()),
       translate("All sessions and signed-in devices."),
       translate("Your multi-factor sign-in methods and saved profile address."),
       translate("Copies of your account in search results and server cache."),
@@ -89,7 +99,7 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
           <p id="delete-account-hint" class="mt-1 text-xs text-muted-foreground">${translate("Enter your account email and tick the acknowledgement to enable deletion.")}</p>
         </div>
         <button id="delete-account-submit" type="submit" disabled
-          class="rounded-lg bg-danger hover:bg-danger/90 text-danger-foreground px-4 py-2.5 text-sm font-bold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">${translate("Delete my account")}</button>
+          class="rounded-lg bg-danger hover:bg-danger/90 text-danger-foreground px-4 py-2.5 text-sm font-bold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">${translate("Schedule account deletion")}</button>
       </div>
     `
 
@@ -125,14 +135,15 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
 
       <div class="mt-6 rounded-xl border border-line bg-card p-6">
         <h2 class="text-base font-bold text-foreground">${translate("Proof Skyceer keeps")}</h2>
-        <p class="mt-2 text-sm text-muted-foreground">${translate("We keep your consent records and a deletion receipt with opaque internal IDs only (user ID, company IDs, policy versions, dates). They contain no name, email, or contact details. Copies in backups are overwritten on the schedule in our Privacy Policy.")}</p>
+        <p class="mt-2 text-sm text-muted-foreground">${translate("After permanent deletion we keep your consent records and a deletion receipt with opaque internal IDs only (user ID, company IDs, policy versions, dates). They contain no name, email, or contact details. Copies in backups are overwritten on the schedule in our Privacy Policy.")}</p>
       </div>
 
       <div class="mt-6 rounded-xl border border-line bg-card p-6">
         <h2 class="text-base font-bold text-foreground">${translate("Before you continue")}</h2>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-          <li>${translate("Save anything you need first — after deletion you cannot sign in or recover the account.")}</li>
-          <li>${translate("Registering again later with the same email creates a brand-new account that is not linked to your old employee or customer record. Your company can issue a new login for that record if it still exists.")}</li>
+          <li>${translate("Save anything you need first — scheduling deletion signs you out everywhere immediately, and you cannot sign in again unless you restore your account.")}</li>
+          <li>${translate("Deletion is scheduled for {date}, {days} days from now. We email you a restore link — use it within {days} days to keep your account, and we send a reminder 7 days before deletion.").replaceAll("{days}", this.graceDays()).replace("{date}", this.scheduledDateText())}</li>
+          <li>${translate("Registering again later with the same email creates a brand-new account that is not linked to your old employee or customer record. While deletion is scheduled you cannot register with this email. Your company can issue a new login for that record if it still exists.")}</li>
         </ul>
       </div>
 
@@ -147,7 +158,7 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
       <div class="min-h-screen bg-background">
         <div class="mx-auto w-full max-w-2xl px-4 py-10 md:py-14">
           <h1 class="text-2xl font-bold text-foreground">${translate("Delete your Skyceer account")}</h1>
-          <p class="mt-2 text-sm text-muted-foreground">${translate("Permanently delete your Skyceer sign-in account. This cannot be undone, and you will be signed out everywhere immediately.")}</p>
+          <p class="mt-2 text-sm text-muted-foreground">${translate("Schedule the permanent deletion of your Skyceer sign-in account. You will be signed out everywhere immediately, and you can restore your account from the emailed link within {days} days.").replace("{days}", this.graceDays())}</p>
           ${this.eligibilityHTML()}
           <a class="mt-6 inline-block text-sm font-medium text-primary hover:underline cursor-pointer" href="${Helpers.privacy_center_path()}">${translate("Back to Privacy & Data")}</a>
         </div>
@@ -188,7 +199,7 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
         method: "DELETE",
         body: { account_erasure: { email: email.value.trim(), acknowledge: "1" } }
       })
-      toast({ type: "success", message: response.message || translate("Your Skyceer account has been deleted.") })
+      toast({ type: "success", message: response.message || translate("Account deletion scheduled.") })
       Helpers.clearClientCache()
       window.location.href = Helpers.sign_in_path()
     } catch (error) {
