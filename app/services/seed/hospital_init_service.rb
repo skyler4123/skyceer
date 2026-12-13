@@ -1,6 +1,7 @@
 class Seed::HospitalInitService
   HOSPITAL_INIT_ROLES = [
-    :Receptionist, :Dentist, :DentalAssistant, :Hygienist, :Manager, :Admin
+    :Receptionist, :Dentist, :DentalAssistant, :Hygienist, :Manager, :Admin,
+    :Security, :Accountant, :WarehouseKeeper, :Nurse, :Pharmacist
   ].freeze
 
   HOSPITAL_INIT_CATEGORIES = {
@@ -578,6 +579,108 @@ class Seed::HospitalInitService
         "CompanySetting" => { create: true, read: true, update: false, delete: true }, # owner-only update (see CompanySettingsPolicy)
         "Dashboard" => { create: true, read: true, update: false, delete: true }, # owner-only update (see DashboardsPolicy)
         "Analytic" => { create: true, read: true, update: false, delete: true } # owner-only update (see AnalyticsPolicy)
+      },
+      Security: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Facility" => { read: true }
+      },
+      Accountant: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "AttendanceLog" => { read: true },
+        "AttendanceDay" => { read: true },
+        "AttendanceMonth" => { read: true },
+        "Policy" => { read: true },
+        "Invoice" => { create: true, read: true, update: true, delete: false },
+        "Transaction" => { create: true, read: true, update: true, delete: false },
+        "Refund" => { create: true, read: true, update: true, delete: false },
+        "Payroll" => { create: true, read: true, update: true, delete: false },
+        "Order" => { read: true },
+        "Customer" => { read: true },
+        "Patient" => { read: true },
+        "Product" => { read: true },
+        "Service" => { read: true },
+        "Purchase" => { read: true },
+        "Employee" => { read: true }
+      },
+      WarehouseKeeper: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Warehouse" => { read: true },
+        "Stock" => { create: true, read: true, update: true, delete: false },
+        "StockTransfer" => { create: true, read: true, update: true, delete: false },
+        "StockImport" => { create: true, read: true, update: true, delete: false },
+        "StockExport" => { create: true, read: true, update: true, delete: false },
+        "StockAdjustment" => { create: true, read: true, update: true, delete: false },
+        "StockPending" => { read: true, update: true },
+        "Product" => { read: true },
+        "Supplier" => { read: true },
+        "Purchase" => { read: true },
+        "PurchaseItem" => { read: true }
+      },
+      Nurse: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Customer" => { read: true, update: true },
+        "Patient" => { read: true, update: true },
+        "Appointment" => { read: true, update: true },
+        "Service" => { read: true },
+        "Facility" => { read: true, update: true },
+        "Order" => { create: true, read: true, update: true, delete: false }
+      },
+      Pharmacist: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Patient" => { read: true },
+        "Product" => { read: true, update: true },
+        "Stock" => { create: true, read: true, update: true, delete: false },
+        "StockExport" => { create: true, read: true },
+        "StockImport" => { read: true },
+        "StockTransfer" => { read: true },
+        "Supplier" => { read: true },
+        "Facility" => { read: true },
+        "Service" => { read: true }
       }
     }
 

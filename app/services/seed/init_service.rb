@@ -12,6 +12,8 @@ class Seed::InitService
       Seed::HospitalInitService.call(company: company)
     elsif company.business_type_hotel?
       Seed::HotelInitService.call(company: company)
+    elsif company.business_type_restaurant? || company.business_type_education? || company.business_type_fitness?
+      Seed::GenericInitService.call(company: company)
     end
 
     Seed::TaxService.ensure_neutral_code!(company: company)

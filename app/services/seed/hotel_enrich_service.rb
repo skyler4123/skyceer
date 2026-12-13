@@ -7,7 +7,12 @@ class Seed::HotelEnrichService
     Concierge: 3,
     Chef: 3,
     Manager: 1,
-    Admin: 1
+    Admin: 1,
+    Security: 1,
+    Accountant: 1,
+    WarehouseKeeper: 1,
+    Waiter: 3,
+    Engineer: 1
   }.freeze
 
   HOTEL_ENRICH_CUSTOMER_COUNTS = { Guest: 50 }.freeze

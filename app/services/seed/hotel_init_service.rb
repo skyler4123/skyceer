@@ -1,6 +1,7 @@
 class Seed::HotelInitService
   HOTEL_INIT_ROLES = [
-    :Receptionist, :Housekeeper, :Concierge, :Chef, :Manager, :Admin
+    :Receptionist, :Housekeeper, :Concierge, :Chef, :Manager, :Admin,
+    :Security, :Accountant, :WarehouseKeeper, :Waiter, :Engineer
   ].freeze
 
   HOTEL_INIT_CATEGORIES = {
@@ -518,6 +519,104 @@ class Seed::HotelInitService
         "CompanySetting" => { create: true, read: true, update: false, delete: true }, # owner-only update (see CompanySettingsPolicy)
         "Dashboard" => { create: true, read: true, update: false, delete: true }, # owner-only update (see DashboardsPolicy)
         "Analytic" => { create: true, read: true, update: false, delete: true } # owner-only update (see AnalyticsPolicy)
+      },
+      Security: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Facility" => { read: true },
+        "Event" => { read: true }
+      },
+      Accountant: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "AttendanceLog" => { read: true },
+        "AttendanceDay" => { read: true },
+        "AttendanceMonth" => { read: true },
+        "Policy" => { read: true },
+        "Invoice" => { create: true, read: true, update: true, delete: false },
+        "Transaction" => { create: true, read: true, update: true, delete: false },
+        "Refund" => { create: true, read: true, update: true, delete: false },
+        "Payroll" => { create: true, read: true, update: true, delete: false },
+        "Order" => { read: true },
+        "Customer" => { read: true },
+        "Product" => { read: true },
+        "Service" => { read: true },
+        "Purchase" => { read: true },
+        "Employee" => { read: true }
+      },
+      WarehouseKeeper: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Warehouse" => { read: true },
+        "Stock" => { create: true, read: true, update: true, delete: false },
+        "StockTransfer" => { create: true, read: true, update: true, delete: false },
+        "StockImport" => { create: true, read: true, update: true, delete: false },
+        "StockExport" => { create: true, read: true, update: true, delete: false },
+        "StockAdjustment" => { create: true, read: true, update: true, delete: false },
+        "StockPending" => { read: true, update: true },
+        "Product" => { read: true },
+        "Supplier" => { read: true },
+        "Purchase" => { read: true },
+        "PurchaseItem" => { read: true }
+      },
+      Waiter: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Order" => { create: true, read: true, update: true, delete: false },
+        "Service" => { read: true },
+        "Product" => { read: true },
+        "Facility" => { read: true },
+        "Event" => { read: true },
+        "Customer" => { read: true }
+      },
+      Engineer: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Facility" => { read: true, update: true },
+        "Stock" => { read: true, update: true },
+        "Warehouse" => { read: true },
+        "Service" => { read: true },
+        "Order" => { read: true }
       }
     }
 

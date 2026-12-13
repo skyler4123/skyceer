@@ -6,7 +6,12 @@ class Seed::HospitalEnrichService
     DentalAssistant: 8,
     Receptionist: 5,
     Hygienist: 3,
-    Manager: 1
+    Manager: 1,
+    Security: 1,
+    Accountant: 1,
+    WarehouseKeeper: 1,
+    Nurse: 2,
+    Pharmacist: 1
   }.freeze
 
   HOSPITAL_ENRICH_CUSTOMER_COUNTS = { Patient: 50 }.freeze

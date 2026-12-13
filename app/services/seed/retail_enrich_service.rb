@@ -7,7 +7,10 @@ class Seed::RetailEnrichService
     Admin: 1,
     Doctor: 3,
     Therapist: 8,
-    Consultant: 5
+    Consultant: 5,
+    Accountant: 1,
+    WarehouseKeeper: 1,
+    Driver: 1
   }.freeze
 
   RETAIL_ENRICH_CUSTOMER_COUNTS = { Customer: 50 }.freeze
