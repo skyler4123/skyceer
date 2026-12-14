@@ -92,6 +92,22 @@ RSpec.describe StoredFile, type: :model do
     end
   end
 
+  describe "#discard_failed_upload!" do
+    it "destroys a persisted record whose upload failed" do
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      sf.save!
+      expect { sf.discard_failed_upload! }.to change(described_class, :count).by(-1)
+      expect(described_class.exists?(sf.id)).to be false
+    end
+
+    it "is a no-op for a record that was never persisted" do
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      expect { sf.discard_failed_upload! }.not_to change(described_class, :count)
+    end
+  end
+
   describe ".file_category" do
     it "maps image content types to :image" do
       expect(described_class.file_category("image/png")).to eq(:image)

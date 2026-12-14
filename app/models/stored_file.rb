@@ -49,6 +49,22 @@ class StoredFile < ApplicationRecord
     Rails.application.routes.url_helpers.rails_blob_path(file, only_path: true, disposition: "attachment")
   end
 
+  # Removes this record after a failed storage upload. ActiveStorage uploads
+  # in an after_commit callback, so the StoredFile/blob/attachment rows are
+  # already committed when the storage service call raises — without this a
+  # phantom file with no object in storage stays listed in the folder. The
+  # blob is purged through dependent: :purge_later. Best-effort: a cleanup
+  # failure (e.g. the DB is the thing that died) must not mask the original
+  # upload error, so it is logged and swallowed.
+  def discard_failed_upload!
+    return unless persisted?
+
+    destroy!
+  rescue StandardError => e
+    Rails.logger.warn("[StoredFile] Failed to discard failed upload #{id}: #{e.class}: #{e.message}")
+    nil
+  end
+
   # Coarse upload category for a MIME type. Single source of truth for both
   # #max_size_for and Storage::StatisticsService (stats buckets).
   def self.file_category(content_type)
