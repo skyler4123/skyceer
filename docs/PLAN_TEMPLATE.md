@@ -142,9 +142,9 @@ Include a JSON/Ruby example when the shape is non-obvious.
 ## 10. Verification
 
 ```bash
-IS_LOCAL=true bundle exec parallel_rspec -n 14 <feature spec paths>
-IS_LOCAL=true bundle exec parallel_rspec -n 14 <model spec paths>
-IS_LOCAL=true bundle exec parallel_rspec -n 14 <request spec paths>
+docker compose exec web bundle exec parallel_rspec -n 12 <feature spec paths>
+docker compose exec web bundle exec parallel_rspec -n 12 <model spec paths>
+docker compose exec web bundle exec parallel_rspec -n 12 <request spec paths>
 bin/rubocop
 bin/check_colors --strict
 bin/brakeman --no-pager

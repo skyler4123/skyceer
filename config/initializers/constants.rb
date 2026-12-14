@@ -1,27 +1,16 @@
 # =============================================================================
 # Environment-backed configuration
 #
-# IS_LOCAL=true  -> every env-backed constant below uses its hardcoded default.
-# IS_LOCAL=false -> ENV > Rails.application.credentials > hardcoded default.
+# ENV > Rails.application.credentials > hardcoded default.
 # Every other file uses the constant, never ENV. See docs/ENVIRONMENT.md.
+# Development and test run inside the compose `web` container, so credentials
+# hold compose service names (postgres, redis, meilisearch, ...).
 # =============================================================================
-
-# Bootstrap switch for the loader itself, so it is deliberately ENV-only: a
-# value in shared credentials must never be able to pin production to defaults.
-# Accepts 1/t/true (any case); everything else is false. config/database.yml
-# repeats this check inline because it loads before this file.
-IS_LOCAL = %w[1 t true].include?(ENV["IS_LOCAL"].to_s.strip.downcase)
-
-if Rails.env.production? && IS_LOCAL
-  raise "IS_LOCAL must not be true in production: it pins every env-backed constant to its development default."
-end
 
 # Resolves one env-backed constant. The credential key is the ENV name
 # downcased (MEILISEARCH_HOST -> :meilisearch_host); AWS_ENDPOINT_URL passes
 # its legacy :aws_endpoint explicitly.
 resolve_env = ->(env_key, default, credential_key = env_key.downcase.to_sym) do
-  next default if IS_LOCAL
-
   ENV[env_key].presence || Rails.application.credentials.dig(credential_key) || default
 end
 
@@ -77,15 +66,11 @@ GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", nil)
 GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", nil)
 
 # --- AI providers (third-party) ---
-# Google Gemini API key. ENV wins, then the :gemini_api_key credential.
-# This is the one secret whose default is the credential itself: IS_LOCAL=true
-# would otherwise pin the key to nil and the AI status page would report "not
-# configured" on a machine that already holds the key. ENV is still ignored in
-# local mode; only the credential is read. A nil key means "not configured":
-# the chat page reports it, it never crashes the boot. Rails hands this key to
-# the Go streamer on the internal runtime-config call; it never calls Gemini.
-# See docs/AI_PROVIDERS.md and docs/ENVIRONMENT.md.
-GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.dig(:gemini_api_key))
+# Google Gemini API key. ENV wins, then the :gemini_api_key credential. A nil
+# key means "not configured": the chat page reports it, it never crashes the
+# boot. Rails hands this key to the Go streamer on the internal runtime-config
+# call; it never calls Gemini. See docs/AI_PROVIDERS.md and docs/ENVIRONMENT.md.
+GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", nil)
 
 GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
 
@@ -150,10 +135,9 @@ MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
 MISSION_CONTROL_PASSWORD = resolve_env.("MISSION_CONTROL_PASSWORD", "secret")
 
 # --- Test harness / runtime flags ---
-# Parallel worker isolation must survive IS_LOCAL: the Redis DB, the Meilisearch
-# index suffix, and the retry hooks all derive from this id. Local mode skips
-# credentials for it, never the worker id.
-TEST_ENV_NUMBER = IS_LOCAL ? ENV["TEST_ENV_NUMBER"].to_s : resolve_env.("TEST_ENV_NUMBER", "")
+# Parallel worker isolation: the Redis DB, the Meilisearch index suffix, and the
+# retry hooks all derive from this id. parallel_tests sets it per worker.
+TEST_ENV_NUMBER = resolve_env.("TEST_ENV_NUMBER", "")
 
 TEST_RUN_INSIDE_DOCKER = ActiveModel::Type::Boolean.new.cast(
   resolve_env.("TEST_RUN_INSIDE_DOCKER", false)

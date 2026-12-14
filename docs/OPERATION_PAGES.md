@@ -951,11 +951,11 @@ end
 ### 9.7 Verification commands
 
 ```bash
-bundle exec parallel_rspec -n 14 spec/features/companies/operations/housekeeping_spec.rb
-bundle exec parallel_rspec -n 14 spec/features/mobile/housekeeping_spec.rb
-bundle exec parallel_rspec -n 14 spec/models/operation_spec.rb spec/services/seed/operation_service_spec.rb
-bundle exec parallel_rspec -n 14 spec/requests/companies/operations/housekeeping_spec.rb
-bundle exec parallel_rspec -n 14 spec/requests/mobile/housekeeping_controller_spec.rb
+docker compose exec web bundle exec parallel_rspec -n 12 spec/features/companies/operations/housekeeping_spec.rb
+docker compose exec web bundle exec parallel_rspec -n 12 spec/features/mobile/housekeeping_spec.rb
+docker compose exec web bundle exec parallel_rspec -n 12 spec/models/operation_spec.rb spec/services/seed/operation_service_spec.rb
+docker compose exec web bundle exec parallel_rspec -n 12 spec/requests/companies/operations/housekeeping_spec.rb
+docker compose exec web bundle exec parallel_rspec -n 12 spec/requests/mobile/housekeeping_controller_spec.rb
 ```
 
 Then:

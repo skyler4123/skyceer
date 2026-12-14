@@ -10,50 +10,32 @@ ENV["VARIABLE"].presence  >  Rails.application.credentials.dig(:variable)  >  ha
 
 1. **ENV** — checked first so any environment can be overridden from the shell, a container,
    Kamal, or CI without re-encrypting credentials.
-2. **Credentials** — the durable secret store (`bin/rails credentials:edit`).
+2. **Credentials** — the durable secret store (`bin/rails credentials:edit`, run beside your editor — see `docs/IMMUTABLE_OS_SETUP.md` §4).
 3. **Default** — keeps development and test bootable with zero setup.
 
 A blank ENV value counts as unset, so `MEILISEARCH_HOST=` falls through to credentials/default.
 Never put the same value in two places.
 
-### 1.1 Local mode (`IS_LOCAL`)
+### 1.1 Container-first
 
-`IS_LOCAL` is the bootstrap switch for the whole panel. It is read from ENV only —
-never credentials — so a shared credential file can never pin production to defaults.
-Accepted values are `1`, `t`, and `true` (case-insensitive); anything else is `false`.
+Development, test, and every DB-touching command run inside the compose `web` container:
 
-| `IS_LOCAL` | Resolution |
-|---|---|
-| unset / `false` | ENV → credentials → hardcoded default (the rule above) |
-| `true` | hardcoded default only; ENV and credentials are both ignored |
+```bash
+docker compose exec web bin/rails db:migrate
+docker compose exec web bundle exec parallel_rspec -n 12 spec/models/company_spec.rb
+```
 
-**One exception:** `GEMINI_API_KEY` uses the `:gemini_api_key` credential as its
-compiled-in default, so `IS_LOCAL=true` reads the credential instead of pinning
-the key to `nil` (see §2). ENV is still ignored in local mode.
+`bin/dev` (host) brings the whole stack up and follows the `web` log. Host-side Rails runs are
+unsupported: there is no `localhost` fallback, and a host process cannot resolve the service
+names the credentials hold. Service addresses are compose DNS names (`postgres`, `redis`,
+`meilisearch`, `websocket`, `storage`, `mock-api`, `ai-stream`) — never machine-specific
+container IPs or `localhost`.
 
-Use it per process when a machine has stray shell variables: `IS_LOCAL=true bin/dev`.
-Do not export it globally — it clears the Google OAuth credentials. `TEST_ENV_NUMBER`
-is exempt: it always reads ENV, so parallel workers keep their own Redis DB, Meilisearch
-index, and retry state. Booting production with `IS_LOCAL=true` raises during initialization.
+Asset, CSS, and JS changes need a `docker compose restart web`: the boot command re-runs
+`assets:precompile`. There is no watcher process.
 
-On a local host, run tests as `IS_LOCAL=true bundle exec parallel_rspec -n 14 [paths]`
-so Postgres resolves to `localhost` instead of the Docker service name in the test
-credentials. See `docs/PARALLEL_TESTS.md`.
-
-### 1.2 Development host is `localhost`
-
-Every development service — Postgres, Redis, Meilisearch, Centrifugo, MinIO/RustFS, the
-mock API — is addressed as `localhost` from Rails, the browser, and the test runner.
-Never put a container IP in dev credentials or ENV: it is machine-specific, breaks on the
-next machine, and contradicts every developer doc.
-
-That only holds when the dev box shares the host network namespace. A Distrobox created
-with `--unshare-all` or `--unshare-netns` gets its own namespace, and the host can then
-reach Rails only through the container IP. Create it without those flags — see
-`docs/IMMUTABLE_OS_SETUP.md` §2.2 and §0.1.
-
-The one exception is a **container calling back to Rails**: the mock API runs in Docker,
-so its webhook target is `http://host.docker.internal:3000` (mapped by `extra_hosts` in
+The one address that is not a compose service is a **container calling back to Rails**: the
+mock API targets `http://host.docker.internal:3000` (mapped by `extra_hosts` in
 `docker-compose.yml`). `localhost` there would mean the mock container itself. The mock's
 browser-facing hosted-checkout URL stays on `localhost:4000` (`docs/MOCK_API.md`).
 
@@ -68,7 +50,7 @@ controller, job, seed, spec — uses the constant.
 MEILISEARCH_HOST = resolve_env.("MEILISEARCH_HOST", "http://localhost:7700")
 ```
 
-`resolve_env` is the single implementation of the two-mode rule. Each declaration
+`resolve_env` is the single implementation of the rule. Each declaration
 passes the ENV name and the hardcoded default once.
 
 - **Constant name = ENV name.** `MEILISEARCH_HOST` ↔ `ENV["MEILISEARCH_HOST"]`.
@@ -80,18 +62,6 @@ passes the ENV name and the hardcoded default once.
 ```ruby
 AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
 ```
-
-- **One secret defaults to its credential:** `GEMINI_API_KEY` passes the credential as the
-  default so the key survives `IS_LOCAL=true`. Without it, local mode would pin the key to
-  `nil` and the AI status page would report "not configured" on a machine that already has it:
-
-```ruby
-GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.dig(:gemini_api_key))
-```
-
-  ENV still wins when `IS_LOCAL` is not set, and a missing credential stays `nil`
-  ("not configured"). Do not copy this shape to other secrets without the same reasoning:
-  the Google OAuth keys are deliberately cleared in local mode.
 
 - Typed values coerce at declaration:
 
@@ -130,9 +100,12 @@ development:
 
 ### 3.1 Declared in `config/initializers/constants.rb`
 
+Defaults are last-resort values. Inside the container the credentials supply the compose
+service names — `MEILISEARCH_HOST` is `http://meilisearch:7700`, `REDIS_URL_TEST` is
+`redis://redis:6379/0`, `AWS_ENDPOINT_URL` is `http://storage:9000`, and so on.
+
 | ENV | Constant | Credential key | Default | Read by |
 |---|---|---|---|---|
-| `IS_LOCAL` | `IS_LOCAL` | — (bootstrap, ENV only) | `false` | `constants.rb` itself |
 | `CANONICAL_BASE_URL` | `CANONICAL_BASE_URL` | `canonical_base_url` | `https://skyceer.com` | `app/helpers/home_helper.rb`, homepage SEO |
 | `MEILISEARCH_HOST` | `MEILISEARCH_HOST` | `meilisearch_host` | `http://localhost:7700` | `meilisearch.rb` |
 | `MEILISEARCH_API_KEY` | `MEILISEARCH_API_KEY` | `meilisearch_api_key` | `skyceer_master_key_password_2026` | `meilisearch.rb` |
@@ -142,7 +115,7 @@ development:
 | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `centrifugo_token_hmac_secret_key` | `skyceer_jwt_hmac_secret_token_key_2026` | `websocket.rb` |
 | `GOOGLE_CLIENT_ID` | `GOOGLE_CLIENT_ID` | `google_client_id` | `nil` | `omniauth.rb` |
 | `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | `nil` | `omniauth.rb` |
-| `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | credential `gemini_api_key` (nil when absent) | `Ai::Chat::Config`, Go `ai_stream` |
+| `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | `nil` | `Ai::Chat::Config`, Go `ai_stream` |
 | `AI_STREAM_URL` | `AI_STREAM_URL` | `ai_stream_url` | `http://localhost:4100/api/v1/chat/stream` | `Companies::ChatsController`, `docs/AI_CHAT.md` |
 | `AI_STREAM_INTERNAL_URL` | `AI_STREAM_INTERNAL_URL` | `ai_stream_internal_url` | `http://localhost:4100` | `Ai::StreamerClient`, `docs/AI_CHAT.md` |
 | `AI_STREAM_TOKEN_SECRET` | `AI_STREAM_TOKEN_SECRET` | `ai_stream_token_secret` | `local_ai_stream_token_secret_2026` | `Ai::Chat::Token`, `Internal::Ai::RuntimeConfigsController`, Go `ai_stream` |
@@ -165,7 +138,7 @@ development:
 | `ASSUME_SSL` | `ASSUME_SSL` | `assume_ssl` | `true` | `config/initializers/ssl.rb` (drives `assume_ssl` + `force_ssl` together in production; `false` is a localhost-only escape hatch for the production compose stack, never for skyceer.com) |
 | `MISSION_CONTROL_USER` | `MISSION_CONTROL_USER` | `mission_control_user` | `dev` | `mission_control.rb` |
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
-| `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | `test_env_number` | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb`; always ENV-based, `IS_LOCAL` exempt |
+| `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | `test_env_number` | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb`; set per worker by `parallel_tests` |
 | `TEST_RUN_INSIDE_DOCKER` | `TEST_RUN_INSIDE_DOCKER` | `test_run_inside_docker` | `false` | `spec/selenium_helper.rb` |
 | `SKIP_DB_SEED` | `SKIP_DB_SEED` | `skip_db_seed` | `false` | `db/seeds.rb` |
 
@@ -178,15 +151,14 @@ seeding is exercised.
 These files are evaluated before `config/initializers/constants.rb`, outside the initializer
 sequence, or by a gem that owns the variable. They repeat the same `ENV → credentials → default`
 rule inline; do not add new ones without a comment and a `bin/check_env` allowlist entry.
-`IS_LOCAL` reaches only the four `POSTGRES_*` values below, read inline in `database.yml`;
-the other inline exceptions ignore it.
+The `POSTGRES_*` values below are read inline in `database.yml`.
 
 | ENV | File | Rule |
 |---|---|---|
-| `POSTGRES_USERNAME` | `config/database.yml` | ENV → `postgres_username` → `postgres`, or `postgres` when `IS_LOCAL` |
-| `POSTGRES_PASSWORD` | `config/database.yml` | ENV → `postgres_password` → `password`, or `password` when `IS_LOCAL` |
-| `POSTGRES_HOST` | `config/database.yml` | ENV → `postgres_host` → `localhost`, or `localhost` when `IS_LOCAL` |
-| `POSTGRES_PORT` | `config/database.yml` | ENV → `postgres_port` → `5432`, or `5432` when `IS_LOCAL` |
+| `POSTGRES_USERNAME` | `config/database.yml` | ENV → `postgres_username` |
+| `POSTGRES_PASSWORD` | `config/database.yml` | ENV → `postgres_password` |
+| `POSTGRES_HOST` | `config/database.yml` | ENV → `postgres_host` |
+| `POSTGRES_PORT` | `config/database.yml` | ENV → `postgres_port` |
 | `RAILS_MAX_THREADS` | `config/database.yml` (pool) | ENV → `5` |
 | `TEST_ENV_NUMBER` | `config/database.yml` (test DB suffix) | ENV only |
 | `RAILS_LOG_LEVEL` | `config/environments/production.rb` | ENV → `info` |
@@ -229,9 +201,8 @@ Secrets covered: `MEILISEARCH_API_KEY`, `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_
 `WEBHOOK_BANK_PAYMENT_SECRET`, `WEBHOOK_REDIRECT_PAYMENT_SECRET`, `AWS_SECRET_ACCESS_KEY`,
 `MISSION_CONTROL_PASSWORD`.
 
-`GEMINI_API_KEY` is deliberately absent: its default is the `gemini_api_key`
-credential, which may itself be missing, so an unset key is a valid "not
-configured" state. The chat page and the admin AI Providers card report it
+`GEMINI_API_KEY` is deliberately absent: an unset key is a valid "not configured"
+state, not a misconfiguration. The chat page and the admin AI Providers card report it
 instead of warning at boot.
 
 The Postgres password lives in `database.yml` (inline exception) and is not covered — set
@@ -240,9 +211,6 @@ The Postgres password lives in `database.yml` (inline exception) and is not cove
 `ASSUME_SSL=false` in production also warns once at boot (`[env] ASSUME_SSL is false; …`): it
 disables HTTPS enforcement (scheme reconstruction, secure cookies, HSTS, CSRF Origin check) and is
 only valid when exercising the production compose stack over `http://localhost` locally.
-
-`IS_LOCAL=true` in production raises during initialization instead of warning: pinning every
-env-backed constant to its development default is never a valid production state.
 
 ## 5. Load order
 
@@ -267,30 +235,27 @@ after initialization, so it resolves the constants. `config/database.yml` is del
    `bin/check_env` allowlist with a comment.
 4. If it is a secret with a dev default, add it to the production warning hash.
 5. Add it to the catalog table above.
-6. Run `bin/check_env`, `bin/rubocop`, and `IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/initializers/environment_configuration_spec.rb`.
-
-`IS_LOCAL` needs no per-variable work: the resolver applies it to every declaration
-automatically.
+6. Run `bin/check_env`, `bin/rubocop`, and
+   `docker compose exec web bundle exec parallel_rspec -n 12 spec/initializers/environment_configuration_spec.rb`.
 
 ## 7. Verification
 
 ```bash
 bin/check_env
-IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/initializers/environment_configuration_spec.rb
+docker compose exec web bundle exec parallel_rspec -n 12 spec/initializers/environment_configuration_spec.rb
 ```
 
-The spec boots Rails in a subprocess and proves ENV precedence, default fallback, the
-`IS_LOCAL` modes and production refusal, Postgres local pinning, integer and boolean coercion,
-catalog completeness, and that the guard passes.
+The spec boots Rails in a subprocess and proves ENV precedence, credential fallback, default
+fallback, integer and boolean coercion, Postgres credential resolution, Redis worker scoping,
+that `IS_LOCAL` no longer exists, catalog completeness, and that the guard passes.
 
 Manual smoke:
 
 ```bash
-bin/rails runner 'puts MEILISEARCH_HOST'                                  # default
-MEILISEARCH_HOST=http://env.test bin/rails runner 'puts MEILISEARCH_HOST' # ENV wins
-IS_LOCAL=true MEILISEARCH_HOST=http://env.test bin/rails runner 'puts MEILISEARCH_HOST' # default
-bin/rails runner 'p Rails.application.config_for("redis/shared")'         # YAML constant
-ActiveStorage::Blob.service.class                                         # S3 from storage.yml
+docker compose exec web bin/rails runner 'puts MEILISEARCH_HOST'                                      # credential
+docker compose exec -e MEILISEARCH_HOST=http://env.test web bin/rails runner 'puts MEILISEARCH_HOST'  # ENV wins
+docker compose exec web bin/rails runner 'p Rails.application.config_for("redis/shared")'             # YAML constant
+docker compose exec web bin/rails runner 'p ActiveStorage::Blob.service.class'                        # S3 from storage.yml
 ```
 
 ## 8. File reference

@@ -25,11 +25,10 @@ Values that can come from the environment follow one extra rule:
 ENV["VARIABLE"].presence  >  Rails.application.credentials.dig(:variable)  >  hardcoded default
 ```
 
-`IS_LOCAL=true` pins every env-backed constant to its hardcoded default and ignores ENV and
-credentials; the default is `false`. It accepts `1`/`t`/`true` (any case), is read from ENV only,
-refuses to boot in production, and is honored inline for the Postgres connection values in
-`config/database.yml`. `TEST_ENV_NUMBER` is exempt: it always reads ENV so parallel workers stay
-isolated.
+The resolver is unconditional: there is no local mode, and no switch that ignores ENV or
+credentials. Development and test run inside the compose `web` container, whose credentials
+hold the compose service names. `TEST_ENV_NUMBER` is set per worker by `parallel_tests` so
+parallel workers stay isolated.
 
 They are declared once in `config/initializers/constants.rb` (constant name = ENV name) and every
 other file uses the constant. The full catalog, pre-boot exceptions, and the production warning
