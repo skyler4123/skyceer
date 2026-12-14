@@ -319,7 +319,7 @@ Unique index `[import_id, record_type, record_id]`.
 Run:
 
 ```
-docker compose exec web bundle exec parallel_rspec -n 12 spec/features/companies/imports spec/models/import* \
+bundle exec parallel_rspec -n 14 spec/features/companies/imports spec/models/import* \
   spec/services/imports spec/jobs/imports spec/policies/companies/imports_policy_spec.rb \
   spec/requests/companies/imports_controller_spec.rb
 ```

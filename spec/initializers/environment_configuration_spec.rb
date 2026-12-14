@@ -9,14 +9,14 @@ require "open3"
 # See docs/ENVIRONMENT.md.
 RSpec.describe "Environment-backed constants" do
   CATALOG = %w[
-    CANONICAL_BASE_URL
+    IS_LOCAL CANONICAL_BASE_URL
     MEILISEARCH_HOST MEILISEARCH_API_KEY
     CENTRIFUGO_API_KEY CENTRIFUGO_ENDPOINT CENTRIFUGO_TOKEN_HMAC_SECRET_KEY
     GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
     MOCK_QR_GATEWAY_URL MOCK_QR_WEBHOOK_URL
     MOCK_REDIRECT_GATEWAY_URL MOCK_REDIRECT_WEBHOOK_URL MOCK_API_PING_URL
     GEMINI_API_KEY GEMINI_API_BASE_URL
-    AI_STREAM_URL AI_STREAM_INTERNAL_URL AI_STREAM_TOKEN_SECRET AI_INTERNAL_SECRET
+    AI_STREAM_URL AI_STREAM_TOKEN_SECRET AI_INTERNAL_SECRET
     WEBHOOK_BANK_PAYMENT_SECRET WEBHOOK_REDIRECT_PAYMENT_SECRET
     JOB_CONCURRENCY
     REDIS_URL_PRODUCTION REDIS_URL_DEVELOPMENT REDIS_URL_TEST
@@ -27,7 +27,10 @@ RSpec.describe "Environment-backed constants" do
 
   # Runs the code in a fresh Rails boot so the constant is resolved by the
   # initializer under the given ENV, not by the already-booted test process.
+  # IS_LOCAL is unset unless the example sets it, so a developer's exported
+  # value cannot change the precedence examples.
   def constant_from_runner(code, env = {})
+    env = { "IS_LOCAL" => nil }.merge(env)
     stdout, stderr, status = Open3.capture3(env, "bin/rails", "runner", code, chdir: Rails.root.to_s)
     raise "bin/rails runner failed:\n#{stderr}" unless status.success?
 
@@ -41,15 +44,9 @@ RSpec.describe "Environment-backed constants" do
       ).to eq("http://env.test")
     end
 
-    it "falls back to the credential when ENV is unset" do
-      expect(
-        constant_from_runner("print MEILISEARCH_HOST", "MEILISEARCH_HOST" => nil)
-      ).to eq(Rails.application.credentials.dig(:meilisearch_host))
-    end
-
     it "falls back to the default when ENV and credentials are unset" do
-      # :mission_control_user is absent from the encrypted file in every
-      # environment.
+      # :mission_control_user is a new credential key, so it is absent from
+      # the encrypted file in every environment.
       expect(
         constant_from_runner("print MISSION_CONTROL_USER", "MISSION_CONTROL_USER" => nil)
       ).to eq("dev")
@@ -57,28 +54,85 @@ RSpec.describe "Environment-backed constants" do
   end
 
   describe "GEMINI_API_KEY" do
-    it "prefers ENV over the credential" do
+    # The one documented exception: its compiled-in default is the credential
+    # itself, so IS_LOCAL=true still finds the key while ENV stays ignored.
+    it "uses the credential as its default when IS_LOCAL is true" do
+      expect(
+        constant_from_runner(
+          "print GEMINI_API_KEY",
+          "IS_LOCAL" => "true", "GEMINI_API_KEY" => "env-key"
+        )
+      ).to eq("test-gemini-key")
+    end
+
+    it "keeps ENV precedence when IS_LOCAL is false" do
       expect(
         constant_from_runner("print GEMINI_API_KEY", "GEMINI_API_KEY" => "env-key")
       ).to eq("env-key")
     end
-
-    it "falls back to the credential when ENV is unset" do
-      expect(
-        constant_from_runner("print GEMINI_API_KEY", "GEMINI_API_KEY" => nil)
-      ).to eq(Rails.application.credentials.dig(:gemini_api_key))
-    end
   end
 
-  describe "local mode" do
-    it "no longer defines IS_LOCAL" do
-      expect(Object.const_defined?(:IS_LOCAL, false)).to be(false)
+  describe "IS_LOCAL" do
+    it "defaults to false" do
+      expect(constant_from_runner("print IS_LOCAL")).to eq("false")
     end
 
-    it "resolves the same value when IS_LOCAL is exported anyway" do
+    it "pins env-backed constants to their defaults when true" do
       expect(
-        constant_from_runner("print MEILISEARCH_HOST", "IS_LOCAL" => "true", "MEILISEARCH_HOST" => "http://env.test")
+        constant_from_runner(
+          "print MEILISEARCH_HOST",
+          "IS_LOCAL" => "true", "MEILISEARCH_HOST" => "http://env.test"
+        )
+      ).to eq("http://localhost:7700")
+    end
+
+    it "keeps ENV precedence when false" do
+      expect(
+        constant_from_runner(
+          "print MEILISEARCH_HOST",
+          "IS_LOCAL" => "false", "MEILISEARCH_HOST" => "http://env.test"
+        )
       ).to eq("http://env.test")
+    end
+
+    it "still coerces typed constants when true" do
+      expect(
+        constant_from_runner(
+          "print JOB_CONCURRENCY", "IS_LOCAL" => "true", "JOB_CONCURRENCY" => "7"
+        )
+      ).to eq("1")
+      expect(
+        constant_from_runner(
+          "print JOB_CONCURRENCY.class", "IS_LOCAL" => "true", "JOB_CONCURRENCY" => "7"
+        )
+      ).to eq("Integer")
+    end
+
+    it "accepts 1 and t as true" do
+      expect(constant_from_runner("print IS_LOCAL", "IS_LOCAL" => "1")).to eq("true")
+      expect(constant_from_runner("print IS_LOCAL", "IS_LOCAL" => "t")).to eq("true")
+    end
+
+    it "treats any other value as false" do
+      expect(constant_from_runner("print IS_LOCAL", "IS_LOCAL" => "no")).to eq("false")
+    end
+
+    it "keeps the parallel worker id so Redis and Meilisearch stay isolated" do
+      expect(
+        constant_from_runner(
+          "print TEST_ENV_NUMBER", "IS_LOCAL" => "true", "TEST_ENV_NUMBER" => "7"
+        )
+      ).to eq("7")
+    end
+
+    it "refuses to boot in production when true" do
+      _stdout, stderr, status = Open3.capture3(
+        { "RAILS_ENV" => "production", "SECRET_KEY_BASE" => "dummy", "IS_LOCAL" => "true" },
+        "bin/rails", "runner", "print IS_LOCAL", chdir: Rails.root.to_s
+      )
+
+      expect(status).not_to be_success
+      expect(stderr).to include("IS_LOCAL must not be true in production")
     end
   end
 
@@ -109,24 +163,25 @@ RSpec.describe "Environment-backed constants" do
   end
 
   describe "database YAML" do
-    # config/database.yml loads before the constants initializer, so it reads
-    # ENV and credentials inline. A fresh boot reads the rendered file.
-    it "keeps ENV precedence" do
+    # config/database.yml loads before the constants initializer, so IS_LOCAL
+    # is checked inline there. A fresh boot reads the rendered file.
+    it "pins the Postgres connection values when IS_LOCAL is true" do
       expect(
         constant_from_runner(
-          "print ActiveRecord::Base.connection_db_config.configuration_hash[:host]",
-          "POSTGRES_HOST" => "db.example"
+          "c = ActiveRecord::Base.connection_db_config.configuration_hash; " \
+          "print [c[:host], c[:username], c[:password], c[:port]].join('|')",
+          "IS_LOCAL" => "true", "POSTGRES_HOST" => "db.example"
         )
-      ).to eq("db.example")
+      ).to eq("localhost|postgres|password|5432")
     end
 
-    it "falls back to the credentials when ENV is unset" do
+    it "keeps ENV precedence when IS_LOCAL is false" do
       expect(
         constant_from_runner(
           "print ActiveRecord::Base.connection_db_config.configuration_hash[:host]",
-          "POSTGRES_HOST" => nil
+          "IS_LOCAL" => "false", "POSTGRES_HOST" => "db.example"
         )
-      ).to eq(Rails.application.credentials.dig(:postgres_host))
+      ).to eq("db.example")
     end
   end
 

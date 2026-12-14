@@ -1,87 +1,87 @@
 # Skyceer Parallel Test Execution
 
-> **Status**: Active. `parallel_tests` is the runner used inside the dev `web` container.
-> `bundle exec rspec ...` remains the source of truth for spec identity — all other docs
-> keep `rspec` examples. This doc covers only how the AI agent runs tests faster. It is
-> runner-swappable; a future tool replaces this doc, not the `rspec` examples elsewhere.
+> **Status**: Active. `parallel_tests` is a local execution optimization only.
+> `bundle exec rspec ...` remains the source of truth for spec identity —
+> all other docs keep `rspec` examples. This doc covers only how the AI agent
+> runs tests faster locally. It is runner-swappable; a future tool replaces
+> this doc, not the `rspec` examples elsewhere.
 
 ## 1. Rule
 
-- **ALWAYS** run tests inside the container:
-  `docker compose exec web bundle exec parallel_rspec -n 12 [paths]`.
-  The container resolves `postgres`, `redis`, and `meilisearch` from the test credentials;
-  a host process has no route to them. Full suite ~5m vs ~20m single-process. `-n 12` is
-  the default — the dev machine handles 12 workers.
+- **ALWAYS** run tests locally with `IS_LOCAL=true bundle exec parallel_rspec -n 14 [paths]`.
+  The prefix pins Postgres to `localhost`; test credentials point at the Docker service
+  name `postgres`, so without it every DB connection fails.
+  Full suite ~5m vs ~20m single-process. `-n 14` is the default — the dev
+  machine handles 14 workers.
 - **NEVER** bare `parallel_rspec` without `bundle exec` — it can raise errors.
 - **NEVER** `bundle exec rspec` for verification (suites, subsets, single files)
   — single process is too slow. `rspec` appears in docs only as spec identity,
   except for the §7 allowlist (known parallel-incompatible specs).
-- **NEVER** run the suite on the host (`bundle exec parallel_rspec …` outside the
-  container): `PG::ConnectionBad` / `could not translate host name "postgres"` is the
-  expected outcome, and nothing in the repo supports it.
-- **NEVER** `docker compose run` a separate container for tests — `exec web` reuses the
-  running one, which already carries `TEST_RUN_INSIDE_DOCKER=1`, Chromium, and the
-  `sqlite_storage` volume.
-- **NEVER** re-run parallel DB setup except for the §3 cases — missing worker DBs (§3.1)
-  or migration failure (§3.2).
-- **NEVER** re-run parallel to "double-check" a §7 allowlist failure — verify once with
-  single-process `rspec`, then move on.
+- **NEVER** `docker exec ... rspec` — in dev, compose provides services only;
+  `web` + `job` run locally via `bin/dev`. Run from the repo root directly.
+- **NEVER** re-run parallel DB setup except for the §3 cases — missing
+  worker DBs (§3.1) or migration failure (§3.2).
+- **NEVER** re-run parallel to "double-check" a §7 allowlist failure —
+  verify once with single-process `rspec`, then move on.
 
 ## 2. Commands
 
 | Scope | Command |
 |-------|---------|
-| Full suite | `docker compose exec web bundle exec parallel_rspec -n 12` |
-| Subset | `docker compose exec web bundle exec parallel_rspec -n 12 spec/features/admin spec/features/mobile` |
-| Single file / line | `docker compose exec web bundle exec parallel_rspec -n 12 spec/models/company_spec.rb` |
+| Full suite | `IS_LOCAL=true bundle exec parallel_rspec -n 14` |
+| Subset | `IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/features/admin spec/features/mobile` |
+| Single file / line | `IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/models/company_spec.rb` |
 
-Always keep `-n 12` and the `bundle exec` prefix. Single files also go through parallel —
-worker isolation (`TEST_ENV_NUMBER`) and retries (§5) only activate under parallel.
-Exception: §7 allowlist files verify with single-process
-`docker compose exec web bundle exec rspec <file>` instead.
+Always keep `-n 14` and the `bundle exec` prefix. Single files also go through
+parallel — worker isolation (`TEST_ENV_NUMBER`) and retries (§5) only activate
+under parallel. Exception: §7 allowlist files verify with single-process
+`bundle exec rspec <file>` instead.
 
-`TEST_ENV_NUMBER` is set per worker by `parallel_tests`, so each worker keeps its own
-Postgres DB, Redis DB, Meilisearch index, and retry state. CI is out of scope: it stays
-single-process (`bundle exec rspec` in `docker-compose.rspec-test.yml`) because GitHub
-buckets parallelize there.
+`IS_LOCAL=true` is a host-only requirement: it makes `config/database.yml` ignore the
+Docker hostname in test credentials and connect to `localhost`. CI containers run
+single-process with `POSTGRES_HOST` set, so they do not use this prefix.
+`TEST_ENV_NUMBER` still passes through, so each worker keeps its own Redis DB,
+Meilisearch index, and retry state.
 
 ## 3. Setup & migration recovery
 
 ### 3.1 First-time setup (once — already done, do not repeat)
 
-The worker DBs already exist in the compose Postgres (`skyceer_test2..12`,
-`queue_test2..12`, per-worker SQLite cable/cache files). Only when they are missing:
+Only when worker DBs are missing (e.g. `skyceer_test2` does not exist):
 
 ```bash
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:drop[12]"
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:create[12]"
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:load_schema[12]"
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:migrate[12]"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:drop"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:create"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:load_schema"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:migrate"
 ```
 
-If the DBs already exist, skip these lines.
+These create/load `skyceer_test`, `skyceer_test2` … `skyceer_test14` (+ `queue_test*`,
+per-worker SQLite cable/cache). If the DBs already exist, skip these lines.
 
 ### 3.2 Migration recovery (parallel_rspec fails on migration)
 
-When `parallel_rspec -n 12` fails with `PendingMigrationError`, `relation does not exist`,
-or a schema mismatch right after a new migration, do a full reset — drop everything, then
-recreate from the current schema:
+When `bundle exec parallel_rspec -n 14` fails with `PendingMigrationError`,
+`relation does not exist`, or a schema mismatch right after a new migration,
+do a full reset — drop everything, then recreate from the current schema:
 
 ```bash
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:drop[12]"
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:create[12]"
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:load_schema[12]"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:drop"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:create"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:load_schema"
 ```
 
-`load_schema` is the default (fast, deterministic from `db/schema.rb`). When verifying the
-migration itself replays cleanly, use `migrate` instead of the last line:
+`load_schema` is the default (fast, deterministic from `db/schema.rb`). When
+verifying the migration itself replays cleanly, use `migrate` instead of the
+last line:
 
 ```bash
-docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:migrate[12]"
+IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:migrate"
 ```
 
-Always keep `-e RAILS_ENV=test` and `[12]` (12 workers, matches `-n 12`). All four commands
-fan out to `skyceer_test*` + `queue_test*` plus the per-worker SQLite cable/cache files.
+Always keep the `RAILS_ENV=test` prefix and `[14]` (14 workers, matches
+`-n 14`). All four commands fan out to `skyceer_test*` + `queue_test*` plus
+the per-worker SQLite cable/cache files.
 
 ### 3.3 Secondary schemas are off-limits
 
@@ -102,18 +102,17 @@ ignore it. Never chmod/chown them. Per-command semantics:
 ## 4. Prerequisites
 
 ```bash
-bin/dev    # host: docker compose up -d, then follows the web log
+docker compose up -d   # services only: postgres, redis, meilisearch, etc.
+bin/dev                # web + css + job locally (compose web/job are ignored in dev)
 ```
 
-`bin/dev` starts every service (postgres, redis, meilisearch, websocket, storage, mock-api,
-ai-stream) plus the `web` container. Tests then run inside `web`, which decrypts with the
-bind-mounted `config/credentials/test.key` — never put `RAILS_MASTER_KEY` in its environment
-(ENV wins over the key file; see `docs/IMMUTABLE_OS_SETUP.md` §3.5).
+No `docker exec` for tests — the test process runs on the host against the
+compose services.
 
-`TEST_RUN_INSIDE_DOCKER=1` is set on that service, so `js: true` specs use the container's
-Chromium instead of a host browser.
+CI is out of scope: CI stays single-process (`bundle exec rspec` in
+`docker-compose.rspec-test.yml`) because GitHub buckets parallelize there.
 
-## 5. Isolation mechanics (why `-n 12` is safe)
+## 5. Isolation mechanics (why `-n 14` is safe)
 
 | Layer | Mechanism | File |
 |-------|-----------|------|
@@ -129,29 +128,29 @@ Chromium instead of a host browser.
 | Symptom | Cause / Fix |
 |---------|-------------|
 | `relation does not exist` on worker N | Worker DB not migrated → run the setup lines in §3 |
-| `PendingMigrationError` / schema mismatch after a new migration | Worker DBs drifted → full reset per §3.2 (`drop[12]` → `create[12]` → `load_schema[12]`, or `migrate[12]` to verify the migration replays) |
+| `PendingMigrationError` / schema mismatch after a new migration | Worker DBs drifted → full reset per §3.2 (`drop[14]` → `create[14]` → `load_schema[14]`, or `migrate[14]` to verify the migration replays) |
 | Migration error mentions `queue/cable/cache_schema.rb` | Expected: those files are owner read-only by design (agent guard) and `db/schema.rb` is dumped before them → the error means the primary schema is done; OK to ignore (§3.3, `MERGE_MIGRATIONS.md` §5) |
 | Bare `parallel_rspec` raises load error | Missing `bundle exec` prefix → always `bundle exec parallel_rspec` |
-| `could not translate host name "postgres"` / `PG::ConnectionBad` | The command ran on the host instead of the container → prefix it with `docker compose exec web` |
-| Flaky feature passes alone, fails in suite | Retries only run under parallel — repro must also use `docker compose exec web bundle exec parallel_rspec -n 12`, never bare `rspec` (see `docs/FLAKY_TESTS.md`). Exception: §7 allowlist — repro with `docker compose exec web bundle exec rspec <file>` instead |
+| `could not translate host name "postgres"` / `PG::ConnectionBad` | Test credentials point at the Docker service name → prefix the command with `IS_LOCAL=true` so `database.yml` uses `localhost` |
+| Flaky feature passes alone, fails in suite | Retries only run under parallel — repro must also use `bundle exec parallel_rspec -n 14`, never bare `rspec` (see `docs/FLAKY_TESTS.md`). Exception: §7 allowlist — repro with `bundle exec rspec <file>` instead |
 | Stale Meilisearch hits across workers | Index suffix missing → check `TEST_ENV_NUMBER` is passed through (see `config/initializers/meilisearch.rb`) |
-| §7 allowlist file fails under parallel | Known parallel-incompatible — do NOT treat as regression, do NOT re-run parallel. Verify once with `docker compose exec web bundle exec rspec <file>`; if green, move on |
+| §7 allowlist file fails under parallel | Known parallel-incompatible — do NOT treat as regression, do NOT re-run parallel. Verify once with `bundle exec rspec <file>`; if green, move on |
 
 ## 7. Known parallel-incompatible specs (allowlist)
 
 These files pass with single-process `rspec` but fail under
-`parallel_rspec -n 12`. The failure under parallel is expected
+`bundle exec parallel_rspec -n 14`. The failure under parallel is expected
 and does not block. Do NOT ignore the files — still verify them — but a
 parallel-only failure is OK.
 
 | File | Verify with |
 |------|-------------|
-| `spec/features/companies/company_tickets/websocket_spec.rb` | `docker compose exec web bundle exec rspec spec/features/companies/company_tickets/websocket_spec.rb` |
+| `spec/features/companies/company_tickets/websocket_spec.rb` | `bundle exec rspec spec/features/companies/company_tickets/websocket_spec.rb` |
 
 Rules for allowlist files:
 
-- **ALWAYS** verify with single-process `bundle exec rspec <file>` inside the container. If
-  green, treat as pass even when the same file fails under parallel.
+- **ALWAYS** verify with single-process `bundle exec rspec <file>`. If green,
+  treat as pass even when the same file fails under parallel.
 - **NEVER** re-run `parallel_rspec` on these files to "double-check" —
   one parallel failure is enough signal; repeated parallel runs waste time
   and stay flaky.

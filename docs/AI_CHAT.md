@@ -550,7 +550,8 @@ the logging when asked.
 ## 7. Running it in development
 
 ```bash
-bin/dev                 # stack up (includes ai-stream); follows the web log
+docker compose up -d ai-stream        # Go streamer on localhost:4100
+IS_LOCAL=true bin/dev                 # Rails + CSS + jobs
 ```
 
 Open a company → **AI Assistant → Chat**. Requires `GEMINI_API_KEY` (credential or
@@ -623,7 +624,7 @@ Manual smoke test:
 | Go | `ai_stream/*_test.go` — token matrix, SSE bytes, corpus parser (incl. the real corpus), catalog, selector, prompt, config cache, authorize/config calls, status/check, Gemini streaming and retry |
 
 ```bash
-docker compose exec web bundle exec parallel_rspec -n 12 \
+IS_LOCAL=true bundle exec parallel_rspec -n 14 \
   spec/features/companies/chats \
   spec/features/admin/ai_providers \
   spec/features/admin/ai_chat_messages \

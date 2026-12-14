@@ -1,20 +1,17 @@
 #!/usr/bin/env sh
-# Dev entry point. Runs on the HOST and brings the compose stack up; the app
-# itself runs inside the `web` container, which re-runs assets:precompile on
-# boot — restart `web` after an asset/CSS/JS change.
-#
-# Everything else runs in the container:
-#   docker compose exec web bin/rails ...
-#   docker compose exec web bundle exec parallel_rspec -n 12 [paths]
-# See docs/PARALLEL_TESTS.md and docs/ENVIRONMENT.md.
 
-set -eu
-
-if [ -f /.dockerenv ]; then
-  echo "bin/dev starts the compose stack from the host." >&2
-  echo "Inside a container, use 'docker compose restart web' instead." >&2
-  exit 1
+if ! gem list foreman -i --silent; then
+  echo "Installing foreman..."
+  gem install foreman
 fi
 
-docker compose up -d "$@"
-exec docker compose logs -f web
+# Default to port 3000 if not specified
+export PORT="${PORT:-3000}"
+
+# Let the debug gem allow remote connections,
+# but avoid loading until `debugger` is called
+export RUBY_DEBUG_OPEN="true"
+export RUBY_DEBUG_LAZY="true"
+export IS_LOCAL="true"
+
+exec foreman start -f Procfile.dev "$@"
