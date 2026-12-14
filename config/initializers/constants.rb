@@ -31,6 +31,16 @@ end
 # multiple hosts, ports, or proxies.
 CANONICAL_BASE_URL = resolve_env.("CANONICAL_BASE_URL", "https://skyceer.com").sub(%r{/\z}, "")
 
+# --- SSL scheme (config/environments/production.rb) ---
+# Production assumes TLS terminates in front of Rails (Traefik/Cloudflare)
+# and forces HTTPS: assume_ssl + force_ssl drive URL scheme reconstruction,
+# secure cookies, HSTS, and the CSRF Origin check. ASSUME_SSL=false is a
+# LOCAL-ONLY escape hatch so the production compose stack can be exercised
+# over plain http://localhost pre-release; with it true (the default) a POST
+# from an http Origin fails InvalidAuthenticityToken against the https
+# base_url. Never set it on the real server (skyceer.com).
+ASSUME_SSL = ActiveModel::Type::Boolean.new.cast(resolve_env.("ASSUME_SSL", true))
+
 # --- Public homepage locales ---
 # The order is the language-switcher order. The default locale is served at `/`;
 # every other published locale is path-prefixed.
@@ -175,6 +185,10 @@ if Rails.env.production?
     next if ENV[env_key].present? || Rails.application.credentials.dig(credential_key).present?
 
     Rails.logger.warn("[env] #{env_key} is unset; using its compiled-in development default.")
+  end
+
+  unless ASSUME_SSL
+    Rails.logger.warn("[env] ASSUME_SSL is false; production is serving plain HTTP. Localhost testing only — never set this on skyceer.com.")
   end
 end
 
