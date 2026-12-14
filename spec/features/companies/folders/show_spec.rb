@@ -89,6 +89,8 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     expect(page).to have_css("[data-storage-view='cards']", wait: 10)
     expect(page).to have_css("img[data-storage-thumb][src*='/rails/active_storage/representations/']", count: 1)
     expect(page).to have_css("[data-storage-icon='text']", count: 1)
+    expect(page).to have_css("[data-storage-icon-fallback]", visible: :all, count: 1)
+    expect(page).not_to have_css("[data-storage-icon-fallback]", visible: true)
   end
 
   scenario "switches between cards and list and remembers the choice" do
@@ -104,6 +106,8 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     expect(page).to have_css("th", text: /Name/i)
     expect(page).to have_css("th", text: /Modified/i, visible: :all)
     expect(page).to have_css("img[data-storage-thumb]", count: 1)
+    expect(page).to have_css("[data-storage-icon-fallback]", visible: :all, count: 1)
+    expect(page).not_to have_css("[data-storage-icon-fallback]", visible: true)
     expect(page).to have_css("[data-view='list'][aria-pressed='true']")
 
     page.refresh

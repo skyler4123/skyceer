@@ -346,7 +346,9 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
 
     return `
       <img data-storage-thumb src="${escapeHtml(file.thumb_url)}" alt="" loading="lazy" class="h-full w-full object-cover" />
-      <span data-storage-icon-fallback class="hidden material-symbols-outlined ${color} text-[56px]">${icon}</span>
+      <span data-storage-icon-fallback class="hidden">
+        <span class="material-symbols-outlined ${color} text-[56px]">${icon}</span>
+      </span>
     `
   }
 
@@ -422,7 +424,9 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
   rowThumbHTML({ icon, color, thumb = null, category = null }) {
     const media = thumb
       ? `<img data-storage-thumb src="${escapeHtml(thumb)}" alt="" loading="lazy" class="h-full w-full object-cover" />
-         <span data-storage-icon-fallback class="hidden material-symbols-outlined ${color} text-[22px]">${icon}</span>`
+         <span data-storage-icon-fallback class="hidden">
+           <span class="material-symbols-outlined ${color} text-[22px]">${icon}</span>
+         </span>`
       : `<span ${category ? `data-storage-icon="${category}"` : ""} class="material-symbols-outlined ${color} text-[22px]">${icon}</span>`
 
     return `<span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-muted">${media}</span>`
