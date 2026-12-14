@@ -191,6 +191,25 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     expect(page).not_to have_selector("[data-storage-pagination]")
   end
 
+  scenario "uploads a dropped file" do
+    folder = Folder.create!(company: company, name: "Drop-#{SecureRandom.hex(3)}")
+    name = "dropped-#{SecureRandom.hex(3)}.txt"
+
+    visit company_folder_path(company, folder)
+    expect(page).to have_selector("[data-storage-panel]", wait: 10)
+
+    page.execute_script(<<~JS)
+      const dt = new DataTransfer()
+      dt.items.add(new File([ "dropped body" ], "#{name}", { type: "text/plain" }))
+      const panel = document.querySelector("[data-storage-panel]")
+      ;[ "dragenter", "dragover", "drop" ].forEach((type) =>
+        panel.dispatchEvent(new DragEvent(type, { bubbles: true, dataTransfer: dt })))
+    JS
+
+    expect(page).to have_content(name, wait: 10)
+    expect(StoredFile.find_by(folder: folder, name: name)).to be_present
+  end
+
   scenario "deletes an empty folder and returns to the index" do
     parent = Folder.create!(company: company, name: "Gone-#{SecureRandom.hex(3)}")
 

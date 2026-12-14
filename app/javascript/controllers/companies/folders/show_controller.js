@@ -19,6 +19,8 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
   /** @type {Folder[]} */ breadcrumbs = []
   /** @type {Object} */ pagination = {}
   /** @type {"cards"|"list"} */ view = "cards"
+  /** Counter so dragenter/dragleave over children do not flicker the overlay */
+  dragDepth = 0
 
   async connect() {
     super.connect()
@@ -110,6 +112,46 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
     if (uploaded > 0) reloadThenToast({ type: "success", message: `${translate("Uploaded")}: ${uploaded}` })
   }
 
+  isFileDrag(event) {
+    return Array.from(event.dataTransfer?.types || []).includes("Files")
+  }
+
+  handleDragEnter(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    this.dragDepth += 1
+    this.setDropActive(true)
+  }
+
+  handleDragOver(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+  }
+
+  handleDragLeave(event) {
+    if (!this.isFileDrag(event)) return
+    this.dragDepth = Math.max(this.dragDepth - 1, 0)
+    if (this.dragDepth === 0) this.setDropActive(false)
+  }
+
+  async handleDrop(event) {
+    if (!this.isFileDrag(event)) return
+    event.preventDefault()
+    this.dragDepth = 0
+    this.setDropActive(false)
+
+    await this.uploadFiles(event.dataTransfer.files)
+  }
+
+  setDropActive(active) {
+    const overlay = this.contentTarget.querySelector("[data-storage-drop-overlay]")
+    if (!overlay) return
+
+    overlay.classList.toggle("hidden", !active)
+    overlay.classList.toggle("flex", active)
+  }
+
   async deleteFolder(event) {
     event.preventDefault()
     if (!confirm(`${this.folder?.name}?`)) return
@@ -160,7 +202,14 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
 
     return `
       <div class="p-4 flex-1 flex flex-col">
-        <div class="p-4 bg-card rounded-xl border border-line flex-1 flex flex-col" data-storage-panel>
+        <div class="relative p-4 bg-card rounded-xl border border-line flex-1 flex flex-col" data-storage-panel
+          data-action="dragenter->${this.identifier}#handleDragEnter dragover->${this.identifier}#handleDragOver dragleave->${this.identifier}#handleDragLeave drop->${this.identifier}#handleDrop">
+          <div data-storage-drop-overlay class="pointer-events-none absolute inset-2 z-10 hidden items-center justify-center rounded-xl border-2 border-dashed border-primary bg-primary/10">
+            <span class="flex items-center gap-2 text-sm font-medium text-primary">
+              <span class="material-symbols-outlined text-[20px]">upload</span>
+              ${translate("Drop files to upload")}
+            </span>
+          </div>
           ${this.toolbarHTML()}
           ${this.breadcrumbHTML()}
           ${this.view === "list" ? this.listHTML() : this.cardsHTML()}
