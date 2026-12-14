@@ -32,9 +32,8 @@ class Companies::StoredFilesController < Companies::ApplicationController
 
   def create
     stored_file = current_company.stored_files.new(stored_file_params.except(:file))
-    stored_file.file.attach(stored_file_params[:file]) if stored_file_params[:file].present?
 
-    if stored_file.save
+    if upload_stored_file(stored_file)
       render json: { stored_file: format_file(stored_file), message: "File uploaded successfully" }, status: :created
     else
       render json: { errors: stored_file.errors.full_messages }, status: :unprocessable_content
@@ -65,6 +64,21 @@ class Companies::StoredFilesController < Companies::ApplicationController
   end
 
   private
+
+  # Attach + save, treating any storage failure as a validation-style error.
+  # The upload itself runs in an after_commit callback, so a failed service
+  # call raises after the rows committed; discard the record so the folder
+  # never lists a file that does not exist in storage. Validation failures
+  # still return false from save without raising and never reach discard.
+  def upload_stored_file(stored_file)
+    stored_file.file.attach(stored_file_params[:file]) if stored_file_params[:file].present?
+    stored_file.save
+  rescue StandardError => e
+    stored_file.discard_failed_upload!
+    Rails.logger.error("[StoredFiles] Upload failed: #{e.class}: #{e.message}")
+    stored_file.errors.add(:file, "upload failed. Please try again.")
+    false
+  end
 
   def stored_file_params
     params.require(:stored_file).permit(:name, :folder_id, :attachable_type, :attachable_id, :file)

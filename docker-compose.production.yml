@@ -2,6 +2,11 @@
 
 # RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
 #
+# Localhost testing over plain HTTP (pre-release only): prefix the command
+# with ASSUME_SSL=false so Rails stops forcing HTTPS (see ASSUME_SSL in
+# config/initializers/constants.rb). Unset/true is the only valid setting on
+# the real server (skyceer.com HTTPS); the interpolation default is true.
+#
 # The web image (and the optional job service, commented out below) is built from
 # Dockerfile.production (no Chromium, which only the rspec-test stack needs).
 # Keep the shared &rails-build block below as the single place that names the
@@ -32,6 +37,8 @@ services:
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      # HTTPS enforcement switch (see file header). Secure by default.
+      ASSUME_SSL: "${ASSUME_SSL:-true}"
       # Run the Solid Queue supervisor inside Puma (single-server deployment).
       SOLID_QUEUE_IN_PUMA: "1"
       # db:prepare seeds a newly created database; db/seeds.rb refuses to run
@@ -59,7 +66,6 @@ services:
     tty: true
     depends_on:
       - postgres
-      - stograge
       - websocket
       - meilisearch
 
@@ -89,21 +95,6 @@ services:
       # Read-only Docker API access so Traefik can discover the web container.
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
-  # Background jobs run inside `web` via SOLID_QUEUE_IN_PUMA. Uncomment this
-  # service and remove SOLID_QUEUE_IN_PUMA from `web` to split jobs out again.
-  # job:
-  #   build: *rails-build
-  #   command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
-  #   environment:
-  #     RAILS_ENV: production
-  #     RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-  #   volumes:
-  #     - .:/rails:z
-  #     - sqlite_storage:/rails/storage
-  #   depends_on:
-  #     - web
-  #     - websocket
-  #     - meilisearch
 
   postgres:
     image: postgres:18.3
@@ -115,26 +106,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
  
-  # RustFS Service
-  stograge:
-    image: rustfs/rustfs:latest
-    ports:
-      # RustFS S3 API port
-      - "9000:9000" 
-      # RustFS Console/UI port
-      - "9001:9001" 
-    environment:
-      # RustFS root user credentials
-      RUSTFS_ROOT_USER: admin
-      RUSTFS_ROOT_PASSWORD: password
-    volumes:
-      # Data persistence
-      - rustfs_data:/data 
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/healthz"]
-      interval: 30s
-      timeout: 20s
-      retries: 3
 
   redis:
     # image: redis:7.2-alpine
@@ -194,8 +165,6 @@ services:
 volumes:
   postgres_data:
   mongo_data:
-  grafana_data:
-  rustfs_data:
   sqlite_storage:
   redis_data:
   websocket_data:

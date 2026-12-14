@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [storage-statistics, platform-documents]
-last_verified: 2026-12-05
+last_verified: 2026-12-14
 ---
 
 # Folders
@@ -50,7 +50,9 @@ Uploading is drag-and-drop: the drop zone reads “Drop files here or click to u
 - Deleting a folder deletes what it contains. The confirmation names the target first.
 - Uploads count toward the company's storage; see **Storage Statistics**.
 - Folders are shared across the company, not personal.
-- A failed upload leaves no partial file behind.
+- A failed upload leaves no partial file behind. If storage itself rejects the
+  upload, the page shows “File upload failed. Please try again.” and the folder
+  contains no file for that attempt — fix the problem and upload again.
 
 ## If something goes wrong
 

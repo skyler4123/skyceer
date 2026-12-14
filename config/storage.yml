@@ -45,3 +45,10 @@ amazon:
   # Distrobox box (it shares the host network — docs/IMMUTABLE_OS_SETUP.md §2.2).
   endpoint: <%= AWS_ENDPOINT_URL %>
   force_path_style: true
+  # R2 (and other strict S3-compatible stores) reject a PutObject that carries
+  # both ActiveStorage's Content-MD5 and the AWS SDK's default CRC32 checksum
+  # ("You can only specify one non-default checksum at a time"). RustFS
+  # tolerated both. when_required keeps the MD5 check and drops the SDK's
+  # automatic checksum calculation. Extra keys pass through S3Service to
+  # Aws::S3::Resource options.
+  request_checksum_calculation: when_required

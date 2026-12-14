@@ -78,6 +78,20 @@ RSpec.describe "Companies::StoredFilesController", type: :request do
     ensure
       sh&.close!
     end
+
+    it "deletes the StoredFile and returns 422 errors when the storage upload fails" do
+      allow_any_instance_of(ActiveStorage::Service::DiskService).to receive(:upload)
+        .and_raise(StandardError.new("storage unavailable"))
+
+      expect {
+        post "/companies/#{company.id}/stored_files", params: {
+          stored_file: { name: "notes.txt", folder_id: folder.id, file: txt_upload }
+        }
+      }.not_to change(StoredFile, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(JSON.parse(response.body)["errors"].join).to match(/upload failed/i)
+    end
   end
 
   describe "GET #download" do

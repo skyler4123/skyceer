@@ -156,14 +156,14 @@ docker images --format '{{.Repository}}:{{.Tag}}' | grep '^skycom_' | xargs -r d
 ### 6.2 Start the new infrastructure
 
 ```bash
-# Services only; web and job still run on the host via bin/dev
-docker compose up -d postgres redis stograge websocket meilisearch mock-api
+# Infra only; the app runs in the `web` container (`bin/dev` brings everything up)
+docker compose up -d postgres redis storage websocket meilisearch mock-api
 ```
 
 ### 6.3 Development database
 
 ```bash
-IS_LOCAL=true bin/rails db:prepare
+docker compose exec web bin/rails db:prepare
 ```
 
 This creates `skyceer_development`, loads the schema, and seeds a new database.
@@ -171,11 +171,11 @@ This creates `skyceer_development`, loads the schema, and seeds a new database.
 ### 6.4 Test databases
 
 ```bash
-IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:create[14]"
-IS_LOCAL=true RAILS_ENV=test bundle exec rake "parallel:load_schema[14]"
+docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:create[12]"
+docker compose exec -e RAILS_ENV=test web bundle exec rake "parallel:load_schema[12]"
 ```
 
-Creates `skyceer_test`, `skyceer_test2` … `skyceer_test14`, plus per-worker
+Creates `skyceer_test`, `skyceer_test2` … `skyceer_test12`, plus per-worker
 `queue_test*` databases. See `docs/PARALLEL_TESTS.md`.
 
 ### 6.5 Generated assets
@@ -230,15 +230,15 @@ git ls-files | grep -i skycom # only this file
 ### Boot and schema
 
 ```bash
-IS_LOCAL=true bin/rails zeitwerk:check
-IS_LOCAL=true bin/rails runner 'puts Rails.application.class.name'
+docker compose exec web bin/rails zeitwerk:check
+docker compose exec web bin/rails runner 'puts Rails.application.class.name'
 # => Skyceer::Application
 ```
 
 ### Tests and quality gates
 
 ```bash
-IS_LOCAL=true bundle exec parallel_rspec -n 14
+docker compose exec web bundle exec parallel_rspec -n 12
 bin/rubocop
 bin/check_colors --strict
 bin/check_env
@@ -250,10 +250,10 @@ bin/brakeman
 | Check | Result |
 |---|---|
 | `git grep -in skycom` | only this file and the `AGENTS.md` link |
-| `IS_LOCAL=true bin/rails zeitwerk:check` | All is good |
+| `docker compose exec web bin/rails zeitwerk:check` | All is good |
 | `Rails.application.class.name` | `Skyceer::Application` |
 | Session cookie key | `_skyceer_session` |
-| `IS_LOCAL=true bundle exec parallel_rspec -n 14` | 6506 examples, 0 failures (8:57) |
+| `docker compose exec web bundle exec parallel_rspec -n 12` | 6506 examples, 0 failures (8:57) |
 | `bin/rubocop` | 2273 files, no offenses |
 | `bin/check_colors --strict` | 0 raw colors |
 | `bin/check_env` / `bin/check_time` | OK |

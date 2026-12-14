@@ -300,7 +300,7 @@ container and break `position: sticky`).
 | `spec/i18n/home_locale_completeness_spec.rb` | `home.*` key parity and non-blank Vietnamese values |
 | `spec/requests/companies_controller_spec.rb` | `GET /companies/new` shell for owners/new accounts, redirect + JSON 403 for company members, redirect for guests; `POST /companies` guard blocks members (no self-promotion); owner cap blocks a fresh account (HTML + vi redirect + JSON 403) without promoting it, while an existing owner still creates |
 
-House patterns this page depends on: `bundle exec parallel_rspec -n 14`
+House patterns this page depends on: `docker compose exec web bundle exec parallel_rspec -n 12`
 (never bare `rspec` for verification), navigation-before-content assertions
 (`FLAKY_TESTS.md` §8), `assets:clobber` → `tailwindcss:build` after
 controller deletion (§6).
