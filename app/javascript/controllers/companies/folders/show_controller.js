@@ -17,6 +17,7 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
   /** @type {Folder[]} */ subfolders = []
   /** @type {StoredFile[]} */ files = []
   /** @type {Folder[]} */ breadcrumbs = []
+  /** @type {Object} */ pagination = {}
   /** @type {"cards"|"list"} */ view = "cards"
 
   async connect() {
@@ -25,11 +26,12 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
     this.view = storageViewMode()
 
     try {
-      /** @type {{ folder: Folder, subfolders: Folder[], files: StoredFile[], breadcrumbs: Folder[] }} */
-      const response = await fetchJson(`${pathname()}.json`)
+      /** @type {{ folder: Folder, subfolders: Folder[], files: StoredFile[], pagination: Object, breadcrumbs: Folder[] }} */
+      const response = await fetchJson(`${pathname()}.json${window.location.search}`)
       this.folder = response.folder
       this.subfolders = response.subfolders || []
       this.files = response.files || []
+      this.pagination = response.pagination || {}
       this.breadcrumbs = response.breadcrumbs || []
     } catch (error) {
       toast({ type: "error", message: `${translate("Failed to load folder")}: ${error.errors?.join(", ") || error.message}` })
@@ -162,14 +164,25 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
           ${this.toolbarHTML()}
           ${this.breadcrumbHTML()}
           ${this.view === "list" ? this.listHTML() : this.cardsHTML()}
+          ${this.paginationHTML()}
           ${this.subfolders.length === 0 && this.files.length === 0 ? `<p class="mt-6 text-sm text-muted-foreground text-center">${translate("No data")}</p>` : ""}
         </div>
       </div>
     `
   }
 
+  paginationHTML() {
+    if ((this.pagination?.last || 1) <= 1) return ""
+
+    return `<div class="flex justify-center pt-6" data-storage-pagination>${pagination(this.pagination)}</div>`
+  }
+
+  fileCount() {
+    return Number.isInteger(this.pagination?.count) ? this.pagination.count : this.files.length
+  }
+
   toolbarHTML() {
-    const fileCount = this.files.length
+    const fileCount = this.fileCount()
 
     return `
       <div class="mb-4 flex flex-wrap items-start justify-between gap-3" data-storage-toolbar>

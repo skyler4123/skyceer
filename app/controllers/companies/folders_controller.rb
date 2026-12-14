@@ -31,7 +31,7 @@ class Companies::FoldersController < Companies::ApplicationController
     file_scope = folder.stored_files.order(:name).includes(file_attachment: :blob)
     requested_page = params[:page].to_s.match?(/\A\d+\z/) ? params[:page].to_i : 1
     @pagy, files = pagy(:offset, file_scope, page: [ requested_page, 1 ].max,
-                                            limit: STORAGE_FILES_PER_PAGE, jsonapi: true)
+                                            limit: STORAGE_FILES_PER_PAGE)
 
     respond_to do |format|
       format.html do

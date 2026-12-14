@@ -147,6 +147,50 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     expect(page).to have_css("[data-storage-icon-fallback]:not(.hidden)", wait: 10)
   end
 
+  scenario "paginates files and shows the total count in the header" do
+    folder = Folder.create!(company: company, name: "Paged-#{SecureRandom.hex(3)}")
+    (STORAGE_FILES_PER_PAGE + 1).times do |i|
+      sf = folder.stored_files.build(company: company, name: format("file-%02d.txt", i + 1))
+      sf.file.attach(io: StringIO.new("data"), filename: sf.name, content_type: "text/plain")
+      sf.save!
+    end
+
+    visit company_folder_path(company, folder)
+
+    expect(page).to have_css("[data-storage-item='file']", count: STORAGE_FILES_PER_PAGE, wait: 10)
+    expect(page).to have_content("#{STORAGE_FILES_PER_PAGE + 1} files")
+    expect(page).not_to have_content("file-25.txt")
+
+    within("[data-storage-pagination]") { click_link "2" }
+
+    expect(page).to have_content("file-25.txt", wait: 10)
+    expect(page).to have_css("[data-storage-item='file']", count: 1)
+  end
+
+  scenario "redirects an out-of-range page to the last real page" do
+    folder = Folder.create!(company: company, name: "Stale-#{SecureRandom.hex(3)}")
+    (STORAGE_FILES_PER_PAGE + 1).times do |i|
+      sf = folder.stored_files.build(company: company, name: format("stale-%02d.txt", i + 1))
+      sf.file.attach(io: StringIO.new("data"), filename: sf.name, content_type: "text/plain")
+      sf.save!
+    end
+
+    visit company_folder_path(company, folder, page: 99)
+
+    expect(page).to have_current_path(company_folder_path(company, folder, page: 2), wait: 10)
+    expect(page).to have_content("stale-25.txt")
+  end
+
+  scenario "does not render pagination for a folder with only subfolders" do
+    folder = Folder.create!(company: company, name: "Subs-#{SecureRandom.hex(3)}")
+    Folder.create!(company: company, name: "OnlyChild", parent: folder)
+
+    visit company_folder_path(company, folder)
+
+    expect(page).to have_content("OnlyChild", wait: 10)
+    expect(page).not_to have_selector("[data-storage-pagination]")
+  end
+
   scenario "deletes an empty folder and returns to the index" do
     parent = Folder.create!(company: company, name: "Gone-#{SecureRandom.hex(3)}")
 
