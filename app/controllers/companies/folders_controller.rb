@@ -1,8 +1,8 @@
 # app/controllers/companies/folders_controller.rb
 #
 # Storage buckets API (Shell-First). Roots act as buckets; files live only
-# inside folders. Show returns subfolders + files + breadcrumbs for the
-# S3-like browser.
+# inside folders. Show returns subfolders + one page of files (pagy,
+# STORAGE_FILES_PER_PAGE) + pagination + breadcrumbs for the S3-like browser.
 # Serves Stimulus: Companies_Folders_IndexController (roots),
 #                  Companies_Folders_ShowController (detail + browser + upload + delete),
 #                  Companies_Folders_NewModalController (create)

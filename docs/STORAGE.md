@@ -9,7 +9,7 @@
 | Model | File | Key columns |
 |-------|------|-------------|
 | `Folder` | `app/models/folder.rb` | `company_id`, `parent_id` self-join, `name` unique per `[company_id, parent_id]` |
-| `StoredFile` | `app/models/stored_file.rb` | `company_id`, `folder_id` required, `attachable_type/id` polymorphic (Invoice, Purchase, ...), `file_size`, `extension`, `content_type`, `has_one_attached :file` |
+| `StoredFile` | `app/models/stored_file.rb` | `company_id`, `folder_id` required, `attachable_type/id` polymorphic (Invoice, Purchase, ...), `file_size`, `extension`, `content_type`, `has_one_attached :file` (+ a `:thumb` variant) |
 
 - `Company` has `has_many :folders/:stored_files, dependent: :destroy`; resource
   names include `Folder`, `StoredFile` for ABAC assignment.
@@ -17,6 +17,12 @@
   `StoredFile` is its uploaded CSV (see `docs/IMPORT.md`).
 - `StoredFile#sync_file_metadata` (`before_save`) copies blob audit columns so
   billing can `SUM(file_size)` without touching blobs.
+- `StoredFile#image?` / `#thumb_url` expose the `:thumb` variant
+  (`STORAGE_THUMB_DIMENSIONS`, 320×320 limit) for the folder browser previews.
+  Only `file_category(content_type) == :image` gets a thumbnail; the URL is a
+  representation redirect, so the variant is processed lazily on first view and
+  cached. Variants live beside the original in the same bucket and are purged
+  with the blob (`dependent: :purge_later`), so deletion stays a hard delete.
 - `Folder#prevent_destroy_if_not_empty` (`before_destroy`) blocks delete when
   children or files exist — metering stays honest.
 
@@ -40,8 +46,9 @@ Routes (`config/routes.rb` under `companies`):
 Controllers (Shell-First, `errors` plural):
 
 - `Companies::FoldersController` — index roots (plus `?parent_id=` children
-  listing kept for API/deep-link use) + breadcrumbs, show subfolders + files,
-  create/update/destroy JSON.
+  listing kept for API/deep-link use) + breadcrumbs, show subfolders + a page of
+  files + `pagination` (`STORAGE_FILES_PER_PAGE`, `?page=N`; an out-of-range HTML
+  page redirects to the last real page), create/update/destroy JSON.
 - `Companies::StoredFilesController` — index `?folder_id=`, create multipart
   `{ stored_file: { folder_id, name?, file, attachable_type/id? } }`,
   download redirects to `rails_blob_path`, destroy purges via
@@ -66,12 +73,21 @@ Controllers (Shell-First, `errors` plural):
 
 - Sidebar group `storage` + item `folders` (`sidebar_items.js`), labels in
   `dictionary.js`, paths in `url_helpers.js`, JSDoc in `types.js`.
-- `Companies_Folders_IndexController` — roots grid (navigation only) + New Folder modal.
-- `Companies_Folders_ShowController` — folder detail, breadcrumb, children/files
-  browser, click-to-upload zone (clicking the zone or the Upload Files button
-  opens the file picker; picked files upload immediately), and the single
-  guarded Delete button (`confirm()`; success redirects to parent/roots,
+- `Companies_Folders_IndexController` — roots grid of folder tiles (shared
+  `storageFolderTileHTML`) + New Folder modal; "No folders yet" empty state.
+- `Companies_Folders_ShowController` — folder detail: toolbar with
+  **Cards | List** toggle (persisted in `localStorage["storage_view_mode"]`,
+  default Cards), **Upload Files**, **New Folder**, **Delete**; breadcrumb;
+  Cards grid (image `<img>` thumbnails, typed icons for everything else) or
+  List table (Name / Type / Size / Modified with 40px thumbs); drag-and-drop
+  anywhere on the panel uploads through the same per-file POST loop; 24 files
+  per page via `Helpers.pagination` (files only — subfolders are never
+  paginated); "This folder is empty" empty state with a first-upload CTA; the
+  single guarded Delete button (`confirm()`; success redirects to parent/roots,
   blocked delete toasts and stays).
+- `storage_helpers.js` — the one owner of the view-mode preference and the
+  extension/category → icon mapping (`storageFileIcon`) plus the shared folder
+  tile markup (`storageFolderTileHTML`).
 - `Companies_StoredFiles_ShowController` — file metadata, Download link, and
   the single guarded Delete button (`confirm()`, redirects to parent folder).
 - `Companies_Folders_NewModalController` — `form()` + `handleSubmit` →
@@ -81,13 +97,20 @@ Controllers (Shell-First, `errors` plural):
 ## 5. Testing
 
 - Models: `spec/models/folder_spec.rb`, `stored_file_spec.rb` — real
-  `faker/files/*` uploads assert blob + `file_size` sync; failures assert
-  no top-level files, cross-company folder, disallowed type, oversize via
+  `faker/files/*` uploads assert blob + `file_size` sync; `#image?`/`#thumb_url`
+  (PNG representation URL, nil for text); failures assert no top-level files,
+  cross-company folder, disallowed type, oversize via
   `STORED_FILE_MAX_SIZES_BY_TYPE`.
 - Requests: `spec/requests/companies/folders_controller_spec.rb`,
   `stored_files_controller_spec.rb` — paired success + `errors`-key failures,
-  download redirect, foreign-record 404s.
-- Run: `bundle exec parallel_rspec -n 14 spec/models/folder_spec.rb spec/models/stored_file_spec.rb spec/requests/companies/folders_controller_spec.rb spec/requests/companies/stored_files_controller_spec.rb`
+  `thumb_url`/`file_category`/`updated_at` on both formatters, `pagination`
+  shape + per-page cap + non-numeric page fallback, download redirect,
+  foreign-record 404s.
+- Features: `spec/features/companies/folders/{index,show}_spec.rb` — Cards
+  thumbnails + category icons, Card/List toggle persistence, escaping of markup
+  names, no-extension files, thumbnail fallback, 24-file pagination, out-of-range
+  redirect, drag-and-drop upload, empty states, panel fill.
+- Run: `bundle exec parallel_rspec -n 14 spec/models/folder_spec.rb spec/models/stored_file_spec.rb spec/requests/companies/folders_controller_spec.rb spec/requests/companies/stored_files_controller_spec.rb spec/features/companies/folders/index_spec.rb spec/features/companies/folders/show_spec.rb`
 
 ## 6. Storage Statistics page
 

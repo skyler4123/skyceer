@@ -168,10 +168,12 @@ see `docs/STORAGE.md`), email providers, payment gateways, and AI providers
 
 ### 4.6 Cookies, browser storage & web fonts
 
-Inventory (audited 2026-12-10): Skyceer sets only strictly-necessary/
+Inventory (audited 2026-12-10; `storage_view_mode` added 2026-12-14):
+Skyceer sets only strictly-necessary/
 functional storage — the signed `session_token` cookie, the `is_signed_in`
 cookie, the `language_code` cookie (1 year), and localStorage
-(`languageCode`, dark-mode preference, client-cache workspace sync). There
+(`languageCode`, dark-mode preference, client-cache workspace sync,
+`storage_view_mode` — Cards/List folder-browser preference, no PII). There
 are **no analytics, advertising, or marketing trackers** and no third-party
 tracking scripts, so there is deliberately **no cookie-consent banner**:
 consent for non-essential categories would be meaningless today. This is
