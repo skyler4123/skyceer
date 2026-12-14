@@ -1,7 +1,8 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 
 export default class Companies_StoredFiles_ShowController extends Companies_LayoutController {
-  // File detail — metadata, download and the single guarded Delete button.
+  // File detail — image preview (when the file is an image), metadata,
+  // download and the single guarded Delete button.
   // Depends on BE: Companies::StoredFilesController#show, #destroy
   // Endpoints: GET <pathname>.json, DELETE <pathname>.json
   // Docs: docs/STORAGE.md
@@ -40,6 +41,24 @@ export default class Companies_StoredFiles_ShowController extends Companies_Layo
     }
   }
 
+  renderContent() {
+    super.renderContent()
+    this.wirePreview()
+  }
+
+  wirePreview() {
+    // A broken preview must not leave a broken-image glyph: hide it and show
+    // the icon rendered beside it (same pattern as the folder thumbnails).
+    const img = this.contentTarget.querySelector("img[data-storage-preview]")
+    if (!img) return
+
+    img.addEventListener("error", () => {
+      img.classList.add("hidden")
+      const fallback = img.parentElement?.querySelector("[data-storage-preview-fallback]")
+      if (fallback) fallback.classList.remove("hidden")
+    }, { once: true })
+  }
+
   contentHTML() {
     if (!this.storedFile) return `<div class="p-4 text-sm text-muted-foreground">${translate("Loading...")}</div>`
     const sf = this.storedFile
@@ -59,6 +78,8 @@ export default class Companies_StoredFiles_ShowController extends Companies_Layo
           </div>
           <a href="${Helpers.company_folder_path(currentCompany().id, sf.folder_id)}"
             class="inline-block text-sm text-primary hover:underline cursor-pointer mb-4">← ${translate("Folders")}</a>
+
+          ${this.previewHTML()}
 
           <div class="mb-6">
             ${row(translate("Size"), escapeHtml(this.humanSize(sf.file_size)))}
@@ -88,5 +109,20 @@ export default class Companies_StoredFiles_ShowController extends Companies_Layo
     if (n < 1024) return `${n} B`
     if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
     return `${(n / 1024 / 1024).toFixed(1)} MB`
+  }
+
+  previewHTML() {
+    const sf = this.storedFile
+    if (!sf?.preview_url) return ""
+
+    return `
+      <div class="mb-6 flex max-h-[60vh] items-center justify-center overflow-hidden rounded-xl border border-line bg-muted p-2">
+        <img data-storage-preview src="${escapeHtml(sf.preview_url)}" alt="${escapeHtml(sf.name)}"
+          loading="eager" class="max-h-[calc(60vh-1rem)] w-auto max-w-full object-contain" />
+        <span data-storage-preview-fallback class="hidden">
+          <span class="material-symbols-outlined text-primary text-[64px]">image</span>
+        </span>
+      </div>
+    `
   }
 }

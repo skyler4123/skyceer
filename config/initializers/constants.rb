@@ -631,6 +631,9 @@ STORAGE_FILES_PER_PAGE = 24
 # Thumbnail variant size used by the Cards/List previews (docs/STORAGE.md).
 STORAGE_THUMB_DIMENSIONS = [ 320, 320 ].freeze
 
+# Large preview variant used by the file detail page (docs/STORAGE.md).
+STORAGE_PREVIEW_DIMENSIONS = [ 1600, 1600 ].freeze
+
 # =============================================================================
 # Import — user-prepared CSV ingestion (docs/IMPORT.md)
 # Tables: imports/import_logs. Services: Imports::. Controller: Companies::ImportsController.

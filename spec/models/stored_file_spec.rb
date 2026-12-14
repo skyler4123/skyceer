@@ -151,6 +151,15 @@ RSpec.describe StoredFile, type: :model do
 
       expect(sf.image?).to be false
       expect(sf.thumb_url).to be_nil
+      expect(sf.preview_url).to be_nil
+    end
+
+    it "exposes a larger preview representation for an image upload" do
+      sf = attach_png(build_file(name: "photo.png"))
+      sf.save!
+
+      expect(sf.preview_url).to include("/rails/active_storage/representations/")
+      expect(sf.preview_url).not_to eq(sf.thumb_url)
     end
   end
 end

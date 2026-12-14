@@ -44,6 +44,9 @@ Inside a folder, the browser shows two kinds of item:
 
 Files are shown 24 per page. When a folder has more, page numbers appear under the list.
 
+Opening a file shows its details page: name, size, type, created date, **Download** and
+**Delete**. When the file is an image, the page shows the picture itself above the details.
+
 ## Buttons and destinations
 
 | Control | Exact label | What it does | Destination |
@@ -64,8 +67,8 @@ Files are shown 24 per page. When a folder has more, page numbers appear under t
 - The chosen view is remembered in this browser: returning to Folders keeps Cards or List.
 - Only files are paginated (24 per page). Folders inside the current folder are always all
   listed above the files.
-- Opening a file shows its details page, where **Download** and **Delete** live. There is no
-  in-page preview.
+- Opening a file shows its details page, where **Download** and **Delete** live. Image files
+  show the picture there; PDFs and other files show only their details.
 - You must be inside a folder before uploading; the page says “Select a folder before
   uploading” when you are not.
 - Deleting a folder is blocked while it still contains folders or files; the confirmation names
@@ -91,7 +94,8 @@ The folder still exists. Reload and try again; a folder that is not empty is pro
 The folder did not load. Reload the page.
 
 **An image shows a type icon instead of its thumbnail.**
-The picture could not be previewed. The file itself is unaffected — open it and download it.
+The picture could not be previewed in the browser. The file itself is unaffected — open it and
+download it.
 
 ## Why can't I see it?
 
@@ -109,7 +113,7 @@ Folders is not part of the mobile app. Open the product in a desktop browser.
 
 ## Not available yet
 
-- Previewing an image or PDF inside the page.
+- Previewing a PDF inside the page.
 - Renaming files.
 - Moving files between folders.
 - Sharing a folder with a link.

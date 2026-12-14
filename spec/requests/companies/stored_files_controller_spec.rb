@@ -105,6 +105,7 @@ RSpec.describe "Companies::StoredFilesController", type: :request do
       body = JSON.parse(response.body)["stored_file"]
       expect(body["file_category"]).to eq("image")
       expect(body["thumb_url"]).to include("/rails/active_storage/representations/")
+      expect(body["preview_url"]).to include("/rails/active_storage/representations/")
       expect(body["updated_at"]).to be_present
     end
 

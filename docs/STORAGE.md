@@ -17,12 +17,14 @@
   `StoredFile` is its uploaded CSV (see `docs/IMPORT.md`).
 - `StoredFile#sync_file_metadata` (`before_save`) copies blob audit columns so
   billing can `SUM(file_size)` without touching blobs.
-- `StoredFile#image?` / `#thumb_url` expose the `:thumb` variant
-  (`STORAGE_THUMB_DIMENSIONS`, 320×320 limit) for the folder browser previews.
-  Only `file_category(content_type) == :image` gets a thumbnail; the URL is a
-  representation redirect, so the variant is processed lazily on first view and
-  cached. Variants live beside the original in the same bucket and are purged
-  with the blob (`dependent: :purge_later`), so deletion stays a hard delete.
+- `StoredFile#image?` / `#thumb_url` / `#preview_url` expose the `:thumb`
+  (`STORAGE_THUMB_DIMENSIONS`, 320×320) and `:preview`
+  (`STORAGE_PREVIEW_DIMENSIONS`, 1600×1600) variants used by the folder browser
+  and the file detail page. Only `file_category(content_type) == :image` gets a
+  preview URL; the URLs are representation redirects, so variants are processed
+  lazily on first view and cached. Variants live beside the original in the same
+  bucket and are purged with the blob (`dependent: :purge_later`), so deletion
+  stays a hard delete.
 - `Folder#prevent_destroy_if_not_empty` (`before_destroy`) blocks delete when
   children or files exist — metering stays honest.
 
@@ -88,8 +90,10 @@ Controllers (Shell-First, `errors` plural):
 - `storage_helpers.js` — the one owner of the view-mode preference and the
   extension/category → icon mapping (`storageFileIcon`) plus the shared folder
   tile markup (`storageFolderTileHTML`).
-- `Companies_StoredFiles_ShowController` — file metadata, Download link, and
-  the single guarded Delete button (`confirm()`, redirects to parent folder).
+- `Companies_StoredFiles_ShowController` — image preview (a `:preview`
+  representation, with an icon fallback when the image cannot load), file
+  metadata, Download link, and the single guarded Delete button (`confirm()`,
+  redirects to parent folder).
 - `Companies_Folders_NewModalController` — `form()` + `handleSubmit` →
   `reloadThenToast()` on success, `error.errors` toast on failure; parent
   preset via `window.pendingFolderParentId` (set by index/show before open).

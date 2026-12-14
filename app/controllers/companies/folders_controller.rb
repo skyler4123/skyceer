@@ -123,6 +123,7 @@ class Companies::FoldersController < Companies::ApplicationController
       .merge(
         "download_url" => stored_file.download_url,
         "thumb_url" => stored_file.thumb_url,
+        "preview_url" => stored_file.preview_url,
         "file_category" => StoredFile.file_category(stored_file.content_type)
       )
   end

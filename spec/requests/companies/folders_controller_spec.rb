@@ -83,9 +83,11 @@ RSpec.describe "Companies::FoldersController", type: :request do
       text_json = body["files"].find { |f| f["id"] == text.id }
       expect(image_json["file_category"]).to eq("image")
       expect(image_json["thumb_url"]).to include("/rails/active_storage/representations/")
+      expect(image_json["preview_url"]).to include("/rails/active_storage/representations/")
       expect(image_json["updated_at"]).to be_present
       expect(text_json["file_category"]).to eq("text")
       expect(text_json["thumb_url"]).to be_nil
+      expect(text_json["preview_url"]).to be_nil
     end
 
     it "paginates files at STORAGE_FILES_PER_PAGE and keeps subfolders complete" do
