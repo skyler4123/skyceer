@@ -2,6 +2,11 @@
 
 # RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
 #
+# Localhost testing over plain HTTP (pre-release only): prefix the command
+# with ASSUME_SSL=false so Rails stops forcing HTTPS (see ASSUME_SSL in
+# config/initializers/constants.rb). Unset/true is the only valid setting on
+# the real server (skyceer.com HTTPS); the interpolation default is true.
+#
 # The web image (and the optional job service, commented out below) is built from
 # Dockerfile.production (no Chromium, which only the rspec-test stack needs).
 # Keep the shared &rails-build block below as the single place that names the
@@ -32,6 +37,8 @@ services:
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      # HTTPS enforcement switch (see file header). Secure by default.
+      ASSUME_SSL: "${ASSUME_SSL:-true}"
       # Run the Solid Queue supervisor inside Puma (single-server deployment).
       SOLID_QUEUE_IN_PUMA: "1"
       # db:prepare seeds a newly created database; db/seeds.rb refuses to run
