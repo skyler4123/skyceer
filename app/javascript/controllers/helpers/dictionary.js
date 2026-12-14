@@ -1798,7 +1798,6 @@ export const dictionary = () => {
     "Upload your first file": { vi: "Tải tệp đầu tiên lên" },
     "Upload your first file to get started": { vi: "Tải tệp đầu tiên lên để bắt đầu" },
     "No folders yet": { vi: "Chưa có thư mục nào" },
-    "Drop files here or click to upload": { vi: "Thả tệp vào đây hoặc nhấn để tải lên" },
     "Storage Statistics": { vi: "Thống kê lưu trữ" },
     "Total Used": { vi: "Tổng dung lượng" },
     "Total Files": { vi: "Tổng tệp" },

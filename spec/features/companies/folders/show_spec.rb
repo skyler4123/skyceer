@@ -67,8 +67,7 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
 
     page.execute_script(<<~JS)
       window.__storagePickerOpened = false
-      const zone = document.querySelector('[data-action*="companies--folders--show#browse"]')
-      zone.querySelector('input[type="file"]').addEventListener("click", () => {
+      document.querySelector('input[type="file"]').addEventListener("click", () => {
         window.__storagePickerOpened = true
       })
     JS
@@ -76,6 +75,76 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     click_button "Upload Files"
 
     expect(page.evaluate_script("window.__storagePickerOpened")).to be true
+  end
+
+  scenario "shows an image thumbnail in cards and a type icon for other files" do
+    folder = Folder.create!(company: company, name: "Media-#{SecureRandom.hex(3)}")
+    attach_png(folder.stored_files.build(company: company, name: "photo-#{SecureRandom.hex(3)}.png")).save!
+    text = folder.stored_files.build(company: company, name: "notes-#{SecureRandom.hex(3)}.txt")
+    text.file.attach(io: StringIO.new("hello"), filename: "notes.txt", content_type: "text/plain")
+    text.save!
+
+    visit company_folder_path(company, folder)
+
+    expect(page).to have_css("[data-storage-view='cards']", wait: 10)
+    expect(page).to have_css("img[data-storage-thumb][src*='/rails/active_storage/representations/']", count: 1)
+    expect(page).to have_css("[data-storage-icon='text']", count: 1)
+  end
+
+  scenario "switches between cards and list and remembers the choice" do
+    folder = Folder.create!(company: company, name: "Views-#{SecureRandom.hex(3)}")
+    attach_png(folder.stored_files.build(company: company, name: "photo.png")).save!
+
+    visit company_folder_path(company, folder)
+    expect(page).to have_css("[data-storage-view='cards']", wait: 10)
+
+    click_button "List"
+
+    expect(page).to have_css("[data-storage-view='list']", wait: 10)
+    expect(page).to have_css("th", text: /Name/i)
+    expect(page).to have_css("th", text: /Modified/i, visible: :all)
+    expect(page).to have_css("img[data-storage-thumb]", count: 1)
+    expect(page).to have_css("[data-view='list'][aria-pressed='true']")
+
+    page.refresh
+
+    expect(page).to have_css("[data-storage-view='list']", wait: 10)
+  end
+
+  scenario "renders names with markup characters as text" do
+    folder = Folder.create!(company: company, name: "Esc-#{SecureRandom.hex(3)}")
+    Folder.create!(company: company, name: %(<script>alert("x")</script>), parent: folder)
+
+    visit company_folder_path(company, folder)
+
+    expect(page).to have_content(%(<script>alert("x")</script>), wait: 10)
+    expect(page).to have_no_css("[data-storage-panel] script")
+  end
+
+  scenario "shows a category icon and a dash for a file without an extension" do
+    folder = Folder.create!(company: company, name: "NoExt-#{SecureRandom.hex(3)}")
+    sf = folder.stored_files.build(company: company, name: "README")
+    sf.file.attach(io: StringIO.new("hello"), filename: "README", content_type: "text/plain")
+    sf.save!
+
+    visit company_folder_path(company, folder)
+    click_button "List"
+
+    expect(page).to have_css("[data-storage-item='file']", wait: 10)
+    expect(page).to have_css("[data-storage-icon='text']")
+    expect(page).to have_css("[data-storage-item='file'] td", text: "—")
+  end
+
+  scenario "falls back to the category icon when a thumbnail fails to load" do
+    folder = Folder.create!(company: company, name: "Broken-#{SecureRandom.hex(3)}")
+    attach_png(folder.stored_files.build(company: company, name: "photo.png")).save!
+
+    visit company_folder_path(company, folder)
+    expect(page).to have_css("img[data-storage-thumb]", wait: 10)
+
+    page.execute_script("document.querySelector(\"img[data-storage-thumb]\").src = '/missing-thumb.png'")
+
+    expect(page).to have_css("[data-storage-icon-fallback]:not(.hidden)", wait: 10)
   end
 
   scenario "deletes an empty folder and returns to the index" do
