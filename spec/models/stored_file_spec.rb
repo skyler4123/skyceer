@@ -134,4 +134,23 @@ RSpec.describe StoredFile, type: :model do
       expect(described_class.file_category(nil)).to eq(:office)
     end
   end
+
+  describe "#image? and #thumb_url" do
+    it "returns a representation URL for an image upload" do
+      sf = attach_png(build_file(name: "photo.png"))
+      sf.save!
+
+      expect(sf.image?).to be true
+      expect(sf.thumb_url).to include("/rails/active_storage/representations/")
+    end
+
+    it "returns nil for a non-image upload" do
+      sf = build_file(name: "notes.txt")
+      sf.file.attach(io: StringIO.new("hello"), filename: "notes.txt", content_type: "text/plain")
+      sf.save!
+
+      expect(sf.image?).to be false
+      expect(sf.thumb_url).to be_nil
+    end
+  end
 end

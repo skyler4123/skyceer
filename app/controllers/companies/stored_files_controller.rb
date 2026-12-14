@@ -86,6 +86,10 @@ class Companies::StoredFilesController < Companies::ApplicationController
 
   def format_file(stored_file)
     stored_file.as_json(only: [ :id, :name, :folder_id, :company_id, :file_size, :extension, :content_type, :attachable_type, :attachable_id, :created_at, :updated_at ])
-      .merge("download_url" => stored_file.download_url)
+      .merge(
+        "download_url" => stored_file.download_url,
+        "thumb_url" => stored_file.thumb_url,
+        "file_category" => StoredFile.file_category(stored_file.content_type)
+      )
   end
 end

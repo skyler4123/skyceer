@@ -625,6 +625,12 @@ STORED_FILE_MAX_SIZES_BY_TYPE = {
   archive: 50.megabytes
 }.freeze
 
+# Storage folder browser: files shown per page inside a folder (docs/STORAGE.md).
+STORAGE_FILES_PER_PAGE = 24
+
+# Thumbnail variant size used by the Cards/List previews (docs/STORAGE.md).
+STORAGE_THUMB_DIMENSIONS = [ 320, 320 ].freeze
+
 # =============================================================================
 # Import — user-prepared CSV ingestion (docs/IMPORT.md)
 # Tables: imports/import_logs. Services: Imports::. Controller: Companies::ImportsController.

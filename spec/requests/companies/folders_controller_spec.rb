@@ -67,6 +67,26 @@ RSpec.describe "Companies::FoldersController", type: :request do
       expect(response).to have_http_status(:not_found)
       expect(JSON.parse(response.body)).to have_key("errors")
     end
+
+    it "marks image files with a thumbnail URL and category" do
+      parent = Folder.create!(company: company, name: "Bucket-Img")
+      image = attach_png(parent.stored_files.build(company: company, name: "photo.png"))
+      image.save!
+      text = parent.stored_files.build(company: company, name: "notes.txt")
+      text.file.attach(io: StringIO.new("hello"), filename: "notes.txt", content_type: "text/plain")
+      text.save!
+
+      get "/companies/#{company.id}/folders/#{parent.id}.json"
+
+      body = JSON.parse(response.body)
+      image_json = body["files"].find { |f| f["id"] == image.id }
+      text_json = body["files"].find { |f| f["id"] == text.id }
+      expect(image_json["file_category"]).to eq("image")
+      expect(image_json["thumb_url"]).to include("/rails/active_storage/representations/")
+      expect(image_json["updated_at"]).to be_present
+      expect(text_json["file_category"]).to eq("text")
+      expect(text_json["thumb_url"]).to be_nil
+    end
   end
 
   describe "POST #create" do
