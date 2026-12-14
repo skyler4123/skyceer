@@ -1,29 +1,32 @@
 # docker-compose.yml
 #
-# DEV WORKFLOW: the compose `web` container is the dev environment.
-#   bin/dev                  # host: docker compose up -d, then follow the web log
-#   docker compose exec web bin/rails ...
-#   docker compose exec web bundle exec parallel_rspec -n 12 [paths]
-# Asset/CSS/JS changes: `docker compose restart web` (boot re-runs assets:precompile).
-# The rspec-test / seed-test compose files remain CI variants.
+# DEV WORKFLOW (services only): web + job run locally via `bin/dev` for fast
+# iteration — do NOT start the `web` container in dev. Start infra only:
+#   docker compose up -d postgres redis stograge websocket meilisearch mock-api
+#   bin/dev
+# Full-stack compose (the `web` container, jobs inside Puma) is for
+# seed-test / rspec-test files only.
 #
-# No RAILS_MASTER_KEY needed in dev: the `web` container decrypts with the
-# bind-mounted config/credentials/development.key (and test.key for rspec).
+# docker compose up -d
+# RAILS_MASTER_KEY=$(cat config/credentials/development.key) docker compose up -d
+# RAILS_MASTER_KEY=$(cat config/master.key) docker compose up -d --force-recreate
+# RAILS_MASTER_KEY=$(cat config/master1.key) podman compose up -d --force-recreate
+# RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.seed-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
+# RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.rspec-test.yml up --force-recreate --abort-on-container-exit --exit-code-from web --attach web
 
 name: skyceer_development
 services:
   web:
     build: .
-    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails assets:precompile && bundle exec rails s -b 0.0.0.0 -p 3000"
+    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
       RAILS_ENV: development
-      # Specs run inside this container need the in-container Chromium driver
-      # (spec/selenium_helper.rb); the running server ignores this constant.
-      TEST_RUN_INSIDE_DOCKER: "1"
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
       # Run the Solid Queue supervisor inside Puma (single-server deployment).
       SOLID_QUEUE_IN_PUMA: "1"
     volumes:
       - .:/rails:z
+      - sqlite_storage:/rails/storage
     ports:
       # - "80:80"
       # - "443:443"
@@ -32,9 +35,25 @@ services:
     tty: true
     depends_on:
       - postgres
-      - storage
+      - stograge
       - websocket
       - meilisearch
+
+  # Background jobs run inside `web` via SOLID_QUEUE_IN_PUMA. Uncomment this
+  # service and remove SOLID_QUEUE_IN_PUMA from `web` to split jobs out again.
+  # job:
+  #   build: .
+  #   command: bash -c "sleep 15 && bundle exec rails db:prepare && bin/jobs"
+  #   environment:
+  #     RAILS_ENV: development
+  #     RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+  #   volumes:
+  #     - .:/rails:z
+  #     - sqlite_storage:/rails/storage
+  #   depends_on:
+  #     - web
+  #     - websocket
+  #     - meilisearch
 
   postgres:
     image: postgres:18.3
@@ -47,7 +66,7 @@ services:
       - postgres_data:/var/lib/postgresql
  
   # RustFS Service
-  storage:
+  stograge:
     image: rustfs/rustfs:latest
     ports:
       # RustFS S3 API port
@@ -159,9 +178,8 @@ services:
     ports:
       - "4100:4100"
     environment:
-      # Dev defaults match the values Rails resolves inside the `web` container
-      # (credentials, then constants.rb defaults). Production must set all four
-      # explicitly.
+      # Dev defaults match the constants.rb defaults (IS_LOCAL=true pins Rails
+      # to them). Production must set all four explicitly.
       ALLOWED_ORIGIN: "http://localhost:3000"
       RAILS_INTERNAL_URL: "http://host.docker.internal:3000"
       AI_STREAM_TOKEN_SECRET: "local_ai_stream_token_secret_2026"
@@ -176,6 +194,7 @@ volumes:
   mongo_data:
   grafana_data:
   rustfs_data:
+  sqlite_storage:
   redis_data:
   websocket_data:
   meilisearch_data:

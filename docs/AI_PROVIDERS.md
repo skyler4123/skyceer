@@ -33,12 +33,14 @@ Declared once in `config/initializers/constants.rb`:
 
 | Constant | Resolution | Default |
 |---|---|---|
-| `GEMINI_API_KEY` | `ENV["GEMINI_API_KEY"]` → `Rails.application.credentials.gemini_api_key` | `nil` (credential when present) |
+| `GEMINI_API_KEY` | `ENV["GEMINI_API_KEY"]` → `Rails.application.credentials.gemini_api_key` | credential `gemini_api_key` (nil when absent) |
 | `GEMINI_API_BASE_URL` | `ENV["GEMINI_API_BASE_URL"]` → credential `gemini_api_base_url` → default | `https://generativelanguage.googleapis.com/v1beta` |
 | `AI_STREAM_INTERNAL_URL` | `ENV["AI_STREAM_INTERNAL_URL"]` → credential → default | `http://localhost:4100` |
 
 A nil key is a valid **not configured** state. It never crashes boot; the chat
-page and the admin card report it. See `docs/ENVIRONMENT.md`.
+page and the admin card report it. Gemini is the one secret whose default is the
+credential itself, so `IS_LOCAL=true` still finds the key (ENV stays ignored in
+local mode). See `docs/ENVIRONMENT.md`.
 
 **Rotation:** the key is not editable in the UI and is not stored in the database.
 A new key is a deploy (ENV or credential). The streamer picks it up on boot, on
@@ -138,7 +140,7 @@ Specs:
 Run:
 
 ```bash
-docker compose exec web bundle exec parallel_rspec -n 12 \
+IS_LOCAL=true bundle exec parallel_rspec -n 14 \
   spec/requests/admin/ai_providers_controller_spec.rb \
   spec/requests/internal/ai \
   spec/features/admin/ai_providers \

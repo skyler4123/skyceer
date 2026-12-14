@@ -475,7 +475,7 @@ horizontally inside their cards instead of widening the page.
 ## 6. Tests
 
 ```bash
-docker compose exec web bundle exec parallel_rspec -n 12 \
+bundle exec parallel_rspec -n 14 \
   spec/features/mobile \
   spec/requests/mobile
 ```
