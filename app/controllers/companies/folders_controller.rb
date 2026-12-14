@@ -27,15 +27,25 @@ class Companies::FoldersController < Companies::ApplicationController
   end
 
   def show
-    folder = current_company.folders.includes(children: {}, stored_files: { file_attachment: :blob }).find(params[:id])
+    folder = current_company.folders.includes(children: {}).find(params[:id])
+    file_scope = folder.stored_files.order(:name).includes(file_attachment: :blob)
+    requested_page = params[:page].to_s.match?(/\A\d+\z/) ? params[:page].to_i : 1
+    @pagy, files = pagy(:offset, file_scope, page: [ requested_page, 1 ].max,
+                                            limit: STORAGE_FILES_PER_PAGE, jsonapi: true)
 
     respond_to do |format|
-      format.html { render html: "", layout: true }
+      format.html do
+        # Files can be deleted while a page number is bookmarked or open.
+        return redirect_to company_folder_path(current_company, folder, page: @pagy.last) if @pagy.page > @pagy.last
+
+        render html: "", layout: true
+      end
       format.json do
         render json: {
           folder: format_folder(folder),
           subfolders: folder.children.order(:name).map { |f| format_folder(f) },
-          files: folder.stored_files.order(:name).map { |sf| format_file(sf) },
+          files: files.map { |sf| format_file(sf) },
+          pagination: @pagy.data_hash,
           breadcrumbs: breadcrumbs_for(folder)
         }
       end
