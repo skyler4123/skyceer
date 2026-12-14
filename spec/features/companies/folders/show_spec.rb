@@ -210,6 +210,16 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     expect(StoredFile.find_by(folder: folder, name: name)).to be_present
   end
 
+  scenario "shows a helpful empty state in an empty folder" do
+    folder = Folder.create!(company: company, name: "Empty-#{SecureRandom.hex(3)}")
+
+    visit company_folder_path(company, folder)
+
+    expect(page).to have_css("[data-storage-empty]", wait: 10)
+    expect(page).to have_content("This folder is empty")
+    expect(page).to have_button("Upload your first file")
+  end
+
   scenario "deletes an empty folder and returns to the index" do
     parent = Folder.create!(company: company, name: "Gone-#{SecureRandom.hex(3)}")
 

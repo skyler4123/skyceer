@@ -1,6 +1,6 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 import Companies_Folders_NewModalController from "controllers/companies/folders/new_modal_controller"
-import { storageFileIcon, storageViewMode, setStorageViewMode } from "controllers/helpers/storage_helpers"
+import { storageFileIcon, storageFolderTileHTML, storageViewMode, setStorageViewMode } from "controllers/helpers/storage_helpers"
 
 export default class Companies_Folders_ShowController extends Companies_LayoutController {
   // Folder detail — toolbar (Cards/List toggle, upload, new folder, delete),
@@ -214,8 +214,25 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
           ${this.breadcrumbHTML()}
           ${this.view === "list" ? this.listHTML() : this.cardsHTML()}
           ${this.paginationHTML()}
-          ${this.subfolders.length === 0 && this.files.length === 0 ? `<p class="mt-6 text-sm text-muted-foreground text-center">${translate("No data")}</p>` : ""}
+          ${this.emptyHTML()}
         </div>
+      </div>
+    `
+  }
+
+  emptyHTML() {
+    if (this.subfolders.length > 0 || this.fileCount() > 0) return ""
+
+    return `
+      <div class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line bg-muted/40 py-12 text-center" data-storage-empty>
+        <span class="material-symbols-outlined text-5xl text-muted-foreground">folder_open</span>
+        <p class="text-sm font-medium text-foreground">${translate("This folder is empty")}</p>
+        <p class="text-xs text-muted-foreground">${translate("Upload your first file to get started")}</p>
+        <button type="button" data-action="click->${this.identifier}#browse"
+          class="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">upload</span>
+          ${translate("Upload your first file")}
+        </button>
       </div>
     `
   }
@@ -301,18 +318,7 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
   }
 
   folderTileHTML(folder) {
-    return `
-      <a href="${Helpers.company_folder_path(currentCompany().id, folder.id)}" data-storage-item="folder"
-        class="flex flex-col overflow-hidden rounded-xl border border-line bg-card hover:bg-muted cursor-pointer">
-        <div class="flex aspect-square items-center justify-center border-b border-line bg-muted">
-          <span class="material-symbols-outlined text-warning text-[56px]">folder</span>
-        </div>
-        <div class="min-w-0 p-2.5">
-          <p class="text-sm font-medium text-foreground line-clamp-2 break-all">${escapeHtml(folder.name)}</p>
-          <p class="mt-0.5 text-xs text-muted-foreground">${translate("Folder")}</p>
-        </div>
-      </a>
-    `
+    return storageFolderTileHTML(folder)
   }
 
   fileTileHTML(file) {

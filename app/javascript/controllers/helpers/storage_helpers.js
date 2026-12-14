@@ -40,3 +40,22 @@ export const storageFileIcon = (file) => {
   const [ icon, color ] = EXTENSION_ICONS[extension] || CATEGORY_ICONS[file?.file_category] || [ "draft", "text-muted-foreground" ]
   return { icon, color }
 }
+
+/**
+ * One folder tile, shared by the roots page and the folder browser so both
+ * render the same shape.
+ * @param {Folder} folder
+ * @returns {string}
+ */
+export const storageFolderTileHTML = (folder) => `
+  <a href="${Helpers.company_folder_path(currentCompany().id, folder.id)}" data-storage-item="folder"
+    class="flex flex-col overflow-hidden rounded-xl border border-line bg-card hover:bg-muted cursor-pointer">
+    <div class="flex aspect-square items-center justify-center border-b border-line bg-muted">
+      <span class="material-symbols-outlined text-warning text-[56px]">folder</span>
+    </div>
+    <div class="min-w-0 p-2.5">
+      <p class="text-sm font-medium text-foreground line-clamp-2 break-all">${escapeHtml(folder.name)}</p>
+      <p class="mt-0.5 text-xs text-muted-foreground">${translate("Folder")}</p>
+    </div>
+  </a>
+`

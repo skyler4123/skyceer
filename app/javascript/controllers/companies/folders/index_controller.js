@@ -1,5 +1,6 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 import Companies_Folders_NewModalController from "controllers/companies/folders/new_modal_controller"
+import { storageFolderTileHTML } from "controllers/helpers/storage_helpers"
 
 export default class Companies_Folders_IndexController extends Companies_LayoutController {
   // Storage roots — buckets list, navigation only. Inside-folder browsing,
@@ -52,17 +53,17 @@ export default class Companies_Folders_IndexController extends Companies_LayoutC
             </button>
           </div>
 
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            ${this.folders.map((f) => `
-              <a href="${Helpers.company_folder_path(currentCompany().id, f.id)}"
-                class="p-4 border border-line rounded-xl bg-muted hover:bg-muted flex items-center gap-2 cursor-pointer">
-                <span class="material-symbols-outlined text-warning">folder</span>
-                <span class="font-medium truncate flex-1">${escapeHtml(f.name)}</span>
-              </a>
-            `).join("")}
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+            ${this.folders.map((f) => storageFolderTileHTML(f)).join("")}
           </div>
 
-          ${this.folders.length === 0 ? `<p class="mt-6 text-sm text-muted-foreground text-center">${translate("No data")}</p>` : ""}
+          ${this.folders.length === 0 ? `
+            <div class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line bg-muted/40 py-12 text-center" data-storage-empty>
+              <span class="material-symbols-outlined text-5xl text-muted-foreground">folder_open</span>
+              <p class="text-sm font-medium text-foreground">${translate("No folders yet")}</p>
+              <p class="text-xs text-muted-foreground">${translate("Use New Folder to create your first storage folder.")}</p>
+            </div>
+          ` : ""}
         </div>
       </div>
     `

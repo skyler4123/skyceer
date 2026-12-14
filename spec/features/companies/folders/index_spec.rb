@@ -104,4 +104,11 @@ RSpec.feature "Companies::Folders Index", type: :feature, js: true do
     expect(metrics["wrapperBottomGap"]).to be <= 40
     expect(metrics["panelBottomGap"]).to be <= 24
   end
+
+  scenario "shows a helpful empty state when no folders exist" do
+    visit company_folders_path(company)
+
+    expect(page).to have_content("No folders yet", wait: 10)
+    expect(page).to have_button("New Folder")
+  end
 end
