@@ -24,10 +24,11 @@ VS Code. Do not keep a host copy "just for one command".
 
 A tool that exists only on the host splits the environment: two Rubies, two database
 clients, two sets of credentials. That split is what pushes a setup onto a container
-IP instead of `localhost`, and `localhost` is the only development host this repo
-documents (`docs/ENVIRONMENT.md` §1.2). With every tool in the box, `bin/dev`,
-`bin/rails`, `bin/rubocop`, `IS_LOCAL=true bundle exec parallel_rspec`, `psql`,
-`docker compose`, and the browser all agree on the same host.
+IP instead of a service name, and the compose `web` container is the only development
+environment this repo documents (`docs/ENVIRONMENT.md` §1.1). With every tool in the box,
+`bin/dev`, `docker compose exec web bin/rails`,
+`docker compose exec web bundle exec parallel_rspec`, `psql`, `docker compose`, and the
+browser all agree on the same host.
 
 | Layer | What must be installed **in the box** | Where |
 |---|---|---|
@@ -80,8 +81,9 @@ Notes:
   network namespace, so the host browser can only reach Rails at the container IP
   (`10.88.0.2`) and every dev credential has to carry that IP. Without them the box
   shares the host network: `localhost` is identical on the host, in the box, and in the
-  browser. Distrobox's own nested-Docker example uses `--unshare-all`; this guide
-  deliberately trades that isolation for `localhost` parity (`docs/ENVIRONMENT.md` §1.2).
+  browser, which is how the published compose ports (`:3000`, `:7700`, `:8000`, `:4000`)
+  reach you. Distrobox's own nested-Docker example uses `--unshare-all`; this guide
+  deliberately trades that isolation for `localhost` parity (`docs/ENVIRONMENT.md` §1.1).
   `--init` already unshares the process namespace systemd needs, so systemd keeps working.
 - `--root` matches the rest of this guide (`distrobox enter --root dev`). Rootless also works but then drop `sudo` and fix socket paths — not covered here.
 
@@ -249,7 +251,7 @@ Verify:
 
 ```bash
 ruby -ropenssl -e 'puts OpenSSL::VERSION'   # loads, no missing libs
-bundle exec parallel_rspec -n 14 spec/models/stock_spec.rb
+bundle check                                # Gemfile resolves with the box Ruby
 ```
 
 ### 3.4 Bundle install
@@ -259,21 +261,31 @@ cd ~/Documents/skyceer
 bundle install
 ```
 
-### 3.5 Master key
+### 3.5 Credentials keys
 
-Docker compose needs the Rails master key (see `COMMANDS.md`, `docker-compose.yml`):
+The dev `web` container decrypts with the bind-mounted key for the environment the
+command runs in: `config/credentials/development.key` for the server,
+`config/credentials/test.key` for `docker compose exec web bundle exec rspec`.
+No `RAILS_MASTER_KEY` export is needed — and must not be set, because Rails reads
+`ENV["RAILS_MASTER_KEY"]` **before** the key file and would decrypt the wrong
+environment's credentials.
 
 ```bash
-ls config/master.key   # must exist; never commit it
-export RAILS_MASTER_KEY=$(cat config/master.key)
+ls config/credentials/development.key config/credentials/test.key   # must exist; never commit them
 ```
 
-Prefix every `docker compose` invocation with `RAILS_MASTER_KEY=$(cat config/master.key)` (shown below) or keep the export in the current shell.
+Only the test compose variants (`docker-compose.rspec-test.yml`,
+`docker-compose.seed-test.yml`) and production still take `RAILS_MASTER_KEY`,
+because their images carry no key file (`.dockerignore` excludes it):
+
+```bash
+RAILS_MASTER_KEY=$(cat config/credentials/test.key) docker compose -f docker-compose.rspec-test.yml up -d
+```
 
 ### 3.6 Start infrastructure
 
 ```bash
-RAILS_MASTER_KEY=$(cat config/master.key) docker compose up -d
+docker compose up -d
 docker compose ps
 ```
 
@@ -290,19 +302,20 @@ What comes up (`docker-compose.yml`):
 
 The compose file already carries `:z` volume flags — keep them (SELinux on Atomic hosts).
 
-### 3.7 Prepare DB and start Rails
+### 3.7 Start the stack
 
 ```bash
-bin/setup                 # bundle check + bin/rails db:prepare + log/tmp clear
-bin/dev                   # web (Puma :3000) + css (tailwind watch) + job (solid queue)
+bin/dev                   # docker compose up -d + follow the web log
 ```
 
-`bin/setup` ends by exec'ing `bin/dev` unless passed `--skip-server`.
+The `web` container runs `db:prepare` and `assets:precompile` on boot and serves Puma on
+`:3000`. `bin/setup` is the same entry point (`bin/setup --skip-server` starts detached).
+Asset, CSS, or JS changes need `docker compose restart web`; there is no watcher process.
 
 Seed with sample data when needed:
 
 ```bash
-bin/rails db:seed   # Seed::DemoService, development/test only (see docs/INIT_AND_ENRICH.md)
+docker compose exec web bin/rails db:seed   # Seed::DemoService, development/test only (see docs/INIT_AND_ENRICH.md)
 ```
 
 ### 3.8 Verify
@@ -329,7 +342,9 @@ isolated network namespace — recreate it per §2.2.
 
 - Launch the exported **VS Code** from the host app menu, then File → Open Folder → `/var/home/<you>/Documents/skyceer` (same path as `~/Documents/skyceer` in-box).
 - Recommended extensions (install inside VS Code): Ruby LSP, Tailwind CSS IntelliSense, EditorConfig.
-- Editing credentials from the box (per `COMMANDS.md`):
+- Editing credentials from the box (per `COMMANDS.md`). This is the one Rails command
+  that stays on the host/in-box beside your editor: it only reads the key file and never
+  connects to Postgres, Redis, or Meilisearch.
 
 ```bash
 EDITOR="code --wait" bin/rails credentials:edit
@@ -342,7 +357,7 @@ If `code` is not on PATH in-box, run `distrobox-export --app code` again or use 
 ```bash
 distrobox enter --root dev
 cd ~/Documents/skyceer
-RAILS_MASTER_KEY=$(cat config/master.key) docker compose up -d
+docker compose up -d
 bin/dev
 ```
 
@@ -361,11 +376,11 @@ bin/dev
 | Mock payment webhook never arrives | `MOCK_*_WEBHOOK_URL` points at `localhost` — inside the mock container that is the container itself → use `http://host.docker.internal:3000/...` (`docs/MOCK_API.md` §8). |
 | Docker images / in-box Ruby gone after recreating the box | Expected: apt packages, Docker, VS Code, `/root/.rbenv`, images, and volumes live inside the container. `$HOME` (repo, credentials) survives → redo §2.4–§3.7. |
 | `connection refused` on `:7700` | Meilisearch down → `docker compose up -d meilisearch` (`docs/MEILISEARCH.md` §10). |
-| `RAILS_MASTER_KEY` / credentials error | `config/master.key` missing or env prefix forgotten → redo §3.5. |
+| `AEAD authentication tag verification failed` (credentials) | A `RAILS_MASTER_KEY` in the container env is winning over `config/credentials/<env>.key` — Rails reads ENV first, so a development key breaks test boot → drop the var and let the bind-mounted key decrypt (§3.5). |
 | Port conflict (`:5432`, `:6379`) | A host-level postgres/redis is running → stop the host service or remap ports. |
 | `tmp/pids/server.pid` stale | Normally auto-removed by the compose `web` command; else `rm -f tmp/pids/server.pid`. |
 | SELinux denials on volumes | Ensure `:z` flags intact in `docker-compose.yml`; never remove them on Atomic hosts. |
-| RSpec suite DB | Use `docker-compose.rspec-test.yml` per `COMMANDS.md:10`, not the dev compose file. |
+| RSpec suite DB | `docker compose exec web bundle exec parallel_rspec -n 12` runs against `skyceer_test*`; the container sets `TEST_RUN_INSIDE_DOCKER` and reads the bind-mounted `test.key`. For a clean single-process run use `docker compose exec web bundle exec rspec`, or `docker-compose.rspec-test.yml` (`COMMANDS.md:10`). |
 | `openssl.so: ... version 'GLIBC_2.38' not found` (or `OPENSSL_3.4.0 not found`) on any `bundle exec` | Host-compiled `~/.rbenv` Ruby leaking into a non-root box shell via shared `$HOME` → install a box-native Ruby under a separate `RBENV_ROOT` (§3.3b). |
 | `rbenv: no such command 'install'` | Fresh `RBENV_ROOT` carries no plugins → call the `ruby-build` binary directly (§3.3b). |
 | Seed run | Use `docker-compose.seed-test.yml` per `COMMANDS.md:8`. |
@@ -374,7 +389,7 @@ bin/dev
 
 | File | Why it matters here |
 |------|---------------------|
-| `docker-compose.yml` | All infra services, ports, `RAILS_MASTER_KEY` wiring |
+| `docker-compose.yml` | All infra services, ports; dev `web` decrypts with the bind-mounted credentials key |
 | `docker-compose.rspec-test.yml` / `docker-compose.seed-test.yml` | Test + seed compose variants (`COMMANDS.md:8-10`) |
 | `Dockerfile` | `RUBY_VERSION=4.0.10`, apt deps mirrored in §3.2 |
 | `.ruby-version` | Ruby pin consumed by rbenv |
