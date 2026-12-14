@@ -7,7 +7,7 @@ Skyceer has a three-phase setup:
 | Phase | Service | What It Creates | When It Runs |
 |-------|---------|-----------------|-------------|
 | **Global** | `Seed::Global::Seeder` | Systems + their system companies, PaymentMethods, CompanyPaymentMethods | Every server boot; idempotent |
-| **Init** | `Seed::InitService` → `Seed::RetailInitService` / `Seed::HospitalInitService` / `Seed::HotelInitService` | Roles, Categories, PropertyMappings, TableConfigs, CRUD Policies, one neutral tax code, operation defaults, payment-method appointments | Automatically on company creation (`after_create`) |
+| **Init** | `Seed::InitService` → `Seed::RetailInitService` / `Seed::HospitalInitService` / `Seed::HotelInitService` / `Seed::GenericInitService` (restaurant/education/fitness fallback) | Roles, Categories, PropertyMappings, TableConfigs, CRUD Policies, one neutral tax code, operation defaults, payment-method appointments | Automatically on company creation (`after_create`) |
 | **Enrich (demo)** | `Seed::RetailEnrichService` / `Seed::HospitalEnrichService` / `Seed::HotelEnrichService` | Brands, Branches, Employees, Customers, Products, Services, Stocks, Orders, Invoices, tax profiles | Only from `Seed::DemoService` (development/test) |
 
 `bin/rails db:seed` is a development/test tool: it runs `Seed::DemoService` and
@@ -57,7 +57,7 @@ The dispatched init service creates the system records needed for the company to
 
 | Record | Count | Purpose |
 |--------|-------|---------|
-| Roles | 8 | Manager, Cashier, Seller, Security, Admin, Doctor, Therapist, Consultant |
+| Roles | 11 retail / 11 hospital / 11 hotel / 5 generic | Retail: Manager, Cashier, Seller, Security, Admin, Doctor, Therapist, Consultant, Accountant, WarehouseKeeper, Driver. Hospital: Receptionist, Dentist, DentalAssistant, Hygienist, Manager, Admin, Security, Accountant, WarehouseKeeper, Nurse, Pharmacist. Hotel: Receptionist, Housekeeper, Concierge, Chef, Manager, Admin, Security, Accountant, WarehouseKeeper, Waiter, Engineer. Generic fallback (restaurant/education/fitness — roles + policies only, no categories, via `Seed::GenericInitService`): Manager, Admin, Security, Accountant, WarehouseKeeper. Security/Accountant/WarehouseKeeper are the universal set; Security never receives Patient/Payroll/Invoice/Employee access, and Accountant/WarehouseKeeper never receive deletes |
 | Categories | ~40 | Per-resource groupings (Cosmetics, Flagship Store, Operations, Stocks, Warehouses, etc.) |
 | PropertyMappings | ~40 | Dynamic property labels per category |
 | TableConfigs | ~40 | Visible column configuration per category |
@@ -86,7 +86,7 @@ During development seeding, `Seed::RetailEnrichService` adds sample business dat
 | Operations | 7 (full purpose catalog per company) + branch/warehouse appointments |
 | Operation appointments | Branch creation creates one per branch-scoped Operation; warehouse creation creates one for Inventory |
 | Departments | 4 |
-| Employees | ~76 (across 2 branches) |
+| Employees | ~84 (across 2 branches, retail) |
 | Compensation / teams | Every employee: salary, allowance, company-aligned `currency`, contract `expiration_date`; branch teams + Leadership `EmployeeGroup` with `employee_groups.manager_id`; owner attached to the first branch |
 | Leave balances + requests | 1 paid-leave balance per employee (14 days) + approved/pending `AttendanceLeave` rows |
 | Company announcement | 1 published `Document` (`business_type: announcement`) linked to every employee |
@@ -186,8 +186,10 @@ assignment, retail employee profiles/subprofiles, event hosts, customer/order
 employee appointments, and attendance-request samples — instead of leaving the
 owner's own screens empty.
 
-Future business types (Restaurant, Education) will follow the same pattern
-with their own `*InitService` and `*EnrichService`.
+Restaurant/Education/Fitness currently use the generic roles-only fallback
+(`Seed::GenericInitService`: Manager, Admin, Security, Accountant,
+WarehouseKeeper); a full typed init service can replace it later following
+the same pattern with its own `*InitService` and `*EnrichService`.
 
 ### Tax seeding (`Seed::TaxService`)
 

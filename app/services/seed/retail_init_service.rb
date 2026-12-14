@@ -1,6 +1,7 @@
 class Seed::RetailInitService
   RETAIL_INIT_ROLES = [
-    :Manager, :Cashier, :Seller, :Security, :Admin, :Doctor, :Therapist, :Consultant
+    :Manager, :Cashier, :Seller, :Security, :Admin, :Doctor, :Therapist, :Consultant,
+    :Accountant, :WarehouseKeeper, :Driver
   ].freeze
 
   RETAIL_INIT_CATEGORIES = {
@@ -944,6 +945,70 @@ class Seed::RetailInitService
         "Order" => { create: true, read: true },
         "Brand" => { create: false, read: true, update: false, delete: false },
         "Supplier" => { create: false, read: true, update: false, delete: false }
+      },
+      Accountant: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "AttendanceLog" => { read: true },
+        "AttendanceDay" => { read: true },
+        "AttendanceMonth" => { read: true },
+        "Policy" => { read: true },
+        "Invoice" => { create: true, read: true, update: true, delete: false },
+        "Transaction" => { create: true, read: true, update: true, delete: false },
+        "Refund" => { create: true, read: true, update: true, delete: false },
+        "Payroll" => { create: true, read: true, update: true, delete: false },
+        "Order" => { read: true },
+        "Customer" => { read: true },
+        "Product" => { read: true },
+        "Service" => { read: true },
+        "Purchase" => { read: true },
+        "Employee" => { read: true }
+      },
+      WarehouseKeeper: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Warehouse" => { read: true },
+        "Stock" => { create: true, read: true, update: true, delete: false },
+        "StockTransfer" => { create: true, read: true, update: true, delete: false },
+        "StockImport" => { create: true, read: true, update: true, delete: false },
+        "StockExport" => { create: true, read: true, update: true, delete: false },
+        "StockAdjustment" => { create: true, read: true, update: true, delete: false },
+        "StockPending" => { read: true, update: true },
+        "Product" => { read: true },
+        "Supplier" => { read: true },
+        "Purchase" => { read: true },
+        "PurchaseItem" => { read: true }
+      },
+      Driver: {
+        "Operation" => { read: true },
+        "Notification" => { read: true },
+        "NotificationTag" => { read: true },
+        "CompanyTicket" => { create: true, read: true, update: true, delete: false },
+        "CompanyTicketComment" => { create: true, read: true, update: false, delete: false },
+        "CompanyTicketLog" => { read: true },
+        "Ticket" => { create: true, read: true, update: true, delete: false },
+        "TicketComment" => { create: true, read: true, update: false, delete: false },
+        "TicketLog" => { read: true },
+        "AttendanceRequest" => { create: true, read: true, update: false, delete: false },
+        "Order" => { read: true, update: true },
+        "Product" => { read: true },
+        "Customer" => { read: true }
       }
     }
 

@@ -46,16 +46,24 @@ RSpec.describe "init seeds system notification tags" do
 
   describe "retail init" do
     include_examples "a notification tag init", :retail,
-      %w[Manager Cashier Seller Security Admin Doctor Therapist Consultant]
+      %w[Manager Cashier Seller Security Admin Doctor Therapist Consultant
+         Accountant WarehouseKeeper Driver]
   end
 
   describe "hospital init" do
     include_examples "a notification tag init", :hospital,
-      %w[Receptionist Dentist DentalAssistant Hygienist Manager Admin]
+      %w[Receptionist Dentist DentalAssistant Hygienist Manager Admin
+         Security Accountant WarehouseKeeper Nurse Pharmacist]
   end
 
   describe "hotel init" do
     include_examples "a notification tag init", :hotel,
-      %w[Receptionist Housekeeper Concierge Chef Manager Admin]
+      %w[Receptionist Housekeeper Concierge Chef Manager Admin
+         Security Accountant WarehouseKeeper Waiter Engineer]
+  end
+
+  describe "generic fallback init" do
+    include_examples "a notification tag init", :restaurant,
+      %w[Manager Admin Security Accountant WarehouseKeeper]
   end
 end

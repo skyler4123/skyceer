@@ -16,7 +16,10 @@ RSpec.describe Seed::InitService do
     {
       retail: Seed::RetailInitService,
       hospital: Seed::HospitalInitService,
-      hotel: Seed::HotelInitService
+      hotel: Seed::HotelInitService,
+      restaurant: Seed::GenericInitService,
+      education: Seed::GenericInitService,
+      fitness: Seed::GenericInitService
     }.each do |business_type, init_service|
       it "dispatches #{business_type} companies to #{init_service}" do
         company = company_for(business_type)
@@ -41,11 +44,12 @@ RSpec.describe Seed::InitService do
       expect(company).to have_received(:setup_payment_method_appointments)
     end
 
-    it "does not dispatch business-type init for other business types" do
-      company = company_for(:education)
+    it "does not dispatch business-type init for system companies" do
+      company = company_for(:system)
       allow(Seed::RetailInitService).to receive(:call)
       allow(Seed::HospitalInitService).to receive(:call)
       allow(Seed::HotelInitService).to receive(:call)
+      allow(Seed::GenericInitService).to receive(:call)
       allow(company).to receive(:setup_payment_method_appointments)
 
       described_class.call(company: company)
@@ -53,6 +57,7 @@ RSpec.describe Seed::InitService do
       expect(Seed::RetailInitService).not_to have_received(:call)
       expect(Seed::HospitalInitService).not_to have_received(:call)
       expect(Seed::HotelInitService).not_to have_received(:call)
+      expect(Seed::GenericInitService).not_to have_received(:call)
     end
   end
 end
