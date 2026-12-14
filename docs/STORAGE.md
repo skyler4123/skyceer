@@ -48,6 +48,19 @@ Controllers (Shell-First, `errors` plural):
   `dependent: :purge_later`.
 - Policies `Companies::FoldersPolicy`, `Companies::StoredFilesPolicy`
   (`record.can?`); owner bypasses via `all/all`.
+- Object storage is the `amazon` S3 service in `config/storage.yml`
+  (RustFS locally, Cloudflare R2 in production). It sets
+  `request_checksum_calculation: when_required`: the AWS SDK's default
+  (`when_supported`) adds a CRC32 checksum on top of ActiveStorage's
+  `Content-MD5`, and R2 rejects that combination with
+  `Aws::S3::Errors::InvalidRequest` ("You can only specify one non-default
+  checksum at a time") while RustFS accepted it. The upload then fails
+  *after* the DB rows commit, leaving a listed file whose object does not
+  exist (download 404s). Do not remove that key. Any storage failure during
+  `StoredFilesController#create` discards the just-committed `StoredFile`
+  (`StoredFile#discard_failed_upload!`) and returns a 422 `errors` toast, so
+  the folder never lists a file that has no object; retry the upload to
+  store the file for real.
 
 ## 4. Frontend
 
