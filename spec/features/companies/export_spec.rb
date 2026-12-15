@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.feature "Skyceer Index Export", type: :feature, js: true do
+RSpec.feature "Index Export", type: :feature, js: true do
   let(:branch) { create(:branch) }
   let(:company) { branch.company }
   let(:owner) { company.user }

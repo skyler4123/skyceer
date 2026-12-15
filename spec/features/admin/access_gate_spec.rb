@@ -21,7 +21,7 @@ RSpec.feature "Admin access gate", type: :feature, js: true do
 
   scenario "admin whose email was removed from the staff list cannot access admin pages" do
     sign_in(admin)
-    stub_const("SKYCEER_ADMIN_EMAILS", [ "someone_else@system.com" ])
+    stub_const("SYSTEM_ADMIN_EMAILS", [ "someone_else@system.com" ])
     visit admin_promo_campaigns_path
 
     expect(page).not_to have_selector("table", wait: 2)

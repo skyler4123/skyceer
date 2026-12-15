@@ -1,6 +1,6 @@
 # Chatbot ingestion allowlist.
 #
-# Only the files matched here are ingested by the Skyceer product chatbot.
+# Only the files matched here are ingested by the app product chatbot.
 # `_meta/` holds generator output and audit data; it is never ingested, because it
 # contains route patterns, source filenames, and coverage state the model must not
 # repeat to an end user.
@@ -11,7 +11,7 @@
 # deletes an ingested file (see AGENTS.md). The manifest is never ingested; the
 # admin AI Providers page shows this version. The Go streamer loads the corpus at
 # startup, so this is a deploy marker, not a cache key.
-version: 31
+version: 32
 
 include:
   - "00-ai-rules.md"

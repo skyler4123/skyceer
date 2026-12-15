@@ -261,7 +261,7 @@ export const openModal = ({ html = "Model!", customClass = {}, ...rest }) => {
     // 2. Spread the rest of the arguments (This makes backdrop: false work!)
     ...rest,
 
-    // 3. Forced/Hardcoded Settings (Static for Skyceer UI)
+    // 3. Forced/Hardcoded Settings (Static for the app UI)
     html: html,
     customClass: {
       container: '!bg-transparent',
@@ -748,7 +748,7 @@ export const checkbox = ({
 //   src: "/images/hero-mobile.jpg",
 //   tablet: "/images/hero-tablet.jpg",
 //   desktop: "/images/hero-desktop.jpg",
-//   alt: "Skyceer Office",
+//   alt: "The app Office",
 //   className: "w-full h-64 md:h-96 rounded-2xl object-cover shadow-inner",
 //   loading: "eager" // Load quickly since it's at the top
 // })}
@@ -1193,11 +1193,11 @@ export const sensitiveFieldsNoticeHTML = (mappings, resourceName = null, categor
     const hasProperties = relevant.some((mapping) => (mapping.properties || mapping.metadata?.properties || []).length > 0)
     if (!person || !hasProperties) return ""
 
-    return box(translate("No fields are labelled sensitive in this category yet. Fields are treated as not personal data by default — label bank, health, ID or salary fields in Dynamic Properties so Skyceer hides, masks and excludes them from search."))
+    return box(translate("No fields are labelled sensitive in this category yet. Fields are treated as not personal data by default — label bank, health, ID or salary fields in Dynamic Properties so they stay hidden, masked and out of search."))
   }
 
   const text = person
-    ? translate("Sensitive fields are protected. Skyceer hides them from tables, masks them for most people, and excludes them from search. Only the company owner, Skyceer staff, and the person themselves see real values in lists and details.")
+    ? translate("Sensitive fields are protected. They stay hidden from tables, are masked for most people, and are excluded from search. Only the company owner, platform staff, and the person themselves see real values in lists and details.")
     : translate("Some fields are labelled sensitive and start hidden in tables. Label fields in Dynamic Properties to protect what they contain.")
 
   return box(text)
@@ -1212,7 +1212,7 @@ export const sensitiveFieldsFormNoteHTML = (propertyEntries, resourceName) => {
   const hasSensitive = effectiveSensitivePropertyKeys({ resource_name: resourceName, properties: propertyEntries }).length > 0
   const text = hasSensitive
     ? translate("Sensitive fields stay hidden in lists and masked for most people. Only enter sensitive data you are authorised to process.")
-    : translate("No fields are labelled sensitive in this category yet. Fields are treated as not personal data by default — label bank, health, ID or salary fields in Dynamic Properties so Skyceer hides, masks and excludes them from search.")
+    : translate("No fields are labelled sensitive in this category yet. Fields are treated as not personal data by default — label bank, health, ID or salary fields in Dynamic Properties so they stay hidden, masked and out of search.")
 
   return `<p class="mb-4 flex items-start gap-2 text-xs text-muted-foreground"><span class="material-symbols-outlined text-[18px]!">privacy_tip</span><span>${text}</span></p>`
 }

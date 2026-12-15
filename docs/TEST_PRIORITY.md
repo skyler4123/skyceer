@@ -1,4 +1,4 @@
-# Skyceer Test Priority
+# Test Priority
 
 > **⚠️ MANDATORY**: Coding agents must follow this priority order when writing and
 > verifying test cases. A passing lower-priority spec never excuses a failing

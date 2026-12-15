@@ -1,4 +1,4 @@
-# Skyceer Category Dynamic Schema System
+# Category Dynamic Schema System
 
 ## 1. Overview
 

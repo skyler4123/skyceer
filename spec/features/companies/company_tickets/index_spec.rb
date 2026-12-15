@@ -53,7 +53,7 @@ RSpec.feature "Companies::CompanyTickets Index", type: :feature, js: true do
     find("button[aria-label='About this page']").click
 
     expect(page).to have_selector("[data-popover-panel]", wait: 5)
-    expect(page).to have_content("Ask Skyceer support for help and track every request until it is resolved.")
+    expect(page).to have_content("Ask support for help and track every request until it is resolved.")
     expect(page).to have_content(/how it works/i)
     expect(page).to have_current_path(company_company_tickets_path(company))
     expect(page).to have_content("Printer is down")

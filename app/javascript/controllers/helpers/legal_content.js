@@ -10,13 +10,13 @@ const pageShellHTML = (innerHTML) => `
   <div class="min-h-screen bg-background">
     <div class="mx-auto w-full max-w-3xl px-4 py-10 md:py-14">
       <a class="mb-6 flex items-center gap-2 cursor-pointer" href="/">
-        <img alt="Skyceer Logo" class="h-8 w-auto object-contain" src="/icon.svg">
-        <span class="text-lg font-bold tracking-tight text-foreground">Skyceer</span>
+        <img alt="${SYSTEM_NAME} Logo" class="h-8 w-auto object-contain" src="/icon.svg">
+        <span class="text-lg font-bold tracking-tight text-foreground">${SYSTEM_NAME}</span>
       </a>
       <div class="rounded-xl border border-line bg-card p-6 shadow-sm md:p-10">
         ${innerHTML}
       </div>
-      <p class="mt-6 text-center text-sm text-muted-foreground">© ${new Date().getFullYear()} Skyceer Technologies Inc.</p>
+      <p class="mt-6 text-center text-sm text-muted-foreground">© ${new Date().getFullYear()} ${SYSTEM_NAME} Technologies Inc.</p>
     </div>
   </div>
 `

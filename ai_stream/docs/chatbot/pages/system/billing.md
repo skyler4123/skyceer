@@ -63,7 +63,7 @@ auto-renewal** button on the plan card; the ways out are the other System items.
   not create an invoice.
 - Billing is read-only. Money is added from **Top Up**, and spent by using the product.
   There is no self-serve way to buy a subscription plan yet.
-- Top-ups are one-time prepaid purchases and are not refundable. Where Skyceer has applied a
+- Top-ups are one-time prepaid purchases and are not refundable. Where the app has applied a
   subscription plan, the company owner can turn off auto-renewal on this page; that stops the
   next term's credit grant only — the current plan stays active until it ends, and fees
   already paid are not refunded. A plan is a cheaper prepaid credit grant for a fixed term;
@@ -106,7 +106,7 @@ Billing is not part of the mobile app. Open the product in a desktop browser.
 
 ## Not available yet
 
-- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
+- Self-serve subscription plans; a plan can only be applied by our team for now.
 - Downloading an invoice as a PDF.
 - Billing contacts or a tax ID for invoices.
 - Billing from the mobile app.

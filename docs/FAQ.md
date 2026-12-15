@@ -6,9 +6,9 @@
 
 ## 1. What it is
 
-A searchable, bilingual answer book for how Skyceer behaves: definitions, rules,
+A searchable, bilingual answer book for how the app behaves: definitions, rules,
 procedures, and honest current limits. It does not replace the Help Center. The
-FAQ explains the product; Help Center tickets reach Skyceer support.
+FAQ explains the product; Help Center tickets reach support.
 
 Page help panels (the info icon after a page title) are signposts: one purpose
 sentence, a few rules, and links. Long answers live here. See `docs/PAGE_HELP.md`.

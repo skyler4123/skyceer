@@ -1,8 +1,8 @@
-# Skyceer Payment Methods
+# Payment Methods
 
 ## 1. Overview
 
-Skyceer has two distinct concepts around payments:
+The app has two distinct concepts around payments:
 
 | Concept | Model | Scope | What It Is |
 |---------|-------|-------|------------|

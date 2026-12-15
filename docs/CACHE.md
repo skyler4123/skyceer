@@ -1,8 +1,8 @@
-# Skyceer Cache System
+# Cache System
 
 ## 1. Overview
 
-Skyceer uses a **4-tier server-side caching strategy** plus a **browser client cache** for frontend performance. The key architectural shift is that cross-instance cache consistency is achieved via **local reads + Redis pub/sub invalidation**, not per-request global reads.
+The app uses a **4-tier server-side caching strategy** plus a **browser client cache** for frontend performance. The key architectural shift is that cross-instance cache consistency is achieved via **local reads + Redis pub/sub invalidation**, not per-request global reads.
 
 ### Server Cache Tiers
 
@@ -412,7 +412,7 @@ Notes:
 
 ## 8. Client Cache (Browser)
 
-Skyceer also caches company data in the browser's `localStorage` for fast frontend access across all Stimulus controllers. This avoids repeated API calls for commonly used data.
+The app also caches company data in the browser's `localStorage` for fast frontend access across all Stimulus controllers. This avoids repeated API calls for commonly used data.
 
 ### 8.1 What Gets Cached
 

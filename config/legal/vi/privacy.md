@@ -8,14 +8,14 @@ policy_key: privacy_policy
 
 > **Tóm tắt ngắn gọn**
 >
-> - Chúng tôi thu thập dữ liệu tài khoản và công ty bạn cung cấp, dữ liệu nhân viên và khách hàng mà công ty bạn đưa vào Skyceer, cùng dữ liệu sử dụng cơ bản để vận hành dịch vụ.
+> - Chúng tôi thu thập dữ liệu tài khoản và công ty bạn cung cấp, dữ liệu nhân viên và khách hàng mà công ty bạn đưa vào ứng dụng, cùng dữ liệu sử dụng cơ bản để vận hành dịch vụ.
 > - Chúng tôi dùng dữ liệu để vận hành không gian làm việc của bạn, xử lý bảng lương và vận hành bạn thiết lập, bảo mật dịch vụ, và — chỉ khi bạn đồng ý — gửi thông điệp tiếp thị.
 > - Dữ liệu nhân viên và khách hàng của công ty bạn thuộc về công ty bạn: công ty bạn quyết định lý do xử lý, còn chúng tôi xử lý theo chỉ dẫn của công ty bạn với vai trò bên xử lý. Chúng tôi không bao giờ bán dữ liệu cá nhân.
 > - Bạn có thể xem và thay đổi lựa chọn tiếp thị trong Trung tâm quyền riêng tư bất cứ lúc nào, và yêu cầu chúng tôi truy cập, chỉnh sửa hoặc xóa dữ liệu tài khoản của bạn.
 
 ## Chúng tôi là ai
 
-Skyceer Technologies Inc. (skyceer.com) vận hành Skyceer. Đối với dữ liệu về tài khoản của chính bạn, chúng tôi là bên kiểm soát dữ liệu. Đối với dữ liệu công ty bạn lưu về nhân viên và khách hàng, công ty bạn là bên kiểm soát, còn chúng tôi xử lý theo chỉ dẫn với vai trò bên xử lý. Liên hệ về chính sách này: pkphung2001@gmail.com.
+Ứng dụng Technologies Inc. vận hành dịch vụ. Đối với dữ liệu về tài khoản của chính bạn, chúng tôi là bên kiểm soát dữ liệu. Đối với dữ liệu công ty bạn lưu về nhân viên và khách hàng, công ty bạn là bên kiểm soát, còn chúng tôi xử lý theo chỉ dẫn với vai trò bên xử lý. Liên hệ về chính sách này: pkphung2001@gmail.com.
 
 ## Chúng tôi thu thập gì
 
@@ -31,7 +31,7 @@ Tin nhắn bạn gửi cho chúng tôi, bao gồm câu hỏi gửi trợ lý AI 
 
 Để cung cấp dịch vụ bạn đã đăng ký: vận hành không gian làm việc, tính bảng lương và chấm công, xử lý đơn hàng và lưu trữ tệp của bạn.
 
-Để vận hành và bảo mật Skyceer: xác thực, kiểm tra quyền, phòng chống gian lận và lạm dụng, nhật ký kiểm toán.
+Để vận hành và bảo mật ứng dụng: xác thực, kiểm tra quyền, phòng chống gian lận và lạm dụng, nhật ký kiểm toán.
 
 Để liên lạc với bạn về tài khoản và thay đổi dịch vụ. Thông điệp tiếp thị chỉ được gửi khi có đồng ý riêng, tùy chọn của bạn, và bạn có thể rút lại bất cứ lúc nào trong Trung tâm quyền riêng tư.
 
@@ -39,7 +39,7 @@ Khi công ty bạn đã nhập dữ liệu nhạy cảm (ví dụ lương hoặc
 
 ## Chia sẻ và nhà cung cấp dịch vụ
 
-Chúng tôi không bán dữ liệu cá nhân. Chúng tôi chia sẻ dữ liệu giới hạn với các nhà cung cấp dịch vụ hỗ trợ vận hành Skyceer: Google (đăng nhập), DigitalOcean (lưu trữ máy chủ, tại Singapore), Cloudflare R2 (lưu trữ tệp), và Google Gemini (trợ lý AI). Một số việc xử lý có thể diễn ra ngoài Việt Nam; khi cần thiết chúng tôi sẽ hoàn thành đánh giá chuyển giao dữ liệu theo quy định.
+Chúng tôi không bán dữ liệu cá nhân. Chúng tôi chia sẻ dữ liệu giới hạn với các nhà cung cấp dịch vụ hỗ trợ vận hành dịch vụ: Google (đăng nhập), DigitalOcean (lưu trữ máy chủ, tại Singapore), Cloudflare R2 (lưu trữ tệp), và Google Gemini (trợ lý AI). Một số việc xử lý có thể diễn ra ngoài Việt Nam; khi cần thiết chúng tôi sẽ hoàn thành đánh giá chuyển giao dữ liệu theo quy định.
 
 Chúng tôi có thể tiết lộ dữ liệu khi pháp luật yêu cầu, hoặc để bảo vệ người dùng và dịch vụ khỏi gian lận và lạm dụng.
 
@@ -53,7 +53,7 @@ Chúng tôi giữ dữ liệu tài khoản và công ty khi tài khoản hoặc 
 
 ## Quyền của bạn
 
-Theo pháp luật áp dụng, bạn có thể yêu cầu chúng tôi truy cập, chỉnh sửa, xuất, hạn chế hoặc xóa dữ liệu cá nhân của bạn, và rút lại sự đồng ý khi việc xử lý dựa trên đồng ý. Người dùng đã đăng nhập có thể quản lý lựa chọn tiếp thị trong Trung tâm quyền riêng tư. Để thực hiện các quyền khác, hãy liên hệ pkphung2001@gmail.com; chúng tôi có thể cần xác minh danh tính của bạn trước. Nếu dữ liệu của bạn do công ty bạn nhập (ví dụ bạn là nhân viên của khách hàng Skyceer), công ty bạn kiểm soát dữ liệu đó — chúng tôi sẽ chuyển yêu cầu của bạn tới công ty và hỗ trợ họ thực hiện.
+Theo pháp luật áp dụng, bạn có thể yêu cầu chúng tôi truy cập, chỉnh sửa, xuất, hạn chế hoặc xóa dữ liệu cá nhân của bạn, và rút lại sự đồng ý khi việc xử lý dựa trên đồng ý. Người dùng đã đăng nhập có thể quản lý lựa chọn tiếp thị trong Trung tâm quyền riêng tư. Để thực hiện các quyền khác, hãy liên hệ pkphung2001@gmail.com; chúng tôi có thể cần xác minh danh tính của bạn trước. Nếu dữ liệu của bạn do công ty bạn nhập (ví dụ bạn là nhân viên của khách hàng), công ty bạn kiểm soát dữ liệu đó — chúng tôi sẽ chuyển yêu cầu của bạn tới công ty và hỗ trợ họ thực hiện.
 
 ## Bảo mật
 

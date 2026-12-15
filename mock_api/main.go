@@ -108,7 +108,7 @@ func main() {
 
 		respData := map[string]interface{}{
 			"status":  "online",
-			"message": "🚀 Skyceer Auto-Redirect Multi-Bank Sandbox is active!",
+			"message": "🚀 Auto-Redirect Multi-Bank Sandbox is active!",
 		}
 
 		w.Header().Set("Content-Type", "application/json")
@@ -297,7 +297,7 @@ func main() {
 			<div class="box">
 				<h2>🏦 BANK SIMULATOR PORTAL</h2>
 				<p style="color: #a6e3a1; font-weight: bold;">✓ PAYMENT AUTHORIZED SUCCESSFULLY</p>
-				<p>Securing connection pipe, transferring back to Skyceer...</p>
+				<p>Securing connection pipe, transferring back to the app...</p>
 				<div class="spinner"></div>
 			</div>
 		</body>
@@ -345,7 +345,7 @@ func fireBank1QRWebhook(txnID string, invoiceID string, transactionToken string,
 		return
 	}
 
-	executePostRequest(webhookURL, payload, "X-Skyceer-Bank-Signature", "CB_BANK_1")
+	executePostRequest(webhookURL, payload, "X-System-Bank-Signature", "CB_BANK_1")
 }
 
 // =========================================================================
@@ -371,7 +371,7 @@ func fireBank2RedirectWebhook(referenceID string, referenceUUID string, channelT
 		return
 	}
 
-	executePostRequest(targetURL, payload, "X-Skyceer-RedirectBank-Signature", "CB_BANK_2")
+	executePostRequest(targetURL, payload, "X-System-RedirectBank-Signature", "CB_BANK_2")
 }
 
 // =========================================================================

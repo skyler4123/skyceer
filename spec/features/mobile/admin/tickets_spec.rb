@@ -50,7 +50,7 @@ RSpec.feature "Mobile admin tickets", type: :feature, js: true do
     fill_in "company_ticket_comment[message]", with: "Fixed in v2"
     click_button "Post Reply"
     expect(page).to have_content("Fixed in v2", wait: 10)
-    expect(page).to have_content("Skyceer Support")
+    expect(page).to have_content("Support")
 
     click_button "Resolve"
     expect(page).to have_content("Resolved", wait: 10)
@@ -101,7 +101,7 @@ RSpec.feature "Mobile admin tickets", type: :feature, js: true do
 
     expect(page).to have_content("Status changed", wait: 10)
     expect(page).to have_content(admin.name, wait: 10)
-    expect(page).to have_content("Skyceer Support", wait: 10)
+    expect(page).to have_content("Support", wait: 10)
     expect(page).not_to have_content("status_changed")
   end
 

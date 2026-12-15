@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2190
-last_verified: 2026-12-11
+labels: 2203
+last_verified: 2026-12-15
 ---
 
 # UI labels
@@ -172,6 +172,8 @@ Never invent a translation for a label that is not here.
 | Authorization | Phân quyền |
 | Auto-Generate Bulk POs | Tự động tạo đơn mua hàng loạt |
 | Auto-releases room if not checked in | Tự giải phóng phòng nếu chưa check-in |
+| Auto-renewal: Off | Tự động gia hạn: Tắt |
+| Auto-renewal: On | Tự động gia hạn: Bật |
 | Available | Khả dụng |
 | Available all day | Trống cả ngày |
 | Available credits | Tín dụng khả dụng |
@@ -274,12 +276,15 @@ Never invent a translation for a label that is not here.
 | Campaign | Chiến Dịch |
 | Campaign updated | Đã cập nhật chiến dịch |
 | Cancel | Hủy |
+| Cancel auto-renewal | Hủy tự động gia hạn |
 | Cancel booking | Hủy đặt phòng |
 | Cancel purge | Hủy xóa |
 | Cancellation failed | Hủy thanh toán thất bại |
 | Cancelled | Đã hủy |
 | Candidate · Design Lead | Ứng viên · Trưởng thiết kế |
 | Card | Thẻ |
+| Cards | Dạng thẻ |
+| Cards view | Xem dạng thẻ |
 | Cargo Details | Chi tiết hàng hóa |
 | Carrier | Đơn vị vận chuyển |
 | Cart is empty | Giỏ hàng trống |
@@ -396,8 +401,8 @@ Never invent a translation for a label that is not here.
 | Confirm Top Up | Xác Nhận Nạp Tiền |
 | Confirmed | Đã xác nhận |
 | Connected | Đã Kết Nối |
+| Continue | Tiếp tục |
 | Continue count | Tiếp tục kiểm kê |
-| Continue to Skyceer | Tiếp tục vào Skyceer |
 | Contract Renewal | Gia hạn hợp đồng |
 | Contractor | Nhà thầu |
 | Contractor · IT Telecom | Nhà thầu · IT Viễn thông |
@@ -503,7 +508,7 @@ Never invent a translation for a label that is not here.
 | Delete KPI | Xóa KPI |
 | Delete Role | Xóa vai trò |
 | Delete role | Xóa vai trò |
-| Delete your Skyceer account | Xóa tài khoản Skyceer của bạn |
+| Delete your account | Xóa tài khoản của bạn |
 | Deleted user | Người dùng đã bị xóa |
 | Delivery | Giao hàng |
 | Delivery manifest pending review | Phiếu giao hàng đang chờ duyệt |
@@ -548,7 +553,7 @@ Never invent a translation for a label that is not here.
 | Draft | Bản nháp |
 | Draft Payslip | Phiếu lương nháp |
 | Draft — not visible to readers | Bản nháp — độc giả chưa thấy |
-| Drop files here or click to upload | Thả tệp vào đây hoặc nhấn để tải lên |
+| Drop files to upload | Thả tệp để tải lên |
 | Dry run failed | Chạy thử thất bại |
 | Dry run passed | Chạy thử đạt |
 | Dry run result | Kết quả chạy thử |
@@ -693,6 +698,7 @@ Never invent a translation for a label that is not here.
 | Failed to advance purchase | Không thể cập nhật quy trình |
 | Failed to approve import | Không duyệt được lần nhập |
 | Failed to approve request | Không thể duyệt yêu cầu |
+| Failed to cancel auto-renewal | Không hủy được tự động gia hạn |
 | Failed to create employee | Tạo nhân viên thất bại |
 | Failed to create folder | Không thể tạo thư mục |
 | Failed to create import | Không tạo được lần nhập |
@@ -839,6 +845,7 @@ Never invent a translation for a label that is not here.
 | Focus barcode scanner input | Tập trung ô quét mã vạch |
 | Focus Pods | Pod tập trung |
 | Focus search | Chuyển đến ô tìm kiếm |
+| Folder | Thư mục |
 | Folder Name | Tên thư mục |
 | Folders | Thư mục |
 | Footfall & Conversion | Lượng khách & chuyển đổi |
@@ -1031,6 +1038,7 @@ Never invent a translation for a label that is not here.
 | Link (ID) | Liên kết (ID) |
 | Link copied | Đã sao chép liên kết |
 | Link to a | Liên kết đến |
+| List | Dạng danh sách |
 | List view | Xem dạng danh sách |
 | Live gates | Cổng trực tiếp |
 | Live Scheduling Engine | Bộ lập lịch trực tiếp |
@@ -1112,6 +1120,7 @@ Never invent a translation for a label that is not here.
 | Model | Mô Hình |
 | Model Answer | Đáp án mẫu |
 | Models available | Mô Hình Khả Dụng |
+| Modified | Đã sửa |
 | Month | Tháng |
 | Monthly allowance | Phụ cấp hàng tháng |
 | Monthly Base Salary | Lương cơ bản hàng tháng |
@@ -1211,6 +1220,7 @@ Never invent a translation for a label that is not here.
 | No facilities | Không có cơ sở |
 | No files yet | Chưa có tệp nào |
 | No filter | Không lọc |
+| No folders yet | Chưa có thư mục nào |
 | No guests waiting | Không có khách đang chờ |
 | No host | Không có người phụ trách |
 | No host to notify | Không có người phụ trách để báo |
@@ -1452,7 +1462,7 @@ Never invent a translation for a label that is not here.
 | Plan Credits | Tín Dụng Gói |
 | Planned | Đã lên kế hoạch |
 | Platform | Nền tảng |
-| Platform staff | Nhân viên Skyceer |
+| Platform staff | Nhân viên nền tảng |
 | Platform totals | Tổng số nền tảng |
 | Please fix the following: | Vui lòng sửa các lỗi sau: |
 | PO Reorder | Đặt mua lại |
@@ -1516,14 +1526,14 @@ Never invent a translation for a label that is not here.
 | Promotion | Khuyến Mãi |
 | Promotion Campaign | Chiến Dịch Khuyến Mãi |
 | Promotions | Khuyến Mãi |
-| Proof Skyceer keeps | Bằng chứng Skyceer lưu giữ |
+| Proof we keep | Bằng chứng được lưu giữ |
 | Properties | Thuộc tính |
 | Property columns | Cột thuộc tính |
 | Property Fields | Trường thuộc tính |
 | Property Mapping | Ánh xạ thuộc tính |
 | Property Mappings | Ánh xạ thuộc tính |
 | Property type | Loại thuộc tính |
-| Protected by Skyceer | Được bảo vệ bởi Skyceer |
+| Protected | Được bảo vệ |
 | Publish | Công bố |
 | Published | Đã xuất bản |
 | Purchase | Mua hàng |
@@ -1606,7 +1616,7 @@ Never invent a translation for a label that is not here.
 | Reorder | Đặt hàng lại |
 | Reorder Alert | Cảnh báo đặt mua lại |
 | Reorder at | Đặt hàng lại tại |
-| Reply as Skyceer support | Trả lời với tư cách hỗ trợ Skyceer |
+| Reply as support | Trả lời với tư cách hỗ trợ |
 | Reports To | Báo cáo cho |
 | Request Details | Chi tiết yêu cầu |
 | Request Restock | Yêu cầu bổ sung hàng |
@@ -1631,7 +1641,7 @@ Never invent a translation for a label that is not here.
 | Restaurant | Nhà hàng |
 | Restock requisitions need attention | Các yêu cầu bổ sung hàng cần xử lý |
 | Restore my account | Khôi phục tài khoản của tôi |
-| Restore your Skyceer account | Khôi phục tài khoản Skyceer của bạn |
+| Restore your account | Khôi phục tài khoản của bạn |
 | Result | Kết quả |
 | Resume Exam | Tiếp tục làm bài |
 | Retail | Bán lẻ |
@@ -1807,7 +1817,7 @@ Never invent a translation for a label that is not here.
 | Showing: | Đang hiển thị: |
 | Shuffle choice order | Xáo trộn thứ tự lựa chọn |
 | Sign In | Đăng nhập |
-| Sign in as Skyceer staff | Đăng nhập dành cho nhân viên Skyceer |
+| Sign in as platform staff | Đăng nhập dành cho nhân viên nền tảng |
 | Sign in to access your workspace | Đăng nhập để truy cập không gian làm việc của bạn |
 | Sign in to the support console | Đăng nhập vào bảng hỗ trợ |
 | Sign Out | Đăng xuất |
@@ -1828,8 +1838,6 @@ Never invent a translation for a label that is not here.
 | Skyceer ERP · Booking | Skyceer ERP · Đặt phòng |
 | Skyceer POS | Skyceer POS |
 | Skyceer Reception | Skyceer Lễ tân |
-| Skyceer staff | Nhân viên Skyceer |
-| Skyceer Support | Hỗ trợ Skyceer |
 | Slider | Thanh trượt |
 | Small Business | Doanh nghiệp nhỏ |
 | Source | Nguồn |
@@ -1921,6 +1929,7 @@ Never invent a translation for a label that is not here.
 | Supplier (optional) | Nhà cung cấp (không bắt buộc) |
 | Supplier Name | Tên Nhà Cung Cấp |
 | Suppliers | Nhà cung cấp |
+| Support | Hỗ trợ |
 | Support Tickets | Phiếu Hỗ Trợ |
 | Support tickets | Phiếu hỗ trợ |
 | Switch company | Chuyển công ty |
@@ -1967,6 +1976,7 @@ Never invent a translation for a label that is not here.
 | Thanks for your rating | Cảm ơn đánh giá của bạn |
 | They've arrived | Họ đã đến |
 | This deletes the | Thao tác này sẽ xóa |
+| This folder is empty | Thư mục này trống |
 | This Month | Tháng này |
 | This month | Tháng này |
 | This quarter | Quý này |
@@ -2088,6 +2098,9 @@ Never invent a translation for a label that is not here.
 | Upload CSV | Tải CSV lên |
 | Upload failed | Tải ảnh lên thất bại |
 | Upload Files | Tải tệp lên |
+| Upload your first file | Tải tệp đầu tiên lên |
+| Upload your first file to get started | Tải tệp đầu tiên lên để bắt đầu |
+| Uploaded | Đã tải lên |
 | Uploading | Đang tải lên |
 | Urgent | Khẩn cấp |
 | Urgent tickets | Thẻ khẩn cấp |
@@ -2170,8 +2183,8 @@ Never invent a translation for a label that is not here.
 | WH Available | Kho sẵn có |
 | WH: | Kho: |
 | What it means | Ý nghĩa |
-| What Skyceer will delete | Skyceer sẽ xóa những gì |
-| What Skyceer will not delete | Skyceer sẽ không xóa những gì |
+| What will be deleted | Những gì sẽ bị xóa |
+| What will not be deleted | Những gì sẽ không bị xóa |
 | What you're importing | Bạn đang nhập gì |
 | Who it applies to | Đối tượng áp dụng |
 | Whole number | Số nguyên |

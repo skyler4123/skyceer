@@ -1,4 +1,4 @@
-# Skyceer Mobile (Hotwire Native)
+# Mobile (Hotwire Native)
 
 Shell-First mobile pages inside the Android Hotwire Native shell. Every page
 response is only a mount `<div>`; a mobile Stimulus controller hydrates it from
@@ -367,7 +367,7 @@ selected month preserved.
 **Staff sign-in** — `/mobile/admin/sign_in` uses the same shell and native POST
 as the employee form with staff copy. Valid staff credentials create the session
 and redirect to `/mobile/admin/home`; a valid employee account returns `422`
-“This account does not have Skyceer staff access.”; invalid credentials return
+“This account does not have platform staff access.”; invalid credentials return
 `422` “Invalid email or password”. The employee form links to it, and the staff
 form links back. `/mobile/sign_in` renders the employee form (instead of
 redirecting) when a signed-in user has no employee record, so staff can switch.

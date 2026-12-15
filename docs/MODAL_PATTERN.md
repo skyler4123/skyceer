@@ -1,4 +1,4 @@
-# Skyceer Modal Pattern
+# Modal Pattern
 
 This document describes how to add modals using the Shell-First pattern. Modals are triggered from index controllers but rendered by dedicated modal controllers.
 

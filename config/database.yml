@@ -83,7 +83,7 @@
 #     <<: *default
 #     database: skyceer_production
 #     username: skyceer
-#     password: <%= ENV["SKYCEER_DATABASE_PASSWORD"] %>
+#     password: <%= ENV["SYSTEM_DATABASE_PASSWORD"] %>
 #   cache:
 #     <<: *primary_production
 #     database: skyceer_production_cache

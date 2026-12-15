@@ -161,7 +161,7 @@ class Employee < ApplicationRecord
     employee_notification_tag_appointments.pluck(:notification_tag_id)
   end
 
-  # True when this employee is a Skyceer staff identity in the system company
+  # True when this employee is a platform staff identity in the system company
   # (see Employees::CreateSystemEmployeeService), not a tenant's employee.
   def system_employee?
     company&.system_company? || false

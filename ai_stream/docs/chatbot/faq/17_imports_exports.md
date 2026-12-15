@@ -4,7 +4,7 @@ title: Imports & exports
 kind: faq
 source: In-app FAQ page
 questions: 5
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Imports & exports
@@ -19,11 +19,11 @@ Each header must be an exact table field name, such as name, email, the price fi
 
 ## How do dry run, approval, and rollback work?
 
-Upload the file, choose the target table and category, and run the dry run; Skyceer validates the whole file at once and stores the header snapshot, file fingerprints, and row errors. Approval is allowed only when the last dry run passed and still matches the current category fields and the uploaded file. The import then writes the rows in batches, and rollback replays its log to remove what that run created. A failed run is terminal: roll it back and create a new import rather than retrying the same one.
+Upload the file, choose the target table and category, and run the dry run; the app validates the whole file at once and stores the header snapshot, file fingerprints, and row errors. Approval is allowed only when the last dry run passed and still matches the current category fields and the uploaded file. The import then writes the rows in batches, and rollback replays its log to remove what that run created. A failed run is terminal: roll it back and create a new import rather than retrying the same one.
 
 ## How do I export a list to CSV, and why is Export missing on some pages?
 
-On an enabled index page, use Export in the header; Skyceer downloads the full filtered set as CSV, not only the visible page. The button is controlled by a Skyceer-level allowlist, so it appears only on pages the platform has enabled, and a disabled page rejects an export request with an error. The Inventory console has its own export of the current ledger search and filter. Exports are capped by a maximum record count, and a larger request is rejected rather than truncated.
+On an enabled index page, use Export in the header; the app downloads the full filtered set as CSV, not only the visible page. The button is controlled by a Platform-level allowlist, so it appears only on pages the platform has enabled, and a disabled page rejects an export request with an error. The Inventory console has its own export of the current ledger search and filter. Exports are capped by a maximum record count, and a larger request is rejected rather than truncated.
 
 ## Are exports limited?
 

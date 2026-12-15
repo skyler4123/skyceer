@@ -1,6 +1,6 @@
-# Skyceer Resource Dashboard Pattern
+# Resource Dashboard Pattern
 
-This document describes how resource dashboards work in Skyceer and how to add new dashboards. The Products dashboard is the canonical reference implementation.
+This document describes how resource dashboards work in the app and how to add new dashboards. The Products dashboard is the canonical reference implementation.
 
 ## Overview
 

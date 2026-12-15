@@ -4,7 +4,7 @@ title: Reception
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Reception
@@ -27,7 +27,7 @@ Expected means the visit is pending or draft and should start today. Lobby means
 
 ## How do I notify a host and print a visitor badge?
 
-On a lobby or inside visitor card, choose Notify host. Skyceer creates one direct in-app notification for that host and records the time; choosing Notify again creates another notification. If the visit has no host, the action is inert and says there is nobody to notify. Print visitor badge opens the browser print dialog with only that visit's badge, containing company, visitor name and company, host, room, branch, time, and reference. There is no label-printer integration.
+On a lobby or inside visitor card, choose Notify host. The app creates one direct in-app notification for that host and records the time; choosing Notify again creates another notification. If the visit has no host, the action is inert and says there is nobody to notify. Print visitor badge opens the browser print dialog with only that visit's badge, containing company, visitor name and company, host, room, branch, time, and reference. There is no label-printer integration.
 
 ## How do I log, notify, and hand over a parcel?
 
@@ -39,4 +39,4 @@ Reception counts room-like facilities and checks their current and next events. 
 
 ## Why doesn’t Reception send SMS, email, or push?
 
-Reception notifications are in-app only: one direct notification to the host or parcel recipient, visible in their Skyceer inbox. Skyceer does not send SMS, email, or mobile push, and it does not call or broadcast to a PA system. This keeps the feature honest: the bell and the inbox are the delivery channel, and the card records when the notification was sent. External delivery channels are tracked in the backlog.
+Reception notifications are in-app only: one direct notification to the host or parcel recipient, visible in their in-app inbox. The app does not send SMS, email, or mobile push, and it does not call or broadcast to a PA system. This keeps the feature honest: the bell and the inbox are the delivery channel, and the card records when the notification was sent. External delivery channels are tracked in the backlog.

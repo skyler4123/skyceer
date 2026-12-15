@@ -1,6 +1,6 @@
 import Admin_LayoutController from "controllers/admin/layout_controller"
 
-// Platform overview for Skyceer staff: owner-slot usage, growth totals, and
+// Platform overview for platform staff: owner-slot usage, growth totals, and
 // the queues waiting on staff (tickets, AI review, zero-credit companies).
 // Every number comes from Admin::DashboardService; nothing is computed here.
 // Depends on BE: Admin::DashboardsController#index
@@ -37,7 +37,7 @@ export default class Admin_Dashboards_IndexController extends Admin_LayoutContro
       <div class="p-6 space-y-4">
         <div>
           <h2 class="text-lg font-bold text-foreground">${translate("Dashboard")}</h2>
-          <p class="text-sm text-muted-foreground">${translate("Platform growth and items waiting for Skyceer staff. Totals count records across all companies.")}</p>
+          <p class="text-sm text-muted-foreground">${translate("Platform growth and items waiting for platform staff. Totals count records across all companies.")}</p>
         </div>
 
         ${this.loadError

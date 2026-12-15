@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Mobile::Admin::HomeController — Shell-First system overview for Skyceer staff.
+# Mobile::Admin::HomeController — Shell-First system overview for platform staff.
 # Counts and the five latest tickets come from persisted data only; there is no
 # company scope. Ticket data itself is read through the admin ticket API; this
 # payload carries the summary tiles plus a light recent-ticket list.

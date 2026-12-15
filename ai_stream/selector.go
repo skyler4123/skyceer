@@ -125,7 +125,7 @@ func selectorPrompt(conversation []Message, catalog *Catalog) string {
 		transcript = append(transcript, message.Role+": "+truncateRunes(message.Content, selectorMessageChars))
 	}
 
-	return fmt.Sprintf(`You route questions to Skyceer product documentation.
+	return fmt.Sprintf(`You route questions to the app product documentation.
 Choose at most %d catalog ids that answer the user's question, including every part of it.
 Use the recent conversation to resolve follow-ups such as "and how?" or "what about mobile?".
 For how-to, set-up, or use questions that span several screens, include the concept or task entry and every related page needed to answer the whole workflow, up to the five-id limit.

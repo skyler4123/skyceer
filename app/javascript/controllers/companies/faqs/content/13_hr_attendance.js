@@ -141,8 +141,8 @@ export default {
       slug: "request-leave-app",
       status: "planned",
       question: {
-        en: "Can employees request leave in Skyceer?",
-        vi: "Nhân viên có thể xin nghỉ phép trong Skyceer không?"
+        en: "Can employees request leave in the app?",
+        vi: "Nhân viên có thể xin nghỉ phép trong ứng dụng không?"
       },
       answer: [
         {

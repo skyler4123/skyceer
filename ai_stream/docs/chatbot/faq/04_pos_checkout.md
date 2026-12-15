@@ -4,7 +4,7 @@ title: POS & checkout
 kind: faq
 source: In-app FAQ page
 questions: 13
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # POS & checkout
@@ -32,7 +32,7 @@ Use the customer card in the sale panel and search by customer ID, phone number,
 
 ## Why is the quantity capped by the “in stock” number?
 
-POS sells from one selling pile: the available quantity in the warehouse Skyceer chooses for selling, usually the main warehouse and oldest stock first. The cart cannot exceed that available number, and the server rejects an over-stock checkout even if the browser is out of date. The number is available (on hand minus reserved), not on hand, so an unpaid order or event hold can make a product look short. The warehouse name beside the number tells you which pile it is.
+POS sells from one selling pile: the available quantity in the warehouse the app chooses for selling, usually the main warehouse and oldest stock first. The cart cannot exceed that available number, and the server rejects an over-stock checkout even if the browser is out of date. The number is available (on hand minus reserved), not on hand, so an unpaid order or event hold can make a product look short. The warehouse name beside the number tells you which pile it is.
 
 ## Who sets the price, and can a cashier override it?
 
@@ -56,11 +56,11 @@ The payment buttons come from the payment methods appointed to the branch. For c
 
 ## How do I void a sale before payment, and what is released?
 
-After ORDER, use Cancel on the sale panel and confirm the void. Skyceer cancels the order in the database, releases its stock reservation, and releases any discount code reserved on it. The tab returns to an editable state or a new sale, depending on where you were. This is a pre-payment void only; a paid sale must go through the refund process, where money and stock reversal are handled separately.
+After ORDER, use Cancel on the sale panel and confirm the void. The app cancels the order in the database, releases its stock reservation, and releases any discount code reserved on it. The tab returns to an editable state or a new sale, depending on where you were. This is a pre-payment void only; a paid sale must go through the refund process, where money and stock reversal are handled separately.
 
 ## How do I print a receipt, and what does it contain?
 
-After payment, choose Print Receipt; Skyceer opens the browser print dialog with an 80 mm slip layout containing the branch, time, cashier, lines, subtotal, discount, tax, total, tender, and change. Only the slip is printed, not the whole application. This uses the browser and the operating system's printer, so a thermal receipt printer needs its own driver. There is no direct thermal-printer integration yet.
+After payment, choose Print Receipt; the app opens the browser print dialog with an 80 mm slip layout containing the branch, time, cashier, lines, subtotal, discount, tax, total, tender, and change. Only the slip is printed, not the whole application. This uses the browser and the operating system's printer, so a thermal receipt printer needs its own driver. There is no direct thermal-printer integration yet.
 
 ## How do I lock and unlock the terminal?
 

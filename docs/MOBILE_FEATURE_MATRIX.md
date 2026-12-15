@@ -1,4 +1,4 @@
-# Skyceer Mobile Feature Matrix
+# Mobile Feature Matrix
 
 > **Last verified:** 2026-12-05
 > **Scope:** Android Hotwire Native app + the Shell-First
@@ -15,7 +15,7 @@ Mobile is **two personas in one app**. The employee self-service companion
 mirrors the web **My Profile** group (Profile, Attendance, Payroll), adds a Home
 dashboard and an attendance-request form, and exposes the company's
 **Operations** list with Shell-First POS cashier, Booking, Reception, Store
-Manager and Inventory console pages. Skyceer staff (`super_admin`/`admin`) sign
+Manager and Inventory console pages. platform staff (`super_admin`/`admin`) sign
 in through a second format and get a 3-tab workspace: system overview, staff
 profile, and the cross-company support ticket pool with live replies. Payroll is
 a stack page behind a password gate, not a bottom tab. Everything else in the

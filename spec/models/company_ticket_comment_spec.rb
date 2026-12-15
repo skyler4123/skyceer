@@ -17,7 +17,7 @@ RSpec.describe CompanyTicketComment do
         employee: employee, message: "hello")).to be_valid
     end
 
-    it "accepts a system employee author (Skyceer staff)" do
+    it "accepts a system employee author (platform staff)" do
       comment = CompanyTicketComment.new(company: company, company_ticket: ticket,
         employee: system_employee, message: "looking into it")
       expect(comment).to be_valid

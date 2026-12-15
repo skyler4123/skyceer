@@ -4,18 +4,18 @@ title: Payroll & performance
 kind: faq
 source: In-app FAQ page
 questions: 9
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Payroll & performance
 
-## Is Skyceer a payroll calculator or a payroll record?
+## Is the app a payroll calculator or a payroll record?
 
-The intended design is a payroll record: Skyceer exposes attendance and salary inputs, stores the finished figures, and lets you review, approve, and pay them. Today a draft generator also derives amounts from salary, allowance, overtime, and configured rates, which is a temporary convenience rather than a full payroll engine. Skyceer does not file taxes or maintain jurisdiction-specific payroll law. The documented direction is client-calculated results stored back into Skyceer.
+The intended design is a payroll record: the app exposes attendance and salary inputs, stores the finished figures, and lets you review, approve, and pay them. Today a draft generator also derives amounts from salary, allowance, overtime, and configured rates, which is a temporary convenience rather than a full payroll engine. The app does not file taxes or maintain jurisdiction-specific payroll law. The documented direction is client-calculated results stored back into the app.
 
 ## How do I generate a payroll month?
 
-Open Payroll Data, choose the month, and select Generate. Skyceer reads the month's attendance summaries, the employees selected in Payroll Config, and each employee's salary and allowance, then creates or updates one draft payroll per employee and month. Existing rows are updated rather than duplicated. Review the drafts before changing their status; a month with no attendance summary produces no rows.
+Open Payroll Data, choose the month, and select Generate. The app reads the month's attendance summaries, the employees selected in Payroll Config, and each employee's salary and allowance, then creates or updates one draft payroll per employee and month. Existing rows are updated rather than duplicated. Review the drafts before changing their status; a month with no attendance summary produces no rows.
 
 **Where to go**
 
@@ -27,7 +27,7 @@ Draft is the working state: the figures can still change and the row is not comm
 
 ## Can I edit payroll amounts?
 
-Not from the web editor today. The payroll row exposes status and notes; the money fields are produced by the generator and the editor does not accept them. That is a gap for teams that calculate payroll outside Skyceer and need to post the finished figures back. The intake path for client-calculated amounts, draft-only editing, and an audit trail is tracked in the Payroll backlog section.
+Not from the web editor today. The payroll row exposes status and notes; the money fields are produced by the generator and the editor does not accept them. That is a gap for teams that calculate payroll outside the app and need to post the finished figures back. The intake path for client-calculated amounts, draft-only editing, and an audit trail is tracked in the Payroll backlog section.
 
 ## Who can see payroll, and why does mobile ask for a password?
 

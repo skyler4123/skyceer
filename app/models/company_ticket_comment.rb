@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # CompanyTicketComment — Atomic purpose: one message on a CompanyTicket, authored
-# by an Employee — a tenant employee, or a system_employee (Skyceer staff
+# by an Employee — a tenant employee, or a system_employee (platform staff
 # identity in the system company) — with at most one image or file.
 #
 # Why it exists: keeps the support conversation and attachments separate from the

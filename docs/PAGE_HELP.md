@@ -6,7 +6,7 @@
 
 ## 1. What it is, and why
 
-Skyceer has many company pages. A new employee can recognise the page they need (Employees) but not the supporting pages around it (Roles, Permissions), and nothing on a page says what it owns or where to go next.
+The app has many company pages. A new employee can recognise the page they need (Employees) but not the supporting pages around it (Roles, Permissions), and nothing on a page says what it owns or where to go next.
 
 The Page Help panel puts a small `info` icon after a page title. Clicking it opens one short card:
 
@@ -67,7 +67,7 @@ Support Tickets (i) [3 Open]                     [+ New Ticket]
 ```js
 export const PAGE_HELP = {
   company_tickets: {
-    purpose: "Ask Skyceer support for help and track every request until it is resolved.",
+    purpose: "Ask support for help and track every request until it is resolved.",
     how: [
       "New tickets start as Only me; switch to Everyone to share them."
     ],

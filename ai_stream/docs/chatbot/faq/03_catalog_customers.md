@@ -4,7 +4,7 @@ title: Catalog, categories & customers
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Catalog, categories & customers
@@ -19,11 +19,11 @@ Price is what the customer pays; it is stored on the product or service and used
 
 ## What is a category, and why does every record need one?
 
-A category is a node that classifies records of one resource: products, services, customers, employees, branches, and others. It owns two things that make the record usable: the dynamic property mapping (which extra fields mean what) and the table configuration (which columns and filters the list shows). A record without a category would have no defined extra fields and no list layout, so Skyceer requires one. The same category cannot be reused across different resources.
+A category is a node that classifies records of one resource: products, services, customers, employees, branches, and others. It owns two things that make the record usable: the dynamic property mapping (which extra fields mean what) and the table configuration (which columns and filters the list shows). A record without a category would have no defined extra fields and no list layout, so the app requires one. The same category cannot be reused across different resources.
 
 ## How do dynamic properties let me add my own fields?
 
-Each category has a property mapping: a list of typed extra fields. You choose the meaning and the type — text, whole number, decimal, yes/no, or date and time — and Skyceer assigns the field automatically. Two categories of the same resource can therefore show different fields without a database change. The available fields are finite, and blank values are allowed; the type rule is enforced on save.
+Each category has a property mapping: a list of typed extra fields. You choose the meaning and the type — text, whole number, decimal, yes/no, or date and time — and the app assigns the field automatically. Two categories of the same resource can therefore show different fields without a database change. The available fields are finite, and blank values are allowed; the type rule is enforced on save.
 
 **Where to go**
 

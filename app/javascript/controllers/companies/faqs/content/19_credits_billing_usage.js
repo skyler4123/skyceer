@@ -7,17 +7,17 @@ export default {
   },
   questions: [
     {
-      slug: "how-skyceer-charges",
+      slug: "how-the-app-charges",
       question: {
-        en: "How does Skyceer charge for usage?",
-        vi: "Skyceer tính phí sử dụng như thế nào?"
+        en: "How does the app charge for usage?",
+        vi: "Ứng dụng tính phí sử dụng như thế nào?"
       },
       answer: [
         {
           type: "p",
           text: {
-            en: "Skyceer's standard self-serve billing uses prepaid credits. A company wallet can hold three balances: plan credits from a subscription plan applied by Skyceer, purchased credits from a top-up (main), and granted promotional credits (promo). Metered actions deduct after a successful request in this order: plan credits first, then promo, then main. There is no invoice-per-action; the wallet is the billing boundary, and Billing shows the purchase history behind the balance. A new company receives a promotional balance so it can start working immediately. Self-serve subscription plans are not available yet.",
-            vi: "Hình thức thanh toán tự phục vụ tiêu chuẩn của Skyceer dùng tín dụng trả trước. Ví công ty có thể giữ ba số dư: tín dụng gói từ gói thuê bao do Skyceer áp dụng, tín dụng đã mua từ lần nạp (chính), và tín dụng khuyến mãi được tặng (khuyến mãi). Các thao tác tính phí sẽ trừ sau một yêu cầu thành công theo thứ tự: tín dụng gói trước, rồi khuyến mãi, rồi chính. Không có hóa đơn cho từng thao tác; ví là ranh giới thanh toán, và trang Thanh toán hiện lịch sử mua tạo nên số dư. Công ty mới nhận số dư khuyến mãi để dùng được ngay. Gói thuê bao tự đăng ký chưa khả dụng."
+            en: "The standard self-serve billing uses prepaid credits. A company wallet can hold three balances: plan credits from a subscription plan applied by our team, purchased credits from a top-up (main), and granted promotional credits (promo). Metered actions deduct after a successful request in this order: plan credits first, then promo, then main. There is no invoice-per-action; the wallet is the billing boundary, and Billing shows the purchase history behind the balance. A new company receives a promotional balance so it can start working immediately. Self-serve subscription plans are not available yet.",
+            vi: "Hình thức thanh toán tự phục vụ tiêu chuẩn của ứng dụng dùng tín dụng trả trước. Ví công ty có thể giữ ba số dư: tín dụng gói từ gói thuê bao do chúng tôi áp dụng, tín dụng đã mua từ lần nạp (chính), và tín dụng khuyến mãi được tặng (khuyến mãi). Các thao tác tính phí sẽ trừ sau một yêu cầu thành công theo thứ tự: tín dụng gói trước, rồi khuyến mãi, rồi chính. Không có hóa đơn cho từng thao tác; ví là ranh giới thanh toán, và trang Thanh toán hiện lịch sử mua tạo nên số dư. Công ty mới nhận số dư khuyến mãi để dùng được ngay. Gói thuê bao tự đăng ký chưa khả dụng."
           }
         }
       ]
@@ -32,8 +32,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Not yet. Self-serve subscription plans are not available in the app. Skyceer currently sells prepaid credits through Top Up. If a plan has been applied to your company, its plan credits appear on Usage and Billing, are used before promo and main because they expire, and unused plan credits expire at the end of the term. To ask whether a plan is available for your company, open Help Center.",
-            vi: "Chưa. Gói thuê bao tự đăng ký chưa khả dụng trong ứng dụng. Skyceer hiện bán tín dụng trả trước qua Nạp tiền. Nếu công ty bạn đã được áp dụng gói, tín dụng gói sẽ hiện ở Mức dùng và Thanh toán, được dùng trước tín dụng khuyến mãi và chính vì sẽ hết hạn, và tín dụng gói chưa dùng sẽ hết hạn khi kỳ gói kết thúc. Để hỏi gói có sẵn cho công ty bạn không, hãy mở Trung tâm hỗ trợ."
+            en: "Not yet. Self-serve subscription plans are not available in the app. The app currently sells prepaid credits through Top Up. If a plan has been applied to your company, its plan credits appear on Usage and Billing, are used before promo and main because they expire, and unused plan credits expire at the end of the term. To ask whether a plan is available for your company, open Help Center.",
+            vi: "Chưa. Gói thuê bao tự đăng ký chưa khả dụng trong ứng dụng. Ứng dụng hiện bán tín dụng trả trước qua Nạp tiền. Nếu công ty bạn đã được áp dụng gói, tín dụng gói sẽ hiện ở Mức dùng và Thanh toán, được dùng trước tín dụng khuyến mãi và chính vì sẽ hết hạn, và tín dụng gói chưa dùng sẽ hết hạn khi kỳ gói kết thúc. Để hỏi gói có sẵn cho công ty bạn không, hãy mở Trung tâm hỗ trợ."
           }
         },
         {
@@ -55,8 +55,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Plan credits come from a subscription plan applied to your company. They are spent first because they expire at the end of the plan term; unused plan credits are not carried over. Promo credits are granted by Skyceer, a signup bonus, or a promotional campaign and are spent after plan credits. Main credits are purchased through a top-up and are spent last. The three balances together decide whether the company is active or suspended. Self-serve plans are not available yet.",
-            vi: "Tín dụng gói đến từ gói thuê bao được áp dụng cho công ty bạn. Chúng được dùng trước vì sẽ hết hạn khi kỳ gói kết thúc; tín dụng gói chưa dùng không được chuyển sang kỳ sau. Tín dụng khuyến mãi do Skyceer tặng, thưởng đăng ký hoặc chiến dịch khuyến mãi và được dùng sau tín dụng gói. Tín dụng chính được mua qua lần nạp và được dùng sau cùng. Ba số dư cộng lại quyết định công ty đang hoạt động hay bị tạm ngưng. Gói tự đăng ký chưa khả dụng."
+            en: "Plan credits come from a subscription plan applied to your company. They are spent first because they expire at the end of the plan term; unused plan credits are not carried over. Promo credits are granted by the app, a signup bonus, or a promotional campaign and are spent after plan credits. Main credits are purchased through a top-up and are spent last. The three balances together decide whether the company is active or suspended. Self-serve plans are not available yet.",
+            vi: "Tín dụng gói đến từ gói thuê bao được áp dụng cho công ty bạn. Chúng được dùng trước vì sẽ hết hạn khi kỳ gói kết thúc; tín dụng gói chưa dùng không được chuyển sang kỳ sau. Tín dụng khuyến mãi do ứng dụng tặng, thưởng đăng ký hoặc chiến dịch khuyến mãi và được dùng sau tín dụng gói. Tín dụng chính được mua qua lần nạp và được dùng sau cùng. Ba số dư cộng lại quyết định công ty đang hoạt động hay bị tạm ngưng. Gói tự đăng ký chưa khả dụng."
           }
         }
       ]
@@ -71,8 +71,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Skyceer enables metering only for specific actions, and Skyceer's rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from Skyceer's short-lived data cache still counts as an access. The charge never blocks the page response.",
-            vi: "Skyceer chỉ bật tính phí cho một số thao tác cụ thể, và bảng giá của Skyceer đặt chi phí. Thao tác đang được tính hôm nay là truy cập Bảng điều khiển với hai tín dụng mỗi lần tải dữ liệu thành công; bảng giá cũng định nghĩa chi phí tạo đơn hàng và tạo khách hàng, nhưng các khoản đó chưa hoạt động. Yêu cầu chỉ bị trừ sau khi thành công, không trừ khi thất bại, và phản hồi lấy từ bộ đệm dữ liệu ngắn hạn của Skyceer vẫn tính là một lần truy cập. Việc trừ không bao giờ chặn phản hồi trang."
+            en: "The app enables metering only for specific actions, and the rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from the short-lived data cache still counts as an access. The charge never blocks the page response.",
+            vi: "Ứng dụng chỉ bật tính phí cho một số thao tác cụ thể, và bảng giá của ứng dụng đặt chi phí. Thao tác đang được tính hôm nay là truy cập Bảng điều khiển với hai tín dụng mỗi lần tải dữ liệu thành công; bảng giá cũng định nghĩa chi phí tạo đơn hàng và tạo khách hàng, nhưng các khoản đó chưa hoạt động. Yêu cầu chỉ bị trừ sau khi thành công, không trừ khi thất bại, và phản hồi lấy từ bộ đệm dữ liệu ngắn hạn của ứng dụng vẫn tính là một lần truy cập. Việc trừ không bao giờ chặn phản hồi trang."
           }
         }
       ]

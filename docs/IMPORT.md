@@ -1,4 +1,4 @@
-# Skyceer Import (user-prepared CSV)
+# Import (user-prepared CSV)
 
 > **Status**: Live v1. Owner-only, allowlisted CSV ingestion for companies whose
 > operators already know the target schema. One import = one target table + one

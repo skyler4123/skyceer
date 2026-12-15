@@ -11,15 +11,15 @@ vi:
         format: "%n %u"
   home:
     meta:
-      title: "Skyceer - Một tài khoản. Vận hành mọi doanh nghiệp."
+      title: "%{system_name} - Một tài khoản. Vận hành mọi doanh nghiệp."
       description: "Vận hành cửa hàng bán lẻ, phòng khám, khách sạn và văn phòng từ một tài khoản. Mỗi doanh nghiệp có không gian làm việc riêng với POS, đặt chỗ, lễ tân, tồn kho và quản lý cửa hàng — tín dụng khởi đầu miễn phí, không phí cơ bản hàng tháng và không phí theo ghế."
-      og_title: "Skyceer - Một tài khoản. Vận hành mọi doanh nghiệp."
+      og_title: "%{system_name} - Một tài khoản. Vận hành mọi doanh nghiệp."
       og_description: "Một tài khoản. Nhiều doanh nghiệp. Bảng điều khiển chuyên biệt cho từng hoạt động."
     language:
       label: "Ngôn ngữ"
       switch_to: "Chuyển sang %{language}"
     header:
-      logo_alt: "Logo Skyceer"
+      logo_alt: "Logo %{system_name}"
       solutions: "Giải pháp"
       pricing: "Bảng giá"
       sign_in: "Đăng nhập"
@@ -196,7 +196,7 @@ vi:
       button: "Tạo tài khoản miễn phí"
       reassurance: "Khởi tạo tức thì · Không gian độc lập · Không cần thẻ"
     footer:
-      logo_alt: "Logo Skyceer"
+      logo_alt: "Logo %{system_name}"
       isolated: "Không gian làm việc độc lập"
       solutions: "Giải pháp"
       pricing: "Bảng giá"
@@ -204,4 +204,4 @@ vi:
       create_account: "Tạo tài khoản"
       privacy: "Chính sách quyền riêng tư"
       terms: "Điều khoản dịch vụ"
-      copyright: "© %{year} Skyceer Technologies Inc. Bảo lưu mọi quyền."
+      copyright: "© %{year} %{system_name} Technologies Inc. Bảo lưu mọi quyền."

@@ -1,4 +1,4 @@
-# Skyceer TODO / Backlog
+# TODO / Backlog
 
 > **Status**: Backlog — not scheduled work. A performance item leaves this doc
 > only when its trigger is hit and the switch is implemented. A feature item
@@ -28,10 +28,10 @@ This doc holds two kinds of list:
 
 ## Payroll — client-calculated results (feature backlog)
 
-**Idea**: Skyceer exposes raw payroll input (`AttendanceMonth` / `AttendanceDay`,
+**Idea**: the app exposes raw payroll input (`AttendanceMonth` / `AttendanceDay`,
 employee salary/allowance, `PayrollConfig`). The client calculates payroll
-outside Skyceer with its own formula, then posts the finished figures back.
-Skyceer only stores and displays the result; it never applies rates or formulas.
+outside the app with its own formula, then posts the finished figures back.
+The app only stores and displays the result; it never applies rates or formulas.
 
 - [ ] **Raw-data export** — expose attendance months/days + employee
   compensation for download (today the payroll CSV exports only
@@ -280,7 +280,7 @@ Existing roadmap references:
 
 ## Company#business_type is seed-only
 
-`Company#business_type` does not change runtime business logic. Skyceer is a
+`Company#business_type` does not change runtime business logic. The app is a
 dynamic, atomic system; use categories, properties, appointments, and ABAC
 policies for per-company differences.
 
@@ -588,7 +588,7 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
 - [ ] **66 · Field service dispatch & route optimization** ❌ — nothing.
 - [ ] **67 · Preventive equipment maintenance** ❌ — nothing.
 - [ ] **68 · Customer support helpdesk & SLA** 🟡 — internal `Ticket`
-      helpdesk (workflow, comments, logs) and `CompanyTicket` (tenant → Skyceer
+      helpdesk (workflow, comments, logs) and `CompanyTicket` (tenant → the app
       support with admin reply/resolve/rating). No external-customer helpdesk
       and no SLA timers.
 
@@ -599,7 +599,7 @@ are UTF-8 byte-order marks in CSV parsing). Whole-pillar build, or decline.
       cohorts, inventory, workforce, CLV), permission-gated per block.
 - [ ] **70 · Natural language AI data copilot** 🟡 — AI Assistant → Chat ships with
       product documentation grounding (local catalog + selector, see
-      `docs/AI_CHAT.md` §9): it answers Skyceer questions but cannot see company
+      `docs/AI_CHAT.md` §9): it answers the app questions but cannot see company
       data, has no citations yet, and cannot act. The data-copilot half is not
       built; follow-ups are above.
 - [ ] **71 · AI demand & inventory forecasting** ❌ — nothing.

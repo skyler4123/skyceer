@@ -1,4 +1,4 @@
-# Skyceer Constants Convention
+# Constants Convention
 
 ## Rule
 All app-wide constant values **MUST** be defined in `config/initializers/constants.rb`.
@@ -36,6 +36,40 @@ other file uses the constant. The full catalog, pre-boot exceptions, and the pro
 live in `docs/ENVIRONMENT.md`. Env-backed constants always live in
 `config/initializers/constants.rb`; the file-private exception described above **does not apply** to them.
 
+## System name (BE↔FE mirror)
+
+The product name has exactly two homes, and they mirror each other 1:1:
+
+| Side | Home |
+|---|---|
+| BE | `SYSTEM_NAME` in `config/initializers/constants.rb` |
+| FE | `SYSTEM_NAME` in `app/javascript/controllers/helpers/system_helpers.js` |
+
+- **Keep in sync:** change both in the same commit, or the UI and the server disagree on the
+  product name. `spec/models/system_name_spec.rb` fails if the FE literal drifts from the BE one.
+- **Derived casings, never a second literal:** `SYSTEM_NAME_UPCASE` is derived
+  (`SYSTEM_NAME.upcase` BE / `SYSTEM_NAME.toUpperCase()` FE). Lowercase is `SYSTEM_NAME.downcase`
+  at the call site. Never store `"SKYCEER"`/`"SYSTEM"` as a separate string.
+- **Use the constant only where the name itself is the content:** wordmarks, page titles
+  (`"Sign in · #{SYSTEM_NAME}"`), PWA manifest, SEO/structured data, locale entries
+  (`%{system_name}` in `config/locales/home.*.yml`), the payment-memo prefix
+  (`SYSTEM_NAME_UPCASE`), `X-System-*` webhook headers, and computed dictionary keys
+  (``[`${SYSTEM_NAME} POS`]`` — keep them single-line; `bin/build_chatbot_labels` resolves them).
+- **In sentences, drop the word entirely** — do not substitute any casing:
+  "Delete your account", "platform staff", "contact support", "What will be deleted".
+  Never write a new brand literal (`Skyceer` / `SKYCEER` / `skyceer`) in app code or docs prose.
+- **Identifiers use the generic `SYSTEM_` prefix** (`SYSTEM_SUPER_ADMIN_EMAILS`,
+  `SYSTEM_ADMIN_EMAILS`, `SYSTEM_STAFF_INITIAL_PASSWORD`) so a future rebrand changes the
+  two `SYSTEM_NAME` values only — never code identifiers.
+
+**Structural exceptions** (identity, not copy — renaming them is a fresh-start migration,
+see `docs/MIGRATION_SKYCOM_TO_SKYCEER.md`): database/Compose/bucket/Kamal names
+(`skyceer_*`, `skyceer-<env>`), the `skyceer.com` domain and `CANONICAL_BASE_URL` default,
+default secret strings, the Rails module `Skyceer::Application` (and its session cookie),
+the Android package/bridge (`com.example.skyceerandroid`, `window.SkyceerMobile`), the Go
+module `skyceer/ai_stream`, the `X-Skyceer-*` legacy names in that migration record, and
+the local checkout path (`~/Documents/skyceer`).
+
 ## What Belongs Here
 
 | Type | Examples |
@@ -44,12 +78,13 @@ live in `docs/ENVIRONMENT.md`. Env-backed constants always live in
 | Time durations | `COOKIE_EXPIRY`, `CACHE_DEFAULT_EXPIRY` |
 | Job schedule knobs | `WELCOME_NOTIFICATION_DELAY` — onboarding delay before `Companies::WelcomeNotificationJob` runs |
 | Magic strings | `OWNER_BUSINESS_TYPE`, `OWNER_POLICY_RESOURCE` |
+| System name | `SYSTEM_NAME` / `SYSTEM_NAME_UPCASE` — BE↔FE mirror, see "System name" above |
 | File/upload constraints | `MAX_IMAGE_FILE_SIZE`, `ACCEPTABLE_IMAGE_TYPES` |
 | Image variant dimensions | `IMAGE_FULL_DIMENSIONS`, `AVATAR_PROFILE_DIMENSIONS` |
 | Cache TTLs | `CACHE_DEFAULT_EXPIRY` (in `config/initializers/constants.rb`) |
 | Billing defaults & pricing | `DEFAULT_FREE_TIER_ALLOWANCES`, `US_PRICES` / `VN_PRICES` / `PRICES_BY_COUNTRY` (in `app/models/billing_resource.rb`) |
 | Array configs | `ALLOWED_TABLE_ALIGNS`, `PROPERTY_MAPPING_SUPPORTED_KEYS` |
-| Staff email allowlists | `SKYCEER_SUPER_ADMIN_EMAILS` / `SKYCEER_ADMIN_EMAILS` — the only emails allowed to hold the `super_admin`/`admin` roles (emails only, never passwords; see `docs/AUTHENTICATION.md` §9) |
+| Staff email allowlists | `SYSTEM_SUPER_ADMIN_EMAILS` / `SYSTEM_ADMIN_EMAILS` — the only emails allowed to hold the `super_admin`/`admin` roles; boot-provisioned sign-in-only accounts (emails only, never passwords; see `docs/AUTHENTICATION.md` §9). `SYSTEM_STAFF_INITIAL_PASSWORD` is the dev/test initial password for provisioned staff and demo seed users |
 | Enum mappings | `TIMEZONES`, `CURRENCIE_CODES`, `LIFECYCLE_STATUS`, `WORKFLOW_STATUS`, `COMPANY_WORKFLOW_STATUS` |
 | Credit purchase tiers | `CREDIT_RATES` — per-country `{ money_cents => credits }` map |
 | Company subscription plans | `COMPANY_SUBSCRIPTION_PLANS` — per-country/term plan snapshots (`base_money_amount_cents`, `base_credit_amount`, `duration_days`, `discount_basis_points`, `enabled`); `COMPANY_SUBSCRIPTION_BONUS_BASIS_POINTS` is the +20% default |

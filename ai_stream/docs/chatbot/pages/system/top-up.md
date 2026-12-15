@@ -57,7 +57,7 @@ browser moves to the gateway page.
 - Top-ups are company-wide; the credits land in the company wallet.
 - The order and the transaction appear in **System** → **Billing** afterwards.
 - A method marked **Not available** cannot be used for a top-up yet.
-- Top Up does not sell subscription plans. A plan can only be applied by Skyceer for now; when
+- Top Up does not sell subscription plans. A plan can only be applied by our team for now; when
   one is applied, its credits appear on **Billing** and **Usage**.
 - A top-up is a one-time purchase: there is no recurring charge to cancel, and purchased
   credits are not refundable.
@@ -100,7 +100,7 @@ Top Up is not part of the mobile app. Open the product in a desktop browser.
 
 ## Not available yet
 
-- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
+- Self-serve subscription plans; a plan can only be applied by our team for now.
 - Automatic top-up when the balance is low.
 - Storing a card for repeat purchases.
 - Top-up from the mobile app.

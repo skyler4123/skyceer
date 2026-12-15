@@ -1,6 +1,6 @@
 # Environment & Credentials Convention
 
-Every environment-backed value in Skyceer has **one declaration** and **one precedence rule**.
+Every environment-backed value in the app has **one declaration** and **one precedence rule**.
 
 ## 1. The rule
 

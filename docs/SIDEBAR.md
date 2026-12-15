@@ -1,4 +1,4 @@
-# Skyceer Sidebar System
+# Sidebar System
 
 > **Status**: Live. Sidebar control is **FE-only** — per-employee favourites and
 > manual group open-state live in the browser's localStorage. Static structure lives in

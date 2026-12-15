@@ -1,12 +1,12 @@
-# Skyceer Company Initialization & Enrichment
+# Company Initialization & Enrichment
 
 ## Overview
 
-Skyceer has a three-phase setup:
+The app has a three-phase setup:
 
 | Phase | Service | What It Creates | When It Runs |
 |-------|---------|-----------------|-------------|
-| **Global** | `Seed::Global::Seeder` | Systems + their system companies, PaymentMethods, CompanyPaymentMethods | Every server boot; idempotent |
+| **Global** | `Seed::Global::Seeder` | Systems + their system companies, boot-provisioned staff accounts, PaymentMethods, CompanyPaymentMethods | Every server boot; idempotent |
 | **Init** | `Seed::InitService` → `Seed::RetailInitService` / `Seed::HospitalInitService` / `Seed::HotelInitService` / `Seed::GenericInitService` (restaurant/education/fitness fallback) | Roles, Categories, PropertyMappings, TableConfigs, CRUD Policies, one neutral tax code, operation defaults, payment-method appointments | Automatically on company creation (`after_create`) |
 | **Enrich (demo)** | `Seed::RetailEnrichService` / `Seed::HospitalEnrichService` / `Seed::HotelEnrichService` | Brands, Branches, Employees, Customers, Products, Services, Stocks, Orders, Invoices, tax profiles | Only from `Seed::DemoService` (development/test) |
 
@@ -25,6 +25,7 @@ production performs:
 |--------|-------|---------|
 | Systems | 3 | Platform tenants (`system_global`, `system_us`, `system_vn`) |
 | System companies | 3 | Created/healed by `System#ensure_company!` (one `super_admin` user per system) |
+| platform staff users | one per allowlist email | Boot-provisioned by `Seed::Global::StaffService` after the systems (see `docs/AUTHENTICATION.md` §9): creates missing `super_admin`/`admin` accounts, disables unsupported staff pairings; production invite mails are queued after the transaction commits |
 | PaymentMethods | 3 base + 2 mock per country | B2C gateway catalog; mock rows only outside production |
 | CompanyPaymentMethods | 4 base + 2 mock | B2B billing payment methods; mock rows only outside production |
 
@@ -259,7 +260,7 @@ hospital invoice categories) alongside appointments.
 
 ## Company#business_type
 
-`Company#business_type` does not change runtime business logic. Skyceer is a
+`Company#business_type` does not change runtime business logic. The app is a
 dynamic system built from atomic resources: categories, dynamic properties,
 pairwise appointments, and ABAC policies. Two companies with different
 `business_type` values run the same code paths.

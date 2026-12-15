@@ -1,8 +1,8 @@
-# Skyceer Authentication System
+# Authentication System
 
 ## 1. Architecture
 
-Skyceer's authentication session caching uses the **`sync_cache` pattern**: local SQLite reads for all requests, with Redis pub/sub only for write/delete invalidation across instances.
+the authentication session caching uses the **`sync_cache` pattern**: local SQLite reads for all requests, with Redis pub/sub only for write/delete invalidation across instances.
 
 ### Cache Tiers
 
@@ -188,7 +188,7 @@ The client cache never includes `password_digest` or `single_access_token`
 
 ---
 
-## 9. Skyceer staff allowlists (onboarding checker)
+## 9. Platform staff allowlists (onboarding checker)
 
 Platform staff access is controlled from code — there is no onboarding UI or
 process. Two frozen constants in `config/initializers/constants.rb` list the
@@ -196,8 +196,8 @@ only emails that may hold a staff `system_role`:
 
 | Constant | Role it qualifies |
 |---|---|
-| `SKYCEER_SUPER_ADMIN_EMAILS` | `super_admin` |
-| `SKYCEER_ADMIN_EMAILS` | `admin` |
+| `SYSTEM_SUPER_ADMIN_EMAILS` | `super_admin` |
+| `SYSTEM_ADMIN_EMAILS` | `admin` |
 
 Semantics:
 
@@ -206,45 +206,69 @@ Semantics:
   **and** email on the admin list). The lists never cross: an admin-list email
   with the `super_admin` role (or vice versa) qualifies for nothing.
 - Validation: creating or updating a `User` to a staff role with an off-list
-  email fails (`Email is not authorized for Skyceer staff access`). Non-staff
+  email fails (`Email is not authorized for platform staff access`). Non-staff
   roles are unaffected. The `<code>@system.com` system-company users are list
   entries too (see `docs/SYSTEM_COMPANY.md`).
-- Authentication is unchanged: an off-list staff-role account can still sign
-  in as a normal account, but reaches no staff surface — every gate checks the
-  predicates above (`Admin::`, `Mobile::Admin::`, `/jobs`, system-employee
-  creation, ticket assignment). `User#accessible_companies` and `#permissions`
-  use the same checker, so an off-list role grants no cross-company access.
-- The allowlist is server-side only: never sent to the frontend or logged.
-  Frontend role checks are UX redirects; the backend predicates are the truth.
+- **Staff are sign-in only — they never sign up.** A create-only validation
+  refuses creating a non-staff `User` whose email is on either list
+  (`Email is reserved for platform staff sign-in`), covering web sign-up,
+  Google account creation (`User.from_omniauth`), employee-login provisioning,
+  and imports. Staff accounts are created by boot provisioning (below);
+  provisioned staff then sign in normally (password, Google, mobile admin).
+  Pre-existing non-staff rows holding a listed email are grandfathered
+  (create-only), so they stay updatable until resolved manually.
+- Authentication is unchanged: an off-list staff-role account reaches no
+  staff surface — every gate checks the predicates above (`Admin::`,
+  `Mobile::Admin::`, `/jobs`, system-employee creation, ticket assignment).
+  `User#accessible_companies` and `#permissions` use the same checker, so an
+  off-list role grants no cross-company access. At the next server boot the
+  provisioning pass also disables the account (see Offboarding).
+- The allowlist is server-side only: never sent to the frontend or logged
+  (boot logs carry user ids, never emails or passwords). Frontend role checks
+  are UX redirects; the backend predicates are the truth.
 
-**Onboarding a staff member:**
+**Onboarding a staff member (automatic at app init):**
 
 1. Add their work email to the matching constant (code change + deploy).
-   Emails only — never passwords.
-2. Create the account (console), with a random password the member replaces
-   through the normal forgot-password flow:
+   Emails only — never passwords. Append personal/owner emails at the **end**
+   of the super admin list: demo seeding and factories read `.first`.
+2. At the next server boot, `Seed::Global::Seeder.ensure_all!` runs
+   `Seed::Global::StaffService` (after `SystemService`, inside the boot-seed
+   transaction) and creates any missing allowlisted account:
+   - **Production:** random password (`SecureRandom.hex(20)`), then a
+     `UserMailer#invitation_instructions` email (after commit,
+     `deliver_later`) with a signed password-setup link (15-minute expiry;
+     forgot-password reissues one). The password is **never** in the mail
+     or logs — the link is the only way in.
+   - **Dev/test:** the shared `SYSTEM_STAFF_INITIAL_PASSWORD`
+     (`"Password@1234"`, in `constants.rb`), no mail — sign in right after init.
+   - Existing correct accounts are untouched — boot never resets passwords.
+   - An existing account holding the email with a non-staff (or wrong staff)
+     role is a **conflict**: logged by user id and left untouched, never
+     silently promoted. Resolve manually first (promote, demote, or change
+     the account's email), then the next boot reconciles.
+3. Manual fallback: `Seed::Global::Seeder.ensure_all!` in a console (boot
+   seeding is skipped there) does the same provisioning + reconciliation.
 
-   ```ruby
-   pw = SecureRandom.hex(20)
-   User.create!(email: "name@skyceer.com", system_role: :admin,
-                name: "Full Name", verified: true,
-                password: pw, password_confirmation: pw)
-   ```
+Demo/seed staff (`super_admin_1/2@system.com`, `admin_1/2@system.com`) are
+boot-provisioned from the same lists; `Seed::DemoService` then finds them by
+email. The `*@system.com` system-company users are created earlier by
+`System#ensure_company!`, so provisioning finds them existing — never
+duplicated, never mailed.
 
-3. Demo/seed staff (`super_admin_1/2@system.com`, `admin_1/2@system.com`)
-   come from the same lists via `Seed::DemoService`.
-
-**Offboarding:** demote the `User` first (`system_role` to a non-staff role,
-or delete the account) — while the role is staff and the email is off-list,
-validation blocks updates to the row — then remove the email from the
-constant. Removing the email alone also revokes staff access on the next
-request; demote-first just keeps the row clean and updatable.
+**Offboarding:** remove the email from the constant (deploy). Staff access
+revokes on the next request (the predicates check the list per request), and
+at the next server boot `StaffService` disables the account: demoted to
+`company_employee` and all sessions revoked. Demoting the `User` manually
+first is also fine and keeps the row clean. While the role is staff and the
+email is off-list, validation blocks updates to the row until demoted.
 
 **Deploy warning:** any pre-existing staff-role `User` in the database whose
-email is not listed loses staff access immediately on deploy (and cannot be
-updated until demoted). List production staff emails before deploying.
+email is not listed is auto-disabled at the first boot after deploy (demoted,
+sessions revoked) and loses staff access immediately on deploy. List
+production staff emails before deploying.
 
-Personal data: email is basic personal data; Skyceer is Controller for its
+Personal data: email is basic personal data; the app is Controller for its
 own staff accounts; the lists never leave the server (see
 `docs/PERSONAL_DATA_PROTECTION.md`).
 

@@ -69,7 +69,7 @@ After certain actions (e.g., processing a payment), the mock server fires an asy
 mock_api
   └─ goroutine: POST http://host.docker.internal:3000/webhooks/payments/mock_qr_gateway
        headers:
-         X-Skyceer-Bank-Signature: local_secure_dev_secret
+         X-System-Bank-Signature: local_secure_dev_secret
          Content-Type: application/json
        body:
          { "event": "transaction.completed",

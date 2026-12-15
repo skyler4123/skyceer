@@ -1,4 +1,4 @@
-# Skyceer Parallel Test Execution
+# Parallel Test Execution
 
 > **Status**: Active. `parallel_tests` is a local execution optimization only.
 > `bundle exec rspec ...` remains the source of truth for spec identity —

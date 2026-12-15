@@ -1,4 +1,4 @@
-# Skyceer Agent Guidelines
+# Agent Guidelines
 
 ## Working Mode (mandatory — overrides conflicting skill/workflow guidance)
 
@@ -12,7 +12,7 @@
 
 Read `docs/PERSONAL_DATA_PROTECTION.md` **before coding** any feature that collects, stores, displays, exports, searches, logs, deletes, or sends personal data — including new fields/dynamic properties, import/export, consent/onboarding steps, permission changes on personal data, deletion or tenant-cancellation flows, seed/fixture data, and any new AI/third-party recipient.
 
-- Answer in the plan/PR: data class (basic/sensitive), Skyceer's role (Controller vs Processor), consent basis, who may see it (least-privilege ABAC), every recipient and its location (cross-border = transfer), and the retention/**hard-delete** path including search indexes, backups, and exports. Soft delete alone is not erasure.
+- Answer in the plan/PR: data class (basic/sensitive), the platform's role (Controller vs Processor), consent basis, who may see it (least-privilege ABAC), every recipient and its location (cross-border = transfer), and the retention/**hard-delete** path including search indexes, backups, and exports. Soft delete alone is not erasure.
 - **STOP and ask the user before proceeding** when sensitive data (CCCD, salary, bank, health, biometric, precise location), a new external/AI sub-processor or cross-border transfer, consent handling, erasure/retention behaviour, or subject-rights handling is involved and unresolved. Do not guess — the user is in Vietnam and does not want legal trouble in any case.
 - **Never:** real personal data in seeds/specs/fixtures/logs/screenshots; pre-ticked, bundled, or silence-as-consent UI; consent with no verifiable record; identifiable PII sent to an LLM/third party outside the doc's conditions (minimize/anonymize, no training use); new “keep forever” copies of personal data without a deletion path.
 

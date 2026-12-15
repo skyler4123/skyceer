@@ -185,7 +185,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
           ${options.map((option) => `<option value="${option.value}" ${option.value === ticket.visibility ? "selected" : ""}>${option.label}</option>`).join("")}
         </select>
         <p class="text-xs text-muted-foreground" data-visibility-description>${companyTicketVisibilityDescription(ticket.visibility)}</p>
-        <p class="text-xs text-muted-foreground">${translate("Skyceer Support can always see every ticket.")}</p>
+        <p class="text-xs text-muted-foreground">${translate("Support can always see every ticket.")}</p>
       </div>
       <button type="submit" class="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium text-sm cursor-pointer">
         ${translate("Save")}
@@ -227,7 +227,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
       <div class="flex flex-col gap-1 py-4 border-b border-line last:border-0">
         <div class="flex items-center gap-2">
           <span class="text-sm font-bold text-foreground">${escapeHtml(c.author_name) || ""}</span>
-          ${c.author_system ? `<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">${translate("Skyceer Support")}</span>` : ""}
+          ${c.author_system ? `<span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md bg-primary/10 text-primary ">${translate("Support")}</span>` : ""}
           <span class="text-xs text-muted-foreground">${c.created_at ? Helpers.companyTime(c.created_at) : ""}</span>
         </div>
         <p class="text-sm text-foreground whitespace-pre-line">${escapeHtml(c.message)}</p>

@@ -4,7 +4,7 @@ title: Customization & payment methods
 kind: faq
 source: In-app FAQ page
 questions: 10
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Customization & payment methods
@@ -21,7 +21,7 @@ One category owns three related pieces: the record's classification, its propert
 
 ## What field types can I add, and how many?
 
-You can map five types: text, whole number, decimal (up to four decimal places), yes/no, and date and time. Skyceer assigns the field automatically; you choose the label and type, not a column name. The available fields per type are finite and shared by the resource, so a category can only use the fields that exist. Blank values are allowed, and the type rule is enforced on save; custom validation rules are not supported.
+You can map five types: text, whole number, decimal (up to four decimal places), yes/no, and date and time. The app assigns the field automatically; you choose the label and type, not a column name. The available fields per type are finite and shared by the resource, so a category can only use the fields that exist. Blank values are allowed, and the type rule is enforced on save; custom validation rules are not supported.
 
 ## How do I store sensitive personal data in a custom field safely?
 
@@ -33,11 +33,11 @@ Open Dynamic Properties, open the field's Configure panel, and label it under Pe
 
 ## Who can see sensitive field values?
 
-Sensitive fields start hidden in dynamic tables. In employee and customer lists and details, their values show as dots for most people; the company owner, Skyceer staff, and the person the record belongs to see the real values. People who can edit the record see the real values in the edit form, so only give edit access to people who should see them.
+Sensitive fields start hidden in dynamic tables. In employee and customer lists and details, their values show as dots for most people; the company owner, platform staff, and the person the record belongs to see the real values. People who can edit the record see the real values in the edit form, so only give edit access to people who should see them.
 
 ## Can I search, filter, or export sensitive field values?
 
-Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, Skyceer staff, and the person themselves.
+Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, platform staff, and the person themselves.
 
 ## How do I hide, reorder, or filter columns?
 

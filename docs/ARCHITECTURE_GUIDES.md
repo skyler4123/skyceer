@@ -1,4 +1,4 @@
-# SKYCEER Technical Standards
+# Technical Standards
 
 ## URL & Controller Structure
 - **Admin**: `/companies/:company_id/{resource}`

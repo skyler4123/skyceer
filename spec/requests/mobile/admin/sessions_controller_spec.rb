@@ -42,7 +42,7 @@ RSpec.describe "Mobile admin sign-in", type: :request do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include('data-controller="mobile--admin--sessions--new"')
-    expect(response.body).to include("This account does not have Skyceer staff access.")
+    expect(response.body).to include("This account does not have platform staff access.")
     expect(response.body).to include(employee.email)
   end
 

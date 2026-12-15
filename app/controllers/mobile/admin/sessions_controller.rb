@@ -18,7 +18,7 @@ class Mobile::Admin::SessionsController < Mobile::Admin::BaseController
 
     respond_to do |format|
       format.html do
-        @page_title = "Staff sign-in · Skyceer"
+        @page_title = "Staff sign-in · #{SYSTEM_NAME}"
         render_mobile_shell(json_url: mobile_admin_sign_in_path(format: :json))
       end
       format.json { render json: { email: nil } }
@@ -30,7 +30,7 @@ class Mobile::Admin::SessionsController < Mobile::Admin::BaseController
     user = User.authenticate_by(email: params[:email], password: params[:password])
 
     return render_sign_in_failure("Invalid email or password") unless user
-    return render_sign_in_failure("This account does not have Skyceer staff access.") unless user.platform_staff?
+    return render_sign_in_failure("This account does not have platform staff access.") unless user.platform_staff?
 
     session_record = user.sessions.create!(single_access_token: SecureRandom.hex(20))
     user.update!(single_access_token: session_record.single_access_token)
@@ -44,7 +44,7 @@ class Mobile::Admin::SessionsController < Mobile::Admin::BaseController
   def render_sign_in_failure(message)
     respond_to do |format|
       format.html do
-        @page_title = "Staff sign-in · Skyceer"
+        @page_title = "Staff sign-in · #{SYSTEM_NAME}"
         render_mobile_shell(
           json_url: mobile_admin_sign_in_path(format: :json),
           action: "new",

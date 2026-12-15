@@ -77,7 +77,7 @@ export default class Admin_AiChatMessages_TriageModalController extends Controll
         <div class="mt-4 flex flex-col gap-1">
           <label for="notes" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Notes")}</label>
           <textarea id="notes" name="ai_chat_message[notes]" rows="3"
-            placeholder="${translate("Notes are internal to Skyceer.")}" class="input-primary">${escapeHtml(this.message.notes || "")}</textarea>
+            placeholder="${translate("Notes are internal.")}" class="input-primary">${escapeHtml(this.message.notes || "")}</textarea>
         </div>
 
         ${this.message.reviewed_at

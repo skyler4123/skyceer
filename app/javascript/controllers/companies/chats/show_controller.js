@@ -66,10 +66,10 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
     return `
       <div class="flex flex-col gap-1">
         <h2 class="text-lg font-semibold text-foreground">${translate("Chat")}</h2>
-        <p class="text-sm text-muted-foreground">${translate("Ask anything about using Skyceer. The assistant cannot see your company data.")}</p>
+        <p class="text-sm text-muted-foreground">${translate("Ask anything about using the app. The assistant cannot see your company data.")}</p>
         <div class="mt-2 flex items-start gap-2 rounded-lg border border-line bg-muted px-3 py-2">
           <span class="material-symbols-outlined text-[18px]! text-muted-foreground">info</span>
-          <p class="text-xs text-muted-foreground">${translate("Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.")} ${translate("Do not enter personal or sensitive information such as bank details or identity numbers.")}</p>
+          <p class="text-xs text-muted-foreground">${translate("Questions you send here are recorded and may be reviewed by platform staff to improve the product. Your company cannot see them.")} ${translate("Do not enter personal or sensitive information such as bank details or identity numbers.")}</p>
         </div>
       </div>
     `
@@ -91,7 +91,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
       chat.connect = { stream: true, handler: (body, signals) => this.handleStream(body, signals) }
       chat.requestBodyLimits = { maxMessages: 20, totalMessagesMaxCharLength: 20_000 }
       chat.introMessage = {
-        text: translate("Hi! I'm Skyceer's AI assistant. Ask me anything about using Skyceer. I can't see your company data.")
+        text: translate("Hi! I'm the AI assistant. Ask me anything about using the app. I can't see your company data.")
       }
       chat.textInput = {
         placeholder: { text: translate("Type your message...") },

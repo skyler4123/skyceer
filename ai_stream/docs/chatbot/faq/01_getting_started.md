@@ -4,27 +4,27 @@ title: Getting started & company setup
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Getting started & company setup
 
-## What is Skyceer, and what can one company workspace manage?
+## What is the app, and what can one company workspace manage?
 
-Skyceer is a multi-tenant business management platform. One company workspace holds selling, stock, people, operations, money, and settings, while branches and warehouses are locations inside that company. Every record belongs to exactly one company, so another company never sees your products, customers, orders, or employees. The same platform serves retail, hospitality, clinics, schools, and offices; what changes is your categories, custom fields, locations, and permissions — not the core screens.
+The app is a multi-tenant business management platform. One company workspace holds selling, stock, people, operations, money, and settings, while branches and warehouses are locations inside that company. Every record belongs to exactly one company, so another company never sees your products, customers, orders, or employees. The same platform serves retail, hospitality, clinics, schools, and offices; what changes is your categories, custom fields, locations, and permissions — not the core screens.
 
 > **Note:** A company is the data boundary. Branches and warehouses are locations inside it, not separate tenants.
 
 ## How do I create an account and set up my company?
 
-Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were added to. When the company is created, Skyceer creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.
+Create your user account from the sign-up page with an email address and password. The account is the login, not the company: once you are signed in, create the company if your account is allowed to do so, or open the company you were added to. When the company is created, the app creates the owner employee, roles, categories, policies, operations, and a promotional credit balance so the workspace is usable immediately.
 
 1. Sign up with your email address and a password.
 2. Create the company and enter its name, country, currency, and timezone.
 3. Open Settings → Company to add the logo and contact details.
 4. Add your first branch, then create employees. The owner can also give an employee a login and send a password setup link.
 
-## What does Skyceer create automatically when a company is created?
+## What does the app create automatically when a company is created?
 
 A new company starts with the records it needs to be usable: an Owner employee and Owner role, the standard roles and policies, categories with their dynamic property mappings and table layouts, the five operations, payment methods for the company's country, and a company wallet with a promotional credit balance. Each branch or warehouse you add receives its own operation appointments, and each branch receives payment-method appointments. You do not need to build these by hand before your first sale.
 
@@ -43,7 +43,7 @@ A User is a login identity: an email address, password, session, and access to o
 
 ## What is the Owner role, and can ownership be transferred?
 
-The Owner role is the company's protected top-level role. The owner bypasses permission checks, cannot be renamed or deleted through the UI, and is the only role that can manage certain company settings. Ownership transfer is not available yet: there is no screen to move the Owner role to another employee, and the owner record is created with the company. Until that changes, contact Skyceer support if the owner must change; this answer will be updated when transfer ships.
+The Owner role is the company's protected top-level role. The owner bypasses permission checks, cannot be renamed or deleted through the UI, and is the only role that can manage certain company settings. Ownership transfer is not available yet: there is no screen to move the Owner role to another employee, and the owner record is created with the company. Until that changes, contact support if the owner must change; this answer will be updated when transfer ships.
 
 ## What is the difference between a branch and a warehouse?
 

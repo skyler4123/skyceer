@@ -1,15 +1,15 @@
 en:
   home:
     meta:
-      title: "Skyceer - One Account. Run Any Business."
+      title: "%{system_name} - One Account. Run Any Business."
       description: "Run retail stores, clinics, hotels, and offices from one account. Each business gets an isolated workspace with POS, booking, reception, inventory, and store management — free starter credits, no monthly base fee, and no per-seat fees."
-      og_title: "Skyceer - One Account. Run Any Business."
+      og_title: "%{system_name} - One Account. Run Any Business."
       og_description: "One account. Multiple businesses. Purpose-built consoles for every operation."
     language:
       label: "Language"
       switch_to: "Switch to %{language}"
     header:
-      logo_alt: "Skyceer Logo"
+      logo_alt: "%{system_name} Logo"
       solutions: "Solutions"
       pricing: "Pricing"
       sign_in: "Sign In"
@@ -186,7 +186,7 @@ en:
       button: "Create Free Account"
       reassurance: "Instant provisioning · Isolated workspaces · No credit card"
     footer:
-      logo_alt: "Skyceer Logo"
+      logo_alt: "%{system_name} Logo"
       isolated: "Isolated workspaces"
       solutions: "Solutions"
       pricing: "Pricing"
@@ -194,4 +194,4 @@ en:
       create_account: "Create Account"
       privacy: "Privacy Policy"
       terms: "Terms of Service"
-      copyright: "© %{year} Skyceer Technologies Inc. All rights reserved."
+      copyright: "© %{year} %{system_name} Technologies Inc. All rights reserved."

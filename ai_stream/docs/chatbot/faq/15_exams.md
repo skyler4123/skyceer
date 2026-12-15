@@ -4,7 +4,7 @@ title: Exams
 kind: faq
 source: In-app FAQ page
 questions: 9
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Exams
@@ -40,11 +40,11 @@ Objective answers earn full points or zero; text answers are graded manually fro
 
 ## What does the exam summary count?
 
-The summary is per employee, not per attempt: an employee who failed then passed counts once as passed and zero as failed, and the best graded score feeds the average. It also shows pending review, expired attempts, and per-question statistics from graded answers only. Skyceer keeps one summary per exam, refreshed by a background process after assignment, start, submit, grade, or expiry, and by the manual Refresh Summary action.
+The summary is per employee, not per attempt: an employee who failed then passed counts once as passed and zero as failed, and the best graded score feeds the average. It also shows pending review, expired attempts, and per-question statistics from graded answers only. The app keeps one summary per exam, refreshed by a background process after assignment, start, submit, grade, or expiry, and by the manual Refresh Summary action.
 
 ## Do question edits change past attempts?
 
-No. At attempt start, Skyceer snapshots each question and its options into the answer row and stores the displayed option order. Later edits to the question bank never rewrite a running or completed attempt, which is why a result can look different from the current question text. Choice order may be shuffled per attempt for single choice; true/false is never shuffled.
+No. At attempt start, the app snapshots each question and its options into the answer row and stores the displayed option order. Later edits to the question bank never rewrite a running or completed attempt, which is why a result can look different from the current question text. Choice order may be shuffled per attempt for single choice; true/false is never shuffled.
 
 ## Are exams available on mobile?
 

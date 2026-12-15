@@ -8,7 +8,7 @@ sources:
 - app/javascript/controllers/companies/faqs
 labels:
 - All groups
-- Answers to common questions about using Skyceer.
+- Answers to common questions about using the app.
 - Clear search
 - Collapse all
 - Copy link

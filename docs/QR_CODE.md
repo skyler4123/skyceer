@@ -1,8 +1,8 @@
-# Skyceer QR Code System
+# QR Code System
 
 ## 1. Overview
 
-Skyceer uses the `qrcode` npm package (importmap pinned) to generate QR code images entirely client-side. The `renderQrCode()` helper accepts a container element and payload text, then auto-sizes the QR image to fill the container.
+The app uses the `qrcode` npm package (importmap pinned) to generate QR code images entirely client-side. The `renderQrCode()` helper accepts a container element and payload text, then auto-sizes the QR image to fill the container.
 
 ## 2. The renderQrCode Helper
 

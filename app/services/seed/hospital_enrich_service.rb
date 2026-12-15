@@ -768,9 +768,9 @@ class Seed::HospitalEnrichService
     employees = @company.employees.where.not(business_type: :owner).limit(4).to_a
     return if employees.empty?
 
-    staff = User.find_by(email: SKYCEER_SUPER_ADMIN_EMAILS.first) ||
-      User.find_by(email: SKYCEER_ADMIN_EMAILS.first) ||
-      Seed::UserService.create(email: SKYCEER_ADMIN_EMAILS.first, system_role: :admin)
+    staff = User.find_by(email: SYSTEM_SUPER_ADMIN_EMAILS.first) ||
+      User.find_by(email: SYSTEM_ADMIN_EMAILS.first) ||
+      Seed::UserService.create(email: SYSTEM_ADMIN_EMAILS.first, system_role: :admin)
 
     4.times do |i|
       Seed::CompanyTicketService.create_sample_thread(

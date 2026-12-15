@@ -4,7 +4,7 @@ title: Inventory & stock
 kind: faq
 source: In-app FAQ page
 questions: 10
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Inventory & stock
@@ -36,7 +36,7 @@ Open Transfer out in the Inventory console and choose a mode. Another warehouse 
 
 ## How do I correct stock with a reason?
 
-Use Adjust on a stock row, enter the new on-hand number, and choose a reason: Count correction, Damage, Found, or Other. Add a note when the reason needs context. Skyceer sets on hand to the new number, leaves reserved untouched, and blocks a value below the reserved quantity with a named error. The adjustment is stored as a document, so the correction has an audit trail instead of silently changing a number.
+Use Adjust on a stock row, enter the new on-hand number, and choose a reason: Count correction, Damage, Found, or Other. Add a note when the reason needs context. The app sets on hand to the new number, leaves reserved untouched, and blocks a value below the reserved quantity with a named error. The adjustment is stored as a document, so the correction has an audit trail instead of silently changing a number.
 
 ## What is the reorder point, and what does Reorder create?
 
@@ -52,8 +52,8 @@ Out means available is zero or below. Low means available is at or below the row
 
 ## Why can’t I delete a stock row that has reservations?
 
-A stock row with pending reservations is referenced by an unpaid order or an active event hold; deleting it would leave that commitment without a source. Skyceer therefore blocks the delete while pendings exist. Release or complete the related orders/events, or adjust the row only after the reservations clear. If the row is simply no longer used, set it inactive or archive it instead of deleting it.
+A stock row with pending reservations is referenced by an unpaid order or an active event hold; deleting it would leave that commitment without a source. The app therefore blocks the delete while pendings exist. Release or complete the related orders/events, or adjust the row only after the reservations clear. If the row is simply no longer used, set it inactive or archive it instead of deleting it.
 
 ## Why are BOM, zones, pallets, and RFID not available?
 
-Skyceer deliberately models stock as quantity per product per warehouse, with a ledger-driven movement path. Bills of material, zone utilization, pallets, cartons, dock doors, and RFID would each add a different capacity or tracking model that the current inventory domain does not have. Rather than show invented percentages or fake rack numbers, the Inventory console shows only real rows, locations, and documents. These capabilities are tracked in the backlog and would be a separate inventory expansion, not a cosmetic toggle.
+The app deliberately models stock as quantity per product per warehouse, with a ledger-driven movement path. Bills of material, zone utilization, pallets, cartons, dock doors, and RFID would each add a different capacity or tracking model that the current inventory domain does not have. Rather than show invented percentages or fake rack numbers, the Inventory console shows only real rows, locations, and documents. These capabilities are tracked in the backlog and would be a separate inventory expansion, not a cosmetic toggle.

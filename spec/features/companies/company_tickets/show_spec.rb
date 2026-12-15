@@ -137,7 +137,7 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
     find("details[data-ticket-activity] summary").click
 
     expect(page).to have_content("Commented", wait: 10)
-    expect(page).to have_content("Skyceer Support", wait: 10)
+    expect(page).to have_content("Support", wait: 10)
     expect(page).to have_content(owner_employee.name, wait: 10)
   end
 

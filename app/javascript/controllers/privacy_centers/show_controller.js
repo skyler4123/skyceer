@@ -73,7 +73,7 @@ export default class PrivacyCenters_ShowController extends Controller {
               </div>
               <form data-action="submit->${this.identifier}#savePreferences" class="space-y-3">
                 <label class="flex items-start gap-3 cursor-pointer"
-                  ${tooltip(translate("On = Skyceer may send product news and offers by email. Off = no marketing consent. Service emails (verification, password) always arrive."))}>
+                  ${tooltip(translate("On = We may send product news and offers by email. Off = no marketing consent. Service emails (verification, password) always arrive."))}>
                   <input id="marketing-consent" name="marketing_consent" type="checkbox" value="1" class="mt-0.5" ${marketingGranted ? "checked" : ""}>
                   <span>
                     <span class="block text-sm font-medium text-foreground">${translate("Marketing emails")}</span>
@@ -88,11 +88,11 @@ export default class PrivacyCenters_ShowController extends Controller {
 
           <div class="mt-6 rounded-xl border border-danger/40 bg-card p-6">
             <h2 class="text-base font-bold text-foreground">${translate("Delete account")}</h2>
-            <p class="mt-2 text-sm text-muted-foreground">${translate("Schedule the deletion of your Skyceer sign-in account. You can restore it from the emailed link within {days} days; your employee and customer records stay with your company.").replace("{days}", state.grace_period_days ?? 30)}</p>
-            <a class="mt-3 inline-block text-sm font-bold text-danger hover:underline cursor-pointer" href="${Helpers.delete_account_path()}">${translate("Delete your Skyceer account")}</a>
+            <p class="mt-2 text-sm text-muted-foreground">${translate("Schedule the deletion of your sign-in account. You can restore it from the emailed link within {days} days; your employee and customer records stay with your company.").replace("{days}", state.grace_period_days ?? 30)}</p>
+            <a class="mt-3 inline-block text-sm font-bold text-danger hover:underline cursor-pointer" href="${Helpers.delete_account_path()}">${translate("Delete your account")}</a>
           </div>
 
-          <a class="mt-6 inline-block text-sm font-medium text-primary hover:underline cursor-pointer" href="/">${translate("Continue to Skyceer")}</a>
+          <a class="mt-6 inline-block text-sm font-medium text-primary hover:underline cursor-pointer" href="/">${translate("Continue")}</a>
         </div>
       </div>
     `

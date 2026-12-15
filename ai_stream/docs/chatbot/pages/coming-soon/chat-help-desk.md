@@ -38,7 +38,7 @@ The group heading with a “coming soon” badge. There are no items inside it.
 ## Rules and consequences
 
 - There is nothing to configure or use here yet.
-- For support from Skyceer, use **System** → **Help Center**, which exists today.
+- For support, use **System** → **Help Center**, which exists today.
 - Do not expect chat with customers or colleagues from this group.
 
 ## If something goes wrong

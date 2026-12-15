@@ -69,6 +69,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, allow_nil: true, length: { minimum: 12 }
   validate :staff_email_must_be_allowlisted
+  validate :staff_listed_email_must_use_matching_role, on: :create
 
   # ----------------------------------------------------------------------------------------------------
   validates :name, uniqueness: true, allow_blank: true
@@ -118,13 +119,13 @@ class User < ApplicationRecord
 
   # Platform staff: admin portal, ticket assignment, and cross-company access.
   # Staff requires BOTH the DB role and the email allowlist entry
-  # (SKYCEER_SUPER_ADMIN_EMAILS / SKYCEER_ADMIN_EMAILS); the lists never cross.
+  # (SYSTEM_SUPER_ADMIN_EMAILS / SYSTEM_ADMIN_EMAILS); the lists never cross.
   def platform_staff?
-    platform_super_admin? || (system_role_admin? && SKYCEER_ADMIN_EMAILS.include?(email))
+    platform_super_admin? || (system_role_admin? && SYSTEM_ADMIN_EMAILS.include?(email))
   end
 
   def platform_super_admin?
-    system_role_super_admin? && SKYCEER_SUPER_ADMIN_EMAILS.include?(email)
+    system_role_super_admin? && SYSTEM_SUPER_ADMIN_EMAILS.include?(email)
   end
 
   # The pending/processing PurgeUser locking this account out, if any.
@@ -206,7 +207,19 @@ class User < ApplicationRecord
     return unless system_role_super_admin? || system_role_admin?
     return if platform_staff?
 
-    errors.add(:email, "is not authorized for Skyceer staff access")
+    errors.add(:email, "is not authorized for platform staff access")
+  end
+
+  # Listed staff emails are sign-in only: public sign-up, Google account
+  # creation, and other create paths may not claim them for a non-staff role.
+  # Staff rows are created by boot provisioning (Seed::Global::StaffService).
+  # Create-only, so a pre-existing non-staff account that holds a listed email
+  # stays updatable until its conflict is resolved manually.
+  def staff_listed_email_must_use_matching_role
+    return if system_role_super_admin? || system_role_admin?
+    return unless SYSTEM_SUPER_ADMIN_EMAILS.include?(email) || SYSTEM_ADMIN_EMAILS.include?(email)
+
+    errors.add(:email, "is reserved for platform staff sign-in")
   end
 
   def refresh_cache

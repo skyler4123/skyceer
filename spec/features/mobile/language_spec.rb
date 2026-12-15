@@ -74,7 +74,7 @@ RSpec.feature "Mobile language switch", type: :feature, js: true do
     page.execute_script(<<~JS)
       window.SkyceerMobile = {
         reloadTabs: function () {
-          window.__skyceerReloadTabsCalled = true
+          window.__systemReloadTabsCalled = true
           return true
         }
       }
@@ -82,7 +82,7 @@ RSpec.feature "Mobile language switch", type: :feature, js: true do
 
     switch_language("vi")
 
-    expect(page.evaluate_script("window.__skyceerReloadTabsCalled")).to be(true)
+    expect(page.evaluate_script("window.__systemReloadTabsCalled")).to be(true)
     expect(page.evaluate_script("localStorage.getItem('languageCode')")).to eq("vi")
     # The native shell owns the refresh; this stub leaves the current DOM alone.
     expect(page).to have_css("header h1", text: "Home")

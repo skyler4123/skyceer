@@ -40,8 +40,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "You can map five types: text, whole number, decimal (up to four decimal places), yes/no, and date and time. Skyceer assigns the field automatically; you choose the label and type, not a column name. The available fields per type are finite and shared by the resource, so a category can only use the fields that exist. Blank values are allowed, and the type rule is enforced on save; custom validation rules are not supported.",
-            vi: "Bạn có thể ánh xạ năm loại: văn bản, số nguyên, số thập phân (tối đa bốn chữ số thập phân), có/không, và ngày giờ. Skyceer tự gán trường; bạn chọn nhãn và kiểu, không chọn tên cột. Số trường khả dụng theo từng kiểu có giới hạn và dùng chung cho tài nguyên, nên một danh mục chỉ dùng được các trường đang có. Giá trị trống được phép, quy tắc kiểu được kiểm tra khi lưu; không hỗ trợ quy tắc kiểm tra tùy chỉnh."
+            en: "You can map five types: text, whole number, decimal (up to four decimal places), yes/no, and date and time. The app assigns the field automatically; you choose the label and type, not a column name. The available fields per type are finite and shared by the resource, so a category can only use the fields that exist. Blank values are allowed, and the type rule is enforced on save; custom validation rules are not supported.",
+            vi: "Bạn có thể ánh xạ năm loại: văn bản, số nguyên, số thập phân (tối đa bốn chữ số thập phân), có/không, và ngày giờ. Ứng dụng tự gán trường; bạn chọn nhãn và kiểu, không chọn tên cột. Số trường khả dụng theo từng kiểu có giới hạn và dùng chung cho tài nguyên, nên một danh mục chỉ dùng được các trường đang có. Giá trị trống được phép, quy tắc kiểu được kiểm tra khi lưu; không hỗ trợ quy tắc kiểm tra tùy chỉnh."
           }
         }
       ]
@@ -78,8 +78,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Sensitive fields start hidden in dynamic tables. In employee and customer lists and details, their values show as dots for most people; the company owner, Skyceer staff, and the person the record belongs to see the real values. People who can edit the record see the real values in the edit form, so only give edit access to people who should see them.",
-            vi: "Trường nhạy cảm mặc định ẩn trong bảng động. Trong danh sách và chi tiết nhân viên, khách hàng, giá trị của chúng hiển thị dưới dạng dấu chấm với hầu hết mọi người; chủ công ty, nhân viên Skyceer và chính người trong hồ sơ sẽ thấy giá trị thật. Người có quyền sửa hồ sơ sẽ thấy giá trị thật trong biểu mẫu sửa, vì vậy chỉ cấp quyền sửa cho người nên xem chúng."
+            en: "Sensitive fields start hidden in dynamic tables. In employee and customer lists and details, their values show as dots for most people; the company owner, platform staff, and the person the record belongs to see the real values. People who can edit the record see the real values in the edit form, so only give edit access to people who should see them.",
+            vi: "Trường nhạy cảm mặc định ẩn trong bảng động. Trong danh sách và chi tiết nhân viên, khách hàng, giá trị của chúng hiển thị dưới dạng dấu chấm với hầu hết mọi người; chủ công ty, nhân viên nền tảng và chính người trong hồ sơ sẽ thấy giá trị thật. Người có quyền sửa hồ sơ sẽ thấy giá trị thật trong biểu mẫu sửa, vì vậy chỉ cấp quyền sửa cho người nên xem chúng."
           }
         }
       ]
@@ -94,8 +94,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, Skyceer staff, and the person themselves.",
-            vi: "Trường gắn nhãn nhạy cảm bị loại khỏi tìm kiếm và bộ lọc, nên bạn không thể tìm hồ sơ bằng số tài khoản ngân hàng lưu trong trường nhạy cảm; hãy tìm theo tên, mã hoặc các cột tiêu chuẩn. Trường gắn nhãn không phải dữ liệu cá nhân hoặc cơ bản — kể cả trường chưa gắn nhãn — tìm kiếm và lọc bình thường. File xuất bỏ qua cột đang ẩn, và giá trị nhạy cảm bị che với mọi người trừ chủ công ty, nhân viên Skyceer và chính người trong hồ sơ."
+            en: "Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, platform staff, and the person themselves.",
+            vi: "Trường gắn nhãn nhạy cảm bị loại khỏi tìm kiếm và bộ lọc, nên bạn không thể tìm hồ sơ bằng số tài khoản ngân hàng lưu trong trường nhạy cảm; hãy tìm theo tên, mã hoặc các cột tiêu chuẩn. Trường gắn nhãn không phải dữ liệu cá nhân hoặc cơ bản — kể cả trường chưa gắn nhãn — tìm kiếm và lọc bình thường. File xuất bỏ qua cột đang ẩn, và giá trị nhạy cảm bị che với mọi người trừ chủ công ty, nhân viên nền tảng và chính người trong hồ sơ."
           }
         }
       ]
