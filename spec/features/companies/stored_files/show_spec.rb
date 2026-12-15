@@ -38,6 +38,42 @@ RSpec.feature "Companies::StoredFiles Show", type: :feature, js: true do
     sf
   end
 
+  def create_image(name: "photo-#{SecureRandom.hex(3)}.png")
+    attach_png(folder.stored_files.build(company: company, name: name), filename: name).tap(&:save!)
+  end
+
+  scenario "shows an image preview on an image file page" do
+    sf = create_image
+
+    visit company_stored_file_path(company, sf)
+
+    expect(page).to have_css("img[data-storage-preview][src*='/rails/active_storage/representations/']", wait: 10)
+    expect(page).to have_css("[data-storage-preview-fallback]", visible: :all, count: 1)
+    expect(page).not_to have_css("[data-storage-preview-fallback]", visible: true)
+    expect(page).to have_content(sf.name)
+    expect(page).to have_link("Download", href: download_company_stored_file_path(company, sf))
+  end
+
+  scenario "does not render an image preview for a non-image file" do
+    sf = create_file
+
+    visit company_stored_file_path(company, sf)
+
+    expect(page).to have_content(sf.name, wait: 10)
+    expect(page).not_to have_css("[data-storage-preview]", visible: :all)
+  end
+
+  scenario "swaps the broken image preview for an icon" do
+    sf = create_image
+
+    visit company_stored_file_path(company, sf)
+    expect(page).to have_css("img[data-storage-preview]", wait: 10)
+
+    page.execute_script("document.querySelector(\"img[data-storage-preview]\").src = '/missing-preview.png'")
+
+    expect(page).to have_css("[data-storage-preview-fallback]:not(.hidden)", wait: 10)
+  end
+
   scenario "shows file metadata with download link" do
     sf = create_file
 

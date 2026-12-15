@@ -94,6 +94,34 @@ RSpec.describe "Companies::StoredFilesController", type: :request do
     end
   end
 
+  describe "GET #show" do
+    it "returns image metadata with a thumbnail URL and category" do
+      image = attach_png(folder.stored_files.build(company: company, name: "photo.png"))
+      image.save!
+
+      get "/companies/#{company.id}/stored_files/#{image.id}.json"
+
+      expect(response).to have_http_status(:ok)
+      body = JSON.parse(response.body)["stored_file"]
+      expect(body["file_category"]).to eq("image")
+      expect(body["thumb_url"]).to include("/rails/active_storage/representations/")
+      expect(body["preview_url"]).to include("/rails/active_storage/representations/")
+      expect(body["updated_at"]).to be_present
+    end
+
+    it "returns a null thumbnail for a non-image file" do
+      text = folder.stored_files.build(company: company, name: "notes.txt")
+      text.file.attach(io: StringIO.new("hello"), filename: "notes.txt", content_type: "text/plain")
+      text.save!
+
+      get "/companies/#{company.id}/stored_files/#{text.id}.json"
+
+      body = JSON.parse(response.body)["stored_file"]
+      expect(body["file_category"]).to eq("text")
+      expect(body["thumb_url"]).to be_nil
+    end
+  end
+
   describe "GET #download" do
     it "redirects to the blob for download" do
       sf = folder.stored_files.build(company: company, name: "notes.txt")

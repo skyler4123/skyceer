@@ -67,6 +67,68 @@ RSpec.describe "Companies::FoldersController", type: :request do
       expect(response).to have_http_status(:not_found)
       expect(JSON.parse(response.body)).to have_key("errors")
     end
+
+    it "marks image files with a thumbnail URL and category" do
+      parent = Folder.create!(company: company, name: "Bucket-Img")
+      image = attach_png(parent.stored_files.build(company: company, name: "photo.png"))
+      image.save!
+      text = parent.stored_files.build(company: company, name: "notes.txt")
+      text.file.attach(io: StringIO.new("hello"), filename: "notes.txt", content_type: "text/plain")
+      text.save!
+
+      get "/companies/#{company.id}/folders/#{parent.id}.json"
+
+      body = JSON.parse(response.body)
+      image_json = body["files"].find { |f| f["id"] == image.id }
+      text_json = body["files"].find { |f| f["id"] == text.id }
+      expect(image_json["file_category"]).to eq("image")
+      expect(image_json["thumb_url"]).to include("/rails/active_storage/representations/")
+      expect(image_json["preview_url"]).to include("/rails/active_storage/representations/")
+      expect(image_json["updated_at"]).to be_present
+      expect(text_json["file_category"]).to eq("text")
+      expect(text_json["thumb_url"]).to be_nil
+      expect(text_json["preview_url"]).to be_nil
+    end
+
+    it "paginates files at STORAGE_FILES_PER_PAGE and keeps subfolders complete" do
+      parent = Folder.create!(company: company, name: "Bucket-Many")
+      Folder.create!(company: company, name: "Child", parent: parent)
+      (STORAGE_FILES_PER_PAGE + 1).times do |i|
+        sf = parent.stored_files.build(company: company, name: format("file-%02d.txt", i + 1))
+        sf.file.attach(io: StringIO.new("data"), filename: sf.name, content_type: "text/plain")
+        sf.save!
+      end
+
+      get "/companies/#{company.id}/folders/#{parent.id}.json"
+
+      body = JSON.parse(response.body)
+      expect(body["files"].length).to eq(STORAGE_FILES_PER_PAGE)
+      expect(body["subfolders"].length).to eq(1)
+      expect(body["pagination"]["page"]).to eq(1)
+      expect(body["pagination"]["last"]).to eq(2)
+      expect(body["pagination"]["count"]).to eq(STORAGE_FILES_PER_PAGE + 1)
+
+      get "/companies/#{company.id}/folders/#{parent.id}.json", params: { page: 2 }
+
+      expect(JSON.parse(response.body)["files"].length).to eq(1)
+    end
+
+    it "returns pagination for a folder with no files" do
+      parent = Folder.create!(company: company, name: "Bucket-Empty")
+
+      get "/companies/#{company.id}/folders/#{parent.id}.json"
+
+      expect(JSON.parse(response.body)["pagination"]).to include("page" => 1, "last" => 1, "count" => 0)
+    end
+
+    it "falls back to page 1 for a non-numeric page param" do
+      parent = Folder.create!(company: company, name: "Bucket-Junk")
+
+      get "/companies/#{company.id}/folders/#{parent.id}.json", params: { page: "abc" }
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)["pagination"]["page"]).to eq(1)
+    end
   end
 
   describe "POST #create" do
