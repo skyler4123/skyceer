@@ -1,0 +1,352 @@
+#!/usr/bin/env bash
+# Provision a fresh Ubuntu VPS with Docker + Docker Swarm + Portainer,
+# driven over SSH from your own machine.
+#
+# This feature assumes the VPS is running Ubuntu — only Ubuntu is supported.
+# The banner below is logged at startup, and Step 3 verifies /etc/os-release
+# on the VPS (ID=ubuntu) before anything is installed. Non-Ubuntu systems
+# exit before making any changes.
+#
+# Reads VPS_PUBLIC_IP, VPS_PRIVATE_IP, VPS_SSH_USER and
+# VPS_SSH_PRIVATE_KEY_PATH from the repo-root .env (git-ignored; parsed
+# key-by-key, never sourced/evaluated, secret values never printed).
+# VPS_SSH_PRIVATE_KEY_PATH is the path to your SSH *private* key on this
+# machine (the VPS only holds the matching .pub). Shell-exported values
+# win over .env. Required keys are checked before any SSH: if one is
+# missing or empty, every missing name is listed and the script exits 1.
+#
+# Steps: local preflight -> SSH probe -> Ubuntu gate -> install docker.io
+# -> swarm init (--autolock) -> copy stack file -> stack deploy -> verify.
+# Idempotent: Docker install and swarm init are skipped when already done;
+# re-running `docker stack deploy` updates the existing stack.
+#
+# Usage:
+#   bin/setup_portainer           # provision the VPS, deploy Portainer
+#   bin/setup_portainer --dry-run # print every command, run none of them
+#   bin/setup_portainer --help
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="$ROOT_DIR/.env"
+STACK_FILE="$ROOT_DIR/docker-compose.portainer.yml"
+REMOTE_STACK_PATH="~/docker-compose.portainer.yml"
+STACK_NAME="portainer"
+TOTAL_STEPS=9
+
+# Capture shell-exported values first; .env values only fill the gaps.
+SHELL_VPS_PUBLIC_IP="${VPS_PUBLIC_IP:-}"
+SHELL_VPS_PRIVATE_IP="${VPS_PRIVATE_IP:-}"
+SHELL_VPS_SSH_USER="${VPS_SSH_USER:-}"
+SHELL_VPS_SSH_PRIVATE_KEY_PATH="${VPS_SSH_PRIVATE_KEY_PATH:-}"
+
+DRY_RUN=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run)
+      DRY_RUN=1
+      ;;
+    -h|--help)
+      cat <<EOF
+Usage: bin/setup_portainer [--dry-run]
+
+This feature assumes the VPS is running Ubuntu — only Ubuntu is supported.
+Non-Ubuntu systems exit before making any changes.
+
+Logs in over SSH to VPS_PUBLIC_IP, verifies the VPS is Ubuntu
+(/etc/os-release ID=ubuntu), installs docker.io, initialises Docker Swarm
+(--autolock --cert-expiry 8760h0m0s --advertise-addr VPS_PRIVATE_IP), copies
+docker-compose.portainer.yml to the box and deploys the Portainer stack,
+logging every step.
+
+Required ENV in .env (repo root, git-ignored; shell values win):
+  VPS_PUBLIC_IP               SSH target + Portainer URL host
+  VPS_PRIVATE_IP              Swarm --advertise-addr (IPv4 of the box)
+  VPS_SSH_PRIVATE_KEY_PATH    Path to your SSH PRIVATE key on this machine
+Optional:
+  VPS_SSH_USER                SSH user (default: root; use ubuntu on AWS)
+
+Options:
+  --dry-run   Print every local and remote command; connect to nothing.
+  -h, --help  Show this help.
+
+Afterward: open https://\$VPS_PUBLIC_IP:9443 to create the Portainer admin,
+and make sure the provider firewall allows 22, 2377, 7946, 4789/udp, 9000
+and 9443. If Swarm was just initialised, save the printed unlock key in a
+password manager (autolock requires it after every reboot).
+EOF
+      exit 0
+      ;;
+    *)
+      echo "Error: unknown argument '$arg' (try --dry-run or --help)" >&2
+      exit 1
+      ;;
+  esac
+done
+
+# --------------------------------------------------------------------------
+# Logging helpers — timestamped, one per line. Deliberately no `set -x`:
+# it would print secret-adjacent values into logs.
+# --------------------------------------------------------------------------
+now() { date '+%H:%M:%S'; }
+log_info() { printf '[%s] INFO: %s\n' "$(now)" "$*"; }
+log_ok() { printf '[%s] OK: %s\n' "$(now)" "$*"; }
+log_warn() { printf '[%s] WARN: %s\n' "$(now)" "$*" >&2; }
+log_step() {
+  local current="$1" total="$2"
+  shift 2
+  printf '\n=== [%s] Step %s/%s: %s ===\n' "$(now)" "$current" "$total" "$*"
+}
+die() {
+  printf '[%s] ERROR: %s\n' "$(now)" "$*" >&2
+  exit 1
+}
+
+log_banner() {
+  log_info "This feature assumes the VPS is running Ubuntu — only Ubuntu is supported. Non-Ubuntu systems exit before making any changes."
+}
+log_banner
+
+# --------------------------------------------------------------------------
+# Load .env (parse only the four keys we need; the file is never sourced).
+# --------------------------------------------------------------------------
+DOTENV_VPS_PUBLIC_IP=""
+DOTENV_VPS_PRIVATE_IP=""
+DOTENV_VPS_SSH_USER=""
+DOTENV_VPS_SSH_PRIVATE_KEY_PATH=""
+
+strip_quotes() {
+  local value="$1"
+  if [[ "${#value}" -ge 2 ]]; then
+    case "$value" in
+      \"*\"|\'*\') value="${value:1:-1}" ;;
+    esac
+  fi
+  printf '%s' "$value"
+}
+
+if [[ -f "$ENV_FILE" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    case "$line" in
+      ''|'#'*)
+        continue
+        ;;
+      VPS_PUBLIC_IP=*|export\ VPS_PUBLIC_IP=*)
+        DOTENV_VPS_PUBLIC_IP="$(strip_quotes "${line#*=}")"
+        ;;
+      VPS_PRIVATE_IP=*|export\ VPS_PRIVATE_IP=*)
+        DOTENV_VPS_PRIVATE_IP="$(strip_quotes "${line#*=}")"
+        ;;
+      VPS_SSH_USER=*|export\ VPS_SSH_USER=*)
+        DOTENV_VPS_SSH_USER="$(strip_quotes "${line#*=}")"
+        ;;
+      VPS_SSH_PRIVATE_KEY_PATH=*|export\ VPS_SSH_PRIVATE_KEY_PATH=*)
+        DOTENV_VPS_SSH_PRIVATE_KEY_PATH="$(strip_quotes "${line#*=}")"
+        ;;
+    esac
+  done < "$ENV_FILE"
+else
+  log_warn ".env not found at $ENV_FILE — using shell ENV values only."
+fi
+
+# Effective value: a non-empty shell value wins, otherwise the .env value.
+pick_env() {
+  if [[ -n "$1" ]]; then
+    printf '%s' "$1"
+  else
+    printf '%s' "$2"
+  fi
+}
+VPS_PUBLIC_IP="$(pick_env "$SHELL_VPS_PUBLIC_IP" "$DOTENV_VPS_PUBLIC_IP")"
+VPS_PRIVATE_IP="$(pick_env "$SHELL_VPS_PRIVATE_IP" "$DOTENV_VPS_PRIVATE_IP")"
+VPS_SSH_USER="$(pick_env "$SHELL_VPS_SSH_USER" "$DOTENV_VPS_SSH_USER")"
+VPS_SSH_PRIVATE_KEY_PATH="$(pick_env "$SHELL_VPS_SSH_PRIVATE_KEY_PATH" "$DOTENV_VPS_SSH_PRIVATE_KEY_PATH")"
+[[ -n "$VPS_SSH_USER" ]] || VPS_SSH_USER="root"
+
+# --------------------------------------------------------------------------
+# Required-ENV gate: every required key must exist (checked before any SSH).
+# Missing names are listed; values are never printed.
+# --------------------------------------------------------------------------
+log_info "Checking required ENV values in .env (VPS_PUBLIC_IP, VPS_PRIVATE_IP, VPS_SSH_PRIVATE_KEY_PATH)..."
+missing=()
+[[ -n "$VPS_PUBLIC_IP" ]] || missing+=("VPS_PUBLIC_IP")
+[[ -n "$VPS_PRIVATE_IP" ]] || missing+=("VPS_PRIVATE_IP")
+[[ -n "$VPS_SSH_PRIVATE_KEY_PATH" ]] || missing+=("VPS_SSH_PRIVATE_KEY_PATH")
+if [[ "${#missing[@]}" -gt 0 ]]; then
+  for name in "${missing[@]}"; do
+    printf 'Error: Missing required ENV in .env: %s\n' "$name" >&2
+  done
+  die "Add the missing key(s) to $ENV_FILE (see docs/VPS_PORTAINER.md). No connection was made."
+fi
+log_ok "All required ENV values are present (VPS_SSH_USER=$VPS_SSH_USER)."
+
+# Validate shapes before connecting.
+if ! [[ "$VPS_PUBLIC_IP" =~ ^[A-Za-z0-9._-]+$ ]]; then
+  die "VPS_PUBLIC_IP '$VPS_PUBLIC_IP' does not look like an IP address or hostname."
+fi
+if ! [[ "$VPS_PRIVATE_IP" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+  die "VPS_PRIVATE_IP '$VPS_PRIVATE_IP' must be the box's private IPv4 address (used as --advertise-addr)."
+fi
+if ! [[ "$VPS_SSH_USER" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]]; then
+  die "VPS_SSH_USER '$VPS_SSH_USER' does not look like a valid username."
+fi
+
+# Expand a leading ~/ in the key path (quoted .env values are not expanded).
+case "$VPS_SSH_PRIVATE_KEY_PATH" in
+  '~/'*) SSH_PRIVATE_KEY_PATH="$HOME/${VPS_SSH_PRIVATE_KEY_PATH:2}" ;;
+  '~') SSH_PRIVATE_KEY_PATH="$HOME" ;;
+  *) SSH_PRIVATE_KEY_PATH="$VPS_SSH_PRIVATE_KEY_PATH" ;;
+esac
+
+if [[ ! -f "$SSH_PRIVATE_KEY_PATH" ]]; then
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    log_warn "SSH private key file not found at $SSH_PRIVATE_KEY_PATH (dry-run: continuing)."
+  else
+    die "SSH private key file not found at $SSH_PRIVATE_KEY_PATH. Set VPS_SSH_PRIVATE_KEY_PATH in .env to your private key (the VPS holds only the .pub)."
+  fi
+else
+  key_perms="$(stat -c '%a' "$SSH_PRIVATE_KEY_PATH" 2>/dev/null || true)"
+  if [[ -n "$key_perms" ]] && (( 10#$key_perms > 600 )); then
+    log_warn "SSH private key $SSH_PRIVATE_KEY_PATH has loose permissions ($key_perms); run: chmod 600 $SSH_PRIVATE_KEY_PATH"
+  fi
+fi
+
+# --------------------------------------------------------------------------
+# SSH helpers. Remote commands stream live; in --dry-run they are only
+# printed. SUDO is empty for root, "sudo -n " (trailing space) otherwise.
+# --------------------------------------------------------------------------
+SSH_TARGET="$VPS_SSH_USER@$VPS_PUBLIC_IP"
+SSH_BASE=(ssh -i "$SSH_PRIVATE_KEY_PATH" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new "$SSH_TARGET")
+SCP_BASE=(scp -i "$SSH_PRIVATE_KEY_PATH" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new)
+if [[ "$VPS_SSH_USER" == "root" ]]; then
+  SUDO=""
+else
+  SUDO="sudo -n "
+fi
+
+run_remote() {
+  local desc="$1" cmd="$2"
+  log_info "$desc"
+  printf '  + ssh %s %s\n' "$SSH_TARGET" "$cmd"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    log_info "Dry run: remote command not executed."
+    return 0
+  fi
+  "${SSH_BASE[@]}" "$cmd"
+}
+
+run_local() {
+  local desc="$1"
+  shift
+  log_info "$desc"
+  printf '  +'
+  printf ' %q' "$@"
+  printf '\n'
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    log_info "Dry run: local command not executed."
+    return 0
+  fi
+  "$@"
+}
+
+echo "Hi, I will SSH to $SSH_TARGET (key: $SSH_PRIVATE_KEY_PATH), verify it is Ubuntu, install Docker, init Swarm and deploy Portainer — logging every step."
+[[ "$DRY_RUN" -eq 1 ]] && log_info "Dry run mode: commands will be printed, nothing will be executed."
+
+# --------------------------------------------------------------------------
+# Step 1: local preflight.
+# --------------------------------------------------------------------------
+log_step 1 "$TOTAL_STEPS" "Local preflight"
+for tool in ssh scp; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      log_warn "'$tool' not found on PATH (dry-run: continuing)."
+    else
+      die "'$tool' is not installed or not on PATH."
+    fi
+  fi
+done
+[[ -f "$STACK_FILE" ]] || die "$STACK_FILE not found in $ROOT_DIR."
+log_ok "Target $SSH_TARGET, stack file $STACK_FILE, private key $SSH_PRIVATE_KEY_PATH."
+
+# --------------------------------------------------------------------------
+# Step 2: SSH probe.
+# --------------------------------------------------------------------------
+log_step 2 "$TOTAL_STEPS" "Testing SSH connection to $SSH_TARGET"
+probe_cmd='echo "SSH connected to $(hostname) as $(whoami) on $(. /etc/os-release 2>/dev/null; echo "$PRETTY_NAME")"'
+run_remote "Probing SSH (BatchMode, 15s timeout)..." "$probe_cmd" \
+  || die "SSH to $SSH_TARGET failed. Check VPS_SSH_USER, that the matching .pub is in the box's authorized_keys, and VPS_SSH_PRIVATE_KEY_PATH. No changes made."
+log_ok "SSH connection works."
+
+# --------------------------------------------------------------------------
+# Step 3: Ubuntu gate — must pass before anything is installed.
+# --------------------------------------------------------------------------
+log_step 3 "$TOTAL_STEPS" "Verifying the VPS is running Ubuntu"
+os_check_cmd='. /etc/os-release; echo "Detected OS: $PRETTY_NAME (ID=$ID VERSION_ID=$VERSION_ID)"; if [ "$ID" != "ubuntu" ]; then echo "ERROR: This feature assumes the VPS is running Ubuntu. Detected ID=$ID. No changes made." >&2; exit 1; fi'
+run_remote "Checking /etc/os-release on the VPS (ID must be ubuntu)..." "$os_check_cmd" \
+  || die "Ubuntu check failed (see Detected OS line above). This feature assumes the VPS is running Ubuntu — rebuild the box from an Ubuntu 22.04/24.04 image. No changes were made."
+log_ok "VPS is Ubuntu."
+
+# --------------------------------------------------------------------------
+# Step 4: Docker (docker.io via apt; skipped when already installed/running).
+# --------------------------------------------------------------------------
+log_step 4 "$TOTAL_STEPS" "Installing Docker (docker.io) if needed"
+install_cmd="if command -v docker >/dev/null 2>&1 && systemctl is-active --quiet docker; then echo 'Docker already installed and running — skipping install.'; else ${SUDO}apt-get update && ${SUDO}DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io curl git; fi; ${SUDO}systemctl enable --now docker"
+run_remote "Installing Docker via apt (skipped automatically if Docker already runs)..." "$install_cmd" \
+  || die "Docker installation failed on the VPS. Check the apt output above (non-root users need passwordless sudo)."
+log_ok "Docker is installed and enabled."
+
+# --------------------------------------------------------------------------
+# Step 5: Swarm init (autolocked). The unlock key is printed by swarm init
+# on this terminal only — warn loudly, never write it to a file.
+# --------------------------------------------------------------------------
+log_step 5 "$TOTAL_STEPS" "Initialising Docker Swarm if needed"
+swarm_cmd="if [ \"\$(${SUDO}docker info --format '{{.Swarm.LocalNodeState}}' 2>/dev/null)\" = 'active' ]; then echo 'Docker Swarm already active — skipping swarm init.'; ${SUDO}docker node ls; else ${SUDO}docker swarm init --autolock --cert-expiry 8760h0m0s --advertise-addr ${VPS_PRIVATE_IP}; fi"
+run_remote "Initialising Swarm with --advertise-addr $VPS_PRIVATE_IP (skipped if already active)..." "$swarm_cmd" \
+  || die "docker swarm init failed. Check VPS_PRIVATE_IP is an IPv4 address owned by the box, and that no partial swarm state exists (a manual 'docker swarm leave --force' may be required — the script will not force-leave for you)."
+log_warn "If Swarm was just initialised above, copy the autolock UNLOCK KEY printed by 'docker swarm init' into your password manager NOW. After every reboot you must run 'docker swarm unlock' with it."
+log_ok "Swarm is active."
+
+# --------------------------------------------------------------------------
+# Step 6: copy the stack file to the VPS.
+# --------------------------------------------------------------------------
+log_step 6 "$TOTAL_STEPS" "Copying docker-compose.portainer.yml to the VPS"
+run_local "Copying $STACK_FILE to $SSH_TARGET:$REMOTE_STACK_PATH..." \
+  "${SCP_BASE[@]}" "$STACK_FILE" "$SSH_TARGET:$REMOTE_STACK_PATH" \
+  || die "scp of $STACK_FILE to $SSH_TARGET failed."
+log_ok "Stack file copied."
+
+# --------------------------------------------------------------------------
+# Step 7: deploy the Portainer stack.
+# --------------------------------------------------------------------------
+log_step 7 "$TOTAL_STEPS" "Deploying Portainer stack '$STACK_NAME'"
+deploy_cmd="${SUDO}docker stack deploy -c $REMOTE_STACK_PATH $STACK_NAME"
+run_remote "Running docker stack deploy on the VPS..." "$deploy_cmd" \
+  || die "docker stack deploy failed. Check the output above."
+log_ok "Stack deploy submitted."
+
+# --------------------------------------------------------------------------
+# Step 8: verify Portainer responds (~60s poll).
+# --------------------------------------------------------------------------
+log_step 8 "$TOTAL_STEPS" "Verifying Portainer responds"
+verify_cmd="for i in \$(seq 1 12); do if curl -fsSk https://localhost:9443 >/dev/null 2>&1; then echo \"Portainer responded on https://localhost:9443 (attempt \$i of 12)\"; ${SUDO}docker stack services $STACK_NAME; exit 0; fi; echo \"Waiting for Portainer... attempt \$i of 12\"; sleep 5; done; echo 'ERROR: Portainer did not respond on https://localhost:9443 within ~60s.' >&2; ${SUDO}docker stack services $STACK_NAME || true; exit 1"
+run_remote "Polling https://localhost:9443 on the VPS for up to ~60s..." "$verify_cmd" \
+  || die "Portainer did not come up within ~60s. On the box check: docker stack services $STACK_NAME; docker service logs ${STACK_NAME}_portainer;"
+log_ok "Portainer is responding."
+
+# --------------------------------------------------------------------------
+# Step 9: summary.
+# --------------------------------------------------------------------------
+log_step 9 "$TOTAL_STEPS" "Portainer is ready"
+cat <<EOF
+Portainer (HTTPS): https://${VPS_PUBLIC_IP}:9443   <- create the admin user on first visit
+Portainer (HTTP):  http://${VPS_PUBLIC_IP}:9000
+Firewall: make sure the provider allows 22/tcp, 2377/tcp, 7946/tcp+udp, 4789/udp, 9000/tcp, 9443/tcp.
+Autolock: if Swarm was just initialised, the unlock key printed in Step 5 must be saved in your password manager — after a reboot run 'docker swarm unlock'.
+Runbook: docs/VPS_PORTAINER.md
+EOF
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  log_info "Dry run complete — nothing was connected, installed, initialised, or deployed."
+else
+  log_ok "Done — Docker Swarm + Portainer are deployed on $SSH_TARGET (Ubuntu)."
+fi
