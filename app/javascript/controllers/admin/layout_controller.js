@@ -85,6 +85,11 @@ export default class Admin_LayoutController extends Controller {
               <span class="material-symbols-outlined text-[20px]">person_remove</span>
               ${translate("User Purges")}
             </a>
+            <a href="/admin/system_admins"
+              class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/system_admins')}">
+              <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+              ${translate("System Admins")}
+            </a>
             <a href="#"
               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground cursor-not-allowed">
               <span class="material-symbols-outlined text-[20px]">group</span>
