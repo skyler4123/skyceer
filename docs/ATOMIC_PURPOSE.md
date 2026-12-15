@@ -1,4 +1,4 @@
-# Skyceer Atomic Purpose Pattern
+# Atomic Purpose Pattern
 
 > The credit system's architecture guide. Follow this pattern for any new
 > money/credit/usage model.

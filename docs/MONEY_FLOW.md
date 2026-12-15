@@ -1,16 +1,16 @@
-# Skyceer Money Flow Architecture — The Absolute Rules
+# Money Flow Architecture — The Absolute Rules
 
-> **Status**: Live. This document defines how money moves in the **credit era**. The B2B paid-feature billing system (BillingContract/BillingResource/feature gating/settlement/circuit-breaker) was removed in `404053ca` (2026-08-12). Company → Skyceer money now flows through the **credit chain** (`CompanyOrder → CompanyInvoice → CompanyTransaction → CompanyWallet`, see `docs/ATOMIC_PURPOSE.md`), and company → customer money flows through the **commerce chain** (`Order → Invoice → Transaction → PaymentMethod`). Both follow the same canonical rule: **every cent that moves must leave a trail** — no orphan money, no direct status flips.
+> **Status**: Live. This document defines how money moves in the **credit era**. The B2B paid-feature billing system (BillingContract/BillingResource/feature gating/settlement/circuit-breaker) was removed in `404053ca` (2026-08-12). Company → the app money now flows through the **credit chain** (`CompanyOrder → CompanyInvoice → CompanyTransaction → CompanyWallet`, see `docs/ATOMIC_PURPOSE.md`), and company → customer money flows through the **commerce chain** (`Order → Invoice → Transaction → PaymentMethod`). Both follow the same canonical rule: **every cent that moves must leave a trail** — no orphan money, no direct status flips.
 
 ---
 
 ## 1. Purpose
 
-Skyceer has two distinct domains where money moves:
+The app has two distinct domains where money moves:
 
 | Domain | Direction | What Happens |
 |--------|-----------|--------------|
-| **Credit (B2B)** | Company → Skyceer | The company pays Skyceer **in credits** for platform consumption (dashboard access, order creation, customer creation, ...) and tops up its wallet with money |
+| **Credit (B2B)** | Company → the app | The company pays the app **in credits** for platform consumption (dashboard access, order creation, customer creation, ...) and tops up its wallet with money |
 | **Commerce (B2C)** | Customer → Company | The company charges its customers for goods and services via POS |
 
 Both domains follow **the same canonical chain** of models and the same derivation rule. The rule is simple: **every cent that moves must leave a trail** — from order to invoice to transaction to payment method to balance. No orphan money, no direct status flips.
@@ -19,11 +19,11 @@ Both domains follow **the same canonical chain** of models and the same derivati
 
 ## 2. Naming Convention — The Two Money Vocabularies
 
-Skyceer uses distinct prefixes to separate system-controlled money models (company pays Skyceer) from company-scoped business models (customer pays company).
+The app uses distinct prefixes to separate system-controlled money models (company pays the app) from company-scoped business models (customer pays company).
 
-### Credit Chain (Company → Skyceer) — `Company*` Prefix
+### Credit Chain (Company → the app) — `Company*` Prefix
 
-Models prefixed with `Company*` form the **pay-as-you-go credit chain**. They are company-scoped but platform-governed — the company tops them up, Skyceer's deduction services draw them down.
+Models prefixed with `Company*` form the **pay-as-you-go credit chain**. They are company-scoped but platform-governed — the company tops them up, the deduction services draw them down.
 
 | Model | Purpose |
 |-------|---------|
@@ -55,20 +55,20 @@ Company-facing business models have **no prefix**. They are per-company and cont
 ```
 CompanyOrder.first
 # => #<CompanyOrder:0x... company_id: "abc-123", money_amount_cents: 50000, credit_amount: 500000>
-# ↑ Skyceer's rate tier: company pays for credits
+# ↑ the rate tier: company pays for credits
 
 Order.first
 # => #<Order:0x... company_id: "abc-123", workflow_status: "pending">
 # ↑ The company's own customer sale
 ```
 
-The two chains never cross. A `CompanyOrder` is not a thing the company sells — it is a thing the **company buys from Skyceer**. An `Order` is not metered — it is the company's own business record.
+The two chains never cross. A `CompanyOrder` is not a thing the company sells — it is a thing the **company buys from the app**. An `Order` is not metered — it is the company's own business record.
 
 ---
 
 ## 3. The Canonical Chains
 
-### 3.1 The Credit Chain (B2B — company pays Skyceer)
+### 3.1 The Credit Chain (B2B — company pays the app)
 
 ```
   Top-up (money in)                     Deduction (credits out)
@@ -197,7 +197,7 @@ The commerce `Transaction` skips the derivation when `price_cents` is zero (noth
 
 ---
 
-## 5. Domain 1: The Credit Chain (B2B) — Company Pays Skyceer
+## 5. Domain 1: The Credit Chain (B2B) — Company Pays the app
 
 ### 5.1 Top-Up (money in)
 
@@ -272,7 +272,7 @@ boundary.
 
 | Column | Purpose | Deduct order |
 |--------|---------|--------------|
-| `subscription_credit_balance` | Expiring plan credits (Skyceer subscription) | **1st** (only while the plan is active) |
+| `subscription_credit_balance` | Expiring plan credits (the app subscription) | **1st** (only while the plan is active) |
 | `promo_credit_balance` | Promotional credits (incl. the 1,000,000-credit signup bonus) | 2nd |
 | `main_credit_balance` | Purchased credits (top-ups land here) | 3rd |
 

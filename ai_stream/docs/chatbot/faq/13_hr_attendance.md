@@ -4,7 +4,7 @@ title: 'HR: shifts & attendance'
 kind: faq
 source: In-app FAQ page
 questions: 11
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # HR: shifts & attendance
@@ -50,7 +50,7 @@ An attendance request is a manual correction: an employee states the date, check
 
 Each employee has a yearly leave balance with entitled days, and leave requests store the type, status, date range, and number of days. Approved leave is excluded from the on-duty roster, and the employee's mobile Home shows the remaining balance and pending days. The balance and request rows are real records; they are not derived from attendance hours. A leave request workflow for employees to file and managers to approve from the app is still a follow-up.
 
-## Can employees request leave in Skyceer?
+## Can employees request leave in the app?
 
 Not through a leave form yet. Employees can see their paid-leave balance and pending days on mobile, and the underlying leave records exist, but there is no screen to file a new leave request or an approval inbox for managers. Until that ships, handle leave requests through your normal HR channel and keep the balance data aligned. The leave request workflow is tracked in the backlog.
 

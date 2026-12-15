@@ -2,13 +2,13 @@
 
 > **Status**: Internal engineering contract — newly adopted 2026-12-10.
 > **Scope**: Every feature that collects, stores, displays, exports, searches,
-> logs, deletes, or sends personal data, in Skyceer (web, mobile, AI) or to a
+> logs, deletes, or sends personal data, in the app (web, mobile, AI) or to a
 > third party. Read this doc **before coding** when the task matches — see the
 > trigger list in §6 and the Doc Map row in `AGENTS.md`.
 > **Not legal advice**: this is an engineering summary of the brief for Law
 > 91/2025/QH15. Verify any specific obligation (deadlines, thresholds, fines,
 > DPIA/transfer-dossier triggers) against the official text and qualified
-> counsel before filing, signing, or telling a customer Skyceer complies.
+> counsel before filing, signing, or telling a customer the app complies.
 
 ## 1. The law in one page
 
@@ -26,27 +26,27 @@ foreign platforms serving Vietnam.
 | **Controller/processor duties** | Data Protection Impact Assessment (DPIA) dossier; cross-border transfer impact dossier where applicable; appoint a Data Protection Officer (DPO) or department; notify breaches within the statutory window (brief states typically 72 hours — **verify**). |
 | **Sanctions** | Buying/selling personal data is strictly prohibited (brief: fines up to 10× illicit revenue). Other organizational violations may incur fines up to VND 3 billion, or revenue-based calculations for cross-border violations (brief figures — **verify** before quoting externally). |
 
-## 2. Skyceer's two legal roles
+## 2. the two legal roles
 
-Skyceer is a B2B multi-tenant SaaS, so it sits in **both** roles at once —
+The app is a B2B multi-tenant SaaS, so it sits in **both** roles at once —
 classify every feature by which hat it wears:
 
-| Role | When Skyceer is in it | Example data |
+| Role | When the app is in it | Example data |
 |---|---|---|
-| **Data Controller** | Data about Skyceer's own users, collected for Skyceer's own purposes | Account holders, sign-in/session data, billing contacts of subscribing companies |
-| **Data Processor** | Data a subscribing business puts into Skyceer about *its* people | Tenant's employees, customers, patients, candidates entered by the tenant |
+| **Data Controller** | Data about the own users, collected for the own purposes | Account holders, sign-in/session data, billing contacts of subscribing companies |
+| **Data Processor** | Data a subscribing business puts into the app about *its* people | Tenant's employees, customers, patients, candidates entered by the tenant |
 
-Consequences: as Processor, Skyceer needs a Data Processing Agreement (DPA)
+Consequences: as Processor, the app needs a Data Processing Agreement (DPA)
 with enterprise tenants and must only process tenant data on the tenant's
-instructions; as Controller, Skyceer itself owes consent, notice, rights
+instructions; as Controller, the app itself owes consent, notice, rights
 handling, and breach duties for its own account data. Never blur the two in
 UI copy, contracts, or code paths.
 
-## 3. Data classification (Skyceer map)
+## 3. Data classification (the app map)
 
 Classify **before** building. Sensitive until proven basic:
 
-| Class | Skyceer examples (non-exhaustive — audit pending, §8) |
+| Class | the app examples (non-exhaustive — audit pending, §8) |
 |---|---|
 | **Sensitive** | Citizen ID/CCCD numbers; salary, payroll, allowances; bank accounts; health/medical and exam-health data; biometrics (face/avatar-as-identifier, fingerprints if ever added); precise location; financial records tied to a person (invoices/payments *of* an individual); political/religious views if captured anywhere |
 | **Basic** | Full name, email, phone, job title, department, employee/customer code, activity/attendance history, contact details entered for operations |
@@ -80,7 +80,7 @@ release, and the product carries notices (editor help, list/form reminders)
 telling tenants to label bank/health/ID/salary fields sensitive. Residual
 risk accepted by the owner: unlabelled sensitive data stays visible and
 searchable until labelled; the tenant (Controller for its people data) owns
-correct marking, Skyceer (Processor) enforces the label; counsel/DPIA
+correct marking, the app (Processor) enforces the label; counsel/DPIA
 confirmation is PDP-3 (§8), not yet obtained. Enforcement for
 sensitive-labelled slots: columns sync into TableConfigs as hidden; values
 are masked (`••••••`) in employee/customer read payloads (index/show) unless
@@ -169,7 +169,7 @@ see `docs/STORAGE.md`), email providers, payment gateways, and AI providers
 ### 4.6 Cookies, browser storage & web fonts
 
 Inventory (audited 2026-12-10; `storage_view_mode` added 2026-12-14):
-Skyceer sets only strictly-necessary/
+The app sets only strictly-necessary/
 functional storage — the signed `session_token` cookie, the `is_signed_in`
 cookie, the `language_code` cookie (1 year), and localStorage
 (`languageCode`, dark-mode preference, client-cache workspace sync,
@@ -218,7 +218,7 @@ User credential layer, unlink Employee/Customer person records (which stay
 the company's responsibility, discard-only today), and keep consent rows +
 an erasure receipt as opaque-ID tombstones (FK dropped, no name/email).
 Support-ticket comments are Employee-authored only in the same change —
-Skyceer staff reply as a `system_employee` in the system company. Owners
+platform staff reply as a `system_employee` in the system company. Owners
 and system/staff accounts are excluded from account deletion.
 
 **Delayed purge (shipped 2026-12-11, plan

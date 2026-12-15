@@ -205,7 +205,7 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
               <span class="material-symbols-outlined text-base">history</span>
               <span class="font-semibold text-foreground">${escapeHtml(companyTicketLogActorName(log))}</span>
               ${companyTicketLogActorIsStaff(log)
-                ? `<span class="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">${translate("Skyceer Support")}</span>`
+                ? `<span class="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">${translate("Support")}</span>`
                 : ""}
               <span>${escapeHtml(translate(mobileHumanize(log.action)))}${log.from_status
                 ? ` (${escapeHtml(translate(mobileHumanize(log.from_status)))} → ${escapeHtml(translate(mobileHumanize(log.to_status)))})`
@@ -224,7 +224,7 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm font-bold text-foreground">${escapeHtml(comment.author_name || "—")}</span>
           ${comment.author_system
-            ? `<span class="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">${translate("Skyceer Support")}</span>`
+            ? `<span class="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">${translate("Support")}</span>`
             : ""}
           <span class="text-xs text-muted-foreground">${comment.created_at ? utcTime(comment.created_at) : ""}</span>
         </div>
@@ -259,9 +259,9 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
       method: "POST",
       attributes: `data-action="submit->${this.identifier}#handleReply" class="flex flex-col gap-2 rounded-xl border border-line bg-card p-4 shadow-sm"`,
       html: `
-        <label for="ticket-reply" class="text-sm font-bold text-foreground">${translate("Reply as Skyceer support")}</label>
+        <label for="ticket-reply" class="text-sm font-bold text-foreground">${translate("Reply as support")}</label>
         <textarea id="ticket-reply" name="company_ticket_comment[message]" rows="3" required
-          placeholder="${translate("Reply as Skyceer support")}"
+          placeholder="${translate("Reply as support")}"
           class="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40"></textarea>
         <div class="flex flex-col gap-1">
           <input type="file" name="company_ticket_comment[file_attachments][]"

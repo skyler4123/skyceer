@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for?(:title) ? yield(:title) : (@page_title || "Skyceer") %></title>
+    <title><%= content_for?(:title) ? yield(:title) : (@page_title || SYSTEM_NAME) %></title>
     <%= render "mobile/shared/head" %>
   </head>
   <body

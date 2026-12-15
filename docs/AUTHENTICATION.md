@@ -1,8 +1,8 @@
-# Skyceer Authentication System
+# Authentication System
 
 ## 1. Architecture
 
-Skyceer's authentication session caching uses the **`sync_cache` pattern**: local SQLite reads for all requests, with Redis pub/sub only for write/delete invalidation across instances.
+the authentication session caching uses the **`sync_cache` pattern**: local SQLite reads for all requests, with Redis pub/sub only for write/delete invalidation across instances.
 
 ### Cache Tiers
 
@@ -188,7 +188,7 @@ The client cache never includes `password_digest` or `single_access_token`
 
 ---
 
-## 9. Skyceer staff allowlists (onboarding checker)
+## 9. Platform staff allowlists (onboarding checker)
 
 Platform staff access is controlled from code — there is no onboarding UI or
 process. Two frozen constants in `config/initializers/constants.rb` list the
@@ -196,8 +196,8 @@ only emails that may hold a staff `system_role`:
 
 | Constant | Role it qualifies |
 |---|---|
-| `SKYCEER_SUPER_ADMIN_EMAILS` | `super_admin` |
-| `SKYCEER_ADMIN_EMAILS` | `admin` |
+| `SYSTEM_SUPER_ADMIN_EMAILS` | `super_admin` |
+| `SYSTEM_ADMIN_EMAILS` | `admin` |
 
 Semantics:
 
@@ -206,12 +206,12 @@ Semantics:
   **and** email on the admin list). The lists never cross: an admin-list email
   with the `super_admin` role (or vice versa) qualifies for nothing.
 - Validation: creating or updating a `User` to a staff role with an off-list
-  email fails (`Email is not authorized for Skyceer staff access`). Non-staff
+  email fails (`Email is not authorized for platform staff access`). Non-staff
   roles are unaffected. The `<code>@system.com` system-company users are list
   entries too (see `docs/SYSTEM_COMPANY.md`).
 - **Staff are sign-in only — they never sign up.** A create-only validation
   refuses creating a non-staff `User` whose email is on either list
-  (`Email is reserved for Skyceer staff sign-in`), covering web sign-up,
+  (`Email is reserved for platform staff sign-in`), covering web sign-up,
   Google account creation (`User.from_omniauth`), employee-login provisioning,
   and imports. Staff accounts are created by boot provisioning (below);
   provisioned staff then sign in normally (password, Google, mobile admin).
@@ -240,7 +240,7 @@ Semantics:
      `deliver_later`) with a signed password-setup link (15-minute expiry;
      forgot-password reissues one). The password is **never** in the mail
      or logs — the link is the only way in.
-   - **Dev/test:** the shared `SKYCEER_STAFF_INITIAL_PASSWORD`
+   - **Dev/test:** the shared `SYSTEM_STAFF_INITIAL_PASSWORD`
      (`"Password@1234"`, in `constants.rb`), no mail — sign in right after init.
    - Existing correct accounts are untouched — boot never resets passwords.
    - An existing account holding the email with a non-staff (or wrong staff)
@@ -268,7 +268,7 @@ email is not listed is auto-disabled at the first boot after deploy (demoted,
 sessions revoked) and loses staff access immediately on deploy. List
 production staff emails before deploying.
 
-Personal data: email is basic personal data; Skyceer is Controller for its
+Personal data: email is basic personal data; the app is Controller for its
 own staff accounts; the lists never leave the server (see
 `docs/PERSONAL_DATA_PROTECTION.md`).
 

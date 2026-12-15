@@ -1,4 +1,4 @@
-# Skyceer Credit Deduction System
+# Credit Deduction System
 
 > **Status**: Live. Credit deduction is controlled at the **controller action level** via an `after_action` filter, and the deduction logic lives in a dedicated service class hierarchy (`CompanyCreditDeduction::*`).
 >
@@ -178,7 +178,7 @@ The wallet stores credit balance **numbers only** (atomic-purpose pattern — no
 
 | Column | Purpose | Top-up target? | Deduct order |
 |--------|---------|----------------|--------------|
-| `subscription_credit_balance` | Expiring plan credits (Skyceer subscription) | ❌ No | **1st** (only while the plan is active) |
+| `subscription_credit_balance` | Expiring plan credits (the app subscription) | ❌ No | **1st** (only while the plan is active) |
 | `promo_credit_balance` | Promotional credits (signup bonus, campaigns) | ❌ No | 2nd |
 | `main_credit_balance` | Purchased credits (top-ups land here) | ✅ Yes (`add_credits!`) | 3rd |
 
@@ -192,7 +192,7 @@ The wallet stores credit balance **numbers only** (atomic-purpose pattern — no
   active plan's remaining credits, not the grant history. Scheduled plans do not
   enter the wallet until Auto Balance activates them.
 
-### Company Subscription Plans (Skyceer → company)
+### Company Subscription Plans (the app → company)
 
 - Plan catalog: `COMPANY_SUBSCRIPTION_PLANS` in `config/initializers/constants.rb`.
   Monthly is enabled for US/VN; quarterly/semiannual are schema-ready, disabled
@@ -250,7 +250,7 @@ wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_sourc
 | Value | Meaning | Web/API/mobile | Background jobs | Set when |
 |-------|---------|----------------|-----------------|----------|
 | `active` | Normal company with usable credit | Allowed | Processed | `total > 0` |
-| `disabled` | Owner no longer uses Skyceer | Not suspension-blocked (manual state) | Skipped | Manual/back-office |
+| `disabled` | Owner no longer uses the app | Not suspension-blocked (manual state) | Skipped | Manual/back-office |
 | `suspend` | No usable credit (`total <= 0`) | Web redirects to top-up; JSON/mobile return 403 | Processed (free-credit) | `total <= 0` |
 
 - `companies.lifecycle_status` is legacy and is not used for access control.

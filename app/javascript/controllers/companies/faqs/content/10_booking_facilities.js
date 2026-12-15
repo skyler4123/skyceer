@@ -9,8 +9,8 @@ export default {
     {
       slug: "what-is-a-booking",
       question: {
-        en: "What is a booking in Skyceer?",
-        vi: "Một lượt đặt chỗ trong Skyceer là gì?"
+        en: "What is a booking in the app?",
+        vi: "Một lượt đặt chỗ trong ứng dụng là gì?"
       },
       answer: [
         {
@@ -41,8 +41,8 @@ export default {
     {
       slug: "prevent-double-booking",
       question: {
-        en: "How does Skyceer prevent double bookings?",
-        vi: "Skyceer chống đặt trùng như thế nào?"
+        en: "How does the app prevent double bookings?",
+        vi: "Ứng dụng chống đặt trùng như thế nào?"
       },
       answer: [
         {

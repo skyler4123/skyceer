@@ -6,7 +6,7 @@
 // Docs: docs/PAGE_HELP.md
 export const PAGE_HELP = {
   company_tickets: {
-    purpose: "Ask Skyceer support for help and track every request until it is resolved.",
+    purpose: "Ask support for help and track every request until it is resolved.",
     how: [
       "New tickets start as Only me; switch to Everyone to share them.",
       "Support replies and status changes appear on the ticket.",
@@ -465,7 +465,7 @@ export const PAGE_HELP = {
     how: [
       "A mapping belongs to one category and lists its custom fields.",
       "The field type decides the input, validation, and column format.",
-      "Fields are not personal data by default. Label bank, health, or ID fields Sensitive so Skyceer hides, masks and excludes them from search."
+      "Fields are not personal data by default. Label bank, health, or ID fields Sensitive so they stay hidden, masked and out of search."
     ],
     links: [
       { label: "Categories", icon: "category", path: (cid) => Helpers.company_categories_path(cid) },

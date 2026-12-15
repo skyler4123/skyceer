@@ -4,7 +4,7 @@ title: Store Manager
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Store Manager
@@ -23,11 +23,11 @@ Use the fulfilment queue on Store Manager: filter by all open, click and collect
 
 ## Why can’t I hand over an unpaid order?
 
-Handover means goods leave the branch, so Skyceer requires the invoice to be paid first. An unpaid order stays in the queue and can be marked ready, but the hand-over action will not complete until payment is recorded. Take the payment in POS, then return to the queue and hand it over. This prevents stock leaving without a matching payment and keeps gross sales and handed-over orders consistent.
+Handover means goods leave the branch, so the app requires the invoice to be paid first. An unpaid order stays in the queue and can be marked ready, but the hand-over action will not complete until payment is recorded. Take the payment in POS, then return to the queue and hand it over. This prevents stock leaving without a matching payment and keeps gross sales and handed-over orders consistent.
 
 ## How does shelf replenishment create a transfer or purchase?
 
-The Shelf replenishment table lists branch stock rows at or below their reorder point, with the warehouse availability beside each one. The floor action opens a sheet where you enter a quantity and choose a source warehouse for a transfer or a supplier for a purchase, then confirm explicitly. Skyceer creates the document once and shows its code in the Stage column; pressing the action again opens that same document instead of creating a duplicate.
+The Shelf replenishment table lists branch stock rows at or below their reorder point, with the warehouse availability beside each one. The floor action opens a sheet where you enter a quantity and choose a source warehouse for a transfer or a supplier for a purchase, then confirm explicitly. The app creates the document once and shows its code in the Stage column; pressing the action again opens that same document instead of creating a duplicate.
 
 ## How do I close a shift, and how is variance calculated?
 
@@ -39,4 +39,4 @@ You can view a saved past close read-only by choosing the date; the only action 
 
 ## Why is there no footfall sensor?
 
-Skyceer has no door-sensor integration, so it does not invent visitors, conversion, or dwell time. Store Manager shows one honest line: No door sensor, followed by the real count of distinct customers with a paid order that day. That buyer count is useful, but it is not the same as everyone who walked in. A sensor integration would be a hardware and data-ingestion project, tracked in the backlog.
+The app has no door-sensor integration, so it does not invent visitors, conversion, or dwell time. Store Manager shows one honest line: No door sensor, followed by the real count of distinct customers with a paid order that day. That buyer count is useful, but it is not the same as everyone who walked in. A sensor integration would be a hardware and data-ingestion project, tracked in the backlog.

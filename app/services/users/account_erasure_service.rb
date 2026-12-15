@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 # Users::AccountErasureService — Atomic purpose: schedule, restore, and finally
-# erase a normal user's Skyceer account (the User credential layer) without
+# erase a normal user's account (the User credential layer) without
 # touching the company resources their User was weakly linked to.
 #
-# Why it exists: Skyceer manages Users; companies own Employee/Customer
+# Why it exists: the app manages Users; companies own Employee/Customer
 # records. A normal user (company_employee, company_customer, or an unlinked
 # self-signup) asking to delete their account first gets a 30-day undo window
 # (schedule → locked out, restore link emailed) and only then the hard erase.
@@ -12,9 +12,9 @@
 # company, while the credential layer (sessions, tokens, MFA, avatar/chat
 # images, search/cache copies) is destroyed with the User. Consent rows and
 # the erasure receipt survive as opaque-ID tombstones — proof without identity.
-# Owners and Skyceer system/staff accounts are never eligible here: owners
+# Owners and the app system/staff accounts are never eligible here: owners
 # go through the developer-manual company offboarding path, and system/staff
-# records are Skyceer-owned.
+# records are the app-owned.
 # How it works: schedule creates a PurgeUser row and destroys every session in
 # one transaction (nothing irreversible yet, so restore is just cancelling the
 # row); purge re-checks eligibility, then one transaction unlinks, scrubs
@@ -35,11 +35,11 @@ module Users
     INACTIVE_PURGE_MESSAGE = "This scheduled deletion is no longer active."
 
     REASON_MESSAGES = {
-      platform_staff: "Skyceer staff accounts cannot be deleted here.",
-      system_account: "This is a Skyceer system account and cannot be deleted here.",
-      company_owner: "Company owners cannot delete their account here. Please contact Skyceer support.",
-      company_orders: "This account has company billing orders. Please contact Skyceer support.",
-      child_users: "This account manages other logins. Please contact Skyceer support."
+      platform_staff: "Platform staff accounts cannot be deleted here.",
+      system_account: "This is a platform system account and cannot be deleted here.",
+      company_owner: "Company owners cannot delete their account here. Please contact support.",
+      company_orders: "This account has company billing orders. Please contact support.",
+      child_users: "This account manages other logins. Please contact support."
     }.freeze
 
     def self.schedule(...)

@@ -3,7 +3,7 @@ FactoryBot.define do
   factory :promo_campaign do
     name { "Promo #{SecureRandom.hex(4)}" }
     description { "Test promo campaign" }
-    title { "Skyceer gave you 300 credits!" }
+    title { "You received 300 credits!" }
     body { "Test promo notification body" }
     amount { 300 }
     max_cap { 1000 }

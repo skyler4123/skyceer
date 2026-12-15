@@ -1,4 +1,4 @@
-# Skyceer Operations System
+# Operations System
 
 > **Adding a new operation type?** Read `docs/OPERATION_PAGES.md` first — it is
 > the executable, end-to-end procedure. This document explains the domain.

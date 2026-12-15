@@ -10,9 +10,9 @@ RSpec.feature "Privacy center delete account", type: :feature, js: true do
 
     visit delete_account_privacy_center_path
 
-    expect(page).to have_content("Delete your Skyceer account", wait: 10)
-    expect(page).to have_content("What Skyceer will delete")
-    expect(page).to have_content("What Skyceer will not delete")
+    expect(page).to have_content("Delete your account", wait: 10)
+    expect(page).to have_content("What will be deleted")
+    expect(page).to have_content("What will not be deleted")
     expect(page).to have_content(company.name)
     expect(page).to have_content("Copies of your account in search results and server cache.")
     expect(page).to have_content("restore link")
@@ -47,7 +47,7 @@ RSpec.feature "Privacy center delete account", type: :feature, js: true do
 
     visit restore_account_privacy_center_path(token: token)
 
-    expect(page).to have_content("Restore your Skyceer account", wait: 10)
+    expect(page).to have_content("Restore your account", wait: 10)
     expect(page).to have_button("Restore my account")
 
     click_button "Restore my account"
@@ -86,7 +86,7 @@ RSpec.feature "Privacy center delete account", type: :feature, js: true do
 
     visit delete_account_privacy_center_path
 
-    expect(page).to have_content("Xóa tài khoản Skyceer của bạn", wait: 10)
-    expect(page).to have_content("Skyceer sẽ xóa những gì")
+    expect(page).to have_content("Xóa tài khoản của bạn", wait: 10)
+    expect(page).to have_content("Những gì sẽ bị xóa")
   end
 end

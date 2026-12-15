@@ -1,4 +1,4 @@
-# Skyceer Database Resource Catalog
+# Database Resource Catalog
 
 > Auto-generated from `db/schema.rb` — all tables declared in migration files, categorized by role.
 

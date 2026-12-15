@@ -12,7 +12,7 @@
 # The provider key, model, and config never appear in this response. The Go
 # streamer authorizes the token against this page's employee/company and pulls
 # the provider config on a separate internal call. Questions are stored for
-# Skyceer staff only (Admin::AiChatMessagesController); companies cannot read the
+# platform staff only (Admin::AiChatMessagesController); companies cannot read the
 # log. See docs/AI_CHAT.md.
 class Companies::ChatsController < Companies::ApplicationController
   # Per-employee usage protection (chat belongs to the company, and one

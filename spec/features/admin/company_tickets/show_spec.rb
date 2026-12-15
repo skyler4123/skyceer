@@ -48,7 +48,7 @@ RSpec.feature "Admin::CompanyTickets Detail", type: :feature, js: true do
 
     expect(page).to have_content("Assigned", wait: 10)
     expect(page).to have_content(admin.name, wait: 10)
-    expect(page).to have_content("Skyceer Support", wait: 10)
+    expect(page).to have_content("Support", wait: 10)
 
     click_button "Refresh"
     expect(page).to have_selector("details[data-ticket-activity][open]", wait: 10)

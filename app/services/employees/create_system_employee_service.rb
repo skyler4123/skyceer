@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# Employees::CreateSystemEmployeeService — Atomic purpose: give a Skyceer
-# platform staff user their system_employee record in the system company.
+# Employees::CreateSystemEmployeeService — Atomic purpose: give a platform
+# staff user their system_employee record in the system company.
 #
 # Why it exists: every domain feature keys off Employee, including support
 # ticket authorship. Platform staff are Users, not tenant employees, so staff
-# replies need an Employee identity owned by Skyceer itself: an Employee row
+# replies need an Employee identity owned by the app itself: an Employee row
 # in the system company (the same record shape tenant employees use, linked
 # weakly to the staff User).
 # How it works: find-or-create by (system company, user); category and
@@ -30,7 +30,7 @@ module Employees
       raise Error, "System company is not provisioned." if system_company.blank?
 
       Employee.find_or_create_by!(company: system_company, user: @user) do |employee|
-        employee.name = @user.name.presence || [ @user.first_name, @user.last_name ].compact.join(" ").presence || "Skyceer Support"
+        employee.name = @user.name.presence || [ @user.first_name, @user.last_name ].compact.join(" ").presence || "Support"
         employee.email = @user.email
         employee.business_type = :full_time
       end

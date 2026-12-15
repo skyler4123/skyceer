@@ -4,7 +4,7 @@ title: Purchases, workflows & internal tickets
 kind: faq
 source: In-app FAQ page
 questions: 9
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Purchases, workflows & internal tickets
@@ -27,7 +27,7 @@ Open the purchase and use its workflow history. Every transition writes a step l
 
 ## What happens when a purchase is completed?
 
-The final workflow approval triggers the stock bridge: Skyceer creates a received Stock Import and add rows in the destination warehouse ledger, so on hand increases through the normal stock services rather than a direct write. The purchase must have a destination warehouse and at least one line with a product for the bridge to land goods. The purchase then shows as completed, and the stock import is visible in the warehouse's inbound history.
+The final workflow approval triggers the stock bridge: the app creates a received Stock Import and add rows in the destination warehouse ledger, so on hand increases through the normal stock services rather than a direct write. The purchase must have a destination warehouse and at least one line with a product for the bridge to land goods. The purchase then shows as completed, and the stock import is visible in the warehouse's inbound history.
 
 ## Why didn’t stock increase after final approval?
 
@@ -43,11 +43,11 @@ Open Workflows, choose the workflow, and edit its name or step list; each catego
 
 ## What is an internal Ticket?
 
-An internal Ticket is an employee issue tracker inside your company: an IT request, a maintenance problem, an internal approval, or a task that needs an owner. It belongs to a category, follows that category's ticket workflow, and supports an assignee, comments, and a lifecycle log. It is not a support ticket to Skyceer; for that, use the Help Center. The two share workflow machinery but serve different audiences.
+An internal Ticket is an employee issue tracker inside your company: an IT request, a maintenance problem, an internal approval, or a task that needs an owner. It belongs to a category, follows that category's ticket workflow, and supports an assignee, comments, and a lifecycle log. It is not a support ticket to us; for that, use the Help Center. The two share workflow machinery but serve different audiences.
 
 ## How do suppliers fit into purchases?
 
-A supplier is a company-scoped record you can attach to a purchase, set as a product's default supplier, and use when the Inventory console creates a reorder. It keeps purchasing history tied to a real party instead of a free-text name. Suppliers do not log in and do not receive a portal in this version; they are reference data for your team. If a supplier is missing at reorder time, Skyceer falls back to the product default or asks you to pick one.
+A supplier is a company-scoped record you can attach to a purchase, set as a product's default supplier, and use when the Inventory console creates a reorder. It keeps purchasing history tied to a real party instead of a free-text name. Suppliers do not log in and do not receive a portal in this version; they are reference data for your team. If a supplier is missing at reorder time, the app falls back to the product default or asks you to pick one.
 
 **Where to go**
 

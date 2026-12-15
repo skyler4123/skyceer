@@ -1,8 +1,8 @@
-# Skyceer Avatar System
+# Avatar System
 
 ## 1. Overview
 
-Skyceer implements an avatar system using Active Storage for backend storage and a Stimulus controller for frontend handling. Users can view and update their avatar through a consistent interface.
+The app implements an avatar system using Active Storage for backend storage and a Stimulus controller for frontend handling. Users can view and update their avatar through a consistent interface.
 
 ---
 

@@ -110,7 +110,7 @@ With a login, it shows the **Account Email** and offers **Resend invitation emai
   Properties** before entering data, give edit access only to people who should see real
   values in forms, and do not rely on searching or exporting sensitive values — exports
   skip hidden columns and mask sensitive values for everyone except the company owner,
-  Skyceer staff, and the employee the record belongs to.
+  platform staff, and the employee the record belongs to.
 - **Role** is optional at creation. It decides which pages the employee can use. Once
   the employee exists, roles are shown read-only on the detail page.
 - Only the **company owner** sees the **Role** select and the login controls. Everyone

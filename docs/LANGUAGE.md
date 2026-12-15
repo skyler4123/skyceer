@@ -1,8 +1,8 @@
-# Skyceer Language/Translate System
+# Language/Translate System
 
 ## 1. Overview
 
-Skyceer has **two localization layers plus a shared language cookie**:
+The app has **two localization layers plus a shared language cookie**:
 
 1. **Public homepage (SEO): server-side Rails `I18n`.** The URL is the source
    of truth: `/` is English (`en`), `/vi` is Vietnamese (`vi`). Every crawled
@@ -235,7 +235,7 @@ This ensures the fallback works correctly: when Vietnamese translation is missin
 
 ## 7. Translation Policy
 
-Skyceer supports multi-language, so every new "word" added to the UI should use `translate()`. This ensures the platform is accessible to Vietnamese-speaking users.
+supports multi-language, so every new "word" added to the UI should use `translate()`. This ensures the platform is accessible to Vietnamese-speaking users.
 
 However, this is a practical rule, not an absolute one. Some words are globally understood and translating them can make the interface more confusing than helpful:
 

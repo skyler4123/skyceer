@@ -49,7 +49,7 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
     expect(page).to have_content("does not cancel or shorten the current plan")
     expect(page).to have_content("Fees already paid for a plan period are not refunded")
     expect(page).to have_css(".legal-doc h2", text: "Annex A")
-    expect(page).to have_content("your company is the data controller and Skyceer is its data processor")
+    expect(page).to have_content("your company is the data controller and we are its data processor")
   end
 
   scenario "sign-up policy and marketing options explain themselves with tooltips" do
@@ -57,8 +57,8 @@ RSpec.feature "Legal policy and consent (PDP)", type: :feature, js: true do
 
     tooltips = page.execute_script("return Array.from(document.querySelectorAll('[data-tooltip-html-value]')).map(e => e.getAttribute('data-tooltip-html-value')).join(' | ')")
     expect(tooltips).to include("Required to create your account: your service agreement")
-    expect(tooltips).to include("Required to create your account: what data Skyceer collects")
-    expect(tooltips).to include("On = Skyceer may send product news")
+    expect(tooltips).to include("Required to create your account: what data we collect")
+    expect(tooltips).to include("On = We may send product news")
   end
 
   scenario "sign-up without accepting both policies creates no user" do

@@ -31,8 +31,8 @@ class Seed::DemoService
 
   def self.seed_demo_data!
     # User — demo staff come from the allowlists (constants.rb), first entries.
-    super_admin_1_email, super_admin_2_email = SKYCEER_SUPER_ADMIN_EMAILS.first(2)
-    admin_1_email, admin_2_email = SKYCEER_ADMIN_EMAILS.first(2)
+    super_admin_1_email, super_admin_2_email = SYSTEM_SUPER_ADMIN_EMAILS.first(2)
+    admin_1_email, admin_2_email = SYSTEM_ADMIN_EMAILS.first(2)
     super_admin_1 = User.find_by(email: super_admin_1_email) || Seed::UserService.create(email: super_admin_1_email, system_role: :super_admin)
     super_admin_2 = User.find_by(email: super_admin_2_email) || Seed::UserService.create(email: super_admin_2_email, system_role: :super_admin)
     admin_1 = User.find_by(email: admin_1_email) || Seed::UserService.create(email: admin_1_email, system_role: :admin)

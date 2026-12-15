@@ -16,6 +16,7 @@ import * as EnumsHelpers from "controllers/helpers/enums"
 import * as LanguageHelpers from "controllers/helpers/language_helpers"
 import * as MoneyHelpers from "controllers/helpers/money_helpers"
 import * as PageHelpHelpers from "controllers/helpers/page_help_helpers"
+import * as SystemHelpers from "controllers/helpers/system_helpers"
 import * as TimeHelpers from "controllers/helpers/time_helpers"
 import * as UiHelpers from "controllers/helpers/ui_helpers"
 import * as UrlHelpers from "controllers/helpers/url_helpers"
@@ -30,6 +31,7 @@ const Helpers = {
   ...LanguageHelpers,
   ...MoneyHelpers,
   ...PageHelpHelpers,
+  ...SystemHelpers,
   ...TimeHelpers,
   ...UiHelpers,
   ...UrlHelpers,
@@ -53,6 +55,8 @@ window.poll = Helpers.poll
 window.openByPathname = Helpers.openByPathname
 window.identifier = Helpers.identifier
 window.avatar = Helpers.avatar
+window.SYSTEM_NAME = Helpers.SYSTEM_NAME
+window.SYSTEM_NAME_UPCASE = Helpers.SYSTEM_NAME_UPCASE
 // 3. Rails-style Collection Helpers
 window.keys = Helpers.keys
 window.values = Helpers.values

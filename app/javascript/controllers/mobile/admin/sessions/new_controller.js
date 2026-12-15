@@ -12,13 +12,13 @@ export default class Mobile_Admin_Sessions_NewController extends Mobile_Sessions
   formAction() { return Helpers.mobile_admin_sign_in_path() }
 
   /** @returns {string} */
-  documentTitle() { return "Staff sign-in · Skyceer" }
+  documentTitle() { return `Staff sign-in · ${SYSTEM_NAME}` }
 
   /** @returns {string} */
   portalLabel() { return translate("Staff") }
 
   /** @returns {string} */
-  headline() { return translate("Skyceer staff") }
+  headline() { return translate("Platform staff") }
 
   /** @returns {string} */
   subheadline() { return translate("Sign in to the support console") }

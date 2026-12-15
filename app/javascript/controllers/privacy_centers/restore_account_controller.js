@@ -31,7 +31,7 @@ export default class PrivacyCenters_RestoreAccountController extends Controller 
       case "not_restorable":
         return translate("This restore link is no longer valid. The deletion was already restored or completed.")
       default:
-        return translate("This restore link is no longer valid. Check that you opened the most recent email from Skyceer, or contact support.")
+        return translate("This restore link is no longer valid. Check that you opened the most recent email from us, or contact support.")
     }
   }
 
@@ -59,7 +59,7 @@ export default class PrivacyCenters_RestoreAccountController extends Controller 
     this.element.innerHTML = `
       <div class="min-h-screen bg-background">
         <div class="mx-auto w-full max-w-2xl px-4 py-10 md:py-14">
-          <h1 class="text-2xl font-bold text-foreground">${translate("Restore your Skyceer account")}</h1>
+          <h1 class="text-2xl font-bold text-foreground">${translate("Restore your account")}</h1>
           ${this.bodyHTML()}
           <a class="mt-6 inline-block text-sm font-medium text-primary hover:underline cursor-pointer" href="${Helpers.sign_in_path()}">${translate("Back to sign in")}</a>
         </div>
@@ -73,7 +73,7 @@ export default class PrivacyCenters_RestoreAccountController extends Controller 
         method: "POST",
         body: { token: this.token() }
       })
-      toast({ type: "success", message: response.message || translate("Your Skyceer account has been restored.") })
+      toast({ type: "success", message: response.message || translate("Your account has been restored.") })
       Helpers.clearClientCache()
       window.location.href = Helpers.sign_in_path()
     } catch (error) {

@@ -15,7 +15,7 @@ together, and how an employee gets access through them. Use this when the
 question is about setting up a role, giving someone access, or why a screen
 is missing from the sidebar.
 
-Access in Skyceer is decided per role, never per employee. A **role** is a
+Access in the app is decided per role, never per employee. A **role** is a
 named access profile, such as a cashier or a manager. A **policy** is one
 capability: an action (read, create, update, delete, and other actions) on
 one kind of record, sometimes limited to one branch. A **permission** is the

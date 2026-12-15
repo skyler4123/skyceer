@@ -4,14 +4,14 @@ title: Support, security & mobile
 kind: faq
 source: In-app FAQ page
 questions: 9
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Support, security & mobile
 
-## How do I contact Skyceer support?
+## How do I contact support?
 
-Open Help Center from the System group and create a ticket. Include the page or operation, what you expected, what actually happened, and the approximate time; add a screenshot or file if it helps. The ticket goes to the Skyceer support pool, and replies and status changes stay on the ticket. Use this FAQ first for how-to questions; use Help Center for a problem with your company's data or access.
+Open Help Center from the System group and create a ticket. Include the page or operation, what you expected, what actually happened, and the approximate time; add a screenshot or file if it helps. The ticket goes to the support pool, and replies and status changes stay on the ticket. Use this FAQ first for how-to questions; use Help Center for a problem with your company's data or access.
 
 **Where to go**
 
@@ -19,11 +19,11 @@ Open Help Center from the System group and create a ticket. Include the page or 
 
 ## What are the support ticket statuses, priorities, and categories?
 
-A support ticket moves through open, in progress, waiting for customer, resolved, closed, or cancelled; only Skyceer support changes the status, while you can reply and rate the resolution. Priority is low, medium, high, or urgent. Category is billing, technical, account, feature request, or other. Those fields help route the ticket; they do not change your company's plan or guarantee a response time.
+A support ticket moves through open, in progress, waiting for customer, resolved, closed, or cancelled; only support changes the status, while you can reply and rate the resolution. Priority is low, medium, high, or urgent. Category is billing, technical, account, feature request, or other. Those fields help route the ticket; they do not change your company's plan or guarantee a response time.
 
 ## What is the difference between a Company Ticket and an internal Ticket?
 
-A Company Ticket is a support conversation between your company and Skyceer, created from Help Center. An internal Ticket is an issue tracker for your own employees, created from the Sales group's Tickets page and following a category workflow. They share some workflow machinery but have different audiences, permissions, and status vocabularies. If you need Skyceer to fix an account or data problem, use Help Center; if your team needs to track a task, use Tickets.
+A Company Ticket is a support conversation between your company and the app, created from Help Center. An internal Ticket is an issue tracker for your own employees, created from the Sales group's Tickets page and following a category workflow. They share some workflow machinery but have different audiences, permissions, and status vocabularies. If you need the app to fix an account or data problem, use Help Center; if your team needs to track a task, use Tickets.
 
 ## How do I audit permission changes?
 

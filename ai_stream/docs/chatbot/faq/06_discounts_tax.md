@@ -4,7 +4,7 @@ title: Discounts & tax
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Discounts & tax
@@ -15,7 +15,7 @@ A campaign is the rule: fixed amount or percentage, validity window, optional bu
 
 ## How do I create a campaign and generate codes?
 
-Open Discounts, create a campaign with its type, value, prefix, validity window, and optional budget, then choose how many codes to generate. Skyceer creates unique prefix-based codes in bulk and shows them in the campaign detail, where you can copy or export them. A code is single-use per company and cannot be reused after it is consumed. Keep the campaign active only while you want codes to be redeemable.
+Open Discounts, create a campaign with its type, value, prefix, validity window, and optional budget, then choose how many codes to generate. The app creates unique prefix-based codes in bulk and shows them in the campaign detail, where you can copy or export them. A code is single-use per company and cannot be reused after it is consumed. Keep the campaign active only while you want codes to be redeemable.
 
 **Where to go**
 

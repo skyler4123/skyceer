@@ -30,7 +30,7 @@ labels:
   automatically.
 - At least one choice is required.
 - Back to Dynamic Properties
-- Calculated by Skyceer from related data. Add or hide them in Table Config.
+- Calculated from related data. Add or hide them in Table Config.
 - Cancel
 - Category
 - Choice list “Membership tier” with 1 = Gold, 2 = Silver, 3 = Bronze.

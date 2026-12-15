@@ -3,17 +3,17 @@
 # Payroll — Atomic purpose: one employee's payroll result for one month.
 #
 # Why it exists: payroll must be reviewable, approvable, and payable inside
-# Skyceer without Skyceer becoming the payroll calculator or a second source of
+# the app without the app becoming the payroll calculator or a second source of
 # truth for attendance/tax math.
 #
-# Contract: Skyceer is NOT the payroll calculator. It exposes raw input
+# Contract: the app is NOT the payroll calculator. It exposes raw input
 # (attendance totals, salary/allowance bases) for the company to calculate
-# outside Skyceer, then stores the finished figures so they can be reviewed,
+# outside the app, then stores the finished figures so they can be reviewed,
 # approved, paid, and shown in the mobile payroll view.
 # How it works: belongs to company/branch/employee and optional
 # attendance_month/payroll_config; status is draft/approved/paid; employee +
 # company + month is unique. The money columns are the client's submitted
-# result snapshot, not values derived by Skyceer; only drafts should accept
+# result snapshot, not values derived by the app; only drafts should accept
 # edits, while approved/paid rows stay frozen history.
 # Legacy: Payrolls::GenerateService still derives provisional amounts from
 # attendance and the PAYROLL_* rates. That calculation path is scheduled to

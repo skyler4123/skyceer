@@ -49,6 +49,22 @@ if block.nil?
   exit 1
 end
 
+# Computed entries (`[`${SYSTEM_NAME} POS`]: { vi: `...` }`) mirror the
+# SYSTEM_NAME constant in system_helpers.js (see docs/CONSTANTS.md
+# "System name"); resolve them to their literal label for the map.
+SYSTEM_HELPERS_PATH = ROOT.join("app/javascript/controllers/helpers/system_helpers.js")
+system_name = SYSTEM_HELPERS_PATH.read[/SYSTEM_NAME\s*=\s*"([^"]+)"/, 1]
+if system_name.nil?
+  warn "Could not find SYSTEM_NAME in #{SYSTEM_HELPERS_PATH}"
+  exit 1
+end
+block = block.gsub("${SYSTEM_NAME_UPCASE}", system_name.upcase)
+             .gsub("${SYSTEM_NAME}", system_name)
+             .gsub(/\[`([^`]*)`\]/) { "\"#{Regexp.last_match(1)}\"" }
+             .gsub(/vi:\s*`([^`]*)`/) { "vi: \"#{Regexp.last_match(1)}\"" }
+             .gsub("[SYSTEM_NAME]:", "#{system_name.inspect}:")
+             .gsub(/vi:\s*SYSTEM_NAME\b/, "vi: #{system_name.inspect}")
+
 entries = {}
 block.scan(/"((?:[^"\\]|\\.)*)":\s*\{\s*vi:\s*"((?:[^"\\]|\\.)*)"/) do |english, vietnamese|
   entries[unescape(english)] = unescape(vietnamese)

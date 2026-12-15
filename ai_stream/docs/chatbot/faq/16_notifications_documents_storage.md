@@ -4,14 +4,14 @@ title: Notifications, documents & storage
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Notifications, documents & storage
 
 ## What are notifications, and who creates them?
 
-Notifications are in-app messages: an operational alert, a system event, or a direct message to one employee. In v1 they are created by Skyceer services and background jobs, not composed by a person in a form. Each notification can target a tag audience or one direct recipient, and the bell shows the unread count in real time. The inbox only shows what the employee is subscribed to or directly addressed.
+Notifications are in-app messages: an operational alert, a system event, or a direct message to one employee. In v1 they are created by the app services and background jobs, not composed by a person in a form. Each notification can target a tag audience or one direct recipient, and the bell shows the unread count in real time. The inbox only shows what the employee is subscribed to or directly addressed.
 
 ## What are notification tags and subscriptions?
 

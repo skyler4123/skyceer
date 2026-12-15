@@ -1,6 +1,6 @@
-# Skyceer Merge Migration
+# Merge Migration
 
-> **Status**: Active (pre-release only). Skyceer is not yet released, so we keep the migration history clean by folding follow-up `add_*` / alter migrations back into their original `create_*` migration. This doc defines what "merge migration" means, when it is allowed, and the exact steps.
+> **Status**: Active (pre-release only). The app is not yet released, so we keep the migration history clean by folding follow-up `add_*` / alter migrations back into their original `create_*` migration. This doc defines what "merge migration" means, when it is allowed, and the exact steps.
 
 ---
 

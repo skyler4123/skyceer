@@ -4,12 +4,12 @@ title: Booking & facilities
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Booking & facilities
 
-## What is a booking in Skyceer?
+## What is a booking in the app?
 
 A booking is an Event with a time window, a branch, and a linked Facility; there is no separate reservation table. The event can also link a host employee, a customer, services, stock needs, and an attendee count. The Booking console shows those events as a day timeline and lets a host inspect, extend, end, or cancel one. Because it is an Event, the same record is visible in the Calendar and Events pages, not duplicated.
 
@@ -17,7 +17,7 @@ A booking is an Event with a time window, a branch, and a linked Facility; there
 
 Open Booking for the branch, then use the Instant Reservation form: enter a name, choose a real facility, optionally choose a host and search for a customer, then set the start and end times. Confirm & Lock Booking creates the event and its links in one step. You can also start from 15-Min Quick Room to prefill a short slot, or click an empty calendar slot on the Events board to open a prefilled create form.
 
-## How does Skyceer prevent double bookings?
+## How does the app prevent double bookings?
 
 The Booking console checks for another non-cancelled, non-completed booking of the same facility whose time overlaps the new range. It locks the facility row during the check and refuses the save with an error that names the facility and the conflicting time. Back-to-back bookings are allowed because their ranges only touch, they do not overlap. The Calendar and Events CRUD pages are deliberately looser: they warn about an overlap but allow the save, so use the Booking console for front-desk reservations.
 

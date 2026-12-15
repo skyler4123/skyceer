@@ -1,7 +1,7 @@
 # Observability (Lograge + OpenTelemetry)
 
 > **Status: removed on 2026-11-28** in `refactor: remove lograge and opentelemetry`.
-> Skyceer does not ship Lograge or OpenTelemetry today. This file is the restore
+> the app does not ship Lograge or OpenTelemetry today. This file is the restore
 > recipe: it holds verbatim copies of everything that was deleted and the order
 > to put it back.
 >
@@ -209,7 +209,7 @@ class OpentelemetryTenantMiddleware
 end
 ```
 
-Then in `config/application.rb`, above `module Skyceer`:
+Then in `config/application.rb`, above `module the app`:
 
 ```ruby
 require_relative "../app/middleware/opentelemetry_tenant_middleware"

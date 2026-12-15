@@ -44,7 +44,7 @@ Open the mobile app and sign in. **Home** is the first of the five tabs.
 ## Rules and consequences
 
 - Check-in needs location permission. Without it the app shows: “Location permission is required
-  to check in. Allow precise location for Skyceer in your device settings.”
+  to check in. Allow precise location for the app in your device settings.”
 - If the location cannot be found in time: “Could not get your location in time. Try again.”
 - If location is unavailable in the app, it says so and suggests filing an attendance request
   instead.
@@ -54,7 +54,7 @@ Open the mobile app and sign in. **Home** is the first of the five tabs.
 ## If something goes wrong
 
 **“Location permission is required to check in.”**
-Enable precise location for Skyceer in the device settings, then try again.
+Enable precise location for the app in the device settings, then try again.
 
 **“Could not get your location in time. Try again.”**
 Move to an open area and retry. If it keeps failing, file an attendance request.

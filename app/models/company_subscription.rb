@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # CompanySubscription — Atomic purpose: one prepaid subscription credit plan
-# sold by Skyceer to a company, with its grant, term, and queue position.
+# sold to a company, with its grant, term, and queue position.
 #
 # Why it exists: a plan grants credits that expire at the end of a term, so the
 # grant, the bonus rate, and the term must be snapshotted and auditable. Only a

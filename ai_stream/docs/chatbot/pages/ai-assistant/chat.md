@@ -17,11 +17,11 @@ last_verified: 2026-12-11
 ## What is this page for?
 
 **Chat** lets you talk to an AI assistant in plain language. It answers questions about using
-Skyceer from Skyceer's product documentation, and can help with everyday work — but it is not
+The app from the product documentation, and can help with everyday work — but it is not
 a view of your company's records.
 
 The assistant does not read your products, orders, employees, stock, invoices, or permissions.
-Its product answers come from Skyceer's own documentation; when the documentation does not cover
+Its product answers come from the own documentation; when the documentation does not cover
 a question, it says so instead of guessing. You can still confirm a detail on the page, in the
 **FAQ**, or in the **Help Center**.
 
@@ -36,7 +36,7 @@ The page is web-only and open to every employee, within the question limits belo
 A page titled **Chat** with a short description, an opening message from the assistant, and a
 message box at the bottom.
 
-A short notice says questions are recorded and may be reviewed by Skyceer staff to improve the
+A short notice says questions are recorded and may be reviewed by platform staff to improve the
 product, that your company cannot see them, and warns not to enter personal or sensitive
 information such as bank details or identity numbers.
 
@@ -56,12 +56,12 @@ this page: reloading or leaving the page clears it.
 ## Rules and consequences
 
 - The assistant cannot see or change company records, files, permissions, or account data.
-- Product answers come from Skyceer's documentation. When the documentation does not cover a
+- Product answers come from the documentation. When the documentation does not cover a
   question, the assistant says so instead of guessing.
 - It cannot perform actions for you — it only answers in the conversation.
 - There is one answer at a time. Sending a new message stops the previous answer.
 - Only one chat stream can run per user. A second tab or device is told to wait.
-- The questions you send are recorded by Skyceer and may be reviewed by Skyceer staff to
+- The questions you send are recorded and may be reviewed by platform staff to
   improve the product. Your company cannot see them.
 - Only your questions are stored in this version. The assistant's answers are not stored.
 - The conversation is not saved for you: reloading or leaving the page clears it.
@@ -69,8 +69,8 @@ this page: reloading or leaving the page clears it.
 - The assistant can be wrong. For anything that affects money, stock, access, or a customer,
   confirm on the real page before acting.
 - You can send up to **50 questions per day** and **5 per minute**. The daily count resets
-  at your company's midnight. Skyceer staff accounts are exempt.
-- The model and provider are chosen by Skyceer; there is no model picker.
+  at your company's midnight. platform staff accounts are exempt.
+- The model and provider are chosen by the app; there is no model picker.
 
 ## If something goes wrong
 
@@ -98,7 +98,7 @@ You sent 5 questions within one minute. Wait a minute, then send the message aga
 
 **"You've reached today's limit of 50 questions. Try again tomorrow."**
 You used the daily question allowance for your employee record in this company. It resets at your company's midnight;
-you can send questions again after that. Skyceer staff accounts are exempt.
+you can send questions again after that. platform staff accounts are exempt.
 
 **"AI is not configured."**
 The assistant has not been set up for this environment. Ask your administrator to check the

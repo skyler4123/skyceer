@@ -1,7 +1,7 @@
-# Skyceer Homepage System
+# Homepage System
 
 > **Status**: Live (2026-11-24). Static SEO marketing page + live multi-tenant
-> demo console. Brand is **"Skyceer"** (not "Skyceer ERP"). English at `/`,
+> demo console. Brand is **"The app"** (not "ERP"). English at `/`,
 > Vietnamese at `/vi`; both are server-rendered.
 
 ---
@@ -9,7 +9,7 @@
 ## 1. Overview
 
 The homepage (`/` for English, `/vi` for Vietnamese, `HomeController#index`) is
-Skyceer's public marketing face: a condensed landing page (hero, one interactive
+the public marketing face: a condensed landing page (hero, one interactive
 console deck, five console cards, three pricing-benefit cards, industry bento,
 final CTA, slim footer). It is intentionally the only page built this way:
 
@@ -77,7 +77,7 @@ Rules:
 Header nav links: Solutions → `#consoles`, Pricing → `#pricing` (labels
 localized). Sections carrying anchors use `scroll-mt-*` for the sticky header
 offset. The footer links to the JS-rendered Privacy Policy (`/privacy`) and
-Terms of Service (`/terms`) pages (EN/VI via the app language, Markdown in
+Terms of Service (`/terms`) pages (EN/VI per the current language, Markdown in
 `config/legal/{en,vi}/*.md` served by `LegalController` JSON); there are no Docs links.
 
 ---

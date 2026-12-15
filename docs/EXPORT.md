@@ -1,11 +1,11 @@
-# Skyceer Index Export (CSV)
+# Index Export (CSV)
 
 ## Overview
 Every index page can optionally show an **Export** button (header, visible only when the page is enabled in `EXPORT_ENABLED_RESOURCES`). Clicking it fetches the full filtered record set and downloads a CSV built in the browser.
 
-## Skyceer-level toggle
+## Platform-level toggle
 - `EXPORT_ENABLED_RESOURCES` in `config/initializers/constants.rb` — array of resource keys (URL/controller name).
-- Skyceer edits this constant to enable/disable export for a page for all companies.
+- the app edits this constant to enable/disable export for a page for all companies.
 - The list is exposed via `/client_cache` as `export_pages` and cached client-side (`exportEnabled(resource)`).
 
 ## Backend

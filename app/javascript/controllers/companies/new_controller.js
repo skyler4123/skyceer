@@ -92,8 +92,8 @@ export default class Companies_NewController extends Controller {
             class="mb-8 flex items-center justify-center gap-2 cursor-pointer"
             href="/"
           >
-            <img alt="Skyceer Logo" class="h-8 w-auto object-contain" src="/icon.svg">
-            <span class="text-lg font-bold tracking-tight text-foreground">Skyceer</span>
+            <img alt="${SYSTEM_NAME} Logo" class="h-8 w-auto object-contain" src="/icon.svg">
+            <span class="text-lg font-bold tracking-tight text-foreground">${SYSTEM_NAME}</span>
           </a>
           ${form({
             action: Helpers.create_companies_path(),

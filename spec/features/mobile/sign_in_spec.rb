@@ -8,7 +8,7 @@ RSpec.feature "Mobile Sign In", type: :feature, js: true do
   scenario "renders the mobile sign-in form" do
     visit mobile_sign_in_path
 
-    expect(page).to have_content("Skyceer")
+    expect(page).to have_content(SYSTEM_NAME)
     expect(page).to have_content("Welcome back")
     expect(page).to have_field("Email")
     expect(page).to have_field("Password")
@@ -18,7 +18,7 @@ RSpec.feature "Mobile Sign In", type: :feature, js: true do
   scenario "renders the staff portal link" do
     visit mobile_sign_in_path
 
-    expect(page).to have_link("Sign in as Skyceer staff", href: mobile_admin_sign_in_path)
+    expect(page).to have_link("Sign in as platform staff", href: mobile_admin_sign_in_path)
   end
 
   scenario "shows and hides the password" do

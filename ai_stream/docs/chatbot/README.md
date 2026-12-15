@@ -1,8 +1,8 @@
-# Skyceer chatbot knowledge base
+# chatbot knowledge base
 
 Maintainer documentation. **Not ingested** — see `_meta/ingest.yml` for what is.
 
-This directory is the only source the Skyceer product chatbot answers from. A wrong
+This directory is the only source the app product chatbot answers from. A wrong
 doc is worse than a missing one: it sends a user to a screen that is not there. Every
 mechanically checkable lie has a guard in `bin/check_chatbot_docs`.
 

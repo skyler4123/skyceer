@@ -62,7 +62,7 @@ class PrivacyCentersController < ApplicationController
 
     render json: {
       success: true,
-      message: "Your Skyceer account deletion is scheduled for #{purge.purge_at.iso8601}. We emailed you a restore link — restore within #{purge.grace_period_days} days or your account will be permanently deleted. Your employee and customer records remain with your company."
+      message: "Your account deletion is scheduled for #{purge.purge_at.iso8601}. We emailed you a restore link — restore within #{purge.grace_period_days} days or your account will be permanently deleted. Your employee and customer records remain with your company."
     }
   rescue ActionController::ParameterMissing => e
     render json: { errors: [ e.message ] }, status: :unprocessable_content
@@ -86,7 +86,7 @@ class PrivacyCentersController < ApplicationController
 
     render json: {
       success: true,
-      message: "Your Skyceer account has been restored. You can sign in again."
+      message: "Your account has been restored. You can sign in again."
     }
   end
 

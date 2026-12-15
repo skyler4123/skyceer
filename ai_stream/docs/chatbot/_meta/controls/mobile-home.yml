@@ -14,7 +14,7 @@ labels:
 - Days
 - Locating…
 - Location is not available in this app. File an attendance request instead.
-- Location permission is required to check in. Allow precise location for Skyceer
+- Location permission is required to check in. Allow precise location for the app
   in your device settings.
 - No activity yet.
 - No shift scheduled today
@@ -22,7 +22,7 @@ labels:
 - Pending
 - Quick Operations
 - Scheduled
-- Skyceer ERP
+- ERP
 - Switch company
 - This month
 - Today

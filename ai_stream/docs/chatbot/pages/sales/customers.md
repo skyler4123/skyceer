@@ -78,7 +78,7 @@ with no sensitive label are treated as not personal data and behave normally.
   Properties** before entering data, give edit access only to people who should see real
   values in forms, and do not rely on searching or exporting sensitive values — exports
   skip hidden columns and mask sensitive values for everyone except the company owner,
-  Skyceer staff, and the customer the record belongs to.
+  platform staff, and the customer the record belongs to.
 - A specialized kind of customer — a student, a patient, a wholesale
   buyer — is a category on customers, not a separate screen. Create it in
   **Platform** → **Categories**, then define its fields in

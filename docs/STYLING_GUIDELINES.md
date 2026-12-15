@@ -1,6 +1,6 @@
-# Skyceer Styling Guidelines
+# Styling Guidelines
 
-This document is the contract for colors, grouping, and Tailwind usage in Skyceer.
+This document is the contract for colors, grouping, and Tailwind usage in the app.
 
 ---
 

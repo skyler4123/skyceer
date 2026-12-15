@@ -15,10 +15,10 @@ RSpec.describe User, type: :model do
   describe "validations" do
     it { should validate_presence_of(:email) }
 describe "name uniqueness" do
-      let!(:user) { create(:user, name: "Skyceer User") }
+      let!(:user) { create(:user, name: "Sample User") }
 
       it "validates uniqueness when present" do
-        new_user = build(:user, name: "Skyceer User")
+        new_user = build(:user, name: "Sample User")
         expect(new_user).not_to be_valid
         expect(new_user.errors[:name]).to include("has already been taken")
       end
@@ -76,12 +76,12 @@ describe "name uniqueness" do
 
   describe "#platform_staff?" do
     it "returns true for a super_admin whose email is on the super admin list" do
-      user = User.new(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      user = User.new(system_role: :super_admin, email: SYSTEM_SUPER_ADMIN_EMAILS.first)
       expect(user).to be_platform_staff
     end
 
     it "returns true for an admin whose email is on the admin list" do
-      user = User.new(system_role: :admin, email: SKYCEER_ADMIN_EMAILS.first)
+      user = User.new(system_role: :admin, email: SYSTEM_ADMIN_EMAILS.first)
       expect(user).to be_platform_staff
     end
 
@@ -96,9 +96,9 @@ describe "name uniqueness" do
     end
 
     it "returns false when the role and the list disagree" do
-      expect(User.new(system_role: :admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)).not_to be_platform_staff
-      expect(User.new(system_role: :super_admin, email: SKYCEER_ADMIN_EMAILS.first)).not_to be_platform_staff
-      expect(User.new(system_role: :company_owner, email: SKYCEER_SUPER_ADMIN_EMAILS.first)).not_to be_platform_staff
+      expect(User.new(system_role: :admin, email: SYSTEM_SUPER_ADMIN_EMAILS.first)).not_to be_platform_staff
+      expect(User.new(system_role: :super_admin, email: SYSTEM_ADMIN_EMAILS.first)).not_to be_platform_staff
+      expect(User.new(system_role: :company_owner, email: SYSTEM_SUPER_ADMIN_EMAILS.first)).not_to be_platform_staff
     end
 
     it "returns false for company roles" do
@@ -110,12 +110,12 @@ describe "name uniqueness" do
 
   describe "#platform_super_admin?" do
     it "returns true only for a super_admin on the super admin list" do
-      user = User.new(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      user = User.new(system_role: :super_admin, email: SYSTEM_SUPER_ADMIN_EMAILS.first)
       expect(user).to be_platform_super_admin
     end
 
     it "returns false for a listed admin" do
-      user = User.new(system_role: :admin, email: SKYCEER_ADMIN_EMAILS.first)
+      user = User.new(system_role: :admin, email: SYSTEM_ADMIN_EMAILS.first)
       expect(user).not_to be_platform_super_admin
     end
 
@@ -125,27 +125,27 @@ describe "name uniqueness" do
     end
 
     it "returns true for the last super admin allowlist entry" do
-      user = User.new(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+      user = User.new(system_role: :super_admin, email: SYSTEM_SUPER_ADMIN_EMAILS.last)
       expect(user).to be_platform_super_admin
     end
   end
 
   describe "staff email allowlist validation" do
     it "allows creating a staff user whose email is on the matching list" do
-      user = build(:user, system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      user = build(:user, system_role: :super_admin, email: SYSTEM_SUPER_ADMIN_EMAILS.first)
       expect(user).to be_valid
     end
 
     it "rejects creating a super_admin whose email is not on the super admin list" do
       user = build(:user, system_role: :super_admin, email: "not_staff@example.com")
       expect(user).not_to be_valid
-      expect(user.errors[:email]).to include("is not authorized for Skyceer staff access")
+      expect(user.errors[:email]).to include("is not authorized for platform staff access")
     end
 
     it "rejects creating an admin whose email is on the super admin list (lists do not cross)" do
-      user = build(:user, system_role: :admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+      user = build(:user, system_role: :admin, email: SYSTEM_SUPER_ADMIN_EMAILS.first)
       expect(user).not_to be_valid
-      expect(user.errors[:email]).to include("is not authorized for Skyceer staff access")
+      expect(user.errors[:email]).to include("is not authorized for platform staff access")
     end
 
     it "rejects promoting an existing user to a staff role off the lists" do
@@ -160,22 +160,22 @@ describe "name uniqueness" do
     end
 
     it "rejects creating a non-staff user whose email is on the super admin list (staff are sign-in only)" do
-      user = build(:user, system_role: :company_employee, email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+      user = build(:user, system_role: :company_employee, email: SYSTEM_SUPER_ADMIN_EMAILS.last)
 
       expect(user).not_to be_valid
-      expect(user.errors[:email]).to include("is reserved for Skyceer staff sign-in")
+      expect(user.errors[:email]).to include("is reserved for platform staff sign-in")
     end
 
     it "rejects creating a company_owner whose email is on the admin list" do
-      user = build(:user, system_role: :company_owner, email: SKYCEER_ADMIN_EMAILS.last)
+      user = build(:user, system_role: :company_owner, email: SYSTEM_ADMIN_EMAILS.last)
 
       expect(user).not_to be_valid
-      expect(user.errors[:email]).to include("is reserved for Skyceer staff sign-in")
+      expect(user.errors[:email]).to include("is reserved for platform staff sign-in")
     end
 
     it "still allows updating an existing account that holds a listed email (grandfathered rows)" do
       user = create(:user)
-      user.update_columns(email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+      user.update_columns(email: SYSTEM_SUPER_ADMIN_EMAILS.last)
 
       expect(user.update(name: "Renamed Owner")).to be(true)
     end

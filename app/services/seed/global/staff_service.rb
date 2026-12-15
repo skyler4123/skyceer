@@ -1,9 +1,9 @@
-# Boot-provisioned Skyceer staff accounts (see docs/AUTHENTICATION.md §9).
+# Boot-provisioned platform staff accounts (see docs/AUTHENTICATION.md §9).
 #
 # Runs inside Seed::Global::Seeder at every server boot, AFTER
 # Seed::Global::SystemService (the @system.com system users are created
 # there first, so this service never duplicates them or mails them).
-# Guarantees every email on SKYCEER_SUPER_ADMIN_EMAILS / SKYCEER_ADMIN_EMAILS
+# Guarantees every email on SYSTEM_SUPER_ADMIN_EMAILS / SYSTEM_ADMIN_EMAILS
 # has a User with the matching role:
 #
 # - missing            → created (production: random password + invitation
@@ -22,8 +22,8 @@
 class Seed::Global::StaffService
   def self.ensure_all!
     created = []
-    SKYCEER_SUPER_ADMIN_EMAILS.each { |email| ensure_staff_user!(email, :super_admin, created) }
-    SKYCEER_ADMIN_EMAILS.each { |email| ensure_staff_user!(email, :admin, created) }
+    SYSTEM_SUPER_ADMIN_EMAILS.each { |email| ensure_staff_user!(email, :super_admin, created) }
+    SYSTEM_ADMIN_EMAILS.each { |email| ensure_staff_user!(email, :admin, created) }
     disable_unsupported_staff!
     created
   end
@@ -77,8 +77,8 @@ class Seed::Global::StaffService
   private_class_method :disable_unsupported_staff!
 
   def self.supported_staff?(user)
-    (user.system_role_super_admin? && SKYCEER_SUPER_ADMIN_EMAILS.include?(user.email)) ||
-      (user.system_role_admin? && SKYCEER_ADMIN_EMAILS.include?(user.email))
+    (user.system_role_super_admin? && SYSTEM_SUPER_ADMIN_EMAILS.include?(user.email)) ||
+      (user.system_role_admin? && SYSTEM_ADMIN_EMAILS.include?(user.email))
   end
   private_class_method :supported_staff?
 
@@ -88,7 +88,7 @@ class Seed::Global::StaffService
   private_class_method :staff_role?
 
   def self.initial_password
-    Rails.env.production? ? SecureRandom.hex(20) : SKYCEER_STAFF_INITIAL_PASSWORD
+    Rails.env.production? ? SecureRandom.hex(20) : SYSTEM_STAFF_INITIAL_PASSWORD
   end
   private_class_method :initial_password
 end

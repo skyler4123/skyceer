@@ -1,8 +1,8 @@
-# Skyceer Address System
+# Address System
 
 ## 1. Overview
 
-Skyceer implements a **shared, immutable reference pattern** for Addresses. Instead of storing address fields directly in each business entity, we use a single `Address` model that can be reused across thousands of records (companies, branches, employees, customers, etc.).
+The app implements a **shared, immutable reference pattern** for Addresses. Instead of storing address fields directly in each business entity, we use a single `Address` model that can be reused across thousands of records (companies, branches, employees, customers, etc.).
 
 ### The Problem
 

@@ -36,7 +36,7 @@ RSpec.describe Seed::Global::Seeder do
         Company.where(name: [ "Grocery 1", "Grocery VN", "Smile Dental Center", "Sunrise Hotel" ])
       ).to be_empty
       expect(User.find_by(email: "super_admin_1@system.com")).to be_present
-      expect(User.find_by(email: SKYCEER_SUPER_ADMIN_EMAILS.last)).to be_platform_super_admin
+      expect(User.find_by(email: SYSTEM_SUPER_ADMIN_EMAILS.last)).to be_platform_super_admin
       expect(User.find_by(email: "user_1@company1.com")).to be_nil
     end
 

@@ -3,7 +3,7 @@
 # AiChatMessage — Atomic purpose: durable log of the questions employees send
 # to the in-product AI assistant.
 #
-# Why it exists: Skyceer staff need to see which parts of the product people
+# Why it exists: platform staff need to see which parts of the product people
 # still ask about so documentation, onboarding, and features can improve. The
 # log is internal: companies never see it.
 # How it works: one row per user question (answers are not stored in this

@@ -110,7 +110,7 @@ employee-focused summary.
 
 ## Not available yet
 
-- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
+- Self-serve subscription plans; a plan can only be applied by our team for now.
 - Choosing a period on the dashboard.
 - A personal layout per employee.
 - Exporting the dashboard.

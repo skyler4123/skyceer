@@ -72,11 +72,11 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     open_chat
 
     expect(page).to have_content(
-      "Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them."
+      "Questions you send here are recorded and may be reviewed by platform staff to improve the product. Your company cannot see them."
     )
   end
 
-  scenario "records the submitted question for Skyceer" do
+  scenario "records the submitted question for the app" do
     open_chat
     submit_message("How do I create a branch?")
 

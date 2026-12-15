@@ -9,6 +9,6 @@ class Companies::ChatsPolicy < ApplicationPolicy
   def token? = true
 
   # Internal question log: the employee may submit their own question. The
-  # log itself is read only by Skyceer staff (Admin::AiChatMessagesController).
+  # log itself is read only by platform staff (Admin::AiChatMessagesController).
   def record_message? = true
 end

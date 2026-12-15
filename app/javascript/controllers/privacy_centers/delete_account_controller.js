@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // /privacy_center/delete_account shell + .json eligibility state) +
 // #destroy_account (DELETE same path, confirmation via email re-entry).
 // Dedicated delete-account page: detailed EN/VN explanation of exactly what
-// Skyceer deletes (the User credential layer, after the undo window) and what
+// the app deletes (the User credential layer, after the undo window) and what
 // it does not (the employee/customer records that belong to the company),
 // then an explicit confirmation form. Confirming schedules the purge and
 // locks the account; undo happens from the emailed restore link/page.
@@ -27,17 +27,17 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
   reasonText(reason) {
     switch (reason) {
       case "company_owner":
-        return translate("Company owners cannot delete their account here. Please contact Skyceer support — company deletion is handled manually by our team.")
+        return translate("Company owners cannot delete their account here. Please contact support — company deletion is handled manually by our team.")
       case "platform_staff":
-        return translate("Skyceer staff accounts cannot be deleted here. These accounts are owned and managed by Skyceer.")
+        return translate("Platform staff accounts cannot be deleted here. These accounts are owned and managed by us.")
       case "system_account":
-        return translate("This is a Skyceer system account and cannot be deleted here.")
+        return translate("This is a platform system account and cannot be deleted here.")
       case "company_orders":
-        return translate("This account has company billing orders. Please contact Skyceer support.")
+        return translate("This account has company billing orders. Please contact support.")
       case "child_users":
-        return translate("This account manages other logins. Please contact Skyceer support.")
+        return translate("This account manages other logins. Please contact support.")
       default:
-        return translate("This account cannot be deleted here. Please contact Skyceer support.")
+        return translate("This account cannot be deleted here. Please contact support.")
     }
   }
 
@@ -71,7 +71,7 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
 
   deleteListHTML() {
     const items = [
-      translate("Your Skyceer account and sign-in identity (name, email, phone number, avatar, password) — permanently deleted after {days} days unless you restore it.").replace("{days}", this.graceDays()),
+      translate("Your account and sign-in identity (name, email, phone number, avatar, password) — permanently deleted after {days} days unless you restore it.").replace("{days}", this.graceDays()),
       translate("All sessions and signed-in devices."),
       translate("Your multi-factor sign-in methods and saved profile address."),
       translate("Copies of your account in search results and server cache."),
@@ -122,19 +122,19 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
 
     return `
       <div class="mt-6 rounded-xl border border-line bg-card p-6">
-        <h2 class="text-base font-bold text-foreground">${translate("What Skyceer will delete")}</h2>
+        <h2 class="text-base font-bold text-foreground">${translate("What will be deleted")}</h2>
         <ul class="mt-4 space-y-2">${this.deleteListHTML()}</ul>
       </div>
 
       <div class="mt-6 rounded-xl border border-line bg-card p-6">
-        <h2 class="text-base font-bold text-foreground">${translate("What Skyceer will not delete")}</h2>
-        <p class="mt-2 text-sm text-muted-foreground">${translate("Your employee record (role, schedule, attendance, payroll) and customer record (orders, contact details) belong to your company, not to your Skyceer account. Deleting your account does not end your employment or customer relationship.")}</p>
+        <h2 class="text-base font-bold text-foreground">${translate("What will not be deleted")}</h2>
+        <p class="mt-2 text-sm text-muted-foreground">${translate("Your employee record (role, schedule, attendance, payroll) and customer record (orders, contact details) belong to your company, not to your account. Deleting your account does not end your employment or customer relationship.")}</p>
         ${this.linkedCompaniesHTML()}
         <p class="mt-3 text-sm text-muted-foreground">${translate("Contact your company (for example your manager or HR) to delete those records.")}</p>
       </div>
 
       <div class="mt-6 rounded-xl border border-line bg-card p-6">
-        <h2 class="text-base font-bold text-foreground">${translate("Proof Skyceer keeps")}</h2>
+        <h2 class="text-base font-bold text-foreground">${translate("Proof we keep")}</h2>
         <p class="mt-2 text-sm text-muted-foreground">${translate("After permanent deletion we keep your consent records and a deletion receipt with opaque internal IDs only (user ID, company IDs, policy versions, dates). They contain no name, email, or contact details. Copies in backups are overwritten on the schedule in our Privacy Policy.")}</p>
       </div>
 
@@ -157,8 +157,8 @@ export default class PrivacyCenters_DeleteAccountController extends Controller {
     this.element.innerHTML = `
       <div class="min-h-screen bg-background">
         <div class="mx-auto w-full max-w-2xl px-4 py-10 md:py-14">
-          <h1 class="text-2xl font-bold text-foreground">${translate("Delete your Skyceer account")}</h1>
-          <p class="mt-2 text-sm text-muted-foreground">${translate("Schedule the permanent deletion of your Skyceer sign-in account. You will be signed out everywhere immediately, and you can restore your account from the emailed link within {days} days.").replace("{days}", this.graceDays())}</p>
+          <h1 class="text-2xl font-bold text-foreground">${translate("Delete your account")}</h1>
+          <p class="mt-2 text-sm text-muted-foreground">${translate("Schedule the permanent deletion of your sign-in account. You will be signed out everywhere immediately, and you can restore your account from the emailed link within {days} days.").replace("{days}", this.graceDays())}</p>
           ${this.eligibilityHTML()}
           <a class="mt-6 inline-block text-sm font-medium text-primary hover:underline cursor-pointer" href="${Helpers.privacy_center_path()}">${translate("Back to Privacy & Data")}</a>
         </div>

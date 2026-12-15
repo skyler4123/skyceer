@@ -1,4 +1,4 @@
-# Skyceer Model Structure Convention
+# Model Structure Convention
 
 > **Purpose**: Every `app/models/*.rb` file follows one canonical section order.
 > This doc is the single source of truth — AI agents and developers MUST follow it

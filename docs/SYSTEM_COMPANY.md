@@ -1,4 +1,4 @@
-# Skyceer System Company
+# System Company
 
 > **Status**: Live (2026-09-17). Every `System` record automatically owns a dedicated
 > `Company` ("system company") — created by the `System#ensure_company!` callback
@@ -31,21 +31,21 @@ System.create! (before_create :ensure_company!)
 
 ## 2. Why System Companies Exist
 
-Some external services work at **one level**, but Skyceer must apply them to
+Some external services work at **one level**, but the app must apply them to
 **two flows**:
 
 | Flow | Direction | Example |
 |------|-----------|---------|
 | **B2C** | End-user ↔ Company | A customer chatting with a store's support account |
-| **B2B** | Company ↔ Skyceer | A store chatting with Skyceer's help-desk when they need help |
+| **B2B** | Company ↔ the app | A store chatting with the help-desk when they need help |
 
 Chat & Help Desk is the first such service (sidebar group `chat_help_desk`), and
 the pattern is open to any other single-level service (notifications, system
 demo data, platform-owned catalogs).
 
-If the "Skyceer side" of these flows were a special construct, every query, UI
+If the "The app side" of these flows were a special construct, every query, UI
 screen, permission check, and association would need a parallel system-flavored
-path. Instead, Skyceer's own side is modeled as a **regular `Company`** — a
+path. Instead, the own side is modeled as a **regular `Company`** — a
 system company. That makes the platform a peer at the same level as every other
 company:
 
@@ -118,7 +118,7 @@ value falls back to the `Company` enum defaults.
 
 The three system user emails (`system_global@system.com`,
 `system_us@system.com`, `system_vn@system.com`) are entries in
-`SKYCEER_SUPER_ADMIN_EMAILS`, so the staff-email validation on `User` passes
+`SYSTEM_SUPER_ADMIN_EMAILS`, so the staff-email validation on `User` passes
 (see `docs/AUTHENTICATION.md` §9). A future `System` code needs its
 `<code>@system.com` email added to that constant before the System is created.
 Boot ordering: `Seed::Global::Seeder` runs `SystemService` **before**
@@ -132,8 +132,8 @@ system company, weakly linked to the staff User — created find-or-create by
 `Employees::CreateSystemEmployeeService`. Support-ticket comments are
 authored only by Employees, so staff replies are authored by the staff
 member's system_employee (`Employee#system_employee?`); the system-company
-owner Employee acts as the generic Skyceer author fallback. System/staff
-accounts are Skyceer-owned: they are excluded from the normal-user
+owner Employee acts as the generic the app author fallback. System/staff
+accounts are the app-owned: they are excluded from the normal-user
 account-deletion flow (`Users::AccountErasureService` refuses them).
 
 ### Seed resilience

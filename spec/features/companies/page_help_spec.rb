@@ -10,7 +10,7 @@ require "rails_helper"
 PAGE_HELP_PAGES = {
   "company_tickets" => {
     path: ->(c) { company_company_tickets_path(c) },
-    purpose: "Ask Skyceer support for help and track every request until it is resolved.",
+    purpose: "Ask support for help and track every request until it is resolved.",
     links: {
       "New Ticket" => ->(c) { new_company_company_ticket_path(c) },
       "Browse FAQ" => ->(c) { company_faq_path(c) }
@@ -616,7 +616,7 @@ RSpec.feature "Page Help panels", type: :feature, js: true do
     find("button[data-page-help='company_tickets']", wait: 15).click
 
     within("[data-popover-panel]", wait: 5) do
-      expect(page).to have_content("Gửi yêu cầu hỗ trợ tới Skyceer và theo dõi mọi yêu cầu cho đến khi được giải quyết.")
+      expect(page).to have_content("Gửi yêu cầu hỗ trợ và theo dõi mọi yêu cầu cho đến khi được giải quyết.")
       expect(page).to have_content("Phiếu mới mặc định là Chỉ mình tôi; chuyển sang Mọi người để chia sẻ.")
       expect(page).to have_link("Tạo Phiếu Mới")
       expect(page).to have_content(/cách hoạt động/i)

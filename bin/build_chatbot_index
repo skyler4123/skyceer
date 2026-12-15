@@ -584,7 +584,7 @@ index_document = {
   "screens" => screens
 }
 
-index_yaml = header.call("bin/build_chatbot_index", "Inventory of real Skyceer screens for the chatbot corpus.") +
+index_yaml = header.call("bin/build_chatbot_index", "Inventory of real the app screens for the chatbot corpus.") +
              index_document.to_yaml.sub(/\A---\n/, "")
 
 route_yaml = header.call("bin/build_chatbot_index", "Route helper -> URL -> page ids, for grounding only (never ingested).") +

@@ -1,4 +1,4 @@
-# Skyceer Event Domain
+# Event Domain
 
 > **Status**: Live. Events prove the Atomic Appointment thesis: `Event` stays a
 > single-purpose table (who/what/when), and every cross-concept link —

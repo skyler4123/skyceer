@@ -43,13 +43,13 @@ export default class Registrations_NewController extends Controller {
             class="mb-8 flex items-center justify-center gap-2 cursor-pointer"
             href="/"
           >
-            <img alt="Skyceer Logo" class="h-8 w-auto object-contain" src="/icon.svg">
-            <span class="text-lg font-bold tracking-tight text-foreground">Skyceer</span>
+            <img alt="${SYSTEM_NAME} Logo" class="h-8 w-auto object-contain" src="/icon.svg">
+            <span class="text-lg font-bold tracking-tight text-foreground">${SYSTEM_NAME}</span>
           </a>
           <div class="rounded-xl bg-card p-6 shadow-2xl md:p-8 ">
             <div class="mb-8 text-center">
               <h1 class="mb-2 text-2xl font-bold text-foreground">Create your account</h1>
-              <p class="text-sm text-muted-foreground">Join Skyceer to manage your business effectively</p>
+              <p class="text-sm text-muted-foreground">Create an account to manage your business</p>
             </div>
             <div class="flex flex-col gap-4">
               ${form({
@@ -106,17 +106,17 @@ export default class Registrations_NewController extends Controller {
                   </div>
                   <div class="space-y-3 pt-1">
                     <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
-                      ${tooltip(translate("Required to create your account: your service agreement with Skyceer."))}>
+                      ${tooltip(translate("Required to create your account: your service agreement with us."))}>
                       <input id="terms-accepted" name="terms_accepted" type="checkbox" value="1" class="mt-0.5">
                       <span>${translate("I have read and agree to the ")}<a class="font-medium text-primary hover:underline" href="${Helpers.terms_path()}" target="_blank" rel="noopener">${translate("Terms of Service")}</a>.</span>
                     </label>
                     <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
-                      ${tooltip(translate("Required to create your account: what data Skyceer collects and your rights."))}>
+                      ${tooltip(translate("Required to create your account: what data we collect and your rights."))}>
                       <input id="privacy-accepted" name="privacy_accepted" type="checkbox" value="1" class="mt-0.5">
                       <span>${translate("I have read and agree to the ")}<a class="font-medium text-primary hover:underline" href="${Helpers.privacy_path()}" target="_blank" rel="noopener">${translate("Privacy Policy")}</a>.</span>
                     </label>
                     <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"
-                      ${tooltip(translate("On = Skyceer may send product news and offers by email. Off = no marketing consent. Service emails (verification, password) always arrive."))}>
+                      ${tooltip(translate("On = We may send product news and offers by email. Off = no marketing consent. Service emails (verification, password) always arrive."))}>
                       <input id="marketing-consent" name="marketing_consent" type="checkbox" value="1" class="mt-0.5">
                       <span>${translate("Marketing emails")} <span class="text-muted-foreground">(${translate("Optional. We only send marketing messages if you turn this on.")})</span></span>
                     </label>
@@ -147,7 +147,7 @@ export default class Registrations_NewController extends Controller {
       <footer class="w-full border-t border-line bg-background/80">
         <div class="mx-auto max-w-7xl px-4 py-6">
           <div class="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <p class="text-sm text-muted-foreground">© 2025 Skyceer Technologies Inc. All rights reserved.</p>
+            <p class="text-sm text-muted-foreground">© 2025 ${SYSTEM_NAME} Technologies Inc. All rights reserved.</p>
             <div class="flex items-center gap-4">
               <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.privacy_path()}">${translate("Privacy Policy")}</a>
               <a class="text-sm text-muted-foreground transition-colors hover:text-foreground " href="${Helpers.terms_path()}">${translate("Terms of Service")}</a>

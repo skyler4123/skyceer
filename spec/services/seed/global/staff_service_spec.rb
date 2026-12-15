@@ -1,16 +1,16 @@
 require "rails_helper"
 
 RSpec.describe Seed::Global::StaffService do
-  let(:all_staff_emails) { SKYCEER_SUPER_ADMIN_EMAILS + SKYCEER_ADMIN_EMAILS }
+  let(:all_staff_emails) { SYSTEM_SUPER_ADMIN_EMAILS + SYSTEM_ADMIN_EMAILS }
 
   describe ".ensure_all!" do
     it "creates every allowlisted staff user with the matching role" do
       created = described_class.ensure_all!
 
-      SKYCEER_SUPER_ADMIN_EMAILS.each do |email|
+      SYSTEM_SUPER_ADMIN_EMAILS.each do |email|
         expect(User.find_by(email: email)).to be_platform_super_admin
       end
-      SKYCEER_ADMIN_EMAILS.each do |email|
+      SYSTEM_ADMIN_EMAILS.each do |email|
         expect(User.find_by(email: email)).to be_platform_staff
       end
       expect(created.map(&:email)).to match_array(all_staff_emails)
@@ -19,7 +19,7 @@ RSpec.describe Seed::Global::StaffService do
     it "signs created staff in with the dev/test initial password" do
       described_class.ensure_all!
 
-      user = User.find_by!(email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+      user = User.find_by!(email: SYSTEM_SUPER_ADMIN_EMAILS.last)
 
       expect(user.authenticate("Password@1234")).to eq(user)
       expect(user.verified).to be(true)
@@ -27,7 +27,7 @@ RSpec.describe Seed::Global::StaffService do
 
     it "is idempotent and never resets an existing staff password on rerun" do
       described_class.ensure_all!
-      user = User.find_by!(email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+      user = User.find_by!(email: SYSTEM_SUPER_ADMIN_EMAILS.last)
       user.update!(password: "ChangedByOwner@9876", password_confirmation: "ChangedByOwner@9876")
 
       expect { described_class.ensure_all! }
@@ -58,7 +58,7 @@ RSpec.describe Seed::Global::StaffService do
 
     it "leaves a non-staff account holding a staff email untouched instead of promoting it" do
       user = create(:user)
-      user.update_columns(email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+      user.update_columns(email: SYSTEM_SUPER_ADMIN_EMAILS.last)
 
       described_class.ensure_all!
 

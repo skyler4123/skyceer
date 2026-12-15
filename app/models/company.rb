@@ -3,7 +3,7 @@
 # Company — Atomic purpose: tenant root that owns every company-scoped record
 # (branches, employees, catalog, orders, stock, payments, settings).
 #
-# Why it exists: Skyceer is multi-tenant; one Company row is the authorization and
+# Why it exists: the app is multi-tenant; one Company row is the authorization and
 # data boundary, and its business_type (retail, restaurant, hospital, education,
 # hotel, fitness) selects the seed and feature profile.
 # How it works: belongs to the owner User; creating a company initializes its
@@ -64,7 +64,7 @@ class Company < ApplicationRecord
 
   # --- Enums ---
   enum :country, COUNTRY_CODES, prefix: true
-  # business_type is a seeding/labeling hint only. Skyceer is a dynamic,
+  # business_type is a seeding/labeling hint only. The app is a dynamic,
   # atomic system: categories, properties, appointments, and ABAC policies
   # define runtime behavior. Companies with different business_type values
   # use the same code paths. Do not add runtime `business_type_*?` branches.
@@ -196,7 +196,7 @@ class Company < ApplicationRecord
   has_many :company_monthly_usages, dependent: :destroy
   has_many :company_usage_logs, dependent: :destroy
   has_many :company_tickets, dependent: :destroy
-  # Internal Skyceer question log; never exposed to the company UI.
+  # Internal the app question log; never exposed to the company UI.
   has_many :ai_chat_messages, dependent: :destroy
   has_many :company_ticket_comments, dependent: :destroy
   has_many :company_ticket_logs, dependent: :destroy

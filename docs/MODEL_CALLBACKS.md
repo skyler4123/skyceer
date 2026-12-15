@@ -1,4 +1,4 @@
-# Skyceer Model Callback Reference
+# Model Callback Reference
 
 > **⚠️ MANDATORY**: This document must be updated whenever a model or concern callback is added, removed, or modified. Keeping this in sync ensures the entire team (and AI agents) understand the system's behavior.
 
@@ -270,7 +270,7 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
-| `after_create :stamp_first_response_and_log` | — | `stamp_first_response_and_log` | When the author is a system employee (Skyceer staff identity in the system company) and the ticket has no `first_responded_at`, stamps it; tenant employee comments never stamp. Always writes the audit `CompanyTicketLog` (`action: :commented`, actor = comment author employee). |
+| `after_create :stamp_first_response_and_log` | — | `stamp_first_response_and_log` | When the author is a system employee (platform staff identity in the system company) and the ticket has no `first_responded_at`, stamps it; tenant employee comments never stamp. Always writes the audit `CompanyTicketLog` (`action: :commented`, actor = comment author employee). |
 
 ---
 

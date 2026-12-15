@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 # CompanyTicket — Atomic purpose: support ticket raised by a company employee to
-# the Skyceer platform team.
+# the app platform team.
 #
 # Why it exists: tenant support needs a separate queue, SLA timestamps,
-# assignment to Skyceer staff, comments, and an audit log; it is distinct from
+# assignment to platform staff, comments, and an audit log; it is distinct from
 # internal employee Tickets (see docs/TICKET.md).
 # How it works: belongs to company/employee and optional assigned_user (staff
 # admin/super_admin); status drives workflow_status mirroring and resolved_at;
@@ -159,6 +159,6 @@ class CompanyTicket < ApplicationRecord
     return if assigned_user.nil?
     return if assigned_user.platform_staff?
 
-    errors.add(:assigned_user, "must be Skyceer staff")
+    errors.add(:assigned_user, "must be platform staff")
   end
 end

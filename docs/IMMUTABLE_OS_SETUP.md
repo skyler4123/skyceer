@@ -1,4 +1,4 @@
-# Skyceer on Immutable OS (Distrobox + Docker + VS Code)
+# on Immutable OS (Distrobox + Docker + VS Code)
 
 > **Scope**: generic Immutable OS (Bazzite, Silverblue, Bluefin, Aurora) with Bazzite callouts.
 > Distrobox container: Ubuntu 22.04. Ruby 4.0.10 via **rbenv**. Follows `COMMANDS.md` + `docker-compose.yml`.
@@ -6,7 +6,7 @@
 ## 0. Why Distrobox
 
 Immutable OS keeps `/usr` read-only — you cannot `dnf install ruby postgres` on the host.
-All Skyceer development happens **inside a Distrobox container**:
+All the app development happens **inside a Distrobox container**:
 
 - Host stays clean (only Distrobox + exported VS Code launcher).
 - Container holds Ruby, Docker, system libs, gems.
@@ -159,7 +159,7 @@ distrobox-export --app code
 - Docker starts automatically when the container starts (`systemctl enable docker` + `--init`).
 - VS Code appears in the host application menu shortly after export.
 
-## 3. Part B — Skyceer inside the box
+## 3. Part B — the app inside the box
 
 All commands below run **inside** `distrobox enter --root dev`. Every tool below is a
 box install, never a host install — that is what keeps `localhost` identical everywhere (§0.1).

@@ -25,7 +25,7 @@ export default class Mobile_Sessions_NewController extends Controller {
   formAction() { return Helpers.mobile_sign_in_path() }
 
   /** @returns {string} */
-  documentTitle() { return "Sign in · Skyceer" }
+  documentTitle() { return `Sign in · ${SYSTEM_NAME}` }
 
   /** @returns {string} */
   portalLabel() { return translate("ERP") }
@@ -48,7 +48,7 @@ export default class Mobile_Sessions_NewController extends Controller {
       <p class="mt-6 text-center text-sm text-muted-foreground">
         <a href="${Helpers.mobile_admin_sign_in_path()}"
           class="cursor-pointer font-semibold text-primary hover:text-primary/80">
-          ${translate("Sign in as Skyceer staff")}
+          ${translate("Sign in as platform staff")}
         </a>
       </p>
     `
@@ -87,7 +87,7 @@ export default class Mobile_Sessions_NewController extends Controller {
               <span class="material-symbols-outlined text-4xl">hub</span>
             </div>
             <div class="mb-1 flex items-center gap-2">
-              <span class="text-2xl font-extrabold tracking-tight text-foreground">${translate("Skyceer")}</span>
+              <span class="text-2xl font-extrabold tracking-tight text-foreground">${SYSTEM_NAME}</span>
               <span class="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary">${this.portalLabel()}</span>
             </div>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-foreground">${this.headline()}</h1>
@@ -148,7 +148,7 @@ export default class Mobile_Sessions_NewController extends Controller {
 
           ${this.alternateHTML()}
 
-          <p class="mt-8 text-center text-xs text-muted-foreground">${translate("Protected by Skyceer")}</p>
+          <p class="mt-8 text-center text-xs text-muted-foreground">${translate("Protected")}</p>
         </div>
       </main>
     `

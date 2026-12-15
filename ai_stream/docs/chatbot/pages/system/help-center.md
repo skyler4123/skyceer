@@ -16,7 +16,7 @@ last_verified: 2026-12-11
 
 ## What is this page for?
 
-Help Center is where a company asks Skyceer support for help. You open a support ticket,
+Help Center is where a company asks support for help. You open a support ticket,
 describe the problem, attach a screenshot or a spreadsheet, and follow the replies in one
 thread.
 
@@ -36,7 +36,7 @@ The ticket page shows the subject, category, description, **Attachments**, a col
 action). It also shows the assignee and who created it.
 
 **Activity** starts collapsed. Open it to see who did what — the person's name, a
-**Skyceer Support** badge when the action came from support, and the status change. It
+**Support** badge when the action came from support, and the status change. It
 records the creation, comments, assignments, status changes, ratings, and visibility
 changes; it does not change the ticket.
 
@@ -59,7 +59,7 @@ changes; it does not change the ticket.
   file is refused with a message.
 - Comments are kept in order and cannot be edited or deleted after posting.
 - **Activity** starts collapsed and opens on click. Each entry names the person who acted
-  and marks support entries with a **Skyceer Support** badge.
+  and marks support entries with a **Support** badge.
 - A ticket's status changes as support works on it. You can add a comment at any status.
 - The thread is shared with the company, not private to the person who opened it.
 

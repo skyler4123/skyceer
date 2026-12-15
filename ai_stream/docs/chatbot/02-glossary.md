@@ -135,7 +135,7 @@ plan credits are not carried over. Self-serve plan purchase is not available yet
 
 ## Subscription plan
 
-A prepaid credit plan for a fixed term, applied by Skyceer. It grants more credits
+A prepaid credit plan for a fixed term, applied by our team. It grants more credits
 than the matching top-up and replaces the plan balance with the next plan's grant
 at each term boundary. It is not a feature tier and not a self-serve purchase yet.
 

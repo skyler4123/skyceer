@@ -88,7 +88,7 @@ class WEBSOCKET
         channel: WEBSOCKET.channel_name(model_name, id),
         event_key: :test,
         data: {
-          project: "Skyceer",
+          project: SYSTEM_NAME,
           project_type: "ERP"
         }
       )

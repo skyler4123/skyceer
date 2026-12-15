@@ -1,6 +1,6 @@
 # AI Assistant → Chat
 
-The in-product chat page. The assistant answers from the Skyceer product
+The in-product chat page. The assistant answers from the app product
 documentation in `ai_stream/docs/chatbot/`. The Go streamer owns the corpus, the
 page selection, the prompt, and the provider call; Rails owns the page, the
 short-lived token, the quotas, the question log, and the provider configuration.
@@ -511,7 +511,7 @@ Sidebar: `AI Assistant` contains `Chat` (`smart_toy`). Helpers:
 
 The page header shows a static notice (no dismiss, no modal):
 
-> Questions you send here are recorded and may be reviewed by Skyceer staff to improve the product. Your company cannot see them.
+> Questions you send here are recorded and may be reviewed by platform staff to improve the product. Your company cannot see them.
 
 The Stimulus controller generates one `conversationId` per page mount, extracts
 the last `user` message on each submission, and posts it to
@@ -680,7 +680,7 @@ use: This is where a role's access is decided...
 related: authorization-roles, concept-access-control
 
 [faq] faq-getting-started | Getting started & company setup
-asks: What is Skyceer...? | How do I create an account...?
+asks: What is the app...? | How do I create an account...?
 
 [labels] ui-labels | UI labels
 use: English to Vietnamese labels shown in the product...
@@ -822,7 +822,7 @@ corpus is the only source, and its guard scripts are what keep answers true.
   and set `AI_STREAM_INTERNAL_URL` to the internal service address.
 - Web-only; the Android shell has no Chat screen and no AI Questions admin screen.
 
-## 11. AI Questions (Skyceer admin)
+## 11. AI Questions (the app admin)
 
 `/admin/ai_chat_messages` is the internal triage page. `Admin::ApplicationController`
 already redirects non-`platform_staff?` users to root; there is no company-facing

@@ -4,18 +4,18 @@ title: Credits, billing & usage
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-11'
+last_verified: '2026-12-15'
 ---
 
 # Credits, billing & usage
 
-## How does Skyceer charge for usage?
+## How does the app charge for usage?
 
-Skyceer's standard self-serve billing uses prepaid credits. A company wallet can hold three balances: plan credits from a subscription plan applied by Skyceer, purchased credits from a top-up (main), and granted promotional credits (promo). Metered actions deduct after a successful request in this order: plan credits first, then promo, then main. There is no invoice-per-action; the wallet is the billing boundary, and Billing shows the purchase history behind the balance. A new company receives a promotional balance so it can start working immediately. Self-serve subscription plans are not available yet.
+The standard self-serve billing uses prepaid credits. A company wallet can hold three balances: plan credits from a subscription plan applied by our team, purchased credits from a top-up (main), and granted promotional credits (promo). Metered actions deduct after a successful request in this order: plan credits first, then promo, then main. There is no invoice-per-action; the wallet is the billing boundary, and Billing shows the purchase history behind the balance. A new company receives a promotional balance so it can start working immediately. Self-serve subscription plans are not available yet.
 
 ## Can I subscribe to a plan?
 
-Not yet. Self-serve subscription plans are not available in the app. Skyceer currently sells prepaid credits through Top Up. If a plan has been applied to your company, its plan credits appear on Usage and Billing, are used before promo and main because they expire, and unused plan credits expire at the end of the term. To ask whether a plan is available for your company, open Help Center.
+Not yet. Self-serve subscription plans are not available in the app. The app currently sells prepaid credits through Top Up. If a plan has been applied to your company, its plan credits appear on Usage and Billing, are used before promo and main because they expire, and unused plan credits expire at the end of the term. To ask whether a plan is available for your company, open Help Center.
 
 **Where to go**
 
@@ -24,11 +24,11 @@ Not yet. Self-serve subscription plans are not available in the app. Skyceer cur
 
 ## What are plan, promo, and main credits?
 
-Plan credits come from a subscription plan applied to your company. They are spent first because they expire at the end of the plan term; unused plan credits are not carried over. Promo credits are granted by Skyceer, a signup bonus, or a promotional campaign and are spent after plan credits. Main credits are purchased through a top-up and are spent last. The three balances together decide whether the company is active or suspended. Self-serve plans are not available yet.
+Plan credits come from a subscription plan applied to your company. They are spent first because they expire at the end of the plan term; unused plan credits are not carried over. Promo credits are granted by the app, a signup bonus, or a promotional campaign and are spent after plan credits. Main credits are purchased through a top-up and are spent last. The three balances together decide whether the company is active or suspended. Self-serve plans are not available yet.
 
 ## Which actions consume credits, and when exactly?
 
-Skyceer enables metering only for specific actions, and Skyceer's rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from Skyceer's short-lived data cache still counts as an access. The charge never blocks the page response.
+The app enables metering only for specific actions, and the rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from the short-lived data cache still counts as an access. The charge never blocks the page response.
 
 ## What happens when the balance reaches zero or goes negative?
 

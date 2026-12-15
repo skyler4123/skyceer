@@ -49,7 +49,7 @@ export default class Admin_AiChatMessages_IndexController extends Admin_LayoutCo
       <div class="space-y-4 p-4 md:p-6">
         <div class="flex flex-col gap-1">
           <h2 class="text-lg font-bold text-foreground">${translate("AI Questions")}</h2>
-          <p class="text-sm text-muted-foreground">${translate("Questions employees ask the AI assistant. Skyceer staff use this log to improve the product. Companies cannot see it.")}</p>
+          <p class="text-sm text-muted-foreground">${translate("Questions employees ask the AI assistant. Platform staff use this log to improve the product. Companies cannot see it.")}</p>
         </div>
 
         ${this.loadError

@@ -1,4 +1,4 @@
-rails new skyceer --database=postgresql --css=tailwind
+rails new myapp --database=postgresql --css=tailwind
 
 rails generate authentication --omniauthable --passwordless --invitable
 

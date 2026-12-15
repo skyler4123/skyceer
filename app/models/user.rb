@@ -119,13 +119,13 @@ class User < ApplicationRecord
 
   # Platform staff: admin portal, ticket assignment, and cross-company access.
   # Staff requires BOTH the DB role and the email allowlist entry
-  # (SKYCEER_SUPER_ADMIN_EMAILS / SKYCEER_ADMIN_EMAILS); the lists never cross.
+  # (SYSTEM_SUPER_ADMIN_EMAILS / SYSTEM_ADMIN_EMAILS); the lists never cross.
   def platform_staff?
-    platform_super_admin? || (system_role_admin? && SKYCEER_ADMIN_EMAILS.include?(email))
+    platform_super_admin? || (system_role_admin? && SYSTEM_ADMIN_EMAILS.include?(email))
   end
 
   def platform_super_admin?
-    system_role_super_admin? && SKYCEER_SUPER_ADMIN_EMAILS.include?(email)
+    system_role_super_admin? && SYSTEM_SUPER_ADMIN_EMAILS.include?(email)
   end
 
   # The pending/processing PurgeUser locking this account out, if any.
@@ -207,7 +207,7 @@ class User < ApplicationRecord
     return unless system_role_super_admin? || system_role_admin?
     return if platform_staff?
 
-    errors.add(:email, "is not authorized for Skyceer staff access")
+    errors.add(:email, "is not authorized for platform staff access")
   end
 
   # Listed staff emails are sign-in only: public sign-up, Google account
@@ -217,9 +217,9 @@ class User < ApplicationRecord
   # stays updatable until its conflict is resolved manually.
   def staff_listed_email_must_use_matching_role
     return if system_role_super_admin? || system_role_admin?
-    return unless SKYCEER_SUPER_ADMIN_EMAILS.include?(email) || SKYCEER_ADMIN_EMAILS.include?(email)
+    return unless SYSTEM_SUPER_ADMIN_EMAILS.include?(email) || SYSTEM_ADMIN_EMAILS.include?(email)
 
-    errors.add(:email, "is reserved for Skyceer staff sign-in")
+    errors.add(:email, "is reserved for platform staff sign-in")
   end
 
   def refresh_cache

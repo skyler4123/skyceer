@@ -8,14 +8,14 @@ policy_key: privacy_policy
 
 > **The short version**
 >
-> - We collect the account and company data you give us, the employee and customer data your company puts into Skyceer, and basic usage data needed to run the service.
+> - We collect the account and company data you give us, the employee and customer data your company puts into the app, and basic usage data needed to run the service.
 > - We use it to run your workspace, process payroll and operations you set up, keep the service secure, and — only if you opt in — send marketing messages.
 > - Your company's employee and customer data belongs to your company: you decide why it is processed, and we process it on your instructions as your processor. We never sell personal data.
 > - You can view and change your marketing consent in the Privacy Center at any time, and ask us to access, fix, or delete your account data.
 
 ## Who we are
 
-Skyceer Technologies Inc. (skyceer.com) operates Skyceer. For data about your own account, we are the data controller. For data your company stores about its employees and customers, your company is the controller and we act as its processor. Questions about this policy: pkphung2001@gmail.com.
+The app Technologies Inc. operates the service. For data about your own account, we are the data controller. For data your company stores about its employees and customers, your company is the controller and we act as its processor. Questions about this policy: pkphung2001@gmail.com.
 
 ## What we collect
 
@@ -31,7 +31,7 @@ Messages you send us, including AI assistant questions (see “AI assistant” b
 
 To provide the service you signed up for: running your workspace, working out payroll and attendance, processing orders, and storing your files.
 
-To run and secure Skyceer: authentication, permission checks, fraud and abuse prevention, and audit logs.
+To run and secure the app: authentication, permission checks, fraud and abuse prevention, and audit logs.
 
 To communicate with you about your account and service changes. Marketing messages are sent only with your separate, optional consent, which you can withdraw anytime in the Privacy Center.
 
@@ -39,7 +39,7 @@ Where your company entered sensitive data (for example salary or bank details), 
 
 ## Sharing and service providers
 
-We do not sell personal data. We share limited data with service providers that help us run Skyceer: Google (sign-in), DigitalOcean (hosting, in Singapore), Cloudflare R2 (file storage), and Google Gemini (AI assistant). Some processing may occur outside Vietnam; where required we complete the applicable transfer assessment.
+We do not sell personal data. We share limited data with service providers that help us run the app: Google (sign-in), DigitalOcean (hosting, in Singapore), Cloudflare R2 (file storage), and Google Gemini (AI assistant). Some processing may occur outside Vietnam; where required we complete the applicable transfer assessment.
 
 We may disclose data where the law requires it, or to protect users and the service from fraud and abuse.
 
@@ -53,7 +53,7 @@ We keep account and company data while your account or company is active. When y
 
 ## Your rights
 
-Subject to applicable law, you may ask us to access, correct, export, restrict, or delete your personal data, and to withdraw consent where processing relied on it. Signed-in users can manage marketing consent in the Privacy Center. To exercise other rights, contact pkphung2001@gmail.com; we may need to verify your identity first. If your data was entered by your company (for example you are an employee of a Skyceer customer), your company controls that data — we will direct your request to them and help them fulfil it.
+Subject to applicable law, you may ask us to access, correct, export, restrict, or delete your personal data, and to withdraw consent where processing relied on it. Signed-in users can manage marketing consent in the Privacy Center. To exercise other rights, contact pkphung2001@gmail.com; we may need to verify your identity first. If your data was entered by your company (for example you are an employee of a customer), your company controls that data — we will direct your request to them and help them fulfil it.
 
 ## Security
 

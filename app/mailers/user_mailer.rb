@@ -29,7 +29,7 @@ class UserMailer < ApplicationMailer
     @signed_id = @purge_user.generate_token_for(:account_restore)
     @purge_at = @purge_user.purge_at
 
-    mail to: @user.email, subject: "Your Skyceer account deletion is scheduled"
+    mail to: @user.email, subject: "Your account deletion is scheduled"
   end
 
   def account_deletion_reminder
@@ -38,7 +38,7 @@ class UserMailer < ApplicationMailer
     @signed_id = @purge_user.generate_token_for(:account_restore)
     @purge_at = @purge_user.purge_at
 
-    mail to: @user.email, subject: "Your Skyceer account will be deleted soon"
+    mail to: @user.email, subject: "Your account will be deleted soon"
   end
 
   # Sent when an owner provisions a login for an employee (or resends it).
@@ -50,7 +50,7 @@ class UserMailer < ApplicationMailer
     @expiry_minutes = PASSWORD_RESET_TOKEN_EXPIRY.in_minutes.to_i
     @signed_id = @user.generate_token_for(:password_reset)
 
-    subject = @company.present? ? "Set up your #{@company.name} account" : "Set up your Skyceer account"
+    subject = @company.present? ? "Set up your #{@company.name} account" : "Set up your account"
     mail to: @user.email, subject: subject
   end
 end

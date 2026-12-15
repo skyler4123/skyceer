@@ -192,7 +192,7 @@ if Rails.env.production?
   end
 end
 
-# Dynamic property string slots are unbounded varchar in PostgreSQL. Skyceer
+# Dynamic property string slots are unbounded varchar in PostgreSQL. The app
 # applies the conventional varchar(255) maximum in the model layer.
 PROPERTY_STRING_MAX_LENGTH = 255
 
@@ -258,12 +258,12 @@ EXAM_SUBMIT_GRACE_SECONDS = 30
 
 # Company-only workflow statuses (companies.workflow_status).
 #
-# These answer "can this tenant use Skyceer and should background jobs process it?"
+# These answer "can this tenant use the app and should background jobs process it?"
 # They are deliberately separate from the order/payment WORKFLOW_STATUS above.
 #
 # active   — normal company with usable credit. Full web access and processed by
 #            company-wide background jobs.
-# disabled — owner no longer uses Skyceer. Excluded from company-wide background
+# disabled — owner no longer uses the app. Excluded from company-wide background
 #            jobs. Not derived automatically; a later credit movement returns it
 #            to active.
 # suspend  — no usable credit (main + promo <= 0). Web, JSON, and mobile requests
@@ -355,7 +355,23 @@ PASSWORD_RESET_TOKEN_EXPIRY = 15.minutes
 # must set their own password through the reset link.
 INVITED_USER_PASSWORD_LENGTH = 24
 
-# --- Skyceer staff email allowlists ---
+# =============================================================================
+# System identity — BE↔FE MIRROR (see docs/CONSTANTS.md "System name")
+#
+# SYSTEM_NAME is the single BE home of the project/product name. It is
+# mirrored 1:1 by SYSTEM_NAME in
+# app/javascript/controllers/helpers/system_helpers.js (FE). The two MUST
+# stay in sync: change both in the same commit, or the UI and the server
+# will disagree on the product name. Casings are DERIVED from this one
+# value (SYSTEM_NAME_UPCASE below) — never store a second literal, and
+# never write the brand as a new literal in app code: use SYSTEM_NAME
+# where the name itself is the content (wordmarks, titles, memos), or
+# drop the word from sentences entirely.
+# =============================================================================
+SYSTEM_NAME = "Skyceer".freeze
+SYSTEM_NAME_UPCASE = SYSTEM_NAME.upcase.freeze
+
+# --- Staff email allowlists ---
 # The only email addresses allowed to hold a staff system_role. A User is
 # staff only when the DB role AND the list entry agree (User#platform_staff?);
 # creating or updating a User to super_admin/admin with any other email is
@@ -368,7 +384,7 @@ INVITED_USER_PASSWORD_LENGTH = 24
 # can only sign in to the provisioned account. Keep owner/personal entries at
 # the END of the super admin list: demo seeding and factories read `.first`.
 # Emails only — never passwords. See docs/AUTHENTICATION.md §9.
-SKYCEER_SUPER_ADMIN_EMAILS = [
+SYSTEM_SUPER_ADMIN_EMAILS = [
   "super_admin_1@system.com",
   "super_admin_2@system.com",
   "system_global@system.com",
@@ -376,7 +392,7 @@ SKYCEER_SUPER_ADMIN_EMAILS = [
   "system_vn@system.com",
   "pkphung2001@gmail.com"
 ].freeze
-SKYCEER_ADMIN_EMAILS = [
+SYSTEM_ADMIN_EMAILS = [
   "admin_1@system.com",
   "admin_2@system.com"
 ].freeze
@@ -385,7 +401,7 @@ SKYCEER_ADMIN_EMAILS = [
 # development/test, so a developer can sign in right after init. Production
 # provisioning never uses this: it generates a random password and emails the
 # staff member a link to set their own. Never put a real password here.
-SKYCEER_STAFF_INITIAL_PASSWORD = "Password@1234".freeze
+SYSTEM_STAFF_INITIAL_PASSWORD = "Password@1234".freeze
 
 # The Operations and Operation Configs index payloads are company-level and
 # change rarely. Explicit deletes keep them fresh; the TTL is a backstop.
@@ -487,7 +503,7 @@ CREDIT_USAGE_RATES = {
   create_customer: 7
 }.freeze
 
-# Company subscription plans (Skyceer → company prepaid credit plans).
+# Company subscription plans (the app → company prepaid credit plans).
 #
 # A plan sells the same money tier as a top-up but grants more credits; the
 # grant lives in the subscription bucket and expires at the end of the term.
@@ -565,7 +581,7 @@ LOW_STOCK_THRESHOLD = 10
 STOCK_ADJUSTMENT_REASONS = [ "Count correction", "Damage", "Found", "Other" ].freeze
 
 # =============================================================================
-# Company Support Tickets (B2B — company → Skyceer)
+# Company Support Tickets (B2B — company → the app)
 # Ticket-level: used by CompanyTicket::FileAttachmentConcern (CompanyTicket).
 # Comment-level: used by CompanyTicketComment (one image XOR one file).
 # =============================================================================
@@ -723,7 +739,7 @@ IMPORTABLE_RESOURCES = {
 # =============================================================================
 
 # =============================================================================
-# Export (index pages → CSV). Skyceer-level toggle: applies to every company.
+# Export (index pages → CSV). Platform-level toggle: applies to every company.
 # =============================================================================
 # Operation catalog
 #
@@ -778,11 +794,11 @@ WELCOME_NOTIFICATION_DELAY = 1.minute
 # Country → welcome name/description. Fallback is :us when the country is unknown.
 WELCOME_NOTIFICATION_CONTENT = {
   us: {
-    name: "Welcome to Skyceer!",
+    name: "Welcome!",
     description: "Your company is ready. Explore your dashboard, invite your team, and start selling — we're here if you need help."
   },
   vn: {
-    name: "Chào mừng bạn đến với Skyceer!",
+    name: "Chào mừng bạn!",
     description: "Công ty của bạn đã sẵn sàng. Hãy khám phá bảng điều khiển, mời đội ngũ của bạn và bắt đầu bán hàng — chúng tôi luôn sẵn sàng hỗ trợ."
   }
 }.freeze
@@ -795,11 +811,11 @@ WELCOME_NOTIFICATION_CONTENT = {
 # Interpolation keys: %{amount}, %{name}, %{max_cap}.
 # =============================================================================
 
-# Default notification title. Example: "Skyceer gave you 300 credits!"
-PROMO_DEFAULT_TITLE = "Skyceer gave you %{amount} credits!".freeze
+# Default notification title. Example: "You received 300 credits!"
+PROMO_DEFAULT_TITLE = "You received %{amount} credits!".freeze
 
 # Default notification body. Example: "Promo 'Holiday Bonus' added 300 promo credits (cap 1000). ..."
-PROMO_DEFAULT_BODY = "Promo '%{name}' added %{amount} promo credits (cap %{max_cap}). Thank you for using Skyceer! Here is our help to grow your business.".freeze
+PROMO_DEFAULT_BODY = "Promo '%{name}' added %{amount} promo credits (cap %{max_cap}). Thank you for using the app! Here is our help to grow your business.".freeze
 
 # =============================================================================
 # Workflow Step Colors (semantic Tailwind classes — must be listed literally so

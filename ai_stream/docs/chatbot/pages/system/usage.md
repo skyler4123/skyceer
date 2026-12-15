@@ -103,7 +103,7 @@ Usage is not part of the mobile app. Open the product in a desktop browser.
 
 ## Not available yet
 
-- Self-serve subscription plans; a plan can only be applied by Skyceer for now.
+- Self-serve subscription plans; a plan can only be applied by our team for now.
 - Back-filling a usage log.
 - Exporting usage.
 - A spend limit or alert threshold.

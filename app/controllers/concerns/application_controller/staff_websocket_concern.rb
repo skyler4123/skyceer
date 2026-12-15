@@ -1,6 +1,6 @@
 # app/controllers/concerns/application_controller/staff_websocket_concern.rb
 #
-# WebSocket connection channels for Skyceer staff pages (web admin + mobile
+# WebSocket connection channels for platform staff pages (web admin + mobile
 # admin). Staff have no current_company, so the generic WebsocketConcern (which
 # requires one) cannot mint their token. This concern authorizes the user
 # channel always and, on a ticket detail page, the ticket's company channel so

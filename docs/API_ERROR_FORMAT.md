@@ -1,4 +1,4 @@
-# Skyceer API Error Response Format
+# API Error Response Format
 
 ## Rule
 

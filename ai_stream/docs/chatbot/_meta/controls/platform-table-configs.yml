@@ -38,8 +38,8 @@ labels:
 - Column labels come from Property Mapping. This page controls order, visibility,
   search, and filters.
 - Computed
-- Computed by Skyceer from related data. Not searchable or filterable.
-- Computed columns are calculated by Skyceer from related data. They cannot be searched
+- Computed from related data. Not searchable or filterable.
+- Computed columns are calculated from related data. They cannot be searched
   or filtered.
 - Computed columns are not searchable.
 - Computed columns cannot be filtered.

@@ -13,13 +13,13 @@ FactoryBot.define do
 
     trait :admin do
       initialize_with do
-        Seed::UserService.new(system_role: :admin, email: SKYCEER_ADMIN_EMAILS.first)
+        Seed::UserService.new(system_role: :admin, email: SYSTEM_ADMIN_EMAILS.first)
       end
     end
 
     trait :super_admin do
       initialize_with do
-        Seed::UserService.new(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.first)
+        Seed::UserService.new(system_role: :super_admin, email: SYSTEM_SUPER_ADMIN_EMAILS.first)
       end
     end
   end

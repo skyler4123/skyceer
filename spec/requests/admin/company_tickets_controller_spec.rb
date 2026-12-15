@@ -99,7 +99,7 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
 
     it "rejects a second admin taking the ticket with 422" do
       ticket.assign_to!(admin, actor: admin)
-      other_admin = create(:user, :admin, email: SKYCEER_ADMIN_EMAILS.second)
+      other_admin = create(:user, :admin, email: SYSTEM_ADMIN_EMAILS.second)
       get sign_in_for_test_path(email: other_admin.email)
 
       post assign_admin_company_ticket_path(ticket), as: :json
