@@ -25,6 +25,12 @@ RSpec.describe UserMailer, type: :mailer do
       expect(sid).to be_present
       expect(User.find_by_token_for(:password_reset, sid)).to eq(user)
     end
+
+    it "never includes the account password in the invitation mail" do
+      mail = described_class.with(user: user, company: nil).invitation_instructions
+
+      expect(mail.body.encoded).not_to include("Password@1234")
+    end
   end
 
   describe "#password_reset" do

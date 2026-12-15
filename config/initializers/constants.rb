@@ -359,22 +359,33 @@ INVITED_USER_PASSWORD_LENGTH = 24
 # The only email addresses allowed to hold a staff system_role. A User is
 # staff only when the DB role AND the list entry agree (User#platform_staff?);
 # creating or updating a User to super_admin/admin with any other email is
-# invalid. Onboarding: add the work email here (code change), then create the
-# User with that email and role. Offboarding: demote the User first, then
-# remove the email — removing the email alone revokes staff access at the
-# next checker call and leaves the row un-updatable until demoted. Emails
-# only — never passwords. See docs/AUTHENTICATION.md.
+# invalid. Staff accounts are provisioned by Rails at server boot
+# (Seed::Global::StaffService via Seed::Global::Seeder): missing allowlisted
+# emails are created, unsupported staff pairings are disabled (demoted, sessions
+# revoked), and a listed email held by a non-staff account is conflict-logged,
+# never silently promoted. Listed emails are sign-in only — the create-only
+# User validation refuses public sign-up / OAuth creation for them, so staff
+# can only sign in to the provisioned account. Keep owner/personal entries at
+# the END of the super admin list: demo seeding and factories read `.first`.
+# Emails only — never passwords. See docs/AUTHENTICATION.md §9.
 SKYCEER_SUPER_ADMIN_EMAILS = [
   "super_admin_1@system.com",
   "super_admin_2@system.com",
   "system_global@system.com",
   "system_us@system.com",
-  "system_vn@system.com"
+  "system_vn@system.com",
+  "pkphung2001@gmail.com"
 ].freeze
 SKYCEER_ADMIN_EMAILS = [
   "admin_1@system.com",
   "admin_2@system.com"
 ].freeze
+
+# Initial password for boot-provisioned staff accounts and demo seed users in
+# development/test, so a developer can sign in right after init. Production
+# provisioning never uses this: it generates a random password and emails the
+# staff member a link to set their own. Never put a real password here.
+SKYCEER_STAFF_INITIAL_PASSWORD = "Password@1234".freeze
 
 # The Operations and Operation Configs index payloads are company-level and
 # change rarely. Explicit deletes keep them fresh; the TTL is a backstop.

@@ -121,6 +121,10 @@ The three system user emails (`system_global@system.com`,
 `SKYCEER_SUPER_ADMIN_EMAILS`, so the staff-email validation on `User` passes
 (see `docs/AUTHENTICATION.md` §9). A future `System` code needs its
 `<code>@system.com` email added to that constant before the System is created.
+Boot ordering: `Seed::Global::Seeder` runs `SystemService` **before**
+`StaffService`, so system users are created by `System#ensure_company!`
+(already-existing on later boots) and staff provisioning finds them in place —
+never duplicated and never sent an invitation mail.
 
 **System employees (2026-12-11):** every platform staff user (`admin` /
 `super_admin`) can hold a *system_employee* — an `Employee` record in the

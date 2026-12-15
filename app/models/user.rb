@@ -69,6 +69,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, allow_nil: true, length: { minimum: 12 }
   validate :staff_email_must_be_allowlisted
+  validate :staff_listed_email_must_use_matching_role, on: :create
 
   # ----------------------------------------------------------------------------------------------------
   validates :name, uniqueness: true, allow_blank: true
@@ -207,6 +208,18 @@ class User < ApplicationRecord
     return if platform_staff?
 
     errors.add(:email, "is not authorized for Skyceer staff access")
+  end
+
+  # Listed staff emails are sign-in only: public sign-up, Google account
+  # creation, and other create paths may not claim them for a non-staff role.
+  # Staff rows are created by boot provisioning (Seed::Global::StaffService).
+  # Create-only, so a pre-existing non-staff account that holds a listed email
+  # stays updatable until its conflict is resolved manually.
+  def staff_listed_email_must_use_matching_role
+    return if system_role_super_admin? || system_role_admin?
+    return unless SKYCEER_SUPER_ADMIN_EMAILS.include?(email) || SKYCEER_ADMIN_EMAILS.include?(email)
+
+    errors.add(:email, "is reserved for Skyceer staff sign-in")
   end
 
   def refresh_cache

@@ -123,6 +123,11 @@ describe "name uniqueness" do
       user = User.new(system_role: :super_admin, email: "not_staff@example.com")
       expect(user).not_to be_platform_super_admin
     end
+
+    it "returns true for the last super admin allowlist entry" do
+      user = User.new(system_role: :super_admin, email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+      expect(user).to be_platform_super_admin
+    end
   end
 
   describe "staff email allowlist validation" do
@@ -152,6 +157,27 @@ describe "name uniqueness" do
     it "still allows non-staff users with any email" do
       user = build(:user, system_role: :company_owner, email: "owner@example.com")
       expect(user).to be_valid
+    end
+
+    it "rejects creating a non-staff user whose email is on the super admin list (staff are sign-in only)" do
+      user = build(:user, system_role: :company_employee, email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to include("is reserved for Skyceer staff sign-in")
+    end
+
+    it "rejects creating a company_owner whose email is on the admin list" do
+      user = build(:user, system_role: :company_owner, email: SKYCEER_ADMIN_EMAILS.last)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:email]).to include("is reserved for Skyceer staff sign-in")
+    end
+
+    it "still allows updating an existing account that holds a listed email (grandfathered rows)" do
+      user = create(:user)
+      user.update_columns(email: SKYCEER_SUPER_ADMIN_EMAILS.last)
+
+      expect(user.update(name: "Renamed Owner")).to be(true)
     end
   end
 

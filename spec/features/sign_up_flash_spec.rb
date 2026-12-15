@@ -41,6 +41,24 @@ RSpec.feature "Sign up flash messages", type: :feature, js: true do
     expect(page).to have_content(/doesn.*t match|confirmation/i)
   end
 
+  scenario "refuses sign-up with a Skyceer staff email (staff accounts sign in only)" do
+    visit sign_up_path
+
+    within 'form[role="sign-up-form"]', wait: 10 do
+      fill_in "Email", with: SKYCEER_SUPER_ADMIN_EMAILS.last
+      fill_in "Password", with: new_user_params[:password]
+      fill_in "Password confirmation", with: new_user_params[:password_confirmation]
+      find("#terms-accepted").set(true)
+      find("#privacy-accepted").set(true)
+      click_button "Sign Up"
+    end
+
+    expect(page).to have_current_path(sign_up_path, wait: 10)
+    expect(page).to have_selector('p#alert', wait: 10)
+    expect(page).to have_content(/reserved for Skyceer staff/)
+    expect(User.find_by(email: SKYCEER_SUPER_ADMIN_EMAILS.last)).to be_nil
+  end
+
   scenario "stays signed in after page reload" do
     visit sign_up_path
 

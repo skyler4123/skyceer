@@ -2,8 +2,8 @@ class Seed::UserService
   def self.new(
     parent_user: nil,
     email: "user_#{SecureRandom.hex}@gmail.com",
-    password: "Password@1234",
-    password_confirmation: "Password@1234",
+    password: SKYCEER_STAFF_INITIAL_PASSWORD,
+    password_confirmation: SKYCEER_STAFF_INITIAL_PASSWORD,
     verified: true,
     system_role:,
     username: "#{Faker::Internet.username(specifier: 5..8)}_#{SecureRandom.hex(4)}",
