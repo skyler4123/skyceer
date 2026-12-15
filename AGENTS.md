@@ -132,6 +132,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | User-prepared CSV import | `docs/IMPORT.md` — allowlist, exact header contract, full-file dry run, run/rollback |
 | Search | `docs/MEILISEARCH.md` — sync architecture + making a model searchable |
 | External API integration (dev/test) | `docs/MOCK_API.md` — mock server routes + add-new-API template |
+| Seeing sent email in dev (Mailpit inbox, `/rails/mailers` previews) | `docs/EMAIL_PREVIEW.md` — dev-only compose service + preview fixtures; production SMTP is separate/unset |
 | Calling a third-party AI provider (Gemini, future clouds) | `docs/AI_PROVIDERS.md` — plain-service contract (`call`, `mine`), credentials, adding a provider, admin status page |
 | AI Assistant → Chat, the Go SSE streamer, or phase 2 RAG | `docs/AI_CHAT.md` — Rails token/internal config, Go SSE contract, deep-chat handler, deferred RAG checklist |
 | Backlog / future work | `docs/TODO.md` — performance backlog conventions + payroll client-calculation tasks |
