@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# Build the production image and push it to Docker Hub.
+#
+# Reads DOCKER_USERNAME and DOCKER_ACCESS_TOKEN from the repo-root .env
+# (git-ignored; never printed). Builds Dockerfile.production and tags the
+# image with the full git commit SHA:
+#   <DOCKER_USERNAME>/skyceer:<git-sha>
+#
+# Usage:
+#   bin/docker_push           # login, build, push
+#   bin/docker_push --dry-run # print the commands, run none of them
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="$ROOT_DIR/.env"
+REPOSITORY_NAME="skyceer"
+DOCKERFILE_NAME="Dockerfile.production"
+
+DRY_RUN=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run)
+      DRY_RUN=1
+      ;;
+    -h|--help)
+      echo "Usage: bin/docker_push [--dry-run]"
+      echo "Logs in to Docker Hub using DOCKER_USERNAME/DOCKER_ACCESS_TOKEN from .env,"
+      echo "builds $DOCKERFILE_NAME, and pushes <user>/$REPOSITORY_NAME:<full git SHA>."
+      exit 0
+      ;;
+    *)
+      echo "Error: unknown argument '$arg' (try --dry-run or --help)" >&2
+      exit 1
+      ;;
+  esac
+done
+
+echo "Hi, I will fetch DOCKER_USERNAME and DOCKER_ACCESS_TOKEN from .env, make sure they exist there now."
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "Error: .env not found at $ENV_FILE" >&2
+  exit 1
+fi
+
+if ! command -v git >/dev/null 2>&1; then
+  echo "Error: git is not installed or not on PATH" >&2
+  exit 1
+fi
+
+if [[ "$DRY_RUN" -eq 0 ]] && ! command -v docker >/dev/null 2>&1; then
+  echo "Error: docker is not installed or not on PATH" >&2
+  exit 1
+fi
+
+# Parse only the two keys we need. The file is never sourced/evaluated.
+DOCKER_USERNAME=""
+DOCKER_ACCESS_TOKEN=""
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line="${line%$'\r'}"
+  case "$line" in
+    ''|'#'*)
+      continue
+      ;;
+    DOCKER_USERNAME=*|export\ DOCKER_USERNAME=*)
+      value="${line#*=}"
+      DOCKER_USERNAME="$value"
+      ;;
+    DOCKER_ACCESS_TOKEN=*|export\ DOCKER_ACCESS_TOKEN=*)
+      value="${line#*=}"
+      DOCKER_ACCESS_TOKEN="$value"
+      ;;
+  esac
+done < "$ENV_FILE"
+
+# Strip matching surrounding single/double quotes from parsed values.
+strip_quotes() {
+  local value="$1"
+  if [[ "${#value}" -ge 2 ]]; then
+    case "$value" in
+      \"*\"|\'*\') value="${value:1:-1}" ;;
+    esac
+  fi
+  printf '%s' "$value"
+}
+DOCKER_USERNAME="$(strip_quotes "$DOCKER_USERNAME")"
+DOCKER_ACCESS_TOKEN="$(strip_quotes "$DOCKER_ACCESS_TOKEN")"
+
+if [[ -z "$DOCKER_USERNAME" ]]; then
+  echo "Error: DOCKER_USERNAME is missing or empty in .env" >&2
+  exit 1
+fi
+
+if [[ -z "$DOCKER_ACCESS_TOKEN" ]]; then
+  echo "Error: DOCKER_ACCESS_TOKEN is missing or empty in .env" >&2
+  exit 1
+fi
+
+echo "Found DOCKER_USERNAME=$DOCKER_USERNAME in .env (DOCKER_ACCESS_TOKEN is set, hidden)"
+
+cd "$ROOT_DIR"
+
+if [[ ! -f "$DOCKERFILE_NAME" ]]; then
+  echo "Error: $DOCKERFILE_NAME not found in $ROOT_DIR" >&2
+  exit 1
+fi
+
+GIT_COMMIT_HASH="$(git rev-parse HEAD)"
+IMAGE="$DOCKER_USERNAME/$REPOSITORY_NAME:$GIT_COMMIT_HASH"
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Warning: working tree has uncommitted changes; the image contents may not match commit $GIT_COMMIT_HASH" >&2
+fi
+
+echo "Image:      $IMAGE"
+echo "Dockerfile: $DOCKERFILE_NAME"
+echo "Commit:     $GIT_COMMIT_HASH"
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo ""
+  echo "Dry run — would run:"
+  echo "  printf '%s' '********' | docker login --username '$DOCKER_USERNAME' --password-stdin"
+  echo "  docker build -f $DOCKERFILE_NAME -t '$IMAGE' ."
+  echo "  docker push '$IMAGE'"
+  echo "Dry run complete — nothing was logged in, built, or pushed."
+  exit 0
+fi
+
+echo ""
+echo "Logging in to Docker Hub as $DOCKER_USERNAME..."
+if ! printf '%s' "$DOCKER_ACCESS_TOKEN" | docker login --username "$DOCKER_USERNAME" --password-stdin; then
+  echo "Error: docker login failed. Stopping — will not build or push." >&2
+  exit 1
+fi
+echo "Login succeeded."
+
+echo ""
+echo "Building $IMAGE from $DOCKERFILE_NAME..."
+docker build -f "$DOCKERFILE_NAME" -t "$IMAGE" .
+
+echo ""
+echo "Pushing $IMAGE..."
+docker push "$IMAGE"
+
+echo ""
+echo "Done — image pushed successfully."
+echo "Image:      $IMAGE"
+echo "Commit:     $GIT_COMMIT_HASH"
+echo "Dockerfile: $DOCKERFILE_NAME"
+echo "Pull it with: docker pull $IMAGE"
