@@ -2,7 +2,7 @@
 #
 # DEV WORKFLOW (services only): web + job run locally via `bin/dev` for fast
 # iteration — do NOT start the `web` container in dev. Start infra only:
-#   docker compose up -d postgres redis stograge websocket meilisearch mock-api
+#   docker compose up -d postgres redis storage websocket meilisearch mock-api
 #   bin/dev
 # Full-stack compose (the `web` container, jobs inside Puma) is for
 # seed-test / rspec-test files only.
@@ -31,7 +31,7 @@ services:
     tty: true
     depends_on:
       - postgres
-      - stograge
+      - storage
       - websocket
       - meilisearch
 
@@ -47,7 +47,7 @@ services:
       - postgres_data:/var/lib/postgresql
  
   # RustFS Service
-  stograge:
+  storage:
     image: rustfs/rustfs:latest
     ports:
       # RustFS S3 API port
