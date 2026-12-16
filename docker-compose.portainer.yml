@@ -1,0 +1,60 @@
+# docker-compose.portainer.yml
+#
+# Portainer stack for Docker Swarm (single-node manager on a fresh VPS).
+#
+# Normal path — provision and deploy in one go from your machine:
+#   bin/setup_portainer
+#
+# Manual equivalent, on the VPS itself (Ubuntu only — bin/setup_portainer
+# checks /etc/os-release and refuses non-Ubuntu systems):
+#   docker stack deploy -c docker-compose.portainer.yml portainer
+#
+# After the first deploy, open https://<VPS_PUBLIC_IP>:9443 and create the
+# Portainer admin user in the browser. Never hardcode an admin password in
+# this file.
+#
+# Host port 8000 from the original snippet is intentionally not published:
+# docker-compose.production.yml already uses host 8000 for Centrifugo, and
+# Portainer's Edge tunnel (8000) is not needed for a single-node stack.
+# Uncomment the line below only if you later add Edge agents AND have
+# confirmed host 8000 is free on that machine.
+
+version: "3.2"
+
+services:
+  agent:
+    image: portainer/agent:lts
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/docker/volumes:/var/lib/docker/volumes
+    networks:
+      - agent_network
+    deploy:
+      mode: global
+      placement:
+        constraints: [node.platform.os == linux]
+
+  portainer:
+    image: portainer/portainer-ce:lts
+    command: -H tcp://tasks.agent:9001 --tlsskipverify
+    ports:
+      # - "8000:8000"  # Edge tunnel — see header comment before enabling.
+      - "9443:9443"
+      - "9000:9000"
+    volumes:
+      - portainer_data:/data
+    networks:
+      - agent_network
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+
+networks:
+  agent_network:
+    driver: overlay
+    attachable: true
+
+volumes:
+  portainer_data:
