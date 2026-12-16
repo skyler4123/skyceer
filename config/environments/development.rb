@@ -36,14 +36,27 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Fail loudly in /jobs when local mail cannot be delivered, instead of
+  # silently dropping it (the old `false` made a missing Mailpit invisible).
+  # Start the inbox with: docker compose up -d mailpit (see docs/EMAIL_PREVIEW.md).
+  config.action_mailer.raise_delivery_errors = true
+
+  # Capture every dev email in the local Mailpit inbox (UI: localhost:8025).
+  # Development only — production/test keep their own delivery settings.
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = { address: "localhost", port: 1025 }
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+
+  # Browser previews of every email at /rails/mailers work with no extra
+  # config here: Rails 8.1 registers test/mailers/previews as a preview path
+  # and enables previews in development by default (the singular
+  # `preview_path=` setting no longer exists). The classes themselves live
+  # in test/mailers/previews/user_mailer_preview.rb.
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log

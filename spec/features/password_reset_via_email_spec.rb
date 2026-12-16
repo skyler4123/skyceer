@@ -37,6 +37,11 @@ RSpec.feature "Password reset via email", type: :feature, js: true, active_job: 
 
     visit edit_identity_password_reset_path(sid: sid)
 
+    # Regression: this page was left as unstyled scaffold ERB (no Tailwind
+    # classes at all) while its sibling auth pages are fully styled.
+    expect(page).to have_css("div.bg-card", wait: 10)
+    expect(find_field("New password")[:class]).to include("border-line")
+
     fill_in "New password", with: "NewPassword@1234"
     fill_in "Confirm new password", with: "NewPassword@1234"
     click_button "Save changes"

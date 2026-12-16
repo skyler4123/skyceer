@@ -2,7 +2,7 @@
 #
 # DEV WORKFLOW (services only): web + job run locally via `bin/dev` for fast
 # iteration — do NOT start the `web` container in dev. Start infra only:
-#   docker compose up -d postgres redis storage websocket meilisearch mock-api
+#   docker compose up -d postgres redis storage websocket meilisearch mock-api mailpit
 #   bin/dev
 # Full-stack compose (the `web` container, jobs inside Puma) is for
 # seed-test / rspec-test files only.
@@ -146,6 +146,16 @@ services:
     # Allows the mock to reach a Rails app running on the host (bin/dev)
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+  # Mailpit — dev-only fake SMTP inbox (docs/EMAIL_PREVIEW.md). Rails on the
+  # host (bin/dev) sends dev mail to localhost:1025; browse captured mail at
+  # http://localhost:8025. Loopback-only, in-memory (empty on restart), and
+  # deliberately absent from docker-compose.production.yml.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
   # Stateless SSE data plane for the AI Assistant > Chat page. Rails owns the
   # provider key; this service trades a short-lived token for it on

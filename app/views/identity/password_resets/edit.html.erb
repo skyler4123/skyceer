@@ -1,32 +1,59 @@
-<h1>Reset your password</h1>
+<div class="min-h-screen flex flex-col bg-background">
+  <div class="flex-1 py-12">
+    <div class="mx-auto w-full max-w-[480px] px-4">
+      <a
+        class="mb-8 flex items-center justify-center gap-2 cursor-pointer"
+        href="/"
+      >
+        <img alt="<%= SYSTEM_NAME %> Logo" class="h-8 w-auto object-contain" src="/icon.svg">
+        <span class="text-lg font-bold tracking-tight text-foreground"><%= SYSTEM_NAME %></span>
+      </a>
+      <div class="rounded-xl bg-card p-6 shadow-2xl md:p-8 border border-line">
+        <div class="mb-6 flex flex-col items-center text-center">
+          <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+            <span class="material-symbols-outlined text-[30px]">lock_reset</span>
+          </div>
+          <h1 class="mb-2 text-2xl font-bold text-foreground">Reset your password</h1>
+        </div>
 
-<%= form_with(url: identity_password_reset_path, method: :patch) do |form| %>
-  <% if @user.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h2>
+        <%= form_with(url: identity_password_reset_path, method: :patch, class: "space-y-4") do |form| %>
+          <% if @user.errors.any? %>
+            <div class="rounded-lg border border-danger/40 bg-danger/10 p-4 text-danger">
+              <h2 class="text-sm font-bold"><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h2>
 
-      <ul>
-        <% @user.errors.each do |error| %>
-          <li><%= error.full_message %></li>
+              <ul class="mt-2 list-disc pl-5 text-sm space-y-1">
+                <% @user.errors.each do |error| %>
+                  <li><%= error.full_message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <%= form.hidden_field :sid, value: params[:sid] %>
+
+          <div class="space-y-1.5">
+            <%= form.label :password, "New password", class: "mb-1.5 block text-sm font-medium text-foreground" %>
+            <%= form.password_field :password, required: true, autofocus: true, autocomplete: "new-password", class: "block w-full h-11 px-4 rounded-lg border border-line bg-card text-foreground shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" %>
+            <p class="flex items-center gap-1.5 pt-1 text-xs text-muted-foreground">
+              <span class="material-symbols-outlined text-[15px] text-muted-foreground">info</span>
+              12 characters minimum.
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <%= form.label :password_confirmation, "Confirm new password", class: "mb-1.5 block text-sm font-medium text-foreground" %>
+            <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "block w-full h-11 px-4 rounded-lg border border-line bg-card text-foreground shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" %>
+          </div>
+
+          <div>
+            <%= form.submit "Save changes", class: "mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer" %>
+          </div>
         <% end %>
-      </ul>
+
+        <div class="mt-6 flex justify-center">
+          <%= link_to "Back to Sign In", sign_in_path, class: "text-sm font-medium text-primary hover:underline cursor-pointer" %>
+        </div>
+      </div>
     </div>
-  <% end %>
-
-  <%= form.hidden_field :sid, value: params[:sid] %>
-
-  <div>
-    <%= form.label :password, "New password", style: "display: block" %>
-    <%= form.password_field :password, required: true, autofocus: true, autocomplete: "new-password" %>
-    <div>12 characters minimum.</div>
   </div>
-
-  <div>
-    <%= form.label :password_confirmation, "Confirm new password", style: "display: block" %>
-    <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
-  </div>
-
-  <div>
-    <%= form.submit "Save changes" %>
-  </div>
-<% end %>
+</div>

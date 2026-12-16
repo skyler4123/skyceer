@@ -1,4 +1,11 @@
 class Identity::EmailsController < ApplicationController
+  # The change-email page is INTENTIONALLY DISABLED: it was orphaned scaffold
+  # with no UI entry point, and the feature is not offered right now. Routes
+  # and templates are kept so it can be reopened for rare cases by simply
+  # removing this guard. Email *verification* (EmailVerificationsController)
+  # is a different feature and stays active for sign-up confirmation.
+  before_action :redirect_to_homepage
+
   before_action :set_user
 
   def edit
@@ -13,6 +20,10 @@ class Identity::EmailsController < ApplicationController
   end
 
   private
+    def redirect_to_homepage
+      redirect_to root_path
+    end
+
     def set_user
       @user = current_user
     end
