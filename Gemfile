@@ -103,6 +103,7 @@ gem "kredis"
 gem "cent", "~> 5.0"
 gem "mini_magick"
 gem "meilisearch-rails"
+gem "newrelic_rpm"
 
 # Pin gems to resolve bundle update, can remove later
 gem "json", "2.21.2"
