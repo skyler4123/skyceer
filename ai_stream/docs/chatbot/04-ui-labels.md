@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2203
+labels: 2212
 last_verified: 2026-12-15
 ---
 
@@ -25,6 +25,8 @@ Never invent a translation for a label that is not here.
 | Access Roles | Vai trò truy cập |
 | Account | Tài khoản |
 | Account & Contact | Tài khoản & Liên hệ |
+| Account conflict | Tài khoản xung đột |
+| Account created | Ngày tạo tài khoản |
 | Account Email | Email tài khoản |
 | Account Holder Name | Tên chủ tài khoản |
 | Account Name | Tên tài khoản |
@@ -81,6 +83,7 @@ Never invent a translation for a label that is not here.
 | Adjust | Điều chỉnh |
 | Adjust Balance | Điều chỉnh số lượng |
 | Adjust stock | Điều chỉnh tồn kho |
+| Admin | Quản trị viên |
 | Admin User | Người dùng quản trị |
 | Administrator | Quản trị viên |
 | Advanced | Nâng cao |
@@ -373,11 +376,14 @@ Never invent a translation for a label that is not here.
 | Companies with no credits | Công ty hết tín dụng |
 | Company | Công ty |
 | Company Credits | Tín Dụng Công Ty |
+| Company Customer | Khách hàng công ty |
 | Company default | Mặc định công ty |
 | Company details | Thông tin công ty |
+| Company Employee | Nhân viên công ty |
 | Company health | Sức khỏe công ty |
 | Company Name | Tên công ty |
 | Company Notice | Thông báo công ty |
+| Company Owner | Chủ công ty |
 | Company owners | Chủ sở hữu công ty |
 | Company Quick Links | Liên Kết Nhanh Công Ty |
 | Company wallet | Ví công ty |
@@ -1278,6 +1284,7 @@ Never invent a translation for a label that is not here.
 | None | Không |
 | Not accepted yet | Chưa chấp nhận |
 | Not Assigned | Chưa giao |
+| Not authorized | Không được ủy quyền |
 | Not available | Không khả dụng |
 | Not available in the mobile app yet | Chưa khả dụng trong ứng dụng di động |
 | Not available yet | Chưa khả dụng |
@@ -1291,6 +1298,7 @@ Never invent a translation for a label that is not here.
 | Not now | Để sau |
 | Not personal data | Không phải dữ liệu cá nhân |
 | Not personal data (default) | Không phải dữ liệu cá nhân (mặc định) |
+| Not provisioned yet | Chưa được tạo tài khoản |
 | Not recorded | Chưa ghi nhận |
 | Not requested | Chưa yêu cầu |
 | Not Set | Chưa thiết lập |
@@ -1938,6 +1946,7 @@ Never invent a translation for a label that is not here.
 | Synced with | Đồng bộ với |
 | Synced with live Event reservations | Đồng bộ với đặt phòng Event trực tiếp |
 | System | Hệ Thống |
+| System Admins | Quản trị viên hệ thống |
 | System overview | Tổng quan hệ thống |
 | System Role | Vai trò hệ thống |
 | System Staff ID | Mã nhân viên hệ thống |

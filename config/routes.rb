@@ -51,6 +51,11 @@ Rails.application.routes.draw do
         post :retry
       end
     end
+    resources :system_admins, only: %i[index] do
+      member do
+        post :resend_invitation
+      end
+    end
     resources :promo_campaigns do
       member do
         post :run_now

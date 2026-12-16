@@ -223,8 +223,12 @@ Semantics:
   `User#accessible_companies` and `#permissions` use the same checker, so an
   off-list role grants no cross-company access. At the next server boot the
   provisioning pass also disables the account (see Offboarding).
-- The allowlist is server-side only: never sent to the frontend or logged
-  (boot logs carry user ids, never emails or passwords). Frontend role checks
+- The allowlist is server-side only: never logged, and sent to the frontend
+  only through `platform_staff?`-gated admin JSON — the System Admins page
+  (`Admin::SystemAdminsController`, `/admin/system_admins`) returns the
+  reconciled staff emails and statuses so staff can see who is missing,
+  conflicted, or not authorized, and resend invitations. Boot logs carry
+  user ids, never emails or passwords. Frontend role checks
   are UX redirects; the backend predicates are the truth.
 
 **Onboarding a staff member (automatic at app init):**
@@ -239,7 +243,11 @@ Semantics:
      `UserMailer#invitation_instructions` email (after commit,
      `deliver_later`) with a signed password-setup link (15-minute expiry;
      forgot-password reissues one). The password is **never** in the mail
-     or logs — the link is the only way in.
+     or logs — the link is the only way in. If that mail is lost or expires,
+     any platform staff member can resend a fresh link from the System
+     Admins page (`POST /admin/system_admins/:id/resend_invitation`, same
+     mailer with `company: nil`); only provisioned staff accounts can be
+     re-mailed, and `@system.com` system/demo addresses never are.
    - **Dev/test:** the shared `SYSTEM_STAFF_INITIAL_PASSWORD`
      (`"Password@1234"`, in `constants.rb`), no mail — sign in right after init.
    - Existing correct accounts are untouched — boot never resets passwords.
