@@ -280,6 +280,8 @@ GEM
       net-protocol
     net-ssh (7.3.10)
       logger
+    newrelic_rpm (10.10.0)
+      logger
     nio4r (2.7.5)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
@@ -596,6 +598,7 @@ DEPENDENCIES
   mini_magick
   mission_control-jobs
   money-rails
+  newrelic_rpm
   omniauth
   omniauth-google-oauth2
   omniauth-rails_csrf_protection
