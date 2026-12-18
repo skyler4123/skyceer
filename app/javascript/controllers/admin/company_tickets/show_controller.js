@@ -206,7 +206,7 @@ export default class Admin_CompanyTickets_ShowController extends Admin_LayoutCon
           <p class="text-sm text-foreground mt-4 whitespace-pre-line">${escapeHtml(t.description)}</p>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-6 pt-6 border-t border-line text-sm">
-            <div><p class="text-xs font-medium text-muted-foreground">Assignee</p><p class="font-semibold text-foreground">${escapeHtml(t.assigned_user?.name || t.assigned_user?.email) || "—"}</p></div>
+            <div><p class="text-xs font-medium text-muted-foreground">Assignee</p><p class="font-semibold text-foreground">${escapeHtml(t.assigned_user?.email) || "—"}</p></div>
             <div><p class="text-xs font-medium text-muted-foreground">Raised by</p><p class="font-semibold text-foreground">${escapeHtml(t.employee?.name) || "—"}</p></div>
             <div><p class="text-xs font-medium text-muted-foreground">First response (UTC)</p><p class="font-semibold text-foreground">${t.first_responded_at ? Helpers.utcTime(t.first_responded_at) : "—"}</p></div>
             <div><p class="text-xs font-medium text-muted-foreground">Rating</p><p class="font-semibold text-foreground">${t.rate ? `${t.rate} / 5` : "—"}</p></div>

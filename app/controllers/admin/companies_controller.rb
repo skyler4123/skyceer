@@ -37,7 +37,7 @@ class Admin::CompaniesController < Admin::ApplicationController
       :registration_number, :vat_id, :tax_id,
       :created_at, :updated_at
     ]).merge(
-      user: company.user&.as_json(only: [ :id, :name, :email ])
+      user: company.user&.as_json(only: [ :id, :email ])
     )
   end
 

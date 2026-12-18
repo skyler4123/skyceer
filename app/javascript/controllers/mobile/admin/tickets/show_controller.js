@@ -154,7 +154,7 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
     return `
       <section class="grid grid-cols-2 gap-2 rounded-xl border border-line bg-card p-4 shadow-sm">
         ${this.metaRowHTML("Requester", ticket.employee?.name)}
-        ${this.metaRowHTML("Assignee", ticket.assigned_user?.name || ticket.assigned_user?.email)}
+        ${this.metaRowHTML("Assignee", ticket.assigned_user?.email)}
         ${this.metaRowHTML("First response", ticket.first_responded_at ? utcTime(ticket.first_responded_at) : null)}
         ${this.metaRowHTML("Rating", ticket.rate ? `${ticket.rate} / 5` : null)}
       </section>

@@ -42,7 +42,7 @@ RSpec.feature "Mobile Sign In", type: :feature, js: true do
     click_button "Sign In"
 
     expect(page).to have_content("Signed in")
-    expect(page).to have_content(company.user.name.split.first)
+    expect(page).to have_content(company.employees.find_by(user: company.user).name.split.first)
     expect(page).to have_current_path(mobile_company_home_path(company))
   end
 
@@ -77,7 +77,7 @@ RSpec.feature "Mobile Sign In", type: :feature, js: true do
 
     visit mobile_sign_in_path
 
-    expect(page).to have_content(company.user.name.split.first)
+    expect(page).to have_content(company.employees.find_by(user: company.user).name.split.first)
     expect(page).to have_current_path(mobile_company_home_path(company))
   end
 

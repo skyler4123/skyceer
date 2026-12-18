@@ -32,7 +32,7 @@ RSpec.feature "Mobile Home", type: :feature, js: true do
     sign_in(user)
     visit mobile_company_home_path(company)
 
-    expect(page).to have_content(user.name.split.first)
+    expect(page).to have_content(employee.name.split.first)
     expect(page).to have_content(company.name)
     expect(page).to have_link(href: mobile_company_employee_path(company))
     expect(page).to have_link(href: mobile_company_attendance_month_path(company))

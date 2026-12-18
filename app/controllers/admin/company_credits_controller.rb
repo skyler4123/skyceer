@@ -42,7 +42,7 @@ class Admin::CompanyCreditsController < Admin::ApplicationController
       promo_credit_balance: wallet&.promo_credit_balance || 0,
       subscription_credit_balance: wallet&.subscription_credit_balance || 0,
       total_credit_balance: wallet&.total_credit_balance || 0,
-      owner_name: company.employees.find { |e| e.business_type == "owner" }&.name || company.user&.name
+      owner_name: company.employees.find { |e| e.business_type == "owner" }&.name || company.user&.email
     )
   end
 end

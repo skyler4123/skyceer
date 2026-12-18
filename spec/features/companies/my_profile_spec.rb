@@ -126,6 +126,7 @@ RSpec.feature "My Profile", type: :feature, js: true do
 
   scenario "rejected avatar upload keeps the previous avatar" do
     oversized = oversized_jpeg
+    employee.avatar_attachment.purge
 
     visit company_employee_path(company, employee)
     find("input[type='file']", visible: :all).attach_file(oversized.path, make_visible: true)

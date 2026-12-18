@@ -11,8 +11,8 @@ import { mobileAdminRoleLabel } from "controllers/helpers/mobile_admin_helpers"
 export default class Mobile_Admin_Profiles_ShowController extends Controller {
   async connect() {
     try {
-      /** @type {{ admin: { name: string, email: string, phone_number: string|null,
-       *           username: string|null, system_role: string, avatar: string|null } }} */
+      /** @type {{ admin: { name: string, email: string,
+       *           system_role: string, avatar: string|null } }} */
       const data = await fetchJson(this.element.dataset.jsonUrl)
       this.element.innerHTML = this.contentHTML(data)
     } catch (error) {
@@ -51,8 +51,6 @@ export default class Mobile_Admin_Profiles_ShowController extends Controller {
 
             <div class="mt-3 flex flex-col gap-2">
               ${this.fieldHTML({ icon: "mail", label: "Email", value: admin.email })}
-              ${this.fieldHTML({ icon: "call", label: "Phone Number", value: admin.phone_number })}
-              ${this.fieldHTML({ icon: "alternate_email", label: "Username", value: admin.username })}
             </div>
           </section>
 

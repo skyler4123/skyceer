@@ -204,7 +204,7 @@ export default class Companies_Operations_StoreManager_ShowController extends Co
   }
 
   get userName() {
-    return this.element.dataset.userName || Helpers.currentUser()?.name || Helpers.currentUser()?.email || translate("Employee")
+    return this.element.dataset.userName || Helpers.currentUser()?.email || translate("Employee")
   }
 
   get userRole() {

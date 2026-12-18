@@ -1,7 +1,7 @@
 ---
 title: Chính sách quyền riêng tư
-version: 2026-12-10-v1
-effective: Hiệu lực từ ngày 10 tháng 12 năm 2026
+version: 2026-12-17-v2
+effective: Hiệu lực từ ngày 17 tháng 12 năm 2026
 locale: vi
 policy_key: privacy_policy
 ---
@@ -19,7 +19,7 @@ policy_key: privacy_policy
 
 ## Chúng tôi thu thập gì
 
-Dữ liệu tài khoản: họ tên, email, số điện thoại, ảnh đại diện và thông tin đăng nhập (bao gồm thông tin đăng nhập Google nếu bạn dùng).
+Dữ liệu tài khoản: địa chỉ email và thông tin đăng nhập (bao gồm email tài khoản Google nếu bạn đăng nhập bằng Google). Chúng tôi không lưu họ tên, số điện thoại, tên người dùng hay ảnh đại diện trên tài khoản của bạn — những thông tin này thuộc hồ sơ nhân viên do công ty của bạn lưu giữ, được mô tả trong phần dữ liệu công ty dưới đây.
 
 Dữ liệu công ty bạn nhập: nhân viên, khách hàng, nhà cung cấp và hồ sơ cá nhân trong hồ sơ và trường tùy chỉnh — có thể bao gồm lương, tài khoản ngân hàng và mã số thuế khi công ty bạn chọn lưu trữ.
 

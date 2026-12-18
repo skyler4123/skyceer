@@ -58,10 +58,15 @@ imports, and exam answers can all carry personal — even sensitive — data
 without any column name saying so. Assume a free-form/dynamic field *may*
 hold sensitive data and ask what the tenant puts there.
 
-**Audit results (2026-12-10):** the machine-readable registry is
+**Audit results (2026-12-10; User reduced 2026-12-17):** the machine-readable registry is
 `PERSONAL_DATA_FIELDS` in `config/initializers/constants.rb` (guarded by
-`spec/models/personal_data_registry_spec.rb`): `User` basic email/name/
-phone/avatar; `Employee` sensitive `monthly_salary_cents`,
+`spec/models/personal_data_registry_spec.rb`): `User` basic **email only** —
+the 2026-12-17 refactor (plan:
+`docs/superpowers/plans/2026-12-17-remove-personal-columns-from-user.md`)
+dropped `username/name/first_name/last_name/avatar/phone_number/country`
+from `users` and made `User#avatar` delegate to the first linked Employee
+record, so the platform (Controller) stores no profile photo or contact data
+for its own accounts; `Employee` sensitive `monthly_salary_cents`,
 `monthly_allowance_cents`, `bank_account`, `tax_id`; `Customer` sensitive
 `tax_id`, `vat_id`. The employees API payload deliberately excludes the
 employee sensitive fields (payroll reads them server-side only) — the

@@ -40,7 +40,7 @@ RSpec.describe "Admin::PurgeUsers", type: :request do
 
       row = body["purge_users"].find { |r| r["id"] == pending_purge.id }
       expect(row["user_email"]).to eq(target_user.email)
-      expect(row["user_name"]).to eq(target_user.name)
+      expect(row.keys).not_to include("user_name")
       expect(row["status"]).to eq("pending")
       expect(row["grace_period_days"]).to eq(ACCOUNT_DELETION_GRACE_DAYS)
       expect(row["purge_at"]).to be_present

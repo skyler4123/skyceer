@@ -149,7 +149,7 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
     ]).merge(
       "company" => ticket.company&.as_json(only: [ :id, :name ]),
       "employee" => ticket.employee&.as_json(only: [ :id, :name ]),
-      "assigned_user" => ticket.assigned_user&.as_json(only: [ :id, :name, :email ])
+      "assigned_user" => ticket.assigned_user&.as_json(only: [ :id, :email ])
     )
   end
 

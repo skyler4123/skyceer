@@ -79,7 +79,7 @@ export default class Mobile_Companies_AttendanceMonths_ShowController extends Co
           </div>
 
           <section class="flex flex-col gap-2">
-            ${this.daysHTML(data.attendance_days)}
+            ${this.daysHTML(data.attendance_days, data.company)}
           </section>
         </div>
       `)}
@@ -126,7 +126,10 @@ export default class Mobile_Companies_AttendanceMonths_ShowController extends Co
     `
   }
 
-  daysHTML(days) {
+  daysHTML(days, company) {
+    // Explicit payload offset (like mobile home): the client cache may not
+    // have synced yet on first load, and mobileTime must not fall back to it.
+    const offsetHours = Number(company?.utc_offset || 0) / 3600
     if (!days.length) {
       return mobileEmptyState({
         title: "No daily records for this month yet",
@@ -155,12 +158,12 @@ export default class Mobile_Companies_AttendanceMonths_ShowController extends Co
           <div class="flex flex-wrap items-center gap-3">
             <span class="flex items-center gap-1">
               <span class="material-symbols-outlined text-base text-success">login</span>
-              <span class="text-xs font-medium text-foreground">${escapeHtml(mobileTime(day.check_in))}</span>
+              <span class="text-xs font-medium text-foreground">${escapeHtml(mobileTime(day.check_in, offsetHours))}</span>
             </span>
             <span class="text-xs text-muted-foreground">•</span>
             <span class="flex items-center gap-1">
               <span class="material-symbols-outlined text-base text-muted-foreground">logout</span>
-              <span class="text-xs font-medium text-foreground">${escapeHtml(mobileTime(day.check_out))}</span>
+              <span class="text-xs font-medium text-foreground">${escapeHtml(mobileTime(day.check_out, offsetHours))}</span>
             </span>
           </div>
           <span class="shrink-0 text-sm font-bold text-primary">${mobileDurationFromSeconds(day.total_seconds_worked)}</span>

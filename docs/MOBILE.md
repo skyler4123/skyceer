@@ -266,7 +266,7 @@ same screen. Errors use `{ errors: [...] }` (plural array) per
 | New request | employee/branch, defaults, business types, group managers listed from `EmployeeGroup#manager` (owner fallback), errors and submitted values after a failed POST |
 | Staff sign-in | `email` (kept after a failed attempt), errors |
 | Admin Home | staff name/role, open/unassigned/urgent ticket counts, company count, five latest tickets (id, name, company, requester, status, priority, updated_at) |
-| Admin Profile | name, email, phone, username, system_role, avatar, errors |
+| Admin Profile | name (= email), email, system_role, avatar, errors |
 | Admin tickets | Reused `/admin/company_tickets(.json)`: pool list with filters/pagination/open_count; detail with description, comments, logs, attachments; assign/resolve/close/reopen/comment actions |
 
 Rules:

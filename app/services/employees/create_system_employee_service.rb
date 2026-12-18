@@ -30,7 +30,9 @@ module Employees
       raise Error, "System company is not provisioned." if system_company.blank?
 
       Employee.find_or_create_by!(company: system_company, user: @user) do |employee|
-        employee.name = @user.name.presence || [ @user.first_name, @user.last_name ].compact.join(" ").presence || "Support"
+        # Email is the staff identity (User stores no name) and is unique
+        # per company, unlike a shared "Support" label.
+        employee.name = @user.email
         employee.email = @user.email
         employee.business_type = :full_time
       end

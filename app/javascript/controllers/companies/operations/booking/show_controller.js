@@ -215,7 +215,7 @@ export default class Companies_Operations_Booking_ShowController extends Control
 
   get userName() {
     const user = typeof window.currentUser === "function" ? window.currentUser() : window.currentUser
-    return this.element.dataset.userName || Helpers.currentEmployee()?.name || user?.name || ""
+    return this.element.dataset.userName || Helpers.currentEmployee()?.name || user?.email || ""
   }
 
   get userRole() {

@@ -129,11 +129,10 @@ export default class Admin_Companies_ShowController extends Admin_LayoutControll
               <p class="text-[10px] font-bold text-muted-foreground uppercase mb-3">Owner</p>
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <span class="text-sm font-bold text-primary">${(c.user.name || '?')[0].toUpperCase()}</span>
+                  <span class="text-sm font-bold text-primary">${(c.user.email || '?')[0].toUpperCase()}</span>
                 </div>
                 <div>
-                  <p class="text-sm font-medium text-foreground">${c.user.name || 'Unknown'}</p>
-                  <p class="text-sm text-muted-foreground">${c.user.email || ''}</p>
+                  <p class="text-sm font-medium text-foreground">${c.user.email || 'Unknown'}</p>
                 </div>
               </div>
             </div>

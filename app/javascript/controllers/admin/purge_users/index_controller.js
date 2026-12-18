@@ -161,7 +161,7 @@ export default class Admin_PurgeUsers_IndexController extends Admin_LayoutContro
 
   userCellHTML(purge) {
     const email = purge.user_email || translate("Deleted user")
-    const subtext = purge.user_email ? (purge.user_name || "") : (purge.user_id || "")
+    const subtext = purge.user_email ? "" : (purge.user_id || "")
 
     return `
       <div class="min-w-0">

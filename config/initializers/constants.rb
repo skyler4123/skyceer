@@ -330,11 +330,14 @@ ACCEPTABLE_IMAGE_TYPES = %w[image/jpeg image/png image/gif].freeze
 IMAGE_FULL_DIMENSIONS = [ 300, 300 ].freeze
 IMAGE_THUMB_DIMENSIONS = [ 50, 50 ].freeze
 
-# ActiveStorage variant dimensions shared by both avatar concerns
-# (User::AvatarConcern and AvatarConcern).
+# ActiveStorage variant dimensions for avatars (shared AvatarConcern).
 AVATAR_THUMB_DIMENSIONS = [ 50, 50 ].freeze
 AVATAR_MEDIUM_DIMENSIONS = [ 150, 150 ].freeze
 AVATAR_PROFILE_DIMENSIONS = [ 300, 300 ].freeze
+
+# Avatar upload limits (PATCH /users/update_avatar attaches to an Employee).
+AVATAR_MAX_FILE_SIZE = 500.kilobytes
+AVATAR_ACCEPTABLE_TYPES = %w[image/jpeg image/png].freeze
 
 # =============================================================================
 # Cache & Expiry
@@ -1024,7 +1027,7 @@ SUBCONTRACT_STATUSES = { draft: 0, sent: 1, partially_received: 2, received: 3, 
 # version (guarded by spec/models/consent_record_spec.rb).
 # =============================================================================
 
-PRIVACY_POLICY_VERSION = "2026-12-10-v1".freeze
+PRIVACY_POLICY_VERSION = "2026-12-17-v2".freeze
 TERMS_POLICY_VERSION = "2026-12-12-v1".freeze
 
 # Consent purposes tracked in consent_records. Required acceptances
@@ -1049,7 +1052,7 @@ CONSENT_SOURCES = %w[web mobile google_oauth spec].freeze
 # sensitive-capable wherever tenants put personal data in them.
 PERSONAL_DATA_FIELDS = {
   "User" => {
-    basic: %w[email name first_name last_name username phone_number avatar],
+    basic: %w[email],
     sensitive: []
   },
   "Employee" => {

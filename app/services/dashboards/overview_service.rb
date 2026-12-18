@@ -106,7 +106,7 @@ module Dashboards
         address_line_1 city postal_code country employee_count
         fiscal_year_end_month created_at
       ]).except("resource_names").merge(
-        owner: company.user&.as_json(only: %i[id email first_name last_name]),
+        owner: company.user&.as_json(only: %i[id email]),
         branches_count: company.branches.count,
         active_employees_count: company.employees.where(lifecycle_status: :active).count
       )

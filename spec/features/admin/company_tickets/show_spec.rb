@@ -47,7 +47,7 @@ RSpec.feature "Admin::CompanyTickets Detail", type: :feature, js: true do
     find("details[data-ticket-activity] summary").click
 
     expect(page).to have_content("Assigned", wait: 10)
-    expect(page).to have_content(admin.name, wait: 10)
+    expect(page).to have_content(admin.email, wait: 10)
     expect(page).to have_content("Support", wait: 10)
 
     click_button "Refresh"

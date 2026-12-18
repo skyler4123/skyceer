@@ -90,7 +90,6 @@ class Admin::PurgeUsersController < Admin::ApplicationController
         id: purge_user.id,
         user_id: purge_user.user_id,
         user_email: user&.email,
-        user_name: user&.name,
         user_role: user&.system_role,
         company_names: company_names_for(purge_user),
         status: purge_user.status,

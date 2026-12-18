@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [organization-employees, my-profile-attendance, my-profile-payroll]
-last_verified: 2026-12-05
+last_verified: 2026-12-17
 ---
 
 # Employee (My Profile)
@@ -29,8 +29,8 @@ same record is the **Profile** tab.
 ## What do I see?
 
 Your name, photo, code, employment type, work email, status, branch, category, departments, and
-roles. When a login is linked, the **User Account** section shows the account email, name,
-system role, phone, and username. Category fields appear under **Properties**.
+roles. When a login is linked, the **User Account** section shows the account email and
+system role only (name and phone are the employee record's, above). Category fields appear under **Properties**.
 
 ## Buttons and destinations
 

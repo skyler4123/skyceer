@@ -25,8 +25,6 @@ class Mobile::Admin::BaseController < Mobile::BaseController
   end
 
   def admin_name
-    current_user.name.presence ||
-      [ current_user.first_name, current_user.last_name ].compact.join(" ").presence ||
-      current_user.email
+    current_user.email
   end
 end

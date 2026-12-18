@@ -9,15 +9,15 @@
 # How it works: has_secure_password plus generated email-verification and
 # password-reset tokens; sign-in sessions are separate Session rows. Password
 # changes delete the user's other sessions, and cache hooks keep the user cache
-# fresh. #company_owner resolves the parent/owner user.
+# fresh. #company_owner resolves the parent/owner user. The User stores no
+# profile data (name/phone/photo belong to the linked Employee record); #avatar
+# delegates to the first kept employee — see docs/PERSONAL_DATA_PROTECTION.md.
 # Main associations: has_many :sessions, :sign_in_tokens, :companies, :employees,
 # :customers, :child_users (dependent: :destroy); belongs_to :parent_user
 # (optional); has_many :assigned_company_tickets (nullify).
 class User < ApplicationRecord
   # --- Concerns ---
-  # Includes functionality for handling user avatars, likely from `app/models/user/avatar_concern.rb`.
   include User::CacheConcern
-  include User::AvatarConcern
   include AddressConcern
   include User::OmniauthConcern
   include User::RetailConcern
@@ -25,7 +25,9 @@ class User < ApplicationRecord
 
   EMAIL_VERIFICATION_TOKEN_EXPIRY = 2.days
 
-  attribute :permission_resource_name, :string, default: -> { self.name }
+  # `name` here is Class#name ("User"): the attribute default proc runs in
+  # class context, and ABAC wants the resource type, not a person's name.
+  attribute :permission_resource_name, :string, default: -> { name }
   attribute :verified, :boolean, default: false
 
   normalizes :email, with: -> { _1.strip.downcase }
@@ -39,7 +41,6 @@ class User < ApplicationRecord
     company_employee: 3,
     company_customer: 4
   }, prefix: true
-  enum :country, COUNTRY_CODES, prefix: true, default: :us
   has_secure_password
 
   generates_token_for :email_verification, expires_in: EMAIL_VERIFICATION_TOKEN_EXPIRY do
@@ -71,9 +72,6 @@ class User < ApplicationRecord
   validate :staff_email_must_be_allowlisted
   validate :staff_listed_email_must_use_matching_role, on: :create
 
-  # ----------------------------------------------------------------------------------------------------
-  validates :name, uniqueness: true, allow_blank: true
-
   after_commit :refresh_cache, on: [ :create, :update ]
   after_commit :remove_cache, on: :destroy
   before_validation if: :email_changed?, on: :update do
@@ -96,6 +94,28 @@ class User < ApplicationRecord
   # Alias for `child_users` to represent users who are employees under this user.
   def employee_users
     child_users
+  end
+
+  # The employee record that owns this account's avatar photo: the first kept
+  # employee (earliest created). Discarded employees never count. Nil when the
+  # user has no employee record (fresh sign-up, customer, unprovisioned staff).
+  def avatar_employee
+    employees.kept.order(:created_at, :id).first
+  end
+
+  # Avatar URL of #avatar_employee's attachment (profile variant by default),
+  # or "" when there is no employee / no photo so the UI renders its fallback.
+  def avatar_url(variant = :profile)
+    employee = avatar_employee
+    return "" if employee.nil? || !employee.avatar_attachment.attached?
+
+    employee.avatar_url(variant)
+  end
+
+  # Delegating reader used by payloads/layouts that historically read the
+  # `users.avatar` column: first employee's avatar URL, or nil.
+  def avatar
+    avatar_url(:profile).presence
   end
 
   def accessible_companies

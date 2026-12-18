@@ -13,7 +13,7 @@ class ClientCacheController < ApplicationController
         render json: {
           # Never ship credential material to the browser. The client only
           # needs identity/profile fields.
-          user: current_user.as_json(except: %i[password_digest single_access_token]),
+          user: current_user.as_json(except: %i[password_digest single_access_token], methods: [ :avatar ]),
           companies: current_user.accessible_companies.as_json(
             include: {
               branches:          {},

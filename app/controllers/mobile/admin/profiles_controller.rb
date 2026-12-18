@@ -23,8 +23,6 @@ class Mobile::Admin::ProfilesController < Mobile::Admin::BaseController
     {
       name: admin_name,
       email: current_user.email,
-      phone_number: current_user.phone_number,
-      username: current_user.username,
       system_role: current_user.system_role,
       avatar: current_user.avatar
     }

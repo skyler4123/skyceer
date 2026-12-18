@@ -9,8 +9,10 @@
 # self-signup) asking to delete their account first gets a 30-day undo window
 # (schedule → locked out, restore link emailed) and only then the hard erase.
 # Person records are unlinked (`user_id` nil) at purge time and stay with the
-# company, while the credential layer (sessions, tokens, MFA, avatar/chat
-# images, search/cache copies) is destroyed with the User. Consent rows and
+# company, while the credential layer (sessions, tokens, MFA, chat images,
+# search/cache copies) is destroyed with the User. The User stores no avatar
+# of its own — the photo lives on the Employee record and stays with the
+# company. Consent rows and
 # the erasure receipt survive as opaque-ID tombstones — proof without identity.
 # Owners and the app system/staff accounts are never eligible here: owners
 # go through the developer-manual company offboarding path, and system/staff

@@ -138,7 +138,7 @@ export default class Companies_Dashboards_IndexController extends Companies_Layo
   companyMetaHTML() {
     const c = this.dashboardData.company || {}
     const owner = c.owner
-    const ownerName = owner ? [ owner.first_name, owner.last_name ].filter(Boolean).join(" ") || owner.email : "—"
+    const ownerName = owner ? (owner.email || "—") : "—"
     const address = [ c.address_line_1, c.city, c.postal_code ].filter(Boolean).join(", ") || "—"
     const timezone = Helpers.timezoneLabel(c.timezone)
 

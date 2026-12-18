@@ -91,17 +91,15 @@ module Employees
 
     def create_user!(email)
       password = SecureRandom.base58(INVITED_USER_PASSWORD_LENGTH)
-      first_name, last_name = @employee.name.to_s.strip.split(/\s+/, 2)
 
+      # Email-only account: the person's name stays on the Employee record.
       User.create!(
         email: email,
         password: password,
         password_confirmation: password,
         system_role: :company_employee,
         verified: true,
-        parent_user: @employee.company.user,
-        first_name: first_name,
-        last_name: last_name
+        parent_user: @employee.company.user
       )
     rescue ActiveRecord::RecordNotUnique
       raise Error, "This email already has an account. Please try again."

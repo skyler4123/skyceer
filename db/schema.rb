@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -10253,13 +10253,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_000001) do
     t.string "uid"
     t.uuid "parent_user_id"
     t.integer "system_role"
-    t.string "username"
-    t.string "name"
-    t.string "first_name"
-    t.string "last_name"
-    t.string "avatar"
-    t.string "phone_number"
-    t.integer "country"
     t.string "single_access_token"
     t.string "external_id"
     t.integer "lifecycle_status"
@@ -10279,7 +10272,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_000001) do
     t.index ["parent_user_id"], name: "index_users_on_parent_user_id"
     t.index ["single_access_token"], name: "index_users_on_single_access_token", unique: true
     t.index ["uid"], name: "index_users_on_uid", unique: true
-    t.index ["username"], name: "index_users_on_username", unique: true
     t.index ["workflow_status"], name: "index_users_on_workflow_status"
   end
 

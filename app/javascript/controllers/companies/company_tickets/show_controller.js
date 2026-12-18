@@ -265,7 +265,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
           <p class="text-sm text-foreground mt-4 whitespace-pre-line">${escapeHtml(t.description)}</p>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-6 pt-6 border-t border-line text-sm">
-            <div><p class="text-xs font-medium text-muted-foreground">${translate("Assignee")}</p><p class="font-semibold text-foreground">${escapeHtml(t.assigned_user?.name || t.assigned_user?.email) || "—"}</p></div>
+            <div><p class="text-xs font-medium text-muted-foreground">${translate("Assignee")}</p><p class="font-semibold text-foreground">${escapeHtml(t.assigned_user?.email) || "—"}</p></div>
             <div><p class="text-xs font-medium text-muted-foreground">${translate("Raised by")}</p><p class="font-semibold text-foreground">${escapeHtml(t.employee?.name) || "—"}</p></div>
             <div><p class="text-xs font-medium text-muted-foreground">${translate("Created")}</p><p class="font-semibold text-foreground">${t.created_at ? Helpers.companyTime(t.created_at) : "—"}</p></div>
             <div><p class="text-xs font-medium text-muted-foreground">${translate("First response")}</p><p class="font-semibold text-foreground">${t.first_responded_at ? Helpers.companyTime(t.first_responded_at) : "—"}</p></div>

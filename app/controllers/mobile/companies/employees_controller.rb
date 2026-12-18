@@ -45,15 +45,11 @@ class Mobile::Companies::EmployeesController < Mobile::Companies::BaseController
       },
       managers: @managers.map { |manager| { name: manager.name } },
       user: {
-        name: current_user.name.presence ||
-          [ current_user.first_name, current_user.last_name ].compact.join(" ").presence,
         email: current_user.email,
         avatar: current_user.avatar,
-        phone_number: current_user.phone_number,
-        system_role_label: current_user.system_role&.titleize,
-        username: current_user.username
+        system_role_label: current_user.system_role&.titleize
       },
-      company: { id: @company.id, name: @company.name },
+      company: { id: @company.id, name: @company.name, utc_offset: company_utc_offset },
       attendance_month: @attendance_month && {
         total_work_minutes: @attendance_month.total_work_minutes.to_i,
         total_present_days: @attendance_month.total_present_days.to_i,

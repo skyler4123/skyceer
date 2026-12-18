@@ -137,10 +137,7 @@ export default class Mobile_Companies_Employees_ShowController extends Controlle
 
         <div class="mt-3 flex flex-col gap-2">
           ${this.fieldHTML({ icon: "alternate_email", label: "Account Email", value: user.email })}
-          ${this.fieldHTML({ icon: "person", label: "Account Name", value: user.name })}
           ${this.fieldHTML({ icon: "admin_panel_settings", label: "System Role", value: user.system_role_label })}
-          ${this.fieldHTML({ icon: "call", label: "Account Phone", value: user.phone_number })}
-          ${user.username ? this.fieldHTML({ icon: "badge", label: "Username", value: user.username }) : ""}
         </div>
       </section>
     `
@@ -190,9 +187,12 @@ export default class Mobile_Companies_Employees_ShowController extends Controlle
     `
   }
 
-  workHTML({ employee, attendance_month: attendanceMonth, next_shift: nextShift }) {
+  workHTML({ company, employee, attendance_month: attendanceMonth, next_shift: nextShift }) {
+    // Explicit payload offset (like mobile home): the client cache may not
+    // have synced yet on first load, and mobileTime must not fall back to it.
+    const offsetHours = Number(company?.utc_offset || 0) / 3600
     const nextShiftText = nextShift
-      ? `${mobileShortDate(nextShift.work_date)} · ${mobileTime(nextShift.expected_start_at)} – ${mobileTime(nextShift.expected_end_at)}`
+      ? `${mobileShortDate(nextShift.work_date)} · ${mobileTime(nextShift.expected_start_at, offsetHours)} – ${mobileTime(nextShift.expected_end_at, offsetHours)}`
       : translate("No scheduled shift")
 
     return `

@@ -22,16 +22,16 @@ RSpec.describe "User::SearchConcern" do
       settings = User.ms_index.settings
 
       expect(settings["searchableAttributes"])
-        .to match_array(%w[email username name first_name last_name phone_number])
+        .to match_array(%w[email])
       expect(settings["filterableAttributes"])
-        .to match_array(%w[system_role country workflow_status business_type])
+        .to match_array(%w[system_role workflow_status business_type])
     end
 
     it "never indexes sensitive columns" do
       user = create(:user)
       user.ms_index!(true)
 
-      hit = User.ms_raw_search(user.name)["hits"].first
+      hit = User.ms_raw_search(user.email)["hits"].first
       expect(hit).to be_present
       expect(hit).not_to have_key("password_digest")
       expect(hit).not_to have_key("single_access_token")
@@ -58,34 +58,35 @@ RSpec.describe "User::SearchConcern" do
     end
 
     it "indexes the document when the job runs" do
-      user = create(:user, name: "Meili Job Indexed #{SecureRandom.hex(4)}")
+      user = create(:user)
       MeilisearchIndexJob.perform_now("User", user.id, false)
 
-      hits = User.ms_raw_search(user.name)["hits"]
+      hits = User.ms_raw_search(user.email)["hits"]
       expect(hits.map { |h| h["id"] }).to include(user.id)
     end
 
     it "removes a destroyed record when the job runs" do
-      user = create(:user, name: "Meili Job Removed #{SecureRandom.hex(4)}")
+      user = create(:user)
       id = user.id
+      email = user.email
       MeilisearchIndexJob.perform_now("User", id, false)
 
       user.destroy!
       MeilisearchIndexJob.perform_now("User", id, true)
 
-      expect(User.ms_raw_search(user.name)["hits"]).to be_empty
+      expect(User.ms_raw_search(email)["hits"]).to be_empty
     end
   end
 
   describe "filtering" do
-    it "supports filterable scopes on system_role and country" do
-      user = create(:user, :super_admin, name: "Meili Filtered #{SecureRandom.hex(4)}")
+    it "supports filterable scopes on system_role" do
+      user = create(:user, :super_admin)
       user.ms_index!(true)
 
-      hits = User.ms_raw_search(user.name, filter: "system_role = \"super_admin\"")["hits"]
+      hits = User.ms_raw_search(user.email, filter: "system_role = \"super_admin\"")["hits"]
       expect(hits.map { |h| h["id"] }).to include(user.id)
 
-      other_hits = User.ms_raw_search(user.name, filter: "system_role = \"company_employee\"")["hits"]
+      other_hits = User.ms_raw_search(user.email, filter: "system_role = \"company_employee\"")["hits"]
       expect(other_hits).to be_empty
     end
   end

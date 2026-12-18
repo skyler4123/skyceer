@@ -26,7 +26,7 @@ RSpec.describe "Mobile admin profile", type: :request do
     expect(json.dig("admin", "name")).to be_present
     expect(json.dig("admin", "email")).to eq(admin.email)
     expect(json.dig("admin", "system_role")).to eq("admin")
-    expect(json.dig("admin", "username")).to eq(admin.username)
+    expect(json["admin"].keys).not_to include("username", "phone_number")
   end
 
   it "blocks non-staff users with 404" do
