@@ -75,6 +75,11 @@ export default class Admin_LayoutController extends Controller {
               <span class="material-symbols-outlined text-[20px]">question_answer</span>
               ${translate("AI Questions")}
             </a>
+            <a href="/admin/storage_campaigns"
+              class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/storage_campaigns')}">
+              <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
+              ${translate("Storage Sync")}
+            </a>
             <a href="/admin/company_tickets"
               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/company_tickets')}">
               <span class="material-symbols-outlined text-[20px]">support_agent</span>

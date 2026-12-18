@@ -9,7 +9,10 @@
 # How it works: has_one_attached :file with browser variants (:thumb, :preview)
 # plus the shared slot variants (:mini, :medium, :profile, :display, :card,
 # :full); variants are uploaded beside the original and purged with the blob on
-# delete (dependent: :purge_later). attachment_name discriminates owner slots
+# delete (dependent: :purge_later). During a storage migration campaign an
+# after_commit hook registers a StorageReplica so new files dual-write to the
+# target service, and a before_destroy hook enqueues deletion of the extra
+# copies (docs/STORAGE.md §10). attachment_name discriminates owner slots
 # ("avatar", "images", "files", "image", "file"); it is required when attachable
 # is present and nil for plain folder-browser uploads. before_save syncs
 # file_size, content_type, extension, and name from the blob. Validations
@@ -60,6 +63,8 @@ class StoredFile < ApplicationRecord
 
   # --- Callbacks ---
   before_save :sync_file_metadata
+  after_commit :enqueue_storage_replica, on: :create
+  before_destroy :enqueue_storage_replica_cleanups
 
   def download_url(disposition: "attachment")
     return nil unless file.attached?
@@ -181,6 +186,46 @@ class StoredFile < ApplicationRecord
 
   def max_size_for(content_type)
     STORED_FILE_MAX_SIZES_BY_TYPE[self.class.file_category(content_type)]
+  end
+
+  # Dual-write during a storage migration campaign (docs/STORAGE.md §10):
+  # register this file's replica and enqueue its copy to the target service.
+  # No-op unless a sync-active campaign exists, so the normal single-provider
+  # path pays one indexed lookup per upload and nothing else.
+  def enqueue_storage_replica
+    return unless file.attached?
+
+    campaign = StorageCampaign.sync_active_campaign
+    return if campaign.blank? || !campaign.sync_enabled_for_target?
+
+    Storage::ReplicaRegistrarService.call(campaign: campaign, stored_file: self)
+  end
+
+  # Erasure must reach every copy: during a campaign (and the post-promotion
+  # soak, while the old copy still exists) enqueue deletion of the target
+  # copy — and the source copy when this file was already promoted — with
+  # captured key/provider args that survive this row's destruction. The
+  # normal dependent: :purge_later still removes the serving copy.
+  def enqueue_storage_replica_cleanups
+    return if StorageCampaign.active.blank?
+
+    StorageReplica.where(stored_file_id: id).where.not(status: :cleaned).find_each do |replica|
+      campaign = replica.campaign
+      next unless campaign.active?
+
+      replica.mark_obsolete! unless replica.status_obsolete?
+      enqueue_replica_cleanup(campaign, replica, campaign.target_service)
+      if replica.promoted_at.present?
+        enqueue_replica_cleanup(campaign, replica, campaign.source_service)
+      end
+    end
+  end
+
+  def enqueue_replica_cleanup(campaign, replica, provider)
+    StorageReplicas::CleanupJob.perform_later(
+      campaign_id: campaign.id, replica_id: replica.id,
+      provider: provider, key: replica.blob_key
+    )
   end
 
   def sync_file_metadata

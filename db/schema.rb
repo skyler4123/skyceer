@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -9285,6 +9285,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.index ["workflow_status"], name: "index_stocks_on_workflow_status"
   end
 
+  create_table "storage_campaigns", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.string "source_service", null: false
+    t.string "target_service", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "paused_at"
+    t.uuid "last_swept_stored_file_id"
+    t.bigint "snapshot_total_files", default: 0, null: false
+    t.bigint "snapshot_total_bytes", default: 0, null: false
+    t.bigint "audit_checked_count", default: 0, null: false
+    t.integer "audit_mismatch_count", default: 0, null: false
+    t.datetime "audited_at"
+    t.datetime "started_at"
+    t.datetime "promoted_at"
+    t.datetime "completed_at"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_type"], name: "index_storage_campaigns_on_business_type"
+    t.index ["discarded_at"], name: "index_storage_campaigns_on_discarded_at"
+    t.index ["lifecycle_status"], name: "index_storage_campaigns_on_lifecycle_status"
+    t.index ["status"], name: "index_storage_campaigns_on_status"
+    t.index ["status"], name: "index_storage_campaigns_one_active", unique: true, where: "(status = ANY (ARRAY[0, 1, 2, 3, 4]))"
+    t.index ["workflow_status"], name: "index_storage_campaigns_on_workflow_status"
+  end
+
   create_table "storage_locations", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "company_id", null: false
     t.uuid "warehouse_id", null: false
@@ -9313,6 +9344,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.index ["warehouse_id", "pick_sequence"], name: "index_storage_locations_on_warehouse_id_and_pick_sequence"
     t.index ["warehouse_id"], name: "index_storage_locations_on_warehouse_id"
     t.index ["workflow_status"], name: "index_storage_locations_on_workflow_status"
+  end
+
+  create_table "storage_replicas", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "campaign_id", null: false
+    t.uuid "stored_file_id", null: false
+    t.string "blob_key", null: false
+    t.bigint "byte_size", default: 0, null: false
+    t.string "checksum"
+    t.integer "status", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "last_error"
+    t.datetime "last_attempt_at"
+    t.datetime "verified_at"
+    t.datetime "promoted_at"
+    t.datetime "cleaned_at"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_type"], name: "index_storage_replicas_on_business_type"
+    t.index ["campaign_id", "promoted_at"], name: "index_storage_replicas_on_campaign_id_and_promoted_at"
+    t.index ["campaign_id", "status"], name: "index_storage_replicas_on_campaign_id_and_status"
+    t.index ["campaign_id", "stored_file_id"], name: "index_storage_replicas_on_campaign_id_and_stored_file_id", unique: true
+    t.index ["discarded_at"], name: "index_storage_replicas_on_discarded_at"
+    t.index ["lifecycle_status"], name: "index_storage_replicas_on_lifecycle_status"
+    t.index ["stored_file_id"], name: "index_storage_replicas_on_stored_file_id"
+    t.index ["workflow_status"], name: "index_storage_replicas_on_workflow_status"
   end
 
   create_table "stored_files", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -11391,6 +11454,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
   add_foreign_key "storage_locations", "companies"
   add_foreign_key "storage_locations", "storage_locations", column: "parent_id"
   add_foreign_key "storage_locations", "warehouses"
+  add_foreign_key "storage_replicas", "storage_campaigns", column: "campaign_id"
+  add_foreign_key "storage_replicas", "stored_files", on_delete: :cascade
   add_foreign_key "stored_files", "companies"
   add_foreign_key "stored_files", "folders"
   add_foreign_key "stored_files", "stored_files", column: "parent_stored_file_id"

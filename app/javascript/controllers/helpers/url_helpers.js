@@ -55,6 +55,7 @@ export const retry_admin_purge_user_path = (id) => `/admin/purge_users/${id}/ret
 export const admin_system_admins_path = () => `/admin/system_admins`
 export const resend_invitation_admin_system_admin_path = (id) => `/admin/system_admins/${id}/resend_invitation`
 export const admin_ai_providers_path = () => `/admin/ai_providers`
+export const admin_storage_campaigns_path = () => `/admin/storage_campaigns`
 export const check_admin_ai_provider_path = (key) => `/admin/ai_providers/${key}/check`
 export const admin_ai_chat_messages_path = () => `/admin/ai_chat_messages`
 export const admin_ai_chat_message_path = (id) => `/admin/ai_chat_messages/${id}`
