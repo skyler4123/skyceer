@@ -14,28 +14,48 @@ RSpec.describe User, type: :model do
 
   describe "validations" do
     it { should validate_presence_of(:email) }
-describe "name uniqueness" do
-      let!(:user) { create(:user, name: "Sample User") }
+  end
 
-      it "validates uniqueness when present" do
-        new_user = build(:user, name: "Sample User")
-        expect(new_user).not_to be_valid
-        expect(new_user.errors[:name]).to include("has already been taken")
-      end
+  describe "personal columns" do
+    it "does not store name, username, phone, country or avatar on the user" do
+      expect(described_class.column_names).not_to include(
+        "username", "name", "first_name", "last_name", "avatar", "phone_number", "country"
+      )
+    end
+  end
 
-      it "allows multiple users with blank names" do
-        create(:user, name: "")
-        expect { create(:user, name: "") }.not_to raise_error
+  describe "#avatar" do
+    let(:jpeg_path) { Rails.root.join("faker/images/randoms/685-200x200.jpg").to_s }
 
-        create(:user, name: nil)
-        expect { create(:user, name: nil) }.not_to raise_error
-      end
+    def attach_avatar(employee)
+      employee.avatar_attachment.attach(io: File.open(jpeg_path), filename: "avatar.jpg", content_type: "image/jpeg")
+    end
+
+    it "returns nil when the user has no employee" do
+      expect(create(:user).avatar).to be_nil
+    end
+
+    it "returns the first employee's avatar url" do
+      user = create(:user)
+      employee = create(:employee, user: user)
+      attach_avatar(employee)
+
+      expect(user.avatar).to eq(employee.avatar_url(:profile))
+      expect(user.avatar).to include("/rails/active_storage/")
+    end
+
+    it "skips discarded employees" do
+      user = create(:user)
+      discarded = create(:employee, user: user)
+      attach_avatar(discarded)
+      discarded.update!(discarded_at: Time.current)
+
+      expect(user.reload.avatar).to be_nil
     end
   end
 
   describe "enums" do
     it { should define_enum_for(:system_role).with_values(super_admin: 0, admin: 1, company_owner: 2, company_employee: 3, company_customer: 4).with_prefix(:system_role) }
-    it { should define_enum_for(:country) }
   end
 
   describe "password reset token" do
@@ -177,7 +197,7 @@ describe "name uniqueness" do
       user = create(:user)
       user.update_columns(email: SYSTEM_SUPER_ADMIN_EMAILS.last)
 
-      expect(user.update(name: "Renamed Owner")).to be(true)
+      expect(user.update(verified: true)).to be(true)
     end
   end
 

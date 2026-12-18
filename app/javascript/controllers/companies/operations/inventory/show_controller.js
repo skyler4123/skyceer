@@ -172,7 +172,7 @@ export default class Companies_Operations_Inventory_ShowController extends Contr
   }
 
   get userName() {
-    return this.element.dataset.userName || Helpers.currentUser()?.name || Helpers.currentUser()?.email || translate("Manager")
+    return this.element.dataset.userName || Helpers.currentUser()?.email || translate("Manager")
   }
 
   get userRole() {

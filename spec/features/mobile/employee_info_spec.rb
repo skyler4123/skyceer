@@ -47,12 +47,15 @@ RSpec.feature "Mobile Employee Info", type: :feature, js: true do
   end
 
   scenario "shows the signed-in user's avatar in the top bar" do
-    user.update!(avatar: "/icon.png")
+    employee.avatar_attachment.attach(
+      io: File.open(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+      filename: "avatar.jpg", content_type: "image/jpeg"
+    )
 
     sign_in(user)
     visit mobile_company_employee_path(company)
 
-    expect(page).to have_selector("header img[data-current-user-avatar][src='/icon.png']", wait: 10)
+    expect(page).to have_selector("header img[data-current-user-avatar][src*='/rails/active_storage/']", wait: 10)
   end
 
   scenario "changes the avatar from the profile" do
@@ -68,6 +71,7 @@ RSpec.feature "Mobile Employee Info", type: :feature, js: true do
 
   scenario "rejected avatar upload keeps the initials" do
     oversized = oversized_jpeg
+    employee.avatar_attachment.purge
 
     sign_in(user)
     visit mobile_company_employee_path(company)
@@ -122,7 +126,7 @@ RSpec.feature "Mobile Employee Info", type: :feature, js: true do
 
     expect(page).to have_link("Back to Home", href: mobile_company_home_path(company))
     click_link "Back to Home"
-    expect(page).to have_content(user.name.split.first)
+    expect(page).to have_content(employee.name.split.first)
   end
 
   scenario "signs out from the employee page" do

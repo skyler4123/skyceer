@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
-version: 2026-12-10-v1
-effective: Effective 10 December 2026
+version: 2026-12-17-v2
+effective: Effective 17 December 2026
 locale: en
 policy_key: privacy_policy
 ---
@@ -19,7 +19,7 @@ The app Technologies Inc. operates the service. For data about your own account,
 
 ## What we collect
 
-Account data: name, email, phone number, avatar, and sign-in information (including Google sign-in details if you use it).
+Account data: email address and sign-in information (including the Google account email if you sign in with Google). We do not store your name, phone number, username, or photo on your account — those belong to the employee record your company keeps for you, described under company data below.
 
 Company data you enter: employees, customers, suppliers, and the people records in profiles and custom fields — which may include salary, bank account, and tax identifiers when your company chooses to store them.
 

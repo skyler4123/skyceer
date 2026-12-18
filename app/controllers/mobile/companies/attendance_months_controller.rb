@@ -37,7 +37,7 @@ class Mobile::Companies::AttendanceMonthsController < Mobile::Companies::BaseCon
   def month_payload
     {
       employee: { name: @employee.name, branch_name: @employee.branch&.name },
-      company: { id: @company.id, name: @company.name },
+      company: { id: @company.id, name: @company.name, utc_offset: company_utc_offset },
       month: @month.iso8601,
       current_month: @month == Date.current.beginning_of_month,
       attendance_month: @attendance_month && attendance_month_payload,

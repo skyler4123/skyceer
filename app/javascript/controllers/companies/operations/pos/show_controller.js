@@ -1146,7 +1146,7 @@ export default class Companies_Operations_Pos_ShowController extends Controller 
     const branchName = operation.branch?.name || this.appointment?.branch?.name || ""
     const operationName = operation.name || translate("Cashier")
     const currentUser = typeof window.currentUser === "function" ? window.currentUser() : window.currentUser
-    const userName = this.element.dataset.userName || currentUser?.name || translate("Admin User")
+    const userName = this.element.dataset.userName || currentUser?.email || translate("Admin User")
     const userRole = this.element.dataset.userRole || currentUser?.role || translate("Administrator")
     const avatarUrl = this.element.dataset.userAvatar || currentUser?.avatar || ""
 

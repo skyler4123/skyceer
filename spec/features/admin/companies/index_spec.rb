@@ -54,7 +54,6 @@ RSpec.feature "Admin::Companies", type: :feature, js: true do
 
     expect(page).to have_content(company1.name, wait: 10)
     expect(page).to have_content("Back to Companies")
-    expect(page).to have_content(company1.user.name)
     expect(page).to have_content(company1.user.email)
   end
 

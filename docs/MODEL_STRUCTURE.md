@@ -166,7 +166,6 @@ def accessible_companies; end
 **After** (canonical order, comments preserved):
 ```ruby
 include User::CacheConcern
-include User::AvatarConcern
 include AddressConcern
 include User::OmniauthConcern
 include User::RetailConcern
@@ -176,7 +175,6 @@ normalizes :email, with: -> { _1.strip.downcase }
 
 # --- Enums ---
 enum :system_role, { ... }
-enum :country, COUNTRY_CODES, prefix: true
 
 has_secure_password
 generates_token_for :email_verification, expires_in: EMAIL_VERIFICATION_TOKEN_EXPIRY do ... end

@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [mobile-payroll, my-profile-employee, organization-employees]
-last_verified: 2026-12-05
+last_verified: 2026-12-17
 ---
 
 # Profile (mobile)
@@ -25,7 +25,8 @@ Open the mobile app and tap **Profile**, the third of the five tabs.
 
 ## What do I see?
 
-- **Account & Contact**: your name, work email, account email, phone, and username.
+- **Account & Contact**: your name, work email, and phone. **Signed-in Account**: your
+  account email and system role (the login has no username or account phone).
 - **Company** and **Branch**.
 - **Department** and **Days** worked.
 - **Next Shift**, or “No scheduled shift”.

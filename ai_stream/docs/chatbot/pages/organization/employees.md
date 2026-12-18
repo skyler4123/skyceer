@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [organization-branches, organization-departments, organization-employee-groups, authorization-roles, concept-access-control, task-set-up-and-use-a-role]
-last_verified: 2026-12-11
+last_verified: 2026-12-17
 ---
 
 # Employees
@@ -51,8 +51,9 @@ page; by default they are **Employee Name**, **Code**, **Type**, and **Status**,
 
 The detail page shows the photo, code, employment type, **Work Email**, **Status**,
 **Branch**, **Category**, **Departments**, and **Roles**. When the employee has a
-linked login, a **User Account** section adds **Account Email**, **Account Name**,
-**System Role**, **Account Phone**, and **Username**. Category-specific fields appear
+linked login, a **User Account** section adds **Account Email** and **System Role**
+(the login account itself carries no name, phone, or username — those live on the
+employee record). Category-specific fields appear
 under **Properties**. Category fields labelled sensitive start hidden in tables and show
 masked in lists and details unless you are the company owner or the employee the record
 belongs to. Fields with no sensitive label are treated as not personal data and behave

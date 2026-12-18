@@ -246,7 +246,7 @@ export default class Companies_Operations_Reception_ShowController extends Contr
   }
 
   renderHeader() {
-    const userName = this.element.dataset.userName || (typeof window.currentUser === "function" ? window.currentUser()?.name : window.currentUser?.name) || ""
+    const userName = this.element.dataset.userName || (typeof window.currentUser === "function" ? window.currentUser()?.email : window.currentUser?.email) || ""
     const userRole = this.element.dataset.userRole || (typeof window.currentUser === "function" ? window.currentUser()?.roles?.[0]?.name : "") || ""
     return `
       <header class="fixed top-0 left-0 right-0 z-40 bg-card/95 backdrop-blur border-b border-line shadow-sm">

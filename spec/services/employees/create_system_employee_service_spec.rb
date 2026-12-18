@@ -22,7 +22,7 @@ RSpec.describe Employees::CreateSystemEmployeeService do
 
     expect(employee.company).to eq(system_company)
     expect(employee.user).to eq(staff)
-    expect(employee.name).to eq(staff.name)
+    expect(employee.name).to eq(staff.email)
     expect(employee.email).to eq(staff.email)
     expect(employee.business_type).to eq("full_time")
     expect(employee).to be_system_employee

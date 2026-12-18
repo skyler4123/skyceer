@@ -11,8 +11,7 @@ RSpec.describe Admin::SystemAdminsService do
   def create_user(email:, role:)
     User.create!(
       email: email, system_role: role, verified: true,
-      password: "Password@12345", password_confirmation: "Password@12345",
-      name: "Fake #{email}"
+      password: "Password@12345", password_confirmation: "Password@12345"
     )
   end
 

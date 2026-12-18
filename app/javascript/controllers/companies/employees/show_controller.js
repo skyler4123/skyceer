@@ -1,7 +1,7 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 
 export default class Companies_Employees_ShowController extends Companies_LayoutController {
-  /** @type {(Employee & { departments: Department[], roles: Role[], branch: Branch, user: { id: string, email: string, name: string, avatar: string, first_name: string, last_name: string, system_role: string, phone_number: string, username: string } }) | null} */
+  /** @type {(Employee & { departments: Department[], roles: Role[], branch: Branch, user: { id: string, email: string, avatar: string, system_role: string } }) | null} */
   employee = null
 
   /** @type {Array<{key: string, label: string, type: string}>} */
@@ -93,8 +93,6 @@ export default class Companies_Employees_ShowController extends Companies_Layout
       ? e.user.system_role.replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase())
       : translate("N/A")
 
-    const accountName = e.user?.name || [e.user?.first_name, e.user?.last_name].filter(Boolean).join(" ") || translate("N/A")
-
     const accountHTML = e.user ? `
       <div class="border-t border-line pt-6">
         <h3 class="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">${translate("User Account")}</h3>
@@ -111,16 +109,6 @@ export default class Companies_Employees_ShowController extends Companies_Layout
 
           <div class="flex items-center gap-3">
             <div class="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <span class="material-symbols-outlined">person</span>
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-medium text-muted-foreground">${translate("Account Name")}</p>
-              <p class="truncate text-sm font-semibold text-foreground">${accountName}</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <div class="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <span class="material-symbols-outlined">admin_panel_settings</span>
             </div>
             <div class="min-w-0">
@@ -128,28 +116,6 @@ export default class Companies_Employees_ShowController extends Companies_Layout
               <p class="truncate text-sm font-semibold text-foreground">${accountRole}</p>
             </div>
           </div>
-
-          <div class="flex items-center gap-3">
-            <div class="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <span class="material-symbols-outlined">call</span>
-            </div>
-            <div class="min-w-0">
-              <p class="text-xs font-medium text-muted-foreground">${translate("Account Phone")}</p>
-              <p class="truncate text-sm font-semibold text-foreground">${e.user.phone_number || translate("N/A")}</p>
-            </div>
-          </div>
-
-          ${e.user.username ? `
-            <div class="flex items-center gap-3">
-              <div class="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                <span class="material-symbols-outlined">badge</span>
-              </div>
-              <div class="min-w-0">
-                <p class="text-xs font-medium text-muted-foreground">${translate("Username")}</p>
-                <p class="truncate text-sm font-semibold text-foreground">${e.user.username}</p>
-              </div>
-            </div>
-          ` : ''}
         </div>
       </div>
     ` : ''

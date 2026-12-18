@@ -231,13 +231,8 @@ class Companies::EmployeesController < Companies::ApplicationController
       user: employee.user && {
         id: employee.user.id,
         email: employee.user.email,
-        name: employee.user.name,
         avatar: employee.user.avatar,
-        first_name: employee.user.first_name,
-        last_name: employee.user.last_name,
-        system_role: employee.user.system_role,
-        phone_number: employee.user.phone_number,
-        username: employee.user.username
+        system_role: employee.user.system_role
       },
       branch: employee.branch&.as_json(only: [ :id, :name ]),
       category: employee.category&.as_json(only: [ :id, :name ]),

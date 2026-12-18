@@ -4,7 +4,9 @@
 # records.
 #
 # Why it exists: user search needs a narrower set of indexed/searchable/
-# filterable columns than the generic DynamicSearchConcern provides.
+# filterable columns than the generic DynamicSearchConcern provides. The User
+# stores no personal profile data (see docs/PERSONAL_DATA_PROTECTION.md), so
+# email is the only searchable attribute.
 # How it works: includes Meilisearch::Rails and registers INDEXED_COLUMNS,
 # SEARCHABLE_COLUMNS, and FILTERABLE_COLUMNS intersected with the actual schema.
 # Main associations: none directly.
@@ -12,13 +14,13 @@ module User::SearchConcern
   extend ActiveSupport::Concern
 
   INDEXED_COLUMNS = %w[
-    id email username name first_name last_name phone_number
-    system_role country lifecycle_status workflow_status business_type
+    id email
+    system_role lifecycle_status workflow_status business_type
   ].freeze
 
-  SEARCHABLE_COLUMNS = %w[email username name first_name last_name phone_number].freeze
+  SEARCHABLE_COLUMNS = %w[email].freeze
 
-  FILTERABLE_COLUMNS = %w[system_role country workflow_status business_type].freeze
+  FILTERABLE_COLUMNS = %w[system_role workflow_status business_type].freeze
 
   included do
     include Meilisearch::Rails

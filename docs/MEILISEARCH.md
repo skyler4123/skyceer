@@ -348,7 +348,7 @@ To opt a model **out** of searchable: do not include the concern (or add `meilis
 |------|---------|
 | `app/models/concerns/dynamic_search_concern.rb` | The concern — meilisearch block + schema derivation |
 | `app/jobs/meilisearch_index_job.rb` | Async index/remove job |
-| `app/models/concerns/user/search_concern.rb` | User search — static attributes (email/username/name/first_name/last_name/phone_number searchable; system_role/country/workflow_status/business_type filterable), async via `MeilisearchIndexJob` |
+| `app/models/concerns/user/search_concern.rb` | User search — static attributes (email only searchable; system_role/workflow_status/business_type filterable), async via `MeilisearchIndexJob` |
 | `config/initializers/meilisearch.rb` | Client configuration |
 | `docker-compose.yml` (:143) / `docker-compose.rspec-test.yml` (:77) | Meilisearch services |
 | `spec/models/concerns/dynamic_search_settings_spec.rb` + `spec/models/concerns/dynamic_search_models_a_spec.rb` + `spec/models/concerns/dynamic_search_models_b_spec.rb` | Connection + settings + 46-model search coverage |

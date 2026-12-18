@@ -243,7 +243,7 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
       :first_responded_at, :resolved_at, :created_at, :updated_at
     ]).merge(
       "employee" => ticket.employee&.as_json(only: [ :id, :name ]),
-      "assigned_user" => ticket.assigned_user&.as_json(only: [ :id, :name, :email ])
+      "assigned_user" => ticket.assigned_user&.as_json(only: [ :id, :email ])
     )
   end
 

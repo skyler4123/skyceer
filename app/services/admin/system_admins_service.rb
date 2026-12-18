@@ -85,7 +85,6 @@ module Admin
         {
           id: user&.id,
           email: email,
-          name: user&.name,
           expected_role: expected_role,
           actual_role: user&.system_role,
           status: status,

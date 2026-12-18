@@ -100,11 +100,10 @@ export default class Admin_LayoutController extends Controller {
           <div class="p-4 border-t border-line">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                <span class="text-sm font-bold text-primary">${(user?.name || 'A')[0].toUpperCase()}</span>
+                <span class="text-sm font-bold text-primary">${(user?.email || 'A')[0].toUpperCase()}</span>
               </div>
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-medium text-foreground truncate">${user?.name || 'Admin'}</p>
-                <p class="text-xs text-muted-foreground truncate">${user?.email || ''}</p>
+                <p class="text-sm font-medium text-foreground truncate">${user?.email || 'Admin'}</p>
               </div>
             </div>
             <a data-controller="sign-out" data-action="click->sign-out#handleClick" href="/sign_out"

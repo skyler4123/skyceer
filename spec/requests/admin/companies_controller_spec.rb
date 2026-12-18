@@ -44,7 +44,8 @@ RSpec.describe "Admin::Companies", type: :request do
         body = JSON.parse(response.body)
         company = body["companies"].find { |c| c["id"] == company1.id }
         expect(company["user"]).to be_present
-        expect(company["user"]["name"]).to eq(company1.user.name)
+        expect(company["user"]["email"]).to eq(company1.user.email)
+        expect(company["user"].keys).not_to include("name")
       end
     end
 

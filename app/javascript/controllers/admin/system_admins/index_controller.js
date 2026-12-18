@@ -95,7 +95,6 @@ export default class Admin_SystemAdmins_IndexController extends Admin_LayoutCont
     return `
       <div class="min-w-0">
         <p class="text-sm font-medium text-foreground break-all">${escapeHtml(admin.email)}</p>
-        <p class="text-xs text-muted-foreground break-all">${escapeHtml(admin.name || "")}</p>
       </div>
     `
   }

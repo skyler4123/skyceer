@@ -156,7 +156,7 @@ export default class Mobile_Admin_Tickets_IndexController extends Controller {
   }
 
   ticketHTML(ticket) {
-    const assignee = ticket.assigned_user?.name || ticket.assigned_user?.email
+    const assignee = ticket.assigned_user?.email
     return `
       <a href="${Helpers.mobile_admin_ticket_path(ticket.id)}"
         class="flex flex-col gap-2 rounded-xl border border-line bg-card p-4 shadow-sm transition-colors hover:border-primary/30 cursor-pointer">

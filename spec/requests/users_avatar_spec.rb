@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
   let(:user) { create(:user) }
+  let(:employee) { create(:employee, user: user) }
   let(:jpeg_path) { Rails.root.join("faker/images/randoms/685-200x200.jpg").to_s }
 
   around do |example|
@@ -15,7 +16,8 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
     get sign_in_for_test_path(email: user.email)
   end
 
-  it "attaches the avatar and returns the processed url" do
+  it "attaches the avatar to the user's first employee and returns the processed url" do
+    employee
     patch update_avatar_users_path, params: {
       user: { avatar_attachment: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
     }
@@ -24,10 +26,12 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
     body = JSON.parse(response.body)
     expect(body["url"]).to include("/rails/active_storage/")
     expect(body["message"]).to eq("Avatar updated!")
-    expect(user.reload.avatar).to include("/rails/active_storage/")
+    expect(employee.reload.avatar_attachment).to be_attached
+    expect(user.reload.avatar).to eq(body["url"])
   end
 
-  it "rejects an oversized file with an errors array and keeps the old avatar" do
+  it "rejects an oversized file with an errors array and attaches nothing" do
+    employee
     file = Tempfile.new([ "oversized_avatar", ".jpg" ])
     file.write("a" * 600.kilobytes)
     file.rewind
@@ -38,12 +42,13 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(JSON.parse(response.body)).to have_key("errors")
-    expect(user.reload.avatar).to be_nil
+    expect(employee.reload.avatar_attachment).not_to be_attached
   ensure
     file&.close!
   end
 
-  it "rejects a non JPEG/PNG file with an errors array and keeps the old avatar" do
+  it "rejects a non JPEG/PNG file with an errors array and attaches nothing" do
+    employee
     patch update_avatar_users_path, params: {
       user: {
         avatar_attachment: Rack::Test::UploadedFile.new(
@@ -55,6 +60,15 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(JSON.parse(response.body)).to have_key("errors")
-    expect(user.reload.avatar).to be_nil
+    expect(employee.reload.avatar_attachment).not_to be_attached
+  end
+
+  it "rejects the upload when the user has no employee record" do
+    patch update_avatar_users_path, params: {
+      user: { avatar_attachment: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
+    }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(JSON.parse(response.body)["errors"]).to be_present
   end
 end

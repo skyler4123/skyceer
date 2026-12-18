@@ -14,7 +14,7 @@ The avatar system consists of three main components:
 |-----------|------|---------------|
 | **Helper** | `ui_helpers.js` (`avatar()`) | Generates avatar HTML markup |
 | **Controller** | `avatar_controller.js` | Handles file selection and upload |
-| **Backend** | `User::AvatarConcern` | Manages Active Storage attachment |
+| **Backend** | `User#avatar` / `#avatar_url` + shared `AvatarConcern` (on Employee) | User stores no photo (PDP, 2026-12-17): the methods delegate to the first linked Employee's attachment; `PATCH /users/update_avatar` attaches there |
 
 ---
 
@@ -46,7 +46,7 @@ The `avatar()` helper generates HTML for displaying and optionally updating avat
 ```javascript
 ${avatar({
   url: currentUser().avatar,
-  attributes: `id="user_avatar" title="${currentUser().name}"`
+  attributes: `id="user_avatar" title="${currentUser().email}"`
 })}
 ```
 
@@ -139,39 +139,28 @@ async upload(event) {
 
 ---
 
-## 5. Backend Model (`User::AvatarConcern`)
+## 5. Backend Model (`User#avatar` delegation)
 
-**File**: `app/models/concerns/user/avatar_concern.rb`
+The User has **no avatar attachment and no `avatar` column** (removed
+2026-12-17, PDP — see `docs/PERSONAL_DATA_PROTECTION.md`). The photo lives on
+the Employee record via the shared `AvatarConcern`
+(`app/models/concerns/avatar_concern.rb`: `thumb` 50x50, `medium` 150x150,
+`profile` 300x300, `card` 400x250 fill, `full` 1200x1200).
 
-### Active Storage Variants
-
-The model defines multiple variants for different use cases:
-
-| Variant | Dimensions | Use Case |
-|---------|------------|----------|
-| `thumb` | 50x50 | Small icons |
-| `medium` | 150x150 | Medium display |
-| `profile` | 300x300 | User profile page |
-| `full` | 800x800 | High-res display |
-
-### Validation
-
-```ruby
-# File size: max 500KB
-unless avatar_attachment.blob.byte_size <= 500.kilobytes
-  errors.add(:avatar_attachment, "is too big (500KB)")
-end
-
-# Content types: JPEG or PNG only
-acceptable_types = [ "image/jpeg", "image/png" ]
-```
-
-### Methods
+`User` delegates:
 
 | Method | Description |
 |--------|-------------|
-| `avatar_url(variant)` | Returns URL for a specific variant |
-| `update_avatar` | Copies the profile variant URL to the `avatar` column |
+| `avatar_employee` | First kept Employee (`order(:created_at, :id).first`); `nil` when the user has no employee record. Discarded employees never count. |
+| `avatar_url(variant = :profile)` | That employee's variant URL, or `""` when no employee / no attachment |
+| `avatar` | `avatar_url(:profile).presence` — payloads/layouts read this; `nil` renders the FE initials fallback |
+
+### Validation
+
+Enforced by `Users::AvatarConcern#update_avatar` before attaching (the shared
+`AvatarConcern` itself does not validate): JPEG or PNG only, max 500KB
+(`AVATAR_ACCEPTABLE_TYPES` / `AVATAR_MAX_FILE_SIZE` in
+`config/initializers/constants.rb`).
 
 ---
 
@@ -189,20 +178,33 @@ PATCH /users/update_avatar
 
 ```ruby
 def update_avatar
-  if current_user.update(avatar_params)
-    current_user.update_avatar
-    render json: { 
-      url: current_user.avatar_url(:profile),
-      message: "Avatar updated!" 
-    }
+  employee = current_user.avatar_employee
+  unless employee
+    render json: { errors: [ "You need an employee profile to set an avatar." ] },
+           status: :unprocessable_content
+    return
+  end
+
+  uploaded = params.require(:user).permit(:avatar_attachment)[:avatar_attachment]
+  errors = avatar_upload_errors(uploaded) # JPEG/PNG + 500KB, before attaching
+  if errors.any?
+    render json: { errors: errors }, status: :unprocessable_content
+    return
+  end
+
+  employee.avatar_attachment.attach(uploaded)
+  if employee.save
+    render json: { url: current_user.avatar_url(:profile), message: "Avatar updated!" }
   else
-    render json: { errors: current_user.errors.full_messages }, status: :unprocessable_content
+    render json: { errors: employee.errors.full_messages }, status: :unprocessable_content
   end
 end
 ```
 
-`User` already runs `after_commit :refresh_cache` on update, so the controller
-does not call it (the method is private and the callback owns cache refresh).
+The upload writes to the **first** employee record (see §5), even when started
+from another company's employee profile — the header/User avatar always reads
+that same record, so the result is consistent. A user with no employee record
+(fresh sign-up, customer, unprovisioned staff) gets a 422.
 
 ### Response
 
@@ -240,7 +242,7 @@ export const users_update_avatar_path = () => `/users/update_avatar`
 ```javascript
 ${avatar({
   url: currentUser().avatar,
-  attributes: `id="user_avatar_${currentUser().id}" title="${currentUser().name}"`,
+  attributes: `id="user_avatar_${currentUser().id}" title="${currentUser().email}"`,
   ...
 })}
 ```

@@ -81,7 +81,6 @@ class System < ApplicationRecord
 
   def find_or_create_system_user!
     User.find_or_create_by!(email: "#{code}@system.com") do |u|
-      u.name = name
       u.password = SecureRandom.hex(16)
       u.system_role = :super_admin
       u.verified = true

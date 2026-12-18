@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-# User::OmniauthConcern — Atomic purpose: find-or-create and refresh a User from
-# an OmniAuth provider payload.
+# User::OmniauthConcern — Atomic purpose: find-or-create from an OmniAuth
+# provider payload.
 #
-# Why it exists: OAuth sign-in must reconcile provider/uid with an existing email
-# account and keep profile fields current without a separate service.
+# Why it exists: OAuth sign-in must reconcile provider/uid with an existing
+# email account. The User stores no profile data, so provider name fields are
+# never persisted (PDP: name/photo belong to the tenant Employee record).
 # How it works: .from_omniauth finds by provider/uid or email, fills missing
-# provider/uid/username/password, updates name fields, saves, and returns the
-# user.
+# provider/uid/password, saves, and returns the user.
 # Main associations: none directly; operates on User records.
 module User::OmniauthConcern
   extend ActiveSupport::Concern
@@ -23,23 +23,12 @@ module User::OmniauthConcern
           uid: auth_data.uid,
           email: auth_data.info.email,
           verified: true, # Google emails are pre-verified
-          system_role: :company_employee,
-          country: "vn"
+          system_role: :company_employee
         )
       else
         # Ensure provider and uid are synced if they logged in via email previously
         user.provider ||= auth_data.provider
         user.uid ||= auth_data.uid
-      end
-
-      # Update dynamic profile information on every login
-      user.name = auth_data.info.name
-      user.first_name = auth_data.info.first_name
-      user.last_name = auth_data.info.last_name
-
-      # Generate unique username matching your template if it's a new record
-      if user.username.blank?
-        user.username = "#{auth_data.info.first_name.downcase}_#{SecureRandom.hex(4)}"
       end
 
       # If your password_digest is required, provide a random fallback for OAuth accounts

@@ -416,7 +416,7 @@ class Company < ApplicationRecord
     employee = Seed::EmployeeService.create(
       company: self,
       user: user,
-      name: user.first_name || "Owner",
+      name: "Owner",
       business_type: :owner,
       lifecycle_status: :active,
       workflow_status: :confirmed

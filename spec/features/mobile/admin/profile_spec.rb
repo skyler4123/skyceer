@@ -12,7 +12,7 @@ RSpec.feature "Mobile admin profile", type: :feature, js: true do
 
     expect(page).to have_content("Profile", wait: 10)
     expect(page).to have_content(admin.email)
-    expect(page).to have_content(admin.username)
+    expect(page).not_to have_content("Username")
     expect(page).to have_content("Administrator")
     expect(page).to have_content("Profile editing is available on desktop.")
   end

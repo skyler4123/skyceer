@@ -10,6 +10,11 @@ RSpec.describe "Personal data classification registry", type: :model do
     end
   end
 
+  it "registers only email as basic personal data on User" do
+    expect(PERSONAL_DATA_FIELDS.fetch("User").fetch(:basic)).to match_array(%w[email])
+    expect(PERSONAL_DATA_FIELDS.fetch("User").fetch(:sensitive)).to be_empty
+  end
+
   it "classifies employee salary, allowance, bank account and tax id as sensitive" do
     expect(PERSONAL_DATA_FIELDS.fetch("Employee").fetch(:sensitive)).to include(
       "monthly_salary_cents", "monthly_allowance_cents", "bank_account", "tax_id"

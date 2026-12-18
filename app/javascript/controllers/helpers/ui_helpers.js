@@ -795,7 +795,7 @@ export const picture = ({
 //   url: currentUser().avatar,
 //   className: "size-12 cursor-pointer",
 //   // 1. Root attributes (e.g., for layout or global tooltips)
-//   attributes: `id="user_avatar_${currentUser().id}" title="${currentUser().name}"`,
+//   attributes: `id="user_avatar_${currentUser().id}" title="${currentUser().email}"`,
   
 //   // 2. Middle attributes (e.g., for your popover controller)
 //   innerAttributes: popover({
