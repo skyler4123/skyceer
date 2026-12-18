@@ -31,7 +31,7 @@ module Storage
       {
         total_size: by_type.sum { |bucket| bucket[:size] },
         total_files: counts.values.sum,
-        total_folders: @company.folders.count,
+        total_folders: @company.folders.visible.count,
         by_type: by_type
       }
     end

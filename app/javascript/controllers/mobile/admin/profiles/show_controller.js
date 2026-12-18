@@ -29,7 +29,7 @@ export default class Mobile_Admin_Profiles_ShowController extends Controller {
             ${avatar({
               url: admin.avatar,
               updateUrl: Helpers.users_update_avatar_path(),
-              paramName: "user[avatar_attachment]",
+              paramName: "user[avatar]",
               className: "h-20 w-20",
               shape: "rounded-full",
               fallback: `<span class="flex h-full w-full items-center justify-center bg-primary/10 text-2xl font-bold text-primary">${escapeHtml(mobileInitials(admin.name))}</span>`,

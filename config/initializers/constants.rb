@@ -326,14 +326,13 @@ MAX_IMAGE_FILE_SIZE = 1.megabyte
 # Used by all 7 ImageConcern modules + User::ChatImagesConcern.
 ACCEPTABLE_IMAGE_TYPES = %w[image/jpeg image/png image/gif].freeze
 
-# ActiveStorage variant dimensions for business entity images.
-IMAGE_FULL_DIMENSIONS = [ 300, 300 ].freeze
-IMAGE_THUMB_DIMENSIONS = [ 50, 50 ].freeze
-
-# ActiveStorage variant dimensions for avatars (shared AvatarConcern).
+# ActiveStorage variant dimensions for avatars (shared AvatarConcern on
+# Employee; StoredFile declares the same variants for `attachment_name: "avatar"`).
 AVATAR_THUMB_DIMENSIONS = [ 50, 50 ].freeze
 AVATAR_MEDIUM_DIMENSIONS = [ 150, 150 ].freeze
 AVATAR_PROFILE_DIMENSIONS = [ 300, 300 ].freeze
+AVATAR_CARD_DIMENSIONS = [ 400, 250 ].freeze
+AVATAR_FULL_DIMENSIONS = [ 1200, 1200 ].freeze
 
 # Avatar upload limits (PATCH /users/update_avatar attaches to an Employee).
 AVATAR_MAX_FILE_SIZE = 500.kilobytes
@@ -601,9 +600,6 @@ MAX_TICKET_COMMENT_IMAGE_SIZE = 2.megabytes
 # Max file size per ticket comment file_attachment (Excel only).
 MAX_TICKET_COMMENT_FILE_SIZE = 1.megabyte
 
-# Display variant target for ticket comment images (resize_to_limit).
-TICKET_COMMENT_IMAGE_DIMENSIONS = [ 800, 800 ].freeze
-
 # Allowed image types for ticket comment image_attachment (PNG, JPEG only).
 ACCEPTABLE_TICKET_COMMENT_IMAGE_TYPES = %w[image/jpeg image/png].freeze
 
@@ -663,6 +659,17 @@ STORAGE_THUMB_DIMENSIONS = [ 320, 320 ].freeze
 
 # Large preview variant used by the file detail page (docs/STORAGE.md).
 STORAGE_PREVIEW_DIMENSIONS = [ 1600, 1600 ].freeze
+
+# Shared upload variants for every StoredFile-backed slot (docs/STORAGE.md):
+# :mini matches the 50px entity/avatar thumbs, :display the 800px ticket
+# comment image and avatar full view.
+STORAGE_MINI_DIMENSIONS = AVATAR_THUMB_DIMENSIONS
+STORAGE_DISPLAY_DIMENSIONS = [ 800, 800 ].freeze
+
+# Hidden per-company system folder tree: `system/<table_name>/<slot>` backs
+# every system-created attachment (avatars, entity images, document/ticket
+# files). Reserved case-insensitively so a user folder cannot shadow it.
+STORAGE_SYSTEM_ROOT_NAME = "system".freeze
 
 # =============================================================================
 # Import — user-prepared CSV ingestion (docs/IMPORT.md)

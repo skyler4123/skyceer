@@ -58,7 +58,7 @@ class Seed::ProductService
     end
     Seed::PropertyPopulator.populate(product)
     product.save!
-    Seed::AttachmentService.attach(record: product, relation: :image_attachments, number: 2)
+    Seed::AttachmentService.attach(record: product, relation: :images, number: 2)
     product
   end
 end

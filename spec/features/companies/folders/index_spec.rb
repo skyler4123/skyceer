@@ -105,6 +105,21 @@ RSpec.feature "Companies::Folders Index", type: :feature, js: true do
     expect(metrics["panelBottomGap"]).to be <= 24
   end
 
+  scenario "hides the system folder tree from root buckets" do
+    employee = create(:employee, company: company)
+    attach_slot(employee, :avatar,
+      upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+        filename: "avatar.jpg", content_type: "image/jpeg"),
+      replace: true)
+    Folder.create!(company: company, name: "Visible-#{SecureRandom.hex(3)}")
+
+    visit company_folders_path(company)
+
+    expect(page).to have_content("Visible-", wait: 10)
+    expect(page).to have_no_link(STORAGE_SYSTEM_ROOT_NAME)
+    expect(Folder.exists?(company: company, name: STORAGE_SYSTEM_ROOT_NAME, parent_id: nil)).to be true
+  end
+
   scenario "shows a helpful empty state when no folders exist" do
     visit company_folders_path(company)
 

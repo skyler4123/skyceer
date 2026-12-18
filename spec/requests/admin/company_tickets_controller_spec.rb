@@ -68,11 +68,10 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
 
   describe "GET #show" do
     it "returns the ticket with actor names on logs and forced-download attachments" do
-      comment = CompanyTicketComment.create_for!(ticket: ticket,
-        employee: owner_employee, message: "with file")
-      comment.file_attachment.attach(io: StringIO.new("fake-xlsx"),
-        filename: "a.xlsx",
-        content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+      CompanyTicketComment.create_for!(ticket: ticket,
+        employee: owner_employee, message: "with file",
+        files: [ { io: StringIO.new("fake-xlsx"), filename: "a.xlsx",
+          content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } ])
 
       get admin_company_ticket_path(ticket), as: :json
 
@@ -81,6 +80,20 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
       expect(body["logs"].first["actor_name"]).to be_present
       expect(body["logs"].first["actor_type"]).to eq("Employee")
       expect(body["comments"].first["attachments"].first["url"]).to include("disposition=attachment")
+    end
+
+    it "serves ticket-level and comment image attachments as display representations" do
+      attach_slot(ticket, :files,
+        upload_hash(png_bytes, filename: "ticket.png", content_type: "image/png"))
+      CompanyTicketComment.create_for!(ticket: ticket, employee: owner_employee, message: "comment shot",
+        files: [ { io: StringIO.new(png_bytes), filename: "comment.png", content_type: "image/png" } ])
+
+      get admin_company_ticket_path(ticket), as: :json
+
+      body = JSON.parse(response.body)["company_ticket"]
+      expect(body["attachments"].first["image"]).to be(true)
+      expect(body["attachments"].first["url"]).to include("/rails/active_storage/representations/")
+      expect(body["comments"].first["attachments"].first["url"]).to include("/rails/active_storage/representations/")
     end
   end
 
@@ -131,29 +144,47 @@ RSpec.describe "Admin::CompanyTicketsController", type: :request do
       expect(body["attachments"]).to eq([])
     end
 
-    it "routes an excel upload to file_attachment and exposes it in the payload" do
+    it "routes an excel upload to file and exposes it in the payload" do
       post comment_admin_company_ticket_path(ticket), params: {
         company_ticket_comment: {
           message: "sheet",
-          file_attachments: [ Rack::Test::UploadedFile.new(xlsx_file,
+          files: [ Rack::Test::UploadedFile.new(xlsx_file,
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") ]
         }
       }
 
       expect(response).to have_http_status(:created)
       comment = CompanyTicketComment.last
-      expect(comment.file_attachment).to be_attached
-      expect(comment.image_attachment).not_to be_attached
+      expect(comment.reload.file).to be_present
+      expect(comment.image).to be_nil
       attachments = JSON.parse(response.body)["company_ticket_comment"]["attachments"]
       expect(attachments.size).to eq(1)
       expect(attachments.first["image"]).to be(false)
+    end
+
+    it "routes an image upload to image and serves its display variant" do
+      post comment_admin_company_ticket_path(ticket), params: {
+        company_ticket_comment: {
+          message: "shot",
+          files: [ Rack::Test::UploadedFile.new(
+            Rails.root.join("faker/images/randoms/580-200x300.jpg"), "image/jpeg") ]
+        }
+      }
+
+      expect(response).to have_http_status(:created)
+      comment = CompanyTicketComment.last
+      expect(comment.reload.image).to be_present
+      expect(comment.file).to be_nil
+      attachment = JSON.parse(response.body)["company_ticket_comment"]["attachments"].first
+      expect(attachment["image"]).to be(true)
+      expect(attachment["url"]).to include("/rails/active_storage/representations/")
     end
 
     it "rejects an image plus a file with 422 errors" do
       post comment_admin_company_ticket_path(ticket), params: {
         company_ticket_comment: {
           message: "both",
-          file_attachments: [
+          files: [
             Rack::Test::UploadedFile.new(
               Rails.root.join("faker/images/randoms/580-200x300.jpg"), "image/jpeg"),
             Rack::Test::UploadedFile.new(xlsx_file,

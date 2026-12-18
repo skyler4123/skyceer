@@ -8,17 +8,19 @@
 #   2) handles the Discard default_scope (unscoped removes discarded_at filter)
 #   3) covers all models automatically — no manual table list to maintain
 class Seed::ResetService
-  # Tables that survive a reset: schema bookkeeping, Active Storage files, and
-  # the platform System rows (healed by Seed::Global::Seeder afterwards).
+  # Tables that survive a reset: schema bookkeeping and the platform System rows
+  # (healed by Seed::Global::Seeder afterwards). Active Storage rows are wiped
+  # with every other model table; blobs are purged first so no detached storage
+  # objects remain on disk/S3.
   SYSTEM_TABLES = %w[
     schema_migrations ar_internal_metadata
-    active_storage_blobs active_storage_attachments active_storage_variant_records
     systems
   ].freeze
 
   def self.call
     Rails.application.eager_load!
     reset_meilisearch_indexes
+    purge_active_storage_blobs
 
     ActiveRecord::Base.connection.disable_referential_integrity do
       ApplicationRecord.descendants.each do |model|
@@ -50,4 +52,22 @@ class Seed::ResetService
     end
   end
   private_class_method :reset_meilisearch_indexes
+
+  # Purges every blob (rows + local/S3 objects) before the delete_all pass
+  # removes Active Storage tables, so reseeding leaves no orphan storage objects.
+  # Detach attachments first: Blob#purge silently rescues InvalidForeignKey when
+  # an attachment still references the blob.
+  def self.purge_active_storage_blobs
+    ActiveStorage::Attachment.find_each do |attachment|
+      attachment.purge
+    rescue StandardError => e
+      Rails.logger.warn("[Seed] ActiveStorage attachment purge failed for #{attachment.id}: #{e.class}: #{e.message}")
+    end
+    ActiveStorage::Blob.find_each do |blob|
+      blob.purge
+    rescue StandardError => e
+      Rails.logger.warn("[Seed] ActiveStorage blob purge failed for #{blob.id}: #{e.class}: #{e.message}")
+    end
+  end
+  private_class_method :purge_active_storage_blobs
 end

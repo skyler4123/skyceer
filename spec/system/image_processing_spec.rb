@@ -17,14 +17,13 @@ RSpec.describe "Image processing stack" do
   it "processes the cashier thumb variant on a seed image" do
     ActiveStorage::Current.url_options = { host: "http://localhost:3000" }
     product = create(:product)
-    product.image_attachments.attach(
-      io: File.open(seed_image_path),
-      filename: "567-500x1000.jpg",
-      content_type: "image/jpeg"
-    )
+    attach_slot(product, :images,
+      upload_hash(File.binread(seed_image_path), filename: "567-500x1000.jpg", content_type: "image/jpeg"))
+    stored_file = product.reload.images.first
 
-    variant = product.image_attachments.first.variant(:thumb).processed
+    variant = stored_file.file.variant(:mini).processed
 
     expect(variant.url).to be_present
+    expect(stored_file.variant_url(:mini)).to include("/rails/active_storage/representations/")
   end
 end

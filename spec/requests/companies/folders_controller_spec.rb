@@ -38,6 +38,33 @@ RSpec.describe "Companies::FoldersController", type: :request do
       ids = JSON.parse(response.body)["folders"].map { |f| f["id"] }
       expect(ids).to contain_exactly(child.id)
     end
+
+    it "excludes system-managed folders from root buckets" do
+      employee = create(:employee, company: company)
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+          filename: "avatar.jpg", content_type: "image/jpeg"), replace: true)
+      visible = Folder.create!(company: company, name: "Bucket-Visible")
+
+      get "/companies/#{company.id}/folders.json"
+
+      expect(response).to have_http_status(:ok)
+      ids = JSON.parse(response.body)["folders"].map { |f| f["id"] }
+      expect(ids).to eq([ visible.id ])
+    end
+
+    it "returns 404 errors when parent_id points at a system folder" do
+      employee = create(:employee, company: company)
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+          filename: "avatar.jpg", content_type: "image/jpeg"), replace: true)
+      system_root = Folder.find_by!(company: company, name: STORAGE_SYSTEM_ROOT_NAME, parent_id: nil)
+
+      get "/companies/#{company.id}/folders.json", params: { parent_id: system_root.id }
+
+      expect(response).to have_http_status(:not_found)
+      expect(JSON.parse(response.body)).to have_key("errors")
+    end
   end
 
   describe "GET #show" do
@@ -66,6 +93,19 @@ RSpec.describe "Companies::FoldersController", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(JSON.parse(response.body)).to have_key("errors")
+    end
+
+    it "returns 404 errors for a system-managed folder" do
+      employee = create(:employee, company: company)
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+          filename: "avatar.jpg", content_type: "image/jpeg"), replace: true)
+      system_root = Folder.find_by!(company: company, name: STORAGE_SYSTEM_ROOT_NAME, parent_id: nil)
+
+      get "/companies/#{company.id}/folders/#{system_root.id}.json"
+
+      expect(response).to have_http_status(:not_found)
+      expect(JSON.parse(response.body)["errors"]).to be_present
     end
 
     it "marks image files with a thumbnail URL and category" do
@@ -190,6 +230,19 @@ RSpec.describe "Companies::FoldersController", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(JSON.parse(response.body)).to have_key("errors")
+    end
+
+    it "returns 404 errors for a system folder destroy" do
+      employee = create(:employee, company: company)
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+          filename: "avatar.jpg", content_type: "image/jpeg"), replace: true)
+      system_root = Folder.find_by!(company: company, name: STORAGE_SYSTEM_ROOT_NAME, parent_id: nil)
+
+      delete "/companies/#{company.id}/folders/#{system_root.id}.json"
+
+      expect(response).to have_http_status(:not_found)
+      expect(Folder.exists?(system_root.id)).to be true
     end
   end
 

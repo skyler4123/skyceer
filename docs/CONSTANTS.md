@@ -127,7 +127,7 @@ WELCOME_NOTIFICATION_DELAY = 1.minute
 OWNER_POLICY_RESOURCE = "all"
 
 # Bad — hardcoded inline (DO NOT DO THIS)
-if image_attachments.length > 3
+if images.length > 3
 ```
 
 ## Referencing in Code

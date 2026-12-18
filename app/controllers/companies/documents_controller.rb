@@ -57,14 +57,21 @@ class Companies::DocumentsController < Companies::ApplicationController
   end
 
   def create
-    document = current_company.documents.new(document_params)
+    document = current_company.documents.new(document_scalar_params)
     document.code ||= "DOC-#{SecureRandom.hex(4).upcase}"
-    if document.save
-      redirect_to company_document_path(current_company, document), notice: "Document created successfully"
-    else
-      redirect_to new_company_document_path(current_company),
-        alert: document.errors.full_messages.to_sentence
+    attached = []
+    begin
+      Storage::AttachService.with_upload_guard(attached) do
+        ActiveRecord::Base.transaction do
+          document.save!
+          attach_uploaded_files(document, attached)
+        end
+      end
+    rescue ActiveRecord::RecordInvalid => e
+      return redirect_to new_company_document_path(current_company),
+        alert: e.record.errors.full_messages.to_sentence.presence || e.message
     end
+    redirect_to company_document_path(current_company, document), notice: "Document created successfully"
   end
 
   def update
@@ -72,19 +79,22 @@ class Companies::DocumentsController < Companies::ApplicationController
 
     respond_to do |format|
       format.html do
-        if document.update(document_params)
-          redirect_to company_document_path(current_company, document), notice: "Document updated successfully."
-        else
-          redirect_to edit_company_document_path(current_company, document),
-            alert: document.errors.full_messages.to_sentence
+        begin
+          save_document_with_files!(document)
+        rescue ActiveRecord::RecordInvalid => e
+          return redirect_to edit_company_document_path(current_company, document),
+            alert: e.record.errors.full_messages.to_sentence.presence || e.message
         end
+        redirect_to company_document_path(current_company, document), notice: "Document updated successfully."
       end
       format.json do
-        if document.update(document_params)
-          render json: { document: format_document(document), message: "Document updated successfully" }, status: :ok
-        else
-          render json: { errors: document.errors.full_messages }, status: :unprocessable_content
+        begin
+          save_document_with_files!(document)
+        rescue ActiveRecord::RecordInvalid => e
+          next render json: { errors: e.record.errors.full_messages.presence || [ e.message ] },
+            status: :unprocessable_content
         end
+        render json: { document: format_document(document), message: "Document updated successfully" }, status: :ok
       end
     end
   rescue ActiveRecord::RecordNotFound
@@ -92,6 +102,30 @@ class Companies::DocumentsController < Companies::ApplicationController
   end
 
   private
+
+  # Saves scalar edits + appended uploads in one transaction so an invalid file
+  # rolls the document edits back too. Uploads commit at the outer boundary.
+  def save_document_with_files!(document)
+    attached = []
+    Storage::AttachService.with_upload_guard(attached) do
+      ActiveRecord::Base.transaction do
+        document.assign_attributes(document_scalar_params)
+        document.save!
+        attach_uploaded_files(document, attached)
+      end
+    end
+  end
+
+  def attach_uploaded_files(document, attached)
+    {
+      "images" => document_params[:images],
+      "files" => document_params[:files]
+    }.each do |slot, uploads|
+      next if uploads.blank?
+
+      attached.concat(Storage::AttachService.call(owner: document, attachment_name: slot, files: uploads))
+    end
+  end
 
   def property_keys
     (1..5).map { |i| "property_string_#{i}" } +
@@ -102,7 +136,7 @@ class Companies::DocumentsController < Companies::ApplicationController
   end
 
   def document_params
-    params.require(:document).permit(
+    @document_params ||= params.require(:document).permit(
       :name,
       :body_markdown,
       :description,
@@ -112,9 +146,13 @@ class Companies::DocumentsController < Companies::ApplicationController
       :category_id,
       :branch_id,
       *property_keys,
-      image_attachments: [],
-      file_attachments: []
+      images: [],
+      files: []
     )
+  end
+
+  def document_scalar_params
+    document_params.except(:images, :files)
   end
 
   def format_document(document)

@@ -780,7 +780,7 @@ export const picture = ({
  * @param {object} options
  * @param {string} options.url - The current image source URL.
  * @param {string} options.updateUrl - The endpoint to upload the new file.
- * @param {string} options.paramName - The param key (e.g., 'company[avatar_attachment]').
+ * @param {string} options.paramName - The param key (e.g., 'company[avatar]').
  * @param {string} [options.className="size-10"] - Tailwind sizing for the container.
  * @param {string} [options.shape="rounded-full"] - 'rounded-full' or 'rounded-lg'.
  * @param {string} [options.method="PATCH"] - HTTP method.
@@ -808,7 +808,7 @@ export const picture = ({
 //   className: "size-12 cursor-pointer",
 //   // 3. Avatar logic (if you want it editable)
 //   updateUrl: `/users/${currentUser().id}/avatar`,
-//   paramName: "user[avatar_attachment]"
+//   paramName: "user[avatar]"
 // })}
 export const avatar = ({
   url = null, 

@@ -11,7 +11,7 @@ class Companies::StoredFilesController < Companies::ApplicationController
     respond_to do |format|
       format.html { render html: "", layout: true }
       format.json do
-        scope = current_company.stored_files.includes(file_attachment: :blob).order(:name)
+        scope = current_company.stored_files.joins(:folder).merge(Folder.visible).includes(file_attachment: :blob).order(:name)
         scope = scope.where(folder_id: params[:folder_id]) if params[:folder_id].present?
 
         render json: { stored_files: scope.map { |sf| format_file(sf) } }
@@ -20,7 +20,7 @@ class Companies::StoredFilesController < Companies::ApplicationController
   end
 
   def show
-    stored_file = current_company.stored_files.find(params[:id])
+    stored_file = visible_stored_files.find(params[:id])
 
     respond_to do |format|
       format.html { render html: "", layout: true }
@@ -41,7 +41,7 @@ class Companies::StoredFilesController < Companies::ApplicationController
   end
 
   def download
-    stored_file = current_company.stored_files.find(params[:id])
+    stored_file = visible_stored_files.find(params[:id])
 
     unless stored_file.file.attached?
       return render json: { errors: [ "File has no attachment" ] }, status: :not_found
@@ -55,7 +55,7 @@ class Companies::StoredFilesController < Companies::ApplicationController
   end
 
   def destroy
-    stored_file = current_company.stored_files.find(params[:id])
+    stored_file = visible_stored_files.find(params[:id])
     stored_file.destroy!
 
     render json: { message: "File deleted successfully" }, status: :ok
@@ -64,6 +64,10 @@ class Companies::StoredFilesController < Companies::ApplicationController
   end
 
   private
+
+  def visible_stored_files
+    current_company.stored_files.joins(:folder).merge(Folder.visible)
+  end
 
   # Attach + save, treating any storage failure as a validation-style error.
   # The upload itself runs in an after_commit callback, so a failed service

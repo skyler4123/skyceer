@@ -264,7 +264,7 @@ export default class Mobile_Admin_Tickets_ShowController extends Controller {
           placeholder="${translate("Reply as support")}"
           class="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/40"></textarea>
         <div class="flex flex-col gap-1">
-          <input type="file" name="company_ticket_comment[file_attachments][]"
+          <input type="file" name="company_ticket_comment[files][]"
             accept="image/png,image/jpeg,.xls,.xlsx"
             class="cursor-pointer text-sm text-muted-foreground" />
           <span class="text-xs text-muted-foreground">${translate("1 image (PNG/JPEG, up to 2MB) or 1 Excel file (up to 1MB)")}</span>

@@ -3,13 +3,13 @@ import { clearClientCacheAndReload, fetchJson, toast, translate } from "controll
 
 // Shared avatar uploader rendered by the avatar() helper.
 // Depends on BE: UsersController#update_avatar
-// Endpoints: PATCH /users/update_avatar (multipart: user[avatar_attachment])
+// Endpoints: PATCH /users/update_avatar (multipart: user[avatar])
 // Docs: docs/AVATAR.md
 export default class extends Controller {
   static targets = ["input", "image"]
   static values = {
     uploadUrl: String,        // The endpoint: e.g., /users/update_avatar
-    paramName: String,  // The key: e.g., user[avatar_attachment]
+    paramName: String,  // The key: e.g., user[avatar]
     method: { type: String, default: "PATCH" },
     reloadOnSuccess: { type: Boolean, default: false }
   }

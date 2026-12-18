@@ -1,40 +1,54 @@
 # frozen_string_literal: true
 
-# AvatarConcern — Atomic purpose: shared avatar attachment, variants, and URL
-# helper for user-like records.
+# AvatarConcern — Atomic purpose: shared avatar StoredFile slot, variants, and
+# URL helper for user-like records (currently Employee; User delegates here).
 #
 # Why it exists: avatar handling is identical across user-like models (one
-# avatar, multiple variants, default placeholder), so the behavior lives here.
-# How it works: adds has_one_attached :avatar_attachment with thumb/medium/
-# profile/card/full variants and exposes #avatar_url(variant) with a placeholder
-# fallback when no file is attached.
-# Main associations: none directly; adds has_one_attached :avatar_attachment to
-# includers.
+# photo, multiple image variants, placeholder default, JPEG/PNG 500KB limit),
+# so the behavior lives here.
+# How it works: `has_stored_file :avatar` stores one StoredFile in the hidden
+# `system/<table>/avatar` folder (StoredFile declares the :mini/:medium/
+# :profile/:card/:full variants). The validation checks the StoredFile's
+# effective MIME/size so Storage::AttachService rejects bad uploads at the
+# owner layer. #avatar_url(variant) maps UI variant names to StoredFile
+# variants, falling back to the original blob then the placeholder.
+# Main associations: adds has_one :avatar (StoredFile) to includers.
 module AvatarConcern
   extend ActiveSupport::Concern
 
-  AVATAR_CARD_DIMENSIONS = [ 400, 250 ].freeze
-  AVATAR_COMMON_FULL_DIMENSIONS = [ 1200, 1200 ].freeze
+  AVATAR_VARIANT_MAP = {
+    thumb: :mini,
+    medium: :medium,
+    profile: :profile,
+    card: :card,
+    full: :full,
+    display: :display
+  }.freeze
 
   included do
-    has_one_attached :avatar_attachment, dependent: :purge_later do |attachable|
-      attachable.variant :thumb, resize_to_limit: AVATAR_THUMB_DIMENSIONS
-      attachable.variant :medium, resize_to_limit: AVATAR_MEDIUM_DIMENSIONS
-      attachable.variant :profile, resize_to_limit: AVATAR_PROFILE_DIMENSIONS
-      attachable.variant :card, resize_to_fill: AVATAR_CARD_DIMENSIONS
-      attachable.variant :full, resize_to_limit: AVATAR_COMMON_FULL_DIMENSIONS
+    include HasStoredFilesConcern
+
+    has_stored_file :avatar
+
+    validate :acceptable_avatar
+
+    def acceptable_avatar
+      return if avatar.blank?
+
+      if avatar.effective_byte_size.to_i > AVATAR_MAX_FILE_SIZE
+        errors.add(:avatar, "is too big (#{AVATAR_MAX_FILE_SIZE / 1.kilobyte}KB)")
+      end
+
+      unless AVATAR_ACCEPTABLE_TYPES.include?(avatar.effective_content_type)
+        errors.add(:avatar, "must be a JPEG or PNG")
+      end
     end
 
     def avatar_url(variant = :profile)
-      return default_avatar_path unless avatar_attachment.attached?
+      return default_avatar_path unless avatar.present?
 
-      Rails.application.routes.url_helpers.rails_representation_url(
-        avatar_attachment.variant(variant).processed,
-        only_path: true
-      )
-    rescue
-      # Fallback to the original blob if processing is still pending
-      Rails.application.routes.url_helpers.rails_blob_path(avatar_attachment, only_path: true)
+      mapped = AVATAR_VARIANT_MAP.fetch(variant.to_sym, variant.to_sym)
+      avatar.variant_url(mapped) || avatar.download_url || default_avatar_path
     end
 
     private

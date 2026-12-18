@@ -48,5 +48,23 @@ RSpec.describe "ClientCacheController", type: :request do
       expect(user_payload).not_to have_key("password_digest")
       expect(user_payload).not_to have_key("single_access_token")
     end
+
+    it "exposes the user's avatar URL string via avatar_employee" do
+      company.stored_files.find_each(&:destroy!)
+      employee = company.employees.find_by!(user: owner_user)
+
+      get "/client_cache", as: :json
+      expect(JSON.parse(response.body)["user"]["avatar"]).to be_nil
+
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+          filename: "avatar.jpg", content_type: "image/jpeg"), replace: true)
+
+      get "/client_cache", as: :json
+      avatar = JSON.parse(response.body)["user"]["avatar"]
+      expect(avatar).to be_a(String)
+      expect(avatar).to eq(owner_user.reload.avatar_url(:profile))
+      expect(avatar).to include("/rails/active_storage/")
+    end
   end
 end

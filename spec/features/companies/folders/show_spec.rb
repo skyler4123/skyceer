@@ -214,6 +214,19 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     expect(StoredFile.find_by(folder: folder, name: name)).to be_present
   end
 
+  scenario "hides system folders from the visible folder browser" do
+    employee = create(:employee, company: company)
+    attach_slot(employee, :images,
+      upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+        filename: "photo.jpg", content_type: "image/jpeg"))
+    system_root = Folder.find_by!(company: company, name: STORAGE_SYSTEM_ROOT_NAME, parent_id: nil)
+
+    visit company_folder_path(company, system_root)
+
+    expect(page).to have_content("Folder not found", wait: 10)
+    expect(page).not_to have_content("employees")
+  end
+
   scenario "shows a helpful empty state in an empty folder" do
     folder = Folder.create!(company: company, name: "Empty-#{SecureRandom.hex(3)}")
 

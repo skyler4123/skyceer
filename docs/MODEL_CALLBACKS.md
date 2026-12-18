@@ -62,6 +62,7 @@ Callbacks defined directly in the model file (not inherited from a concern).
 |----------|------|--------|-------------|
 | `before_validation :assign_currency_from_country` | — | `assign_currency_from_country` | Maps `country` to `currency` via `COUNTRY_CURRENCY_MAP` (`us → usd`, `vn → vnd`) whenever the country has a mapping. Keeps currency in step with the user-chosen country on the New Company page (`company[country]`); `currency` is never permittable. |
 | `after_create :initialize_company` | — | `initialize_company` | Creates the owner infrastructure (owner `Role` with `business_type: :owner`, "Owner All Access" `Policy` with `resource: "all"` / `action: "all"`, owner `Employee` linked to the creating user, `PolicyAppointment` + `RoleAppointment` with `business_type: :owner`, and sets `user.system_role` to `company_owner`). Runs `Seed::InitService.call` (business-type init through `RetailInitService`/`HospitalInitService`/`HotelInitService`/`GenericInitService` (restaurant/education/fitness roles-only fallback), `Seed::TaxService.ensure_neutral_code!`, `Seed::OperationService.seed_defaults!`, payment-method appointments), creates one default `Dashboard` with every block active (`Dashboard::BLOCKS`), one default `Analytic` with every block active (`Analytic::BLOCKS`), creates the company's `CompanyWallet` with `main_credit_balance: 0`, `promo_credit_balance: SIGNUP_PROMO_CREDITS` (1,000,000 for every company, including `system_owned`), and `subscription_credit_balance: 0`, then calls `sync_credit_status!` so a positive signup promo starts `active` and a zero balance starts `suspend`. The wallet is the chain's bottom node: `CompanyTransaction → CompanyInvoice → CompanyOrder → CompanySubscription → CompanyWallet`. (Sidebar config seeding was removed 2026-09-22 — sidebar control is FE-only, see `docs/SIDEBAR.md`.) Finally enqueues `Companies::WelcomeNotificationJob` with `WELCOME_NOTIFICATION_DELAY` (1 min, ID only — no-ops if the company/owner is gone; throttled idempotent). When the company is marked `system_owned` (created by `System#ensure_company!`), business-type seeding/operation seeding/payment-method setup/default dashboard creation/default analytics creation and the owner user's `system_role` demotion are skipped, while the wallet still receives the signup promo; `sync_credit_status!` keeps system companies exempt from suspension. The tax code, operation catalog, and payment-method appointments live in `Seed::InitService`; the neutral `NO_TAX` code is created for every new non-system company and is not set as the default. |
+| `before_destroy :destroy_storage_cascade` | — | `destroy_storage_cascade` | Runs after all earlier `dependent: :destroy` associations (they are registered as before_destroy callbacks at declaration time). Destroys the company's `StoredFile` rows individually (each purges its blob through `dependent: :purge_later`), then destroys `folders` deepest-first so every parent is empty before `Folder#prevent_destroy_if_not_empty`. `Company#destroy` wraps teardown in `Company.with_destroy_cascade(id)` (thread-local via `Company.destroying_cascade?`) so owner `Employee` and owner role/policy appointment immutability guards permit deletion only inside their own company's destroy; `property_mappings` is declared last among dependent associations so resource rows are gone before `restrict_with_error` checks. |
 | `after_commit :refresh_cache, on: [:create, :update]` | — | `refresh_cache` | Writes the company attributes hash to `Rails.sync_cache` under `CacheKeyService.company(id)` (TTL `CACHE_DEFAULT_EXPIRY` = 1 hour) and deletes `CacheKeyService.user_companies_max_updated_at(user_id)`. |
 | `after_commit :remove_cache, on: :destroy` | — | `remove_cache` | Deletes `CacheKeyService.company(id)`, `CacheKeyService.user_companies_max_updated_at(user_id)`, and `CacheKeyService.company_suspended(id)` from `Rails.sync_cache` (pub/sub evicts other instances). |
 | `after_update :write_suspended_cache, if: :saved_change_to_workflow_status?` | — | `write_suspended_cache` | Writes the `Company#suspended?` boolean to `Rails.ram_cache` immediately so the same process (and transactional tests) sees the new gate. |
@@ -171,7 +172,7 @@ Mirrors the `CompanyTransaction` gating: the invoice's `payment_status` is deriv
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
 | `before_discard :prevent_discard_if_owner` | 54 | `prevent_discard_if_owner` | Blocks soft-delete (Discard) if `business_type == "owner"`. Adds error and `throw(:abort)`. Owner employees cannot be discarded to prevent orphaned companies. |
-| `before_destroy :prevent_destroy_if_owner` | 55 | `prevent_destroy_if_owner` | Blocks hard-delete if `business_type == "owner"`. Adds error and `throw(:abort)`. Owner employees cannot be destroyed. |
+| `before_destroy :prevent_destroy_if_owner` | 55 | `prevent_destroy_if_owner` | Blocks hard-delete if `business_type == "owner"`. Adds error and `throw(:abort)`. Owner employees cannot be destroyed — except as part of their parent `Company` destruction (`Company.destroying_cascade?(company_id)`). |
 | `after_create :subscribe_to_all_employees_tag` | — | `subscribe_to_all_employees_tag` | Subscribes the new employee to the company's `All Employees` system `NotificationTag` (no-op when the tag is missing, e.g. legacy companies). Idempotent via `find_or_create_by!`; rescues `RecordNotUnique`. |
 | `after_commit :refresh_cache, on: [:create, :update]` | — | `refresh_cache` | Writes the employee attributes hash to `Rails.sync_cache` under `CacheKeyService.employee_record(user_id:, company_id:)` (TTL `CACHE_DEFAULT_EXPIRY` = 1 hour). |
 | `after_commit :remove_cache, on: :destroy` | — | `remove_cache` | Deletes `CacheKeyService.employee_record(user_id:, company_id:)` from `Rails.sync_cache` (pub/sub evicts other instances). |
@@ -268,9 +269,22 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 
 ### CompanyTicketComment (`app/models/company_ticket_comment.rb`)
 
-| Callback | Line | Method | Description |
+| Callback / validation | Line | Method | Description |
 |----------|------|--------|-------------|
+| `validate :acceptable_image_attachment` | — | `acceptable_image_attachment` | Checks the `image` StoredFile (`has_stored_file :image`, slot `system/company_ticket_comments/image`): PNG/JPEG only, max 2MB, using the StoredFile effective fields. |
+| `validate :acceptable_file_attachment` | — | `acceptable_file_attachment` | Checks the `file` StoredFile (`has_stored_file :file`, slot `system/company_ticket_comments/file`): Excel only, max 1MB. |
+| `validate :only_one_attachment` | — | `only_one_attachment` | Enforces image XOR file. `create_for!` routes uploads by MIME (Marcel inference lives here) through `Storage::AttachService`, wrapped in a transaction + `with_upload_guard`. |
 | `after_create :stamp_first_response_and_log` | — | `stamp_first_response_and_log` | When the author is a system employee (platform staff identity in the system company) and the ticket has no `first_responded_at`, stamps it; tenant employee comments never stamp. Always writes the audit `CompanyTicketLog` (`action: :commented`, actor = comment author employee). |
+
+---
+
+### TicketComment (`app/models/ticket_comment.rb`)
+
+| Callback / validation | Method | Description |
+|----------|--------|-------------|
+| `validate :employee_in_ticket_company` / `validate :ticket_same_company` | model validations | Author and ticket must belong to the comment's company. |
+| `has_stored_file :image` / `:file` slots | `HasStoredFilesConcern` | One image XOR one file under `system/ticket_comments/{image,file}`; `create_for!` routes by declared MIME (no Marcel) through `Storage::AttachService` with transaction + `with_upload_guard`. Unlike `CompanyTicketComment`, it adds no owner-level type/size limits — StoredFile's allowlist is the only gate. |
+| `after_create :stamp_log` | `stamp_log` | Writes the audit `TicketLog` (`action: :commented`, actor = employee); errors are swallowed so a log failure never blocks the comment. |
 
 ---
 
@@ -297,8 +311,8 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 |----------|------|--------|-------------|
 | `after_create :clear_company_permissions_cache` | 16 | `clear_company_permissions_cache` | Clears company-level permissions cache when a policy is newly assigned to a role. |
 | `after_update :clear_company_permissions_cache, if: :workflow_status_changed?` | 17 | `clear_company_permissions_cache` | Clears permissions cache when appointment `workflow_status` changes (e.g., active ↔ inactive toggle). |
-| `before_update :prevent_modification_if_owner` | 18 | `prevent_modification_if_owner` | Raises `ActiveRecord::ReadOnlyRecord` if `business_type == "owner"`. Owner policy appointments are immutable. |
-| `before_destroy :prevent_modification_if_owner` | 19 | `prevent_modification_if_owner` | Same guard — blocks deletion of owner policy appointments. |
+| `before_update :prevent_modification_if_owner` | 18 | `prevent_modification_if_owner` | Raises `ActiveRecord::ReadOnlyRecord` if `business_type == "owner"`. Owner policy appointments are immutable; skipped during the parent `Company` destruction cascade. |
+| `before_destroy :prevent_modification_if_owner` | 19 | `prevent_modification_if_owner` | Same guard — blocks deletion of owner policy appointments, except during the parent `Company` destruction cascade. |
 
 ---
 
@@ -321,8 +335,8 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 |----------|------|--------|-------------|
 | `after_create :clear_company_permissions_cache` | 19 | `clear_company_permissions_cache` | Clears company-level permissions cache when a role is assigned. |
 | `after_create :subscribe_employee_to_notification_tags` (`EmployeeRoleAppointment` only) | — | `subscribe_employee_to_notification_tags` | Subscribes the employee to `All Employees` + `All <Role>` system `NotificationTag`s (plus `Owner` when the employee is the owner). No-op when a tag is missing, e.g. legacy companies. Idempotent via `find_or_create_by!`; rescues `RecordNotUnique`. |
-| `before_update :prevent_modification_if_owner` | 20 | `prevent_modification_if_owner` | Raises `ActiveRecord::ReadOnlyRecord` if `business_type == "owner"`. Owner role appointments are immutable. |
-| `before_destroy :prevent_modification_if_owner` | 21 | `prevent_modification_if_owner` | Same guard — blocks deletion of owner role appointments. |
+| `before_update :prevent_modification_if_owner` | 20 | `prevent_modification_if_owner` | Raises `ActiveRecord::ReadOnlyRecord` if `business_type == "owner"`. Owner role appointments are immutable; skipped during the parent `Company` destruction cascade. |
+| `before_destroy :prevent_modification_if_owner` | 21 | `prevent_modification_if_owner` | Same guard — blocks deletion of owner role appointments, except during the parent `Company` destruction cascade. |
 | `validate :only_one_owner_appointment_per_company, on: :create` | — | `only_one_owner_appointment_per_company` | Only one `owner` appointment per company per table (`EmployeeRoleAppointment` additionally requires the employee to have `owner` business_type). |
 
 ---
@@ -377,19 +391,41 @@ now matches a stock by `company_id + warehouse_id + product_id` only.
 
 ### Folder (`app/models/folder.rb`)
 
-| Callback | Line | Method | Description |
+| Callback / validation | Line | Method | Description |
 |----------|------|--------|-------------|
 | `belongs_to :company, touch: true` | — | ActiveRecord `touch` | Touches the parent `Company` on create, update, and destroy. Invalidates the client cache. |
+| `validate :name_not_reserved` | — | `name_not_reserved` | Rejects a non-system root folder named `system` case-insensitively (`STORAGE_SYSTEM_ROOT_NAME`); a user folder cannot shadow the hidden system tree. |
+| `validate :parent_not_system_managed` | — | `parent_not_system_managed` | Rejects a non-system folder whose parent is `system_managed: true`; user folders cannot be created inside the hidden tree. |
+| `validate :system_managed_immutable` | — | `system_managed_immutable` | On a persisted system folder, rejects rename, reparent (`parent_id` change), or clearing `system_managed`. |
 | `before_destroy :prevent_destroy_if_not_empty` | — | `prevent_destroy_if_not_empty` | Blocks destroy when `children` or `stored_files` exist. Adds base error and `throw(:abort)` — non-empty folders must be emptied first so metering stays honest (docs/STORAGE.md). |
+
+`scope :visible` (`where(system_managed: false)`) is used by every browser
+query and by Storage Statistics' folder count. `Company#destroy` tears down
+storage through its own cascade (§ Company above), not through a
+`dependent: :destroy` on `folders`/`stored_files`.
 
 ---
 
 ### StoredFile (`app/models/stored_file.rb`)
 
-| Callback | Line | Method | Description |
+| Callback / validation | Line | Method | Description |
 |----------|------|--------|-------------|
 | `belongs_to :company, touch: true` | — | ActiveRecord `touch` | Touches the parent `Company` on create, update, and destroy. Invalidates the client cache. |
+| `validate :attachable_name_pairing` | — | `attachable_name_pairing` | When `attachment_name` is present, `attachable` must also be present (slot uploads always name their owner slot; plain folder uploads leave both blank). |
+| `validate :folder_same_company` / `validate :attachable_same_company` | — | same-company guards | Folder and (when it responds to `company_id`) the attachable must belong to the StoredFile's company. |
+| `validate :file_must_be_attached` | — | `file_must_be_attached` | Requires the Active Storage `file` attachment to be attached. |
+| `validate :acceptable_file` | — | `acceptable_file` | Enforces `ACCEPTABLE_STORED_FILE_TYPES` and `STORED_FILE_MAX_SIZES_BY_TYPE` (category via `StoredFile.file_category`); reports MIME/size errors on the candidate before save. |
 | `before_save :sync_file_metadata` | — | `sync_file_metadata` | Copies `file.blob` audit columns (`file_size`, `content_type`, `extension` from filename) so billing can sum without touching blobs. Fills `name` from blob filename when blank. |
+
+Associations: `belongs_to :folder`, `belongs_to :attachable, polymorphic: true,
+optional: true`, `has_one_attached :file, dependent: :purge_later` with variants
+`:mini`, `:medium`, `:profile`, `:display`, `:card`, `:full`, `:thumb`,
+`:preview` (see `docs/STORAGE.md`). `effective_content_type` /
+`effective_byte_size` expose blob values before metadata sync, so owner
+validations can run pre-save. `discard_failed_upload!` destroys a persisted row
+after a storage upload failure (rescued/logged best-effort). `Storage::AttachService`
+is the single slot write path; only folder-browser upload and import ingest
+attach directly.
 
 ---
 
@@ -563,15 +599,53 @@ Auto-assigns a default property_mapping on create if none is provided. Derives `
 
 ---
 
+### HasStoredFilesConcern (`app/models/concerns/has_stored_files_concern.rb`)
+
+The single DSL binding owners to `StoredFile` slots instead of Active Storage
+attachments. `has_stored_file :avatar` declares a scoped `has_one` StoredFile
+association (`where(attachment_name: "avatar")`, `as: :attachable`,
+`class_name: "StoredFile"`, `dependent: :destroy`); `has_stored_files :images`
+declares the matching `has_many`. The association name is the owner slot name
+and becomes the hidden system folder leaf
+`system/<owner.class.table_name>/<slot>`. Uploads go through
+`Storage::AttachService`.
+
+### AvatarConcern (`app/models/concerns/avatar_concern.rb`)
+
+Included in `Employee` (load-bearing; not deleted). `has_stored_file :avatar`
+stores the photo in `system/employees/avatar` of the employee's company;
+`validate :acceptable_avatar` checks the StoredFile's `effective_byte_size`
+(max 500KB) and `effective_content_type` (JPEG/PNG only). `avatar_url(variant)`
+maps UI names through `AVATAR_VARIANT_MAP` (`thumb→mini`, `medium`, `profile`,
+`card`, `full`, `display`) and falls back to the original `download_url` then
+`/placeholders/default.png`. `User#avatar_url`/`#avatar` delegate via
+`avatar_employee` (see `docs/AVATAR.md`).
+
+### Document::AttachmentConcern (`app/models/concerns/document/attachment_concern.rb`)
+
+Included in `Document`. `has_stored_files :images` / `:files` (slots under
+`system/documents/images` and `system/documents/files`). Validations:
+`acceptable_image_attachments` (max 10 images, max 1MB each, JPEG/PNG/GIF) and
+`acceptable_file_attachments` (max 5 files, max 5MB each, allowed ticket file
+types). Update appends new uploads and keeps existing StoredFiles; blank upload
+params are a no-op.
+
+### CompanyTicket::FileAttachmentConcern (`app/models/concerns/company_ticket/file_attachment_concern.rb`)
+
+Included in `CompanyTicket`. `has_stored_files :files` (slot
+`system/company_tickets/files`). `validate :acceptable_file_attachments`: max 5
+files, max 5MB each, allowed images/PDF/text/Word/Excel types. Ticket-level
+image URLs use blob download paths (not display representations).
+
 ### ImageConcern per-model (`app/models/concerns/{resource}/image_concern.rb`)
 
-Each business resource gets its own namespaced `ImageConcern` (e.g., `Branch::ImageConcern`, `Brand::ImageConcern`). Provides `has_many_attached :image_attachments` with validation for file size, content type, and count.
+Each business resource gets its own namespaced `ImageConcern` (e.g., `Branch::ImageConcern`, `Brand::ImageConcern`). Provides `has_stored_files :images` (StoredFile rows in `system/<table>/images`) with validation for file size, content type, and count, and exposes `#image_urls` via `download_url`.
 
 Each concern defines the same callback:
 
 | Callback | Method | Description |
 |----------|--------|-------------|
-| `validate :acceptable_image_attachments` | `acceptable_image_attachments` | Validates each attached image: max 3 images total, max 1MB per file, only JPEG/PNG/GIF types allowed. |
+| `validate :acceptable_image_attachments` | `acceptable_image_attachments` | Validates each StoredFile image through `effective_byte_size`/`effective_content_type`: max 3 images total, max 1MB per file, only JPEG/PNG/GIF types allowed. |
 
 **Included in (6 models + Product):**
 - `Branch::ImageConcern` → `Branch`
@@ -597,17 +671,17 @@ Each concern defines the same callback:
 | `after_save` | 5 | (OperationPageCacheConcern → Operation, BranchOperationAppointment, OperationWarehouseAppointment, Branch, Warehouse) |
 | `after_destroy` | 5 | (OperationPageCacheConcern → Operation, BranchOperationAppointment, OperationWarehouseAppointment, Branch, Warehouse) |
 | `before_update` | 3 | PolicyAppointment, RoleAppointment, (ImmutableRecordConcern → 3 models) |
-| `before_destroy` | 5 | Employee, System, PolicyAppointment, RoleAppointment, (ImmutableRecordConcern → 3 models) |
+| `before_destroy` | 7 | Company (storage cascade), Folder, Employee, System, PolicyAppointment, RoleAppointment, (ImmutableRecordConcern → 3 models) |
 | `before_discard` | 1 | Employee |
 | `after_touch` | 2* | Role (duplicate declaration on lines 30 and 87) |
 | `after_commit` | 4 | Session, User, Company, Employee (`refresh_cache`/`remove_cache` for compact record cache) |
 | `after_rollback` | 1 | Company (`workflow_status` suspension cache cleanup) |
-| `validate` | 5 | CompanyPaymentMethodAppointment, BranchPaymentMethodAppointment, PropertyMapping, (PropertySlotValidationConcern → 45 models), (PropertyMappingConcern → 45 models), (ImageAttachmentsConcern → 6 models + Product) |
+| `validate` | 5+ | CompanyPaymentMethodAppointment, BranchPaymentMethodAppointment, PropertyMapping, StoredFile/Folder validation methods, (PropertySlotValidationConcern → 45 models), (PropertyMappingConcern → 45 models), (Image concerns → 6 models + Product), (HasStoredFiles slots → Avatar, Document, CompanyTicket, TicketComment) |
 
 **Total unique callback declarations: ~36 directly across 15 model files + 9 concern files propagating to ~70+ models.**
 
-> **Note:** `ImageAttachmentsConcern` in the validate row covers the 6 per-model ImageConcern files (Branch, Brand, Customer, Department, Employee, Service) + the pre-existing `Product::ImageConcern`, all of which define the same `validate :acceptable_image_attachments` callback.
+> **Note:** The image-concern entry covers the 6 per-model ImageConcern files (Branch, Brand, Customer, Department, Employee, Service) + the pre-existing `Product::ImageConcern`, all of which define the same `validate :acceptable_image_attachments` callback. Attachment slots now bind through `HasStoredFilesConcern` to `StoredFile` rows (not Active Storage `has_*_attached`); `Company#before_destroy :destroy_storage_cascade` owns storage teardown.
 
 ---
 
-*Last updated: 2026-11-04. Auto-generated by codebase exploration.*
+*Last updated: 2026-12-18. Auto-generated by codebase exploration.*

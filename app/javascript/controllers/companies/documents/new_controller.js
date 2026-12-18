@@ -200,13 +200,13 @@ export default class Companies_Documents_NewController extends Companies_LayoutC
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Images")} (max 10)</label>
-            <input type="file" name="document[image_attachments][]" multiple accept="image/jpeg,image/png,image/gif"
+            <input type="file" name="document[images][]" multiple accept="image/jpeg,image/png,image/gif"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground cursor-pointer">
           </div>
 
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Files")} (max 5)</label>
-            <input type="file" name="document[file_attachments][]" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/jpeg,image/png,image/gif"
+            <input type="file" name="document[files][]" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/jpeg,image/png,image/gif"
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground cursor-pointer">
           </div>
         </div>

@@ -66,7 +66,11 @@ the 2026-12-17 refactor (plan:
 dropped `username/name/first_name/last_name/avatar/phone_number/country`
 from `users` and made `User#avatar` delegate to the first linked Employee
 record, so the platform (Controller) stores no profile photo or contact data
-for its own accounts; `Employee` sensitive `monthly_salary_cents`,
+for its own accounts. The employee's photo is now a `StoredFile` owned by that
+Employee in the hidden `system/employees/avatar` folder tree
+(`docs/STORAGE.md`), with the same erasure path (owner destroy → StoredFile
+destroy → blob purge); this is a storage-location change, not a
+declassification of photographs. `Employee` sensitive `monthly_salary_cents`,
 `monthly_allowance_cents`, `bank_account`, `tax_id`; `Customer` sensitive
 `tax_id`, `vat_id`. The employees API payload deliberately excludes the
 employee sensitive fields (payroll reads them server-side only) — the

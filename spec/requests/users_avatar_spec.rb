@@ -19,15 +19,38 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
   it "attaches the avatar to the user's first employee and returns the processed url" do
     employee
     patch update_avatar_users_path, params: {
-      user: { avatar_attachment: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
+      user: { avatar: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
     }
 
     expect(response).to have_http_status(:ok)
     body = JSON.parse(response.body)
     expect(body["url"]).to include("/rails/active_storage/")
     expect(body["message"]).to eq("Avatar updated!")
-    expect(employee.reload.avatar_attachment).to be_attached
+    avatar = employee.reload.avatar
+    expect(avatar).to be_present
+    expect(avatar.attachable).to eq(employee)
+    expect(avatar.attachment_name).to eq("avatar")
+    expect(avatar.folder.name).to eq("avatar")
+    expect(avatar.folder.parent.name).to eq("employees")
+    expect(avatar.folder.parent.parent.name).to eq(STORAGE_SYSTEM_ROOT_NAME)
+    expect(avatar.company).to eq(employee.company)
     expect(user.reload.avatar).to eq(body["url"])
+  end
+
+  it "replaces the previous avatar on a second upload" do
+    employee
+    patch update_avatar_users_path, params: {
+      user: { avatar: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
+    }
+    old_avatar_id = employee.reload.avatar.id
+
+    patch update_avatar_users_path, params: {
+      user: { avatar: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
+    }
+
+    expect(response).to have_http_status(:ok)
+    expect(employee.reload.avatar.id).not_to eq(old_avatar_id)
+    expect(StoredFile.exists?(old_avatar_id)).to be false
   end
 
   it "rejects an oversized file with an errors array and attaches nothing" do
@@ -37,12 +60,12 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
     file.rewind
 
     patch update_avatar_users_path, params: {
-      user: { avatar_attachment: Rack::Test::UploadedFile.new(file.path, "image/jpeg") }
+      user: { avatar: Rack::Test::UploadedFile.new(file.path, "image/jpeg") }
     }
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(JSON.parse(response.body)).to have_key("errors")
-    expect(employee.reload.avatar_attachment).not_to be_attached
+    expect(employee.reload.avatar).to be_nil
   ensure
     file&.close!
   end
@@ -51,7 +74,7 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
     employee
     patch update_avatar_users_path, params: {
       user: {
-        avatar_attachment: Rack::Test::UploadedFile.new(
+        avatar: Rack::Test::UploadedFile.new(
           Rails.root.join("faker/files/Untitled document.txt").to_s,
           "text/plain"
         )
@@ -60,15 +83,40 @@ RSpec.describe "Users avatar (PATCH /users/update_avatar)", type: :request do
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(JSON.parse(response.body)).to have_key("errors")
-    expect(employee.reload.avatar_attachment).not_to be_attached
+    expect(employee.reload.avatar).to be_nil
+  end
+
+  it "rejects a missing avatar param with an errors array" do
+    employee
+    patch update_avatar_users_path, params: { user: {} }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(JSON.parse(response.body)["errors"]).to include("Avatar is required")
+    expect(employee.reload.avatar).to be_nil
   end
 
   it "rejects the upload when the user has no employee record" do
     patch update_avatar_users_path, params: {
-      user: { avatar_attachment: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
+      user: { avatar: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
     }
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(JSON.parse(response.body)["errors"]).to be_present
+  end
+
+  it "writes the avatar slot on the first kept employee for a multi-company user" do
+    first_employee = create(:employee, user: user)
+    other_company = create(:company)
+    other_employee = create(:employee, user: user, company: other_company)
+    other_employee.update_column(:created_at, 1.day.from_now)
+
+    patch update_avatar_users_path, params: {
+      user: { avatar: Rack::Test::UploadedFile.new(jpeg_path, "image/jpeg") }
+    }
+
+    expect(response).to have_http_status(:ok)
+    expect(other_employee.reload.avatar).to be_nil
+    expect(first_employee.reload.avatar).to be_present
+    expect(first_employee.avatar.company).to eq(first_employee.company)
   end
 end

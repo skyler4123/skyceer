@@ -7,6 +7,9 @@ RSpec.describe "Companies::StorageStatisticsController", type: :request do
   let!(:folder) { Folder.create!(company: company, name: "Bucket-A") }
 
   before do
+    # Seeded demo images/avatar are system StoredFiles and intentionally count
+    # toward totals; clear them so each scenario's math is deterministic.
+    company.stored_files.find_each(&:destroy!)
     get sign_in_for_test_path(email: company.user.email)
   end
 
@@ -56,6 +59,21 @@ RSpec.describe "Companies::StorageStatisticsController", type: :request do
       expect(body["total_files"]).to eq(0)
       expect(body["by_type"].size).to eq(5)
       expect(body["by_type"].all? { |b| b["count"].zero? && b["size"].zero? }).to be true
+    end
+
+    it "includes system-stored files in totals but excludes system folders from total_folders" do
+      employee = create(:employee, company: company)
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+          filename: "avatar.jpg", content_type: "image/jpeg"), replace: true)
+
+      get "/companies/#{company.id}/storage_statistics.json"
+
+      body = JSON.parse(response.body)
+      expect(body["total_files"]).to eq(1)
+      expect(body["total_size"]).to be > 0
+      expect(body["total_folders"]).to eq(1)
+      expect(body["by_type"].find { |b| b["type"] == "image" }["count"]).to eq(1)
     end
 
     it "returns the HTML shell" do

@@ -94,6 +94,37 @@ RSpec.describe "Companies::StoredFilesController", type: :request do
     end
   end
 
+  describe "hidden system files" do
+    let!(:system_file) do
+      employee = create(:employee, company: company)
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+          filename: "avatar.jpg", content_type: "image/jpeg"), replace: true).first
+    end
+
+    it "excludes system-folder files from index" do
+      get "/companies/#{company.id}/stored_files.json"
+
+      expect(response).to have_http_status(:ok)
+      ids = JSON.parse(response.body)["stored_files"].map { |f| f["id"] }
+      expect(ids).not_to include(system_file.id)
+    end
+
+    it "returns 404 for show, download, and destroy of a system file" do
+      get "/companies/#{company.id}/stored_files/#{system_file.id}.json"
+      expect(response).to have_http_status(:not_found)
+      expect(JSON.parse(response.body)).to have_key("errors")
+
+      get "/companies/#{company.id}/stored_files/#{system_file.id}/download"
+      expect(response).to have_http_status(:not_found)
+
+      expect {
+        delete "/companies/#{company.id}/stored_files/#{system_file.id}.json"
+      }.not_to change(StoredFile, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "GET #show" do
     it "returns image metadata with a thumbnail URL and category" do
       image = attach_png(folder.stored_files.build(company: company, name: "photo.png"))

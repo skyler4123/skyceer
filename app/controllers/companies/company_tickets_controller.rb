@@ -53,7 +53,7 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
       format.json do
         begin
           ticket = current_company.company_tickets.visible_to(current_employee).includes(
-            :employee, :assigned_user, { ticket_comments: :employee }, { ticket_logs: :actor }
+            :employee, :assigned_user, :files, { ticket_comments: [ :employee, :image, :file ] }, { ticket_logs: :actor }
           ).find(params[:id])
         rescue ActiveRecord::RecordNotFound
           return render json: { errors: [ "Ticket not found" ] }, status: :not_found
@@ -90,28 +90,41 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
       end
     end
 
-    ticket = current_company.company_tickets.new(ticket_params.merge(employee: current_employee))
+    ticket = current_company.company_tickets.new(ticket_scalar_params.merge(employee: current_employee))
+    attached = []
+    create_errors = nil
+    begin
+      Storage::AttachService.with_upload_guard(attached) do
+        ActiveRecord::Base.transaction do
+          ticket.save!
+          attach_ticket_files(ticket, attached)
+        end
+      end
+    rescue ActiveRecord::RecordInvalid => e
+      create_errors = e.record.errors.full_messages
+      create_errors = [ e.message ] if create_errors.empty?
+    end
 
     respond_to do |format|
       format.html do
-        if ticket.save
+        if create_errors
+          redirect_to new_company_company_ticket_path(current_company),
+            alert: create_errors.to_sentence
+        else
           redirect_to company_company_ticket_path(current_company, ticket),
             notice: "Support ticket created successfully"
-        else
-          redirect_to new_company_company_ticket_path(current_company),
-            alert: ticket.errors.full_messages.to_sentence
         end
       end
       format.json do
-        if ticket.save
+        if create_errors
+          render json: { errors: create_errors }, status: :unprocessable_content
+        else
           WEBSOCKET.publish_event(
             channel: WEBSOCKET.channel_name(:company, current_company.id),
             event_key: :company_ticket_created,
             data: { id: ticket.id }
           )
           render json: { company_ticket: format_ticket_detail(ticket) }, status: :created
-        else
-          render json: { errors: ticket.errors.full_messages }, status: :unprocessable_content
         end
       end
     end
@@ -200,10 +213,21 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
   private
 
   def ticket_params
-    params.require(:company_ticket).permit(
+    @ticket_params ||= params.require(:company_ticket).permit(
       :name, :description, :ticket_category, :priority, :visibility,
-      file_attachments: []
+      files: []
     )
+  end
+
+  def ticket_scalar_params
+    ticket_params.except(:files)
+  end
+
+  def attach_ticket_files(ticket, attached)
+    uploads = ticket_params[:files]
+    return if uploads.blank?
+
+    attached.concat(Storage::AttachService.call(owner: ticket, attachment_name: "files", files: uploads))
   end
 
   def visibility_params
@@ -255,7 +279,7 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
         (ticket.status_resolved? || ticket.status_closed?),
       "comments" => ticket.ticket_comments.sort_by(&:created_at).map { |c| format_comment(c) },
       "logs" => ticket.ticket_logs.sort_by(&:created_at).map { |l| format_log(l) },
-      "attachments" => ticket.file_attachments.map { |a| format_attachment(a) }
+      "attachments" => ticket.files.map { |a| format_attachment(a) }
     )
   end
 
@@ -281,27 +305,19 @@ class Companies::CompanyTicketsController < Companies::ApplicationController
       # Comment images serve the :display variant (ticket attachments keep
       # the blob path); falls back to the blob on processing failure.
       "url" => attachment_url(attachment),
-      "filename" => attachment.filename.to_s,
+      "filename" => attachment.name,
       "content_type" => attachment.content_type,
-      "byte_size" => attachment.byte_size,
-      "image" => attachment.content_type.to_s.start_with?("image/")
+      "byte_size" => attachment.file_size,
+      "image" => attachment.image?
     }
   end
 
   def attachment_url(attachment)
-    if attachment.record_type == "CompanyTicketComment" && attachment.content_type.to_s.start_with?("image/")
-      Rails.application.routes.url_helpers.rails_representation_url(
-        attachment.variant(:display).processed, only_path: true
-      )
+    if attachment.attachable_type == "CompanyTicketComment" && attachment.image?
+      attachment.variant_url(:display) || attachment.download_url
     else
-      Rails.application.routes.url_helpers.rails_blob_path(
-        attachment, only_path: true, disposition: "attachment"
-      )
+      attachment.download_url
     end
-  rescue
-    Rails.application.routes.url_helpers.rails_blob_path(
-      attachment, only_path: true, disposition: "attachment"
-    )
   end
 
   def comment_author_name(comment)
