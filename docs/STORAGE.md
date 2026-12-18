@@ -336,10 +336,266 @@ Read-only company-wide overview of storage usage at
 ## 9. Non-goals (v1)
 
 BYOS `CompanyStorage`, signed/indirect URLs, versioning, quotas, credit
-deduction — audit columns exist so charging can sum later.
+deduction — audit columns exist so charging can sum later. Provider
+migration is §10; it does not add BYOS or per-company providers.
+
+## 10. Storage migration campaigns (provider promotion)
+
+> **Status**: Live. One campaign at a time copies every `StoredFile` original
+> from a source Active Storage service to a target service, then promotes the
+> target. Between campaigns the system is single-provider exactly as before;
+> the backup/target exists only while a campaign runs, and the cycle repeats
+> (amazon → local → R2 → …) with a new campaign each time.
+
+### Models (the ledger)
+
+| Model | Table | Key columns |
+|---|---|---|
+| `StorageCampaign` | `storage_campaigns` | `source_service`, `target_service`, `status` (`STORAGE_CAMPAIGN_STATUS`: pending → backfilling → verifying → promoting → soaking → completed, plus cancelled/rolled_back), `paused_at`, `last_swept_stored_file_id` (sweeper cursor), `snapshot_total_files/bytes`, `audit_checked_count/mismatch_count`, `audited_at`, `started_at`, `promoted_at`, `completed_at` |
+| `StorageReplica` | `storage_replicas` | `campaign_id`, `stored_file_id` (unique per campaign, FK cascade), `blob_key`/`byte_size`/`checksum` snapshots, `status` (`STORAGE_REPLICA_STATUS`: pending → copying → verified/failed, obsolete, cleaned), `attempts`, `last_error` (sanitized), `verified_at`, `promoted_at`, `cleaned_at` |
+
+Provider identity is **not** duplicated per file: new uploads follow
+`config.active_storage.service`, existing files follow
+`active_storage_blobs.service_name`, and a replica's copy is always
+`target_service` + the same blob key. `StoredFile.metadata` is untouched.
+Service definitions in `config/storage.yml` must stay while any blob
+references them (flip audit: `ActiveStorage::Blob.group(:service_name).count`).
+
+### Lifecycle (admin UI, or equivalent console commands)
+
+Every step below is a button on Admin → Storage Sync (status-gated, destructive
+steps two-step confirmed, every action stamps an `admin_actions` audit entry
+on the campaign); the console form named in each step is the same method/job
+the button calls.
+
+Adding a target means adding a named entry to `config/storage.yml` (the name
+is permanent — blobs store it later; credentials via `constants.rb`). The
+deployment switch is plain per-environment config (not secrets, no ENV): `SYNC_TARGET_STORAGE_ENABLE` /
+`TARGET_STORAGE` in `config/initializers/constants_production.rb` /
+`constants_development.rb` / `constants_test.rb` — edit + deploy + restart
+web+job to change (production ships `false`/`"local"`, development
+`true`/`"local"`). Copying runs only when the switch is on **and** names the
+campaign's target; off/mismatched pauses the whole copy path
+(cleanup/audit/promote/purge are not gated).
+Steps below run in `bin/rails console` (or `bin/rails runner "…"`):
+
+1. Deploy with the switch on (above), then
+   `campaign = StorageCampaign.create!(source_service: "amazon", target_service: "local")`
+   — validates both services exist in `storage.yml`, differ, and no other
+   campaign is active (model validation + partial unique index).
+2. `campaign.start!` — source must equal the running default service and the
+   deployment switch must match the target (else it refuses and names the
+   env to set); snapshots totals; dual-write on: `StoredFile`
+   `after_commit(on: :create)` registers a replica via
+   `Storage::ReplicaRegistrarService` and enqueues the copy.
+3. Backfill — `StorageCampaigns::SweeperJob` (recurring, 5 min) calls
+   `Storage::CampaignSweeperService`: registers replicas for pre-existing
+   source blobs after the cursor, resets stale `copying` rows, then enqueues
+   due jobs within `STORAGE_SYNC_BATCH_COUNT`/`STORAGE_SYNC_BATCH_BYTES`
+   (the speed control — defaults 2,000 files / 100 MB per tick ≈ 29 GB/day
+   long-term pace, so today's ~10 GB finishes in ~8–9 hours; raise via ENV
+   for TB-scale deadlines; `pause`/`resume` stop/start instantly). All
+`storage_sync`-queue jobs also declare `queue_with_priority` tiers from
+`JOB_PRIORITIES` (cleanup `high` 10, lifecycle ops `normal` 50, bulk copies
+`low` 100; Solid Queue claims priority-ascending, app jobs default to 0),
+so sync only runs when no normal job is waiting on the shared pool — it must
+never starve imports/checkouts/mailers. Copy jobs
+   (`StorageReplicas::SyncJob`, queue `storage_sync`) atomically claim,
+   stream `blob.open → target.upload(checksum:)`, verify, and mark
+   verified/failed (polynomial retry, `STORAGE_SYNC_MAX_ATTEMPTS`).
+4. `campaign.begin_verification!` (zero pending/copying/failed) →
+   `StorageCampaigns::AuditJob.perform_now(campaign.id)` (existence probe
+   for every verified copy + full-checksum download for a random sample of
+   `STORAGE_SYNC_AUDIT_SAMPLE_COUNT`; mismatches go back to failed).
+5. `campaign.begin_promotion!` (clean audit) →
+   `StorageCampaigns::PromoteJob.perform_now(campaign.id)` (batched
+   `service_name` flip for verified replicas only, resumable via
+   `promoted_at`; the job re-enqueues itself per batch). Variants are not
+   copied; with `track_variants` off they follow the parent blob and
+   regenerate on the target.
+6. **Deploy** with `config.active_storage.service = :<target>` **and**
+   `SYNC_TARGET_STORAGE_ENABLE=false` in the per-env constants file
+   (restart web+job), then
+   `campaign.mark_promoted!` — refuses unless the running config shows the
+   target and no unpromoted/unfinished replicas remain.
+7. Soak — old copies retained for rollback:
+   `StorageCampaigns::RollbackJob.perform_now(campaign.id)` flips promoted
+   blobs back and deletes target copies (files created during the soak stay
+   on the target and keep reading from it), then redeploy the source as
+   default.
+8. `StorageCampaigns::PurgeJob.perform_now(campaign.id)` — batched delete of
+   source copies, then the campaign completes itself. Replica rows are
+   pruned `STORAGE_CAMPAIGN_REPLICA_RETENTION_DAYS` after completion
+   (`StorageReplicas::PruneJob`, daily); the campaign summary stays.
+   `campaign.cancel!` (pre-promotion) cleans up target copies instead.
+   Pause/resume: `campaign.pause!` / `campaign.resume!`; retry failures:
+   `campaign.reset_failed_replicas!`; counts: `campaign.replica_counts`.
+
+Deletion during a campaign/soak: `StoredFile#before_destroy` enqueues
+`StorageReplicas::CleanupJob` (captured key+provider args) for the target
+copy — and the source copy when already promoted — alongside the normal
+`purge_later` of the serving copy. After purge/completion, deletion is the
+plain single-provider path again.
+
+### Adding a new storage provider
+
+A provider is a named entry in `config/storage.yml`; the name is permanent
+(blobs store it in `service_name` at promotion) — never rename an entry, and
+never remove one while `ActiveStorage::Blob.group(:service_name)` still
+counts blobs on it. Two shapes cover every case:
+
+```yaml
+# S3-compatible (AWS S3, R2, MinIO/RustFS, Wasabi, …) — same shape as `amazon`:
+r2:
+  service: S3
+  access_key_id: <%= R2_ACCESS_KEY_ID %>
+  secret_access_key: <%= R2_SECRET_ACCESS_KEY %>
+  region: us-east-1
+  bucket: skyceer-prod-files
+  endpoint: <%= R2_ENDPOINT_URL %>
+  force_path_style: true
+  request_checksum_calculation: when_required   # required for R2, see §4
+# Disk on the app server's own volume:
+archive:
+  service: Disk
+  root: <%= Rails.root.join("storage_archive") %>
+```
+
+Declare new credentials as constants via `resolve_env` in
+`config/initializers/constants.rb` (see `docs/ENVIRONMENT.md`) — never read
+ENV in `storage.yml` outside the existing `AWS_*` constants. Restart
+web+job after adding an entry (service configs load at boot); it then
+appears automatically in the Storage Sync create panel's target list.
+
+> **Expert shortcut (S3 → S3 only):** repointing the existing `amazon`
+> entry's endpoint/bucket at a second bucket whose object keys were synced
+> externally (same blob keys **and** `variants/` prefix) switches every
+> `amazon` blob at once — no campaign or flip needed, but also no dual-write
+> safety window. The campaign path above is the default for a reason.
+
+### Worked runbook: amazon → local (production)
+
+1. **Pre-deploy:** confirm the PDP gate for the target (§10 below), confirm
+   `local` exists in `storage.yml` and its root volume is mounted on every
+   web/job host, and note the current default (`Admin → Storage Sync`
+   provider card, or `StorageCampaign.configured_default_service`).
+2. **Deploy the switch on:** in `config/initializers/constants_production.rb`
+   set `SYNC_TARGET_STORAGE_ENABLE = true` (`TARGET_STORAGE` is already
+   `"local"`); deploy/restart web+job.
+3. **Create + start** in Admin → Storage Sync (target `local`). Watch the
+   card: progress should advance every tick; the counts row is the source
+   of truth, the file count is the snapshot from step 2 of the lifecycle.
+4. **Verify:** Begin verification → Run audit → wait for `AUDITED` stamp
+   with 0 mismatches. Mismatches: Retry failed copies → Run audit again.
+5. **Promote flip:** Begin promotion → Run promotion. Existing files now
+   resolve to `local`; new uploads still write to `amazon` until step 6.
+6. **Deploy the switch:** `config/environments/production.rb` — set the
+   winning (second) block to `config.active_storage.service = :local` —
+   **and** `SYNC_TARGET_STORAGE_ENABLE = false` in
+   `constants_production.rb`; restart web+job. Then **Mark promoted**
+   (it refuses until the running config shows `local`).
+7. **Soak checks:** spot-open images/documents (variants regenerate lazily
+   on first view — slow first view is expected, 404s are not), then check
+   `ActiveStorage::Blob.group(:service_name).count` — source should count
+   only files created in the flip→deploy gap (normally ~0 after draining).
+8. **Purge:** Purge old copies from the UI. When the campaign shows
+   `completed`, the source bucket/volume may be decommissioned; the
+   `amazon` entry in `storage.yml` stays until the group count above is
+   zero for it. Rollback (step 7 of the lifecycle) is only available
+   before this purge finishes.
+
+### Speed tuning
+
+Pace is the per-tick enqueue budget (`STORAGE_SYNC_BATCH_BYTES` /
+`STORAGE_SYNC_BATCH_COUNT`, sweeper every 5 minutes = 288 ticks/day):
+
+| Bytes/tick | ≈ per day | 10 GB | 10 TB |
+|---|---|---|---|
+| 100 MB (current default) | 29 GB/day | ~8–9 h | ~1 year |
+| 384 MB | 110 GB/day | ~2–3 h | ~95 days |
+| 1 GB | 290 GB/day | ~35 min | ~35 days |
+
+Formula: `MB/tick ≈ target GB/day × 1000 ÷ 288`. Keep the count cap above
+`bytes-per-tick ÷ average file size` or it binds first. Actual throughput
+also needs the shared job pool to keep up (`config/queue.yml` threads ×
+`JOB_CONCURRENCY`; watch the `storage_sync` queue in Mission Control) —
+raising the budget beyond worker capacity grows backlog, not speed.
+Remember the budget is an *average* pace: each tick's batch copies as fast
+as workers can go, then idles until the next tick. Dual-write copies of new
+uploads bypass the budget (they're immediate by design).
+
+### Troubleshooting
+
+| Symptom | Check | Fix |
+|---|---|---|
+| Start refused ("deployment switch is off…") | Admin provider card switch line; `constants_<env>.rb` values; did web+job restart after editing? | Set enable/target in the per-env constants file, restart, Start again |
+| Progress not moving | Paused badge? Switch-mismatch banner? Sweeper recurring job running (Mission Control)? `storage_sync` backlog? | Resume; fix switch; a long backlog drains at worker speed — raise `JOB_CONCURRENCY` or budget |
+| Failed copies growing | Failed table `last_error` | Transient errors retry via sweeper (15-min backoff); "source object missing" needs the object restored upstream first — retry cannot fix it |
+| Replica stuck in `copying` | `last_attempt_at` age | Sweeper resets stale claims after `STORAGE_SYNC_STALE_COPYING_MINUTES` (30) |
+| Audit mismatches | Failed table shows `audit: target copy missing` | Retry failed copies (verifying) → wait for verified → Run audit again → mismatch count must reach 0 |
+| Begin verification/promotion refused | The toast names the blocking counts | Finish/retry the named replicas; promotion also needs a clean audit stamp |
+| Mark promoted refused | Provider card still shows old default? Unpromoted count > 0? | Complete the step-6 deploy/restart first; re-run Run promotion |
+| 404s right after promotion | Which objects? variants regenerate lazily (expected slow, not 404); originals 404 = flip/out-of-sync problem | Roll back during soak |
+| Rollback button gone | Campaign `completed` (purge finished) | Irreversible by design — source copies are deleted |
+
+### Local rehearsal drill
+
+Development ships with the switch on (`constants_development.rb`:
+`true`/`"local"`, primary still `amazon`/RustFS). Rehearse the full runbook
+on seeded/demo data only: create `amazon → local` in the UI, watch copies
+appear under `storage/<key[0..1]>/<key[2..3]>/<key>`, walk it to `soaking`
+(**without** flipping `development.rb`'s default — `mark_promoted` will
+correctly refuse), then Roll back and confirm target copies are cleaned.
+The automated equivalent is `spec/services/storage/promotion_service_spec.rb`
+(real Disk→Disk drill on `test`/`test_backup`).
+
+### Admin page (observe + operate)
+
+`Admin → Storage Sync` (`/admin/storage_campaigns`,
+`Admin::StorageCampaignsController` + `Admin_StorageCampaigns_IndexController`,
+sidebar link in `admin/layout_controller.js`): current provider card,
+active-campaign progress (files/bytes + per-status counts), latest failed
+copies (company + StoredFile id only — never filenames/keys), and campaign
+history. It also shows the deployment switch state
+(`SYNC_TARGET_STORAGE_ENABLE`/`TARGET_STORAGE`) and warns when it does not
+match the active campaign. The create panel (source derived server-side from
+the running default; target from configured services) and the per-status
+action buttons (start/pause/resume/retry-failed/begin-verification/audit/
+begin-promotion/promote/mark-promoted/purge-old/rollback/cancel) drive the
+lifecycle above via thin POSTs with the model's guard messages as 422
+`errors`. Platform-staff
+gated by `Admin::ApplicationController`. Like other admin console pages it
+has no product-chatbot page doc (the corpus is company-sidebar-only per
+`ai_stream/docs/chatbot/README.md`); its dictionary labels still flow into
+the generated UI-labels doc.
+
+### Personal data (mandatory gate per campaign)
+
+StoredFiles can hold sensitive data (employee photos, tenant documents).
+Copying to disk on own infrastructure adds no new recipient; copying to an
+external provider (e.g. R2) is a new sub-processor and likely a cross-border
+transfer — that decision must be made before such a campaign starts (see
+`docs/PERSONAL_DATA_PROTECTION.md`). The ledger holds no filenames/content
+(random keys, sizes, checksums) and is pruned on retention; hard delete
+covers replica copies per the deletion paragraph above.
+
+### Testing
+
+- Models: `spec/models/storage_campaign_spec.rb` (single-active guard,
+  transition gates, claim atomicity).
+- Services/jobs: `spec/services/storage/{replica_sync,campaign_sweeper,promotion}_service_spec.rb`
+  — real Disk→Disk copies against the `test`/`test_backup` services in
+  `config/storage.yml`, byte-budget pacing, audit mismatch, full
+  promote→soak→purge and rollback drills.
+- Request/feature: `spec/requests/admin/storage_campaigns_controller_spec.rb`,
+  `spec/features/admin/storage_campaigns/index_spec.rb` (sidebar link,
+  progress render, create/start/cancel flows, verifying retry/re-audit
+  buttons, no filename/key leakage, non-staff redirect).
 
 ---
 
 *See also: `docs/MODEL_CALLBACKS.md` (Folder/StoredFile/company cascade),
 `docs/AVATAR.md`, `docs/IMPORT.md`, `docs/SIDEBAR.md`, `docs/MODAL_PATTERN.md`,
-`docs/API_ERROR_FORMAT.md`, `docs/CACHE.md` (`local_cache` tier).*
+`docs/API_ERROR_FORMAT.md`, `docs/CACHE.md` (`local_cache` tier),
+`docs/ENVIRONMENT.md` (provider credentials), `docs/PERSONAL_DATA_PROTECTION.md`
+(campaign target gate).*

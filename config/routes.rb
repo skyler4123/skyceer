@@ -44,6 +44,22 @@ Rails.application.routes.draw do
       end
     end
     resources :company_credits, only: %i[index]
+    resources :storage_campaigns, only: %i[index create] do
+      member do
+        post :start
+        post :pause
+        post :resume
+        post :retry_failed
+        post :begin_verification
+        post :audit
+        post :begin_promotion
+        post :promote
+        post :mark_promoted
+        post :purge_old
+        post :rollback
+        post :cancel
+      end
+    end
     resources :purge_users, only: %i[index] do
       member do
         post :cancel

@@ -416,6 +416,8 @@ storage through its own cascade (§ Company above), not through a
 | `validate :file_must_be_attached` | — | `file_must_be_attached` | Requires the Active Storage `file` attachment to be attached. |
 | `validate :acceptable_file` | — | `acceptable_file` | Enforces `ACCEPTABLE_STORED_FILE_TYPES` and `STORED_FILE_MAX_SIZES_BY_TYPE` (category via `StoredFile.file_category`); reports MIME/size errors on the candidate before save. |
 | `before_save :sync_file_metadata` | — | `sync_file_metadata` | Copies `file.blob` audit columns (`file_size`, `content_type`, `extension` from filename) so billing can sum without touching blobs. Fills `name` from blob filename when blank. |
+| `after_commit :enqueue_storage_replica, on: :create` | — | `enqueue_storage_replica` | Storage migration dual-write (docs/STORAGE.md §10): when a sync-active `StorageCampaign` exists, registers this file's `StorageReplica` via `Storage::ReplicaRegistrarService` and enqueues its copy to the target service. No-op without an active campaign (one indexed lookup per upload). |
+| `before_destroy :enqueue_storage_replica_cleanups` | — | `enqueue_storage_replica_cleanups` | Marks this file's campaign replicas obsolete and enqueues `StorageReplicas::CleanupJob` with captured key+provider args for the target copy (plus the source copy when already promoted), so erasure reaches every replica copy; the normal blob `purge_later` still removes the serving copy. |
 
 Associations: `belongs_to :folder`, `belongs_to :attachable, polymorphic: true,
 optional: true`, `has_one_attached :file, dependent: :purge_later` with variants
@@ -426,6 +428,19 @@ validations can run pre-save. `discard_failed_upload!` destroys a persisted row
 after a storage upload failure (rescued/logged best-effort). `Storage::AttachService`
 is the single slot write path; only folder-browser upload and import ingest
 attach directly.
+
+---
+
+### StorageCampaign / StorageReplica (`app/models/storage_campaign.rb`, `app/models/storage_replica.rb`)
+
+No callbacks. Campaign lifecycle transitions are explicit guarded methods
+(`start!`, `pause!`/`resume!`, `begin_verification!`, `begin_promotion!`,
+`mark_promoted!`, `cancel!`, `complete!`, `reset_failed_replicas!`) raising
+`StorageCampaign::InvalidTransition`; replica state changes go through
+`claim!` (atomic pending/failed → copying) and `mark_verified!` /
+`mark_failed!` / `mark_obsolete!` / `mark_cleaned!`, driven by
+`Storage::ReplicaSyncService`, `Storage::CampaignSweeperService`,
+`Storage::AuditService`, and `Storage::PromotionService` (docs/STORAGE.md §10).
 
 ---
 

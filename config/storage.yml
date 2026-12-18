@@ -2,6 +2,12 @@ test:
   service: Disk
   root: <%= Rails.root.join("tmp/storage") %>
 
+# Second Disk root used as the copy target in storage-migration specs
+# (docs/STORAGE.md §10): promotion flips blob.service_name test -> test_backup.
+test_backup:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage_backup") %>
+
 local:
   service: Disk
   root: <%= Rails.root.join("storage") %>

@@ -144,6 +144,83 @@ AWS_SECRET_ACCESS_KEY = resolve_env.("AWS_SECRET_ACCESS_KEY", "password")
 # Distrobox box shares the host network (docs/IMMUTABLE_OS_SETUP.md §2.2).
 AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
 
+# Storage migration campaigns (docs/STORAGE.md §10): a campaign copies every
+# StoredFile original from a source Active Storage service to a target one in
+# throttled background batches, then promotes the target by flipping
+# active_storage_blobs.service_name. No service is defined here — service
+# names/credentials stay in config/storage.yml; these constants only bound
+# how much copy work one sweeper tick may enqueue.
+STORAGE_CAMPAIGN_STATUS = {
+  pending: 0,
+  backfilling: 1,
+  verifying: 2,
+  promoting: 3,
+  soaking: 4,
+  completed: 5,
+  cancelled: 6,
+  rolled_back: 7
+}.freeze
+
+# Campaign statuses that block starting another campaign (one at a time).
+STORAGE_CAMPAIGN_ACTIVE_STATUSES = %i[pending backfilling verifying promoting soaking].freeze
+
+# Campaign statuses where new StoredFiles are dual-written to the target.
+STORAGE_CAMPAIGN_SYNC_STATUSES = %i[backfilling verifying promoting].freeze
+
+STORAGE_REPLICA_STATUS = {
+  pending: 0,
+  copying: 1,
+  verified: 2,
+  failed: 3,
+  obsolete: 4,
+  cleaned: 5
+}.freeze
+
+STORAGE_SYNC_QUEUE = "storage_sync"
+
+# Job priority tiers for queue_with_priority (Solid Queue claims priority
+# ASC within a queue; app jobs default to 0). Storage-sync jobs use these so
+# migration work only runs when nothing more important is waiting on the
+# shared pool — it must never starve imports/checkouts/mailers.
+JOB_PRIORITIES = {
+  critical: 0,
+  high: 10,
+  normal: 50,
+  low: 100
+}.freeze
+
+# Deployment-time switch for storage migration dual-write (docs/STORAGE.md
+# §10): SYNC_TARGET_STORAGE_ENABLE / TARGET_STORAGE are plain per-environment
+# config (not secrets), declared in constants_production.rb /
+# constants_development.rb / constants_test.rb next to this file. Changing
+# them needs a deploy + web/job restart; IS_LOCAL does not pin them.
+
+# Per-tick enqueue budget for the campaign sweeper (every 5 minutes via
+# config/recurring.yml), sized for a gentle long-term pace of ~29GB/day
+# (100MB × 288 ticks; ~0.35MB/s average). Current total storage is ~10GB,
+# which finishes in ~8-9 hours at this pace. For a 10TB corpus later, raise
+# via ENV (384MB/tick ≈ 110GB/day; 1GB/tick ≈ 290GB/day ≈ 35 days); the
+# count cap binds first only for very small files (under ~50KB average).
+STORAGE_SYNC_BATCH_COUNT = resolve_env.("STORAGE_SYNC_BATCH_COUNT", 2_000).to_i
+STORAGE_SYNC_BATCH_BYTES = resolve_env.("STORAGE_SYNC_BATCH_BYTES", 100.megabytes).to_i
+
+STORAGE_SYNC_MAX_ATTEMPTS = resolve_env.("STORAGE_SYNC_MAX_ATTEMPTS", 5).to_i
+
+# Failed replicas become due again after this many minutes (sweeper-enqueued).
+STORAGE_SYNC_RETRY_BACKOFF_MINUTES = 15
+
+# A copying replica untouched this long is assumed killed mid-copy (deploy,
+# OOM) and reset to pending by the sweeper.
+STORAGE_SYNC_STALE_COPYING_MINUTES = 30
+
+# Random sample of verified copies download-checked (full checksum) by the
+# campaign audit; every verified copy gets an existence probe regardless.
+STORAGE_SYNC_AUDIT_SAMPLE_COUNT = resolve_env.("STORAGE_SYNC_AUDIT_SAMPLE_COUNT", 100).to_i
+
+# Replica rows of completed campaigns are pruned this long after completion;
+# the campaign summary row is kept as history.
+STORAGE_CAMPAIGN_REPLICA_RETENTION_DAYS = 90
+
 # --- Mission Control (jobs dashboard) ---
 MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
 

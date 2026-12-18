@@ -51,6 +51,14 @@ default: &default
     class: PurgeUsers::DueSweeperJob
     queue: default
     schedule: every day at 4am
+  storage_campaign_sweeper:
+    class: StorageCampaigns::SweeperJob
+    queue: default
+    schedule: every 5 minutes
+  storage_replica_prune:
+    class: StorageReplicas::PruneJob
+    queue: default
+    schedule: every day at 5am
 
 
 development:

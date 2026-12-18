@@ -21,9 +21,6 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
-
   # Assume all access to the app is happening through a SSL-terminating reverse proxy,
   # and force all access over SSL (Strict-Transport-Security, secure cookies).
   # Both are driven by ASSUME_SSL in config/initializers/ssl.rb: this file is

@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2212
-last_verified: 2026-12-15
+labels: 2252
+last_verified: 2026-12-18
 ---
 
 # UI labels
@@ -171,6 +171,8 @@ Never invent a translation for a label that is not here.
 | Audit & RFID Integrity | Kiểm toán & tính toàn vẹn RFID |
 | Audit Cycle Count | Kiểm kê chu kỳ |
 | Audit Log | Nhật ký kiểm toán |
+| Audit mismatches | Lệch kiểm toán |
+| Audited | Đã Kiểm Toán |
 | Aurora Pod 1 | Phòng Aurora 1 |
 | Authorization | Phân quyền |
 | Auto-Generate Bulk POs | Tự động tạo đơn mua hàng loạt |
@@ -225,6 +227,7 @@ Never invent a translation for a label that is not here.
 | Back to Support Tickets | Về Phiếu Hỗ Trợ |
 | Back to Warehouses | Quay Lại Danh Sách Kho |
 | Back to Workflows | Quay Lại Quy Trình |
+| Backfilling | Đang Sao Chép Dự Phòng |
 | Bank Account Configuration | Cấu hình tài khoản ngân hàng |
 | Bank Account Number | Số tài khoản ngân hàng |
 | Banking | Ngân hàng |
@@ -233,6 +236,8 @@ Never invent a translation for a label that is not here.
 | Bay | Khoang |
 | Bay Volumetrics | Dung tích khoang |
 | Before you continue | Trước khi tiếp tục |
+| Begin promotion | Bắt đầu chuyển đổi |
+| Begin verification | Bắt đầu xác minh |
 | Below safety threshold | Dưới ngưỡng an toàn |
 | Below threshold | Dưới ngưỡng |
 | Best Score | Điểm cao nhất |
@@ -338,6 +343,7 @@ Never invent a translation for a label that is not here.
 | Choose a warehouse | Chọn kho |
 | Claim Seat | Nhận chỗ |
 | Clean | Sạch |
+| Cleaned | Đã Dọn Dẹp |
 | Clear | Bỏ chọn |
 | Clear Cart | Xóa giỏ hàng |
 | Clear customer | Bỏ chọn khách hàng |
@@ -420,6 +426,7 @@ Never invent a translation for a label that is not here.
 | Copy headers | Sao chép tên cột |
 | Copy link | Sao chép liên kết |
 | Copy link to this question | Sao chép liên kết câu hỏi này |
+| Copying | Đang Sao Chép |
 | Corpus version | Phiên bản kho tài liệu |
 | Correct | Đúng |
 | Correct Answer | Đáp án đúng |
@@ -438,6 +445,7 @@ Never invent a translation for a label that is not here.
 | Create | Tạo |
 | Create a login for this employee | Tạo tài khoản đăng nhập cho nhân viên này |
 | Create a role first | Hãy tạo vai trò trước |
+| Create campaign | Tạo chiến dịch |
 | Create Company | Tạo Công Ty |
 | Create Exam | Tạo bài thi |
 | Create login | Tạo tài khoản đăng nhập |
@@ -461,6 +469,7 @@ Never invent a translation for a label that is not here.
 | Current Order | Đơn hiện tại |
 | Current Shift: | Ca hiện tại: |
 | Current Step | Bước Hiện Tại |
+| Current storage provider | Nhà cung cấp lưu trữ hiện tại |
 | Custom | Tùy chọn |
 | Customer | Khách Hàng |
 | Customer CLV | Giá trị khách hàng |
@@ -524,6 +533,7 @@ Never invent a translation for a label that is not here.
 | Department Name | Tên phòng ban |
 | Departments | Phòng ban |
 | Deployed | Đã triển khai |
+| Deployment sync switch | Công tắc đồng bộ của bản triển khai |
 | Description | Mô Tả |
 | Desk Zones | Khu vực bàn |
 | Desktop | Máy tính |
@@ -700,6 +710,7 @@ Never invent a translation for a label that is not here.
 | Facility Check | Kiểm tra cơ sở |
 | Facility Name | Tên cơ sở |
 | Failed | Không đạt |
+| Failed copies | Bản Sao Thất Bại |
 | Failed to add resource | Không thể thêm tài nguyên |
 | Failed to advance purchase | Không thể cập nhật quy trình |
 | Failed to approve import | Không duyệt được lần nhập |
@@ -1020,6 +1031,7 @@ Never invent a translation for a label that is not here.
 | Last 6 Months | 6 tháng qua |
 | Last 7 days | 7 ngày qua |
 | Last answer tokens | Token câu trả lời gần nhất |
+| Last attempt | Lần Thử Cuối |
 | Last comprehensive cycle audit completed | Lần kiểm toán chu kỳ toàn diện gần nhất hoàn thành |
 | Last computed | Tính lần cuối |
 | Last count | Lần kiểm kê gần nhất |
@@ -1094,6 +1106,7 @@ Never invent a translation for a label that is not here.
 | Mark as read | Đánh dấu đã đọc |
 | Mark inside | Đánh dấu đã vào |
 | Mark picked up | Đánh dấu đã nhận |
+| Mark promoted | Xác nhận đã chuyển đổi |
 | Mark ready | Đánh dấu sẵn sàng |
 | Mark received | Đánh dấu đã nhận |
 | Marked inside: | Đánh dấu vào lúc: |
@@ -1111,6 +1124,7 @@ Never invent a translation for a label that is not here.
 | Metric | Chỉ số |
 | Metrics | Chỉ số |
 | Micro-Pods & Booths | Pod nhỏ & Buồng riêng |
+| Migration history | Lịch Sử Di Chuyển |
 | Min | Tối thiểu |
 | Min Absent Days | Số ngày vắng tối thiểu |
 | Min Deficit Minutes | Số phút thiếu tối thiểu |
@@ -1166,6 +1180,7 @@ Never invent a translation for a label that is not here.
 | New Import | Nhập dữ liệu mới |
 | New in 30 days | Mới trong 30 ngày |
 | New Invoice | Hóa đơn mới |
+| New migration campaign | Chiến dịch di chuyển mới |
 | New Notification Tag | Thẻ Thông Báo Mới |
 | New on hand | Tồn kho mới |
 | New Operation | Vận hành mới |
@@ -1323,10 +1338,12 @@ Never invent a translation for a label that is not here.
 | Notify IT | Báo IT |
 | Now | Bây giờ |
 | Number field | Ô nhập số |
+| Obsolete | Không Còn Cần |
 | Occupied | Đang dùng |
 | Off | Tắt |
 | Office | Office |
 | Office Supplies | Văn phòng phẩm |
+| On | Bật |
 | On Duty | Đang trực |
 | On duty | Đang trực |
 | On Hand | Tồn thực tế |
@@ -1422,6 +1439,7 @@ Never invent a translation for a label that is not here.
 | Password required · Salary and deductions | Cần mật khẩu · Lương và khấu trừ |
 | Past month | Tháng trước |
 | Pause | Tạm Dừng |
+| Paused | Đã Tạm Dừng |
 | Pax | khách |
 | Pay period | Kỳ lương |
 | Payment completed | Đã hoàn tất thanh toán |
@@ -1527,10 +1545,14 @@ Never invent a translation for a label that is not here.
 | Products Gallery | Danh sách sản phẩm |
 | Profile | Hồ sơ |
 | Profile, branch, roles | Hồ sơ, chi nhánh, vai trò |
+| Progress (bytes) | Tiến độ (dung lượng) |
+| Progress (files) | Tiến độ (tệp) |
 | Progress bar | Thanh tiến trình |
 | Promo | Khuyến mãi |
 | Promo Balance | Số Dư Khuyến Mãi |
 | Promo Credits | Tín Dụng Khuyến Mãi |
+| Promoted | Đã Chuyển Đổi |
+| Promoting | Đang Chuyển Đổi |
 | Promotion | Khuyến Mãi |
 | Promotion Campaign | Chiến Dịch Khuyến Mãi |
 | Promotions | Khuyến Mãi |
@@ -1549,6 +1571,7 @@ Never invent a translation for a label that is not here.
 | Purchases | Mua Hàng |
 | Purge date | Ngày xóa |
 | Purge now | Xóa ngay |
+| Purge old copies | Xóa bản sao cũ |
 | Purpose (optional) | Mục đích (tùy chọn) |
 | QC RFID Gate Scan | Quét RFID tại cổng QC |
 | QR | QR |
@@ -1651,11 +1674,13 @@ Never invent a translation for a label that is not here.
 | Restore my account | Khôi phục tài khoản của tôi |
 | Restore your account | Khôi phục tài khoản của bạn |
 | Result | Kết quả |
+| Resume | Tiếp Tục |
 | Resume Exam | Tiếp tục làm bài |
 | Retail | Bán lẻ |
 | Retail Services | Dịch vụ bán lẻ |
 | Retake | Làm lại |
 | Retry | Thử lại |
+| Retry failed copies | Sao chép lại các bản sao thất bại |
 | Revenue | Doanh thu |
 | Revenue & orders | Doanh thu & đơn hàng |
 | Revenue & Profit Margins | Doanh thu & Biên lợi nhuận |
@@ -1673,6 +1698,7 @@ Never invent a translation for a label that is not here.
 | Ring Organizer | Gọi người tổ chức |
 | Role | Vai trò |
 | Roles | Vai trò |
+| Roll back | Hoàn nguyên |
 | Rollback | Hoàn tác |
 | Rolled back | Đã hoàn tác |
 | Rolling back | Đang hoàn tác |
@@ -1685,8 +1711,10 @@ Never invent a translation for a label that is not here.
 | Row | Dòng |
 | Rows | Số dòng |
 | Rows at or below their reorder point | Các dòng bằng hoặc dưới điểm đặt lại hàng |
+| Run audit | Chạy kiểm toán |
 | Run dry run | Chạy thử |
 | Run Now | Chạy Ngay |
+| Run promotion | Chạy chuyển đổi |
 | Sales | Bán hàng |
 | Sales by tender | Doanh thu theo hình thức thanh toán |
 | Sales channels | Kênh bán hàng |
@@ -1848,7 +1876,9 @@ Never invent a translation for a label that is not here.
 | Skyceer Reception | Skyceer Lễ tân |
 | Slider | Thanh trượt |
 | Small Business | Doanh nghiệp nhỏ |
+| Soaking | Đang Chờ Ổn Định |
 | Source | Nguồn |
+| Source storage | Lưu trữ nguồn |
 | Space | Không gian |
 | Spaces by type | Không gian theo loại |
 | Spaces in use | Không gian đang dùng |
@@ -1871,6 +1901,7 @@ Never invent a translation for a label that is not here.
 | Start here: download the starter file | Bắt đầu tại đây: tải tệp mẫu |
 | Start Time | Giờ bắt đầu |
 | Start time | Giờ bắt đầu |
+| Started | Đã Bắt Đầu |
 | Starter CSV downloaded | Đã tải tệp CSV mẫu |
 | Starts | Bắt đầu |
 | Starts at | Bắt đầu lúc |
@@ -1911,6 +1942,7 @@ Never invent a translation for a label that is not here.
 | Storage | Lưu trữ |
 | Storage by Type | Dung lượng theo loại |
 | Storage Statistics | Thống kê lưu trữ |
+| Storage Sync | Đồng Bộ Lưu Trữ |
 | Store Conversion | Tỷ lệ chuyển đổi |
 | Store Fulfillment & Customer Orders Queue | Hàng chờ xử lý & đơn hàng khách |
 | Store Manager | Quản lý cửa hàng |
@@ -1920,6 +1952,7 @@ Never invent a translation for a label that is not here.
 | Store Replenishment | Bổ sung hàng cửa hàng |
 | Store staff | Nhân viên cửa hàng |
 | Store Staff On Duty | Nhân viên đang trực |
+| Stored File | Tệp Đã Lưu |
 | Streamer | Bộ Truyền Phát |
 | Strict Hold | Giữ nghiêm ngặt |
 | Sub-B2 Datacenter | Trung tâm dữ liệu B2 |
@@ -1960,6 +1993,7 @@ Never invent a translation for a label that is not here.
 | Target | Đích |
 | Target Resolution | Độ phân giải mục tiêu |
 | Target Role | Vai trò mục tiêu |
+| Target storage | Lưu trữ đích |
 | Target table | Bảng đích |
 | Tax | Thuế |
 | Tax & social health | Thuế & bảo hiểm xã hội |
@@ -2134,7 +2168,9 @@ Never invent a translation for a label that is not here.
 | Value | Giá trị |
 | Variance | Chênh lệch |
 | Vendor | Nhà cung cấp |
+| Verified | Đã Xác Minh |
 | Verify Packing | Kiểm tra đóng gói |
+| Verifying | Đang Xác Minh |
 | Version | Phiên bản |
 | Vietnam | Việt Nam |
 | Vietnamese | Tiếng Việt |
@@ -2214,9 +2250,13 @@ Never invent a translation for a label that is not here.
 | Yes | Có |
 | Yes / No | Có / Không |
 | Yes label | Nhãn Có |
+| Yes, cancel campaign | Đúng, hủy chiến dịch |
 | Yes, cancel purge | Đúng, hủy xóa |
 | Yes, purge now | Đúng, xóa ngay |
+| Yes, purge old copies | Đúng, xóa bản sao cũ |
 | Yes, retry purge | Đúng, thử lại |
+| Yes, roll back | Đúng, hoàn nguyên |
+| Yes, run promotion | Đúng, chạy chuyển đổi |
 | Your account email | Email tài khoản của bạn |
 | Your Answer | Câu trả lời của bạn |
 | Your Managers | Quản lý của bạn |
