@@ -28,7 +28,9 @@ RSpec.describe User, type: :model do
     let(:jpeg_path) { Rails.root.join("faker/images/randoms/685-200x200.jpg").to_s }
 
     def attach_avatar(employee)
-      employee.avatar_attachment.attach(io: File.open(jpeg_path), filename: "avatar.jpg", content_type: "image/jpeg")
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(jpeg_path), filename: "avatar.jpg", content_type: "image/jpeg"),
+        replace: true)
     end
 
     it "returns nil when the user has no employee" do
@@ -51,6 +53,58 @@ RSpec.describe User, type: :model do
       discarded.update!(discarded_at: Time.current)
 
       expect(user.reload.avatar).to be_nil
+    end
+
+    it "returns an empty URL string when the employee has no avatar" do
+      user = create(:user)
+      create(:employee, user: user)
+
+      expect(user.avatar_url).to eq("")
+      expect(user.avatar).to be_nil
+    end
+  end
+
+  describe "Employee avatar" do
+    let(:jpeg_path) { Rails.root.join("faker/images/randoms/685-200x200.jpg").to_s }
+    let(:employee) { create(:employee) }
+
+    it "returns the placeholder path when no avatar is stored" do
+      expect(employee.avatar_url).to eq("/placeholders/default.png")
+    end
+
+    it "maps avatar variants onto StoredFile variants" do
+      attach_slot(employee, :avatar,
+        upload_hash(File.binread(jpeg_path), filename: "avatar.jpg", content_type: "image/jpeg"))
+      employee.reload
+
+      profile_url = employee.avatar_url(:profile)
+      expect(profile_url).to include("/rails/active_storage/representations/")
+      expect(employee.avatar_url(:thumb)).to include("/rails/active_storage/representations/")
+      expect(employee.avatar_url(:card)).not_to eq(profile_url)
+      expect(employee.avatar_url(:full)).not_to eq(employee.avatar_url(:card))
+      expect(employee.avatar_url(:medium)).to include("/rails/active_storage/representations/")
+      expect(employee.avatar).to be_a(StoredFile)
+    end
+
+    it "rejects an avatar that is too big" do
+      folder = Folder.create!(company: employee.company, name: "Avatar Specs")
+      candidate = employee.build_avatar(company: employee.company, folder: folder,
+        attachment_name: "avatar", name: "big.jpg")
+      candidate.file.attach(io: StringIO.new("a" * (AVATAR_MAX_FILE_SIZE + 1)),
+        filename: "big.jpg", content_type: "image/jpeg")
+
+      expect(employee).not_to be_valid
+      expect(employee.errors.full_messages.join).to match(/too big/i)
+    end
+
+    it "rejects an avatar type that is not JPEG or PNG" do
+      folder = Folder.create!(company: employee.company, name: "Avatar Specs")
+      candidate = employee.build_avatar(company: employee.company, folder: folder,
+        attachment_name: "avatar", name: "avatar.pdf")
+      candidate.file.attach(io: StringIO.new("%PDF"), filename: "avatar.pdf", content_type: "application/pdf")
+
+      expect(employee).not_to be_valid
+      expect(employee.errors.full_messages.join).to match(/JPEG or PNG/i)
     end
   end
 

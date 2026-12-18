@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [storage-folders, platform-documents]
-last_verified: 2026-12-05
+last_verified: 2026-12-18
 ---
 
 # Storage Statistics
@@ -39,21 +39,23 @@ When nothing is stored, the page says “No files yet”.
 
 | Control | Exact label | What it does | Destination |
 |---|---|---|---|
-| Refresh | reloading the page | Recounts the storage | Updates the numbers |
+| Refresh | reloading the page | Checks the storage totals again | Shows updated numbers once cached totals expire |
 
 There are no buttons here that delete files.
 
 ## Rules and consequences
 
 - The page only reads. Files are managed in **Storage** → **Folders**.
-- Total used adds every uploaded file, including document attachments.
+- Total used and Total Files include every uploaded file, including document attachments,
+  ticket files, and photos stored on employees and other records.
+- Total Folders counts only the folders shown in Storage → Folders.
 - The type breakdown shows which kind of file takes the most space.
 - Storage is per company.
 
 ## If something goes wrong
 
 **The numbers look stale.**
-Reload the page; the totals are calculated on request.
+The page can show totals cached for up to an hour after files change. Check again later.
 
 **A type is missing.**
 The breakdown lists types that currently have files. A type disappears when its last file is

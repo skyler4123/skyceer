@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-The app implements an avatar system using Active Storage for backend storage and a Stimulus controller for frontend handling. Users can view and update their avatar through a consistent interface.
+The app implements an avatar system using Folder + StoredFile for backend storage and a Stimulus controller for frontend handling. The photo is an Employee-owned StoredFile (`system/employees/avatar`); User delegates to the first kept Employee. Users can view and update their avatar through a consistent interface.
 
 ---
 
@@ -14,7 +14,7 @@ The avatar system consists of three main components:
 |-----------|------|---------------|
 | **Helper** | `ui_helpers.js` (`avatar()`) | Generates avatar HTML markup |
 | **Controller** | `avatar_controller.js` | Handles file selection and upload |
-| **Backend** | `User#avatar` / `#avatar_url` + shared `AvatarConcern` (on Employee) | User stores no photo (PDP, 2026-12-17): the methods delegate to the first linked Employee's attachment; `PATCH /users/update_avatar` attaches there |
+| **Backend** | `Employee` (`AvatarConcern` + `StoredFile` slot `avatar`) + `User#avatar` / `#avatar_url` delegation | User stores no photo (PDP, 2026-12-17) and `User` has no StoredFile slot: the methods delegate to `avatar_employee`; `PATCH /users/update_avatar` writes the Employee's StoredFile through `Storage::AttachService` |
 
 ---
 
@@ -30,7 +30,7 @@ The `avatar()` helper generates HTML for displaying and optionally updating avat
 |-----------|------|----------|-------------|
 | `url` | string | No | Current image URL; blank renders the fallback |
 | `updateUrl` | string | No | Upload endpoint; omit to make the avatar read-only |
-| `paramName` | string | No | Multipart key (e.g., `user[avatar_attachment]`) |
+| `paramName` | string | No | Multipart key (e.g., `user[avatar]`) |
 | `method` | string | No | HTTP method for upload (default: `PATCH`) |
 | `className` | string | No | Sizing classes for the root element (default: `size-10`) |
 | `shape` | string | No | Corner classes (default: `rounded-full`) |
@@ -55,7 +55,7 @@ ${avatar({
 ${avatar({
   url: currentUser().avatar,
   updateUrl: Helpers.users_update_avatar_path(),
-  paramName: "user[avatar_attachment]",
+  paramName: "user[avatar]",
   reloadOnSuccess: true,
   attributes: `id="user_avatar_${currentUser().id}"`
 })}
@@ -79,7 +79,7 @@ ${avatar({
 | Value | Type | Description |
 |-------|------|-------------|
 | `uploadUrl` | String | Endpoint for uploading avatar |
-| `paramName` | String | Form parameter name (e.g., "user[avatar_attachment]") |
+| `paramName` | String | Form parameter name (e.g., "user[avatar]") |
 | `method` | String | HTTP method (default: "PATCH") |
 | `reloadOnSuccess` | Boolean | Clear the client cache and reload after upload (default: false) |
 
@@ -139,28 +139,44 @@ async upload(event) {
 
 ---
 
-## 5. Backend Model (`User#avatar` delegation)
+## 5. Backend Model (Employee StoredFile + User delegation)
 
-The User has **no avatar attachment and no `avatar` column** (removed
-2026-12-17, PDP — see `docs/PERSONAL_DATA_PROTECTION.md`). The photo lives on
-the Employee record via the shared `AvatarConcern`
-(`app/models/concerns/avatar_concern.rb`: `thumb` 50x50, `medium` 150x150,
-`profile` 300x300, `card` 400x250 fill, `full` 1200x1200).
+The User has **no avatar attachment, no StoredFile slot, and no `avatar`
+column** (removed 2026-12-17, PDP — see `docs/PERSONAL_DATA_PROTECTION.md`).
+The photo is an **Employee-owned** `StoredFile` through the shared
+`AvatarConcern` (`app/models/concerns/avatar_concern.rb`): `has_stored_file
+:avatar`, stored in the hidden folder `system/employees/avatar` of that
+employee's company (see `docs/STORAGE.md`). `AvatarConcern` was migrated from
+Active Storage to StoredFile, not removed.
 
-`User` delegates:
+`Employee` owns the slot; `User` only delegates:
 
-| Method | Description |
-|--------|-------------|
-| `avatar_employee` | First kept Employee (`order(:created_at, :id).first`); `nil` when the user has no employee record. Discarded employees never count. |
-| `avatar_url(variant = :profile)` | That employee's variant URL, or `""` when no employee / no attachment |
-| `avatar` | `avatar_url(:profile).presence` — payloads/layouts read this; `nil` renders the FE initials fallback |
+| Method | Owner | Returns | Description |
+|--------|-------|---------|-------------|
+| `avatar` | Employee | `StoredFile` \| `nil` | The current avatar record (`has_one :avatar`, scoped to `attachment_name: "avatar"`). |
+| `avatar_url(variant = :profile)` | Employee | String | Mapped variant URL (`avatar.variant_url(mapped)`), falling back to `avatar.download_url`, then `/placeholders/default.png` when there is no avatar. |
+| `avatar_employee` | User | `Employee` \| `nil` | First kept Employee (`order(:created_at, :id).first`); `nil` when the user has no employee record. Discarded employees never count. |
+| `avatar_url(variant = :profile)` | User | String | `avatar_employee`'s `avatar_url(variant)`, or `""` when there is no employee or no avatar. |
+| `avatar` | User | String \| `nil` | `avatar_url(:profile).presence` — payloads/layouts read this; `nil` renders the FE initials fallback. |
+
+### Variants
+
+`AvatarConcern::AVATAR_VARIANT_MAP` maps UI names to StoredFile variants:
+`thumb` → `:mini` (50×50), `medium` → `:medium` (150×150), `profile` →
+`:profile` (300×300), `card` → `:card` (400×250 fill), `full` → `:full`
+(1200×1200), `display` → `:display` (800×800). `StoredFile` declares the
+variants; `StoredFile#variant_url` intentionally does not call `.processed`, so processing stays lazy.
 
 ### Validation
 
-Enforced by `Users::AvatarConcern#update_avatar` before attaching (the shared
-`AvatarConcern` itself does not validate): JPEG or PNG only, max 500KB
+Owner-level avatar validation lives in `AvatarConcern#acceptable_avatar`
+(`validate :acceptable_avatar`): JPEG or PNG only, max 500KB
 (`AVATAR_ACCEPTABLE_TYPES` / `AVATAR_MAX_FILE_SIZE` in
-`config/initializers/constants.rb`).
+`config/initializers/constants.rb`), checked against the StoredFile's
+`effective_content_type` / `effective_byte_size` (the blob's real values before
+metadata sync). `StoredFile` also enforces its global MIME allowlist/size
+limits. `Storage::AttachService` runs both layers before saving anything, so an
+invalid upload creates no StoredFile and leaves any previous avatar intact.
 
 ---
 
@@ -185,26 +201,45 @@ def update_avatar
     return
   end
 
-  uploaded = params.require(:user).permit(:avatar_attachment)[:avatar_attachment]
-  errors = avatar_upload_errors(uploaded) # JPEG/PNG + 500KB, before attaching
-  if errors.any?
+  uploaded = begin
+    params.require(:user).permit(:avatar)[:avatar]
+  rescue ActionController::ParameterMissing
+    nil
+  end
+  if uploaded.blank?
+    render json: { errors: [ "Avatar is required" ] }, status: :unprocessable_content
+    return
+  end
+
+  begin
+    Storage::AttachService.call(
+      owner: employee,
+      attachment_name: "avatar",
+      files: [ uploaded ],
+      replace: true
+    )
+  rescue ActiveRecord::RecordInvalid => e
+    errors = e.record.errors.full_messages
+    errors = [ e.message ] if errors.empty?
     render json: { errors: errors }, status: :unprocessable_content
     return
   end
 
-  employee.avatar_attachment.attach(uploaded)
-  if employee.save
-    render json: { url: current_user.avatar_url(:profile), message: "Avatar updated!" }
-  else
-    render json: { errors: employee.errors.full_messages }, status: :unprocessable_content
-  end
+  render json: {
+    url: current_user.avatar_url(:profile),
+    message: "Avatar updated!"
+  }
 end
 ```
 
-The upload writes to the **first** employee record (see §5), even when started
-from another company's employee profile — the header/User avatar always reads
-that same record, so the result is consistent. A user with no employee record
-(fresh sign-up, customer, unprovisioned staff) gets a 422.
+The upload writes to the **first** kept employee record (`avatar_employee`), in
+that employee's company, even when started from another company's employee
+profile — the header/User avatar always reads that same record, so the result is
+consistent. A user with no employee record (fresh sign-up, customer,
+unprovisioned staff) gets a 422. `replace: true` attaches the new StoredFile in
+`system/employees/avatar` and destroys the previous avatar only after the new
+one saves; a failed validation or upload keeps the old avatar and returns 422
+`errors`.
 
 ### Response
 
@@ -219,9 +254,12 @@ that same record, so the result is consistent. A user with no employee record
 **Error**:
 ```json
 {
-  "errors": ["Avatar attachment is too big (500KB)"]
+  "errors": ["Avatar is too big (500KB)"]
 }
 ```
+
+Other error messages: `"Avatar is required"` (missing/blank param) and
+`"Avatar must be a JPEG or PNG"` (type rejected).
 
 ---
 

@@ -97,8 +97,8 @@ RSpec.describe "Companies::DocumentsController", type: :request do
             body_markdown: "# Welcome\n\nDo **this** first.",
             category_id: category.id,
             workflow_status: "draft",
-            image_attachments: [ image_upload ],
-            file_attachments: [ pdf_upload ]
+            images: [ image_upload ],
+            files: [ pdf_upload ]
           }
         }
       }.to change(Document, :count).by(1)
@@ -106,9 +106,39 @@ RSpec.describe "Companies::DocumentsController", type: :request do
       expect(response).to have_http_status(:found)
       created = Document.last
       expect(created.body_markdown).to include("# Welcome")
-      expect(created.image_attachments).to be_attached
-      expect(created.file_attachments).to be_attached
+      expect(created.reload.images.count).to eq(1)
+      expect(created.images.first.attachment_name).to eq("images")
+      expect(created.images.first.folder.parent.name).to eq("documents")
+      expect(created.files.count).to eq(1)
+      expect(created.files.first.attachment_name).to eq("files")
       expect(response.location).to include("/documents/#{created.id}")
+
+      get "/companies/#{company.id}/documents/#{created.id}.json"
+      payload = JSON.parse(response.body)["document"]
+      expect(payload["image_urls"].first["filename"]).to eq("580-200x300.jpg")
+      expect(payload["image_urls"].first["url"]).to include("/rails/active_storage/")
+      expect(payload["file_urls"].first["filename"]).to be_present
+      expect(payload["file_urls"].first["content_type"]).to eq("application/pdf")
+    end
+
+    it "discards uploaded records and reports errors when storage upload fails" do
+      allow_any_instance_of(ActiveStorage::Service::DiskService)
+        .to receive(:upload).and_raise(StandardError, "storage unavailable")
+
+      expect {
+        post "/companies/#{company.id}/documents", params: {
+          document: {
+            name: "Storage Failure Doc",
+            category_id: category.id,
+            images: [ image_upload ]
+          }
+        }
+      }.to change(Document, :count).by(1)
+
+      expect(response).to have_http_status(:found)
+      expect(response.location).to include("/documents/new")
+      expect(StoredFile.where(attachable_type: "Document", attachment_name: "images").count).to eq(0)
+      expect(Document.last.reload.images).to be_empty
     end
 
     it "redirects without creating when name is blank" do
@@ -126,9 +156,8 @@ RSpec.describe "Companies::DocumentsController", type: :request do
     let!(:document) { Seed::DocumentService.create(company: company, category: category) }
 
     it "updates via JSON and keeps existing attachments" do
-      document.image_attachments.attach(
-        io: StringIO.new("pngdata"), filename: "a.png", content_type: "image/png")
-      document.save!
+      attach_slot(document, :images,
+        upload_hash("pngdata", filename: "a.png", content_type: "image/png"))
 
       patch "/companies/#{company.id}/documents/#{document.id}.json", params: {
         document: { name: "Renamed", body_markdown: "## New body" }
@@ -138,7 +167,53 @@ RSpec.describe "Companies::DocumentsController", type: :request do
       body = JSON.parse(response.body)["document"]
       expect(body["name"]).to eq("Renamed")
       expect(body["body_markdown"]).to eq("## New body")
-      expect(document.reload.image_attachments).to be_attached
+      expect(body["image_urls"].map { |i| i["filename"] }).to eq([ "a.png" ])
+      expect(document.reload.images.map(&:name)).to eq([ "a.png" ])
+    end
+
+    it "appends new uploads while keeping existing ones" do
+      attach_slot(document, :images,
+        upload_hash("pngdata", filename: "a.png", content_type: "image/png"))
+
+      patch "/companies/#{company.id}/documents/#{document.id}.json", params: {
+        document: { name: "Appended", images: [ image_upload ] }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(document.reload.name).to eq("Appended")
+      expect(document.images.map(&:name)).to contain_exactly("a.png", "580-200x300.jpg")
+      expect(JSON.parse(response.body)["document"]["image_urls"].size).to eq(2)
+    end
+
+    it "rolls back scalars and returns 422 errors when an upload is invalid" do
+      attach_slot(document, :images,
+        upload_hash("pngdata", filename: "a.png", content_type: "image/png"))
+
+      patch "/companies/#{company.id}/documents/#{document.id}.json", params: {
+        document: { name: "Should Not Save", images: [ pdf_upload ] }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(JSON.parse(response.body)).to have_key("errors")
+      expect(document.reload.name).not_to eq("Should Not Save")
+      expect(document.reload.files).to be_empty
+      expect(document.reload.images.map(&:name)).to eq([ "a.png" ])
+    end
+
+    it "discards uploaded records when storage fails on update" do
+      attach_slot(document, :images,
+        upload_hash("pngdata", filename: "a.png", content_type: "image/png"))
+      allow_any_instance_of(ActiveStorage::Service::DiskService)
+        .to receive(:upload).and_raise(StandardError, "storage unavailable")
+
+      patch "/companies/#{company.id}/documents/#{document.id}.json", params: {
+        document: { name: "Upload Failed", images: [ image_upload ] }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(JSON.parse(response.body)["errors"]).to be_present
+      expect(document.reload.name).to eq("Upload Failed")
+      expect(document.images.map(&:name)).to eq([ "a.png" ])
     end
 
     it "returns 422 errors for invalid JSON updates" do

@@ -62,7 +62,7 @@ RSpec.feature "Mobile admin tickets", type: :feature, js: true do
 
     note = Tempfile.new([ "note", ".txt" ]).tap { |file| file.write("not allowed"); file.rewind }
     fill_in "company_ticket_comment[message]", with: "See attached"
-    attach_file "company_ticket_comment[file_attachments][]", note.path
+    attach_file "company_ticket_comment[files][]", note.path
 
     click_button "Post Reply"
 

@@ -63,6 +63,24 @@ RSpec.feature "Companies::Documents New", type: :feature, js: true do
     expect(preview).to have_css('h1', text: 'Welcome', wait: 10)
   end
 
+  scenario "creates document with uploaded images and files" do
+    visit new_company_document_path(company)
+
+    fill_in 'document[name]', with: 'Uploaded Policy'
+    fill_in 'document[body_markdown]', with: "# Policy\n\nAttachments included."
+    attach_file "document[images][]", Rails.root.join("faker/images/randoms/685-200x200.jpg")
+    attach_file "document[files][]", Rails.root.join("faker/files/Untitled document.txt")
+    click_button "Save Document"
+
+    expect(page).to have_current_path(%r{/companies/#{company.id}/documents/}, wait: 10)
+    expect(page).to have_content('Uploaded Policy', wait: 10)
+    expect(page).to have_content("685-200x200.jpg", wait: 10)
+    expect(page).to have_content("Untitled document.txt", wait: 10)
+    created = Document.find_by!(name: "Uploaded Policy")
+    expect(created.images.count).to eq(1)
+    expect(created.files.count).to eq(1)
+  end
+
   scenario "creates document and redirects to show page" do
     visit new_company_document_path(company)
 

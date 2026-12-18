@@ -30,10 +30,34 @@ RSpec.describe StoredFile, type: :model do
       customer = create(:customer, company: company)
       order = create(:order, company: company, customer: customer)
       invoice = create(:invoice, order: order)
-      sf = build_file(attachable: invoice)
+      sf = build_file(attachable: invoice, attachment_name: "invoice")
       sf.file.attach(**pdf_attach)
       expect(sf.save).to be true
       expect(sf.reload.attachable).to eq(invoice)
+      expect(sf.attachment_name).to eq("invoice")
+    end
+
+    it "rejects an attachable without an attachment_name" do
+      customer = create(:customer, company: company)
+      order = create(:order, company: company, customer: customer)
+      invoice = create(:invoice, order: order)
+      sf = build_file(attachable: invoice)
+      sf.file.attach(**pdf_attach)
+      expect(sf).not_to be_valid
+      expect(sf.errors[:attachment_name]).to be_present
+    end
+
+    it "rejects an attachment_name without an attachable" do
+      sf = build_file(attachment_name: "avatar")
+      sf.file.attach(**pdf_attach)
+      expect(sf).not_to be_valid
+      expect(sf.errors[:attachable_id]).to be_present
+    end
+
+    it "allows a plain folder-browser upload with neither attachable nor attachment_name" do
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      expect(sf).to be_valid
     end
   end
 
@@ -79,7 +103,7 @@ RSpec.describe StoredFile, type: :model do
       other_customer = create(:customer, company: other)
       other_order = create(:order, company: other, customer: other_customer)
       foreign_invoice = create(:invoice, order: other_order)
-      sf = build_file(attachable: foreign_invoice)
+      sf = build_file(attachable: foreign_invoice, attachment_name: "invoice")
       sf.file.attach(**pdf_attach)
       expect(sf).not_to be_valid
       expect(sf.errors.full_messages.join).to match(/company/i)
@@ -160,6 +184,51 @@ RSpec.describe StoredFile, type: :model do
 
       expect(sf.preview_url).to include("/rails/active_storage/representations/")
       expect(sf.preview_url).not_to eq(sf.thumb_url)
+    end
+
+    it "serves every slot variant including mini, display, card, and full" do
+      sf = attach_png(build_file(name: "photo.png"))
+      sf.save!
+
+      %i[mini medium profile display card full].each do |variant|
+        expect(sf.variant_url(variant)).to include("/rails/active_storage/representations/")
+      end
+      expect(sf.display_url).to eq(sf.variant_url(:display))
+      expect(sf.variant_url(:unknown_variant)).to be_nil
+    end
+
+    it "returns nil variant urls for a non-image" do
+      sf = build_file(name: "notes.txt")
+      sf.file.attach(io: StringIO.new("hello"), filename: "notes.txt", content_type: "text/plain")
+      sf.save!
+
+      expect(sf.variant_url(:display)).to be_nil
+      expect(sf.display_url).to be_nil
+    end
+
+    it "allows choosing the download disposition" do
+      sf = attach_png(build_file(name: "photo.png"))
+      sf.save!
+
+      expect(sf.download_url).to include("disposition=attachment")
+      expect(sf.download_url(disposition: "inline")).to include("disposition=inline")
+    end
+  end
+
+  describe "effective helpers" do
+    it "reads content type and size from the attached blob before save syncs columns" do
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      expect(sf.content_type).to be_nil
+      expect(sf.effective_content_type).to eq("application/pdf")
+      expect(sf.effective_byte_size).to be > 0
+      expect(sf.effective_byte_size).to eq(sf.file.blob.byte_size)
+    end
+
+    it "falls back to the synced columns when no file is attached" do
+      sf = build_file(content_type: "text/plain", file_size: 123)
+      expect(sf.effective_content_type).to eq("text/plain")
+      expect(sf.effective_byte_size).to eq(123)
     end
   end
 end

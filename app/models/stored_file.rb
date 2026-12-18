@@ -6,16 +6,20 @@
 # Why it exists: centralizes upload metadata, MIME/size validation, and import
 # bookkeeping; the polymorphic attachable lets a file belong to an import or
 # another record without a per-domain table.
-# How it works: has_one_attached :file with :thumb (STORAGE_THUMB_DIMENSIONS) and
-# :preview (STORAGE_PREVIEW_DIMENSIONS) variants used by the folder browser
-# previews; variants are uploaded beside the original and purged with the blob on
-# delete (dependent: :purge_later). before_save syncs file_size, content_type,
-# extension, and name from the blob. Validations enforce the same company for
-# folder/attachable plus the ACCEPTABLE_STORED_FILE_TYPES and
-# STORED_FILE_MAX_SIZES_BY_TYPE limits. Import row counts live in metadata via
-# store_accessor (see docs/STORAGE.md, docs/IMPORT.md).
+# How it works: has_one_attached :file with browser variants (:thumb, :preview)
+# plus the shared slot variants (:mini, :medium, :profile, :display, :card,
+# :full); variants are uploaded beside the original and purged with the blob on
+# delete (dependent: :purge_later). attachment_name discriminates owner slots
+# ("avatar", "images", "files", "image", "file"); it is required when attachable
+# is present and nil for plain folder-browser uploads. before_save syncs
+# file_size, content_type, extension, and name from the blob. Validations
+# enforce the same company for folder/attachable plus the
+# ACCEPTABLE_STORED_FILE_TYPES and STORED_FILE_MAX_SIZES_BY_TYPE limits. Import
+# row counts live in metadata via store_accessor (see docs/STORAGE.md,
+# docs/IMPORT.md).
 # Main associations: belongs_to :company (touch), :folder, :attachable
-# (polymorphic, optional); has_one_attached :file (+:thumb, :preview variants).
+# (polymorphic, optional); has_one_attached :file (+:thumb, :preview, :mini,
+# :medium, :profile, :display, :card, :full variants).
 class StoredFile < ApplicationRecord
   attribute :permission_resource_name, :string, default: -> { self.name }
   store_accessor :metadata, :row_count
@@ -34,13 +38,21 @@ class StoredFile < ApplicationRecord
   has_many :signature_requests, dependent: :destroy
 
   has_one_attached :file, dependent: :purge_later do |attachable|
+    attachable.variant :mini, resize_to_limit: STORAGE_MINI_DIMENSIONS
+    attachable.variant :medium, resize_to_limit: AVATAR_MEDIUM_DIMENSIONS
+    attachable.variant :profile, resize_to_limit: AVATAR_PROFILE_DIMENSIONS
+    attachable.variant :display, resize_to_limit: STORAGE_DISPLAY_DIMENSIONS
+    attachable.variant :card, resize_to_fill: AVATAR_CARD_DIMENSIONS
+    attachable.variant :full, resize_to_limit: AVATAR_FULL_DIMENSIONS
     attachable.variant :thumb, resize_to_limit: STORAGE_THUMB_DIMENSIONS
     attachable.variant :preview, resize_to_limit: STORAGE_PREVIEW_DIMENSIONS
   end
 
   # --- Validations ---
   validates :name, presence: true, length: { maximum: 255 }
+  validates :attachment_name, presence: true, if: :attachable_id
   validates :folder, presence: true
+  validate :attachable_name_pairing
   validate :folder_same_company
   validate :attachable_same_company
   validate :file_must_be_attached
@@ -49,28 +61,49 @@ class StoredFile < ApplicationRecord
   # --- Callbacks ---
   before_save :sync_file_metadata
 
-  def download_url
+  def download_url(disposition: "attachment")
     return nil unless file.attached?
 
-    Rails.application.routes.url_helpers.rails_blob_path(file, only_path: true, disposition: "attachment")
+    Rails.application.routes.url_helpers.rails_blob_path(file, only_path: true, disposition: disposition)
   end
 
   # True when the upload is an image the browser can preview. Uses the same
   # MIME→category map as validation and statistics (one source of truth).
   def image?
-    file.attached? && self.class.file_category(content_type) == :image
+    file.attached? && self.class.file_category(effective_content_type) == :image
   end
 
   # Paths to the variants, or nil when the file is not an image or the variant
   # cannot be described. Intentionally not `.processed`: the JSON response must
   # never block on ImageMagick; Active Storage processes the variant lazily on
   # the first representation request and caches it.
+  def variant_url(name)
+    return nil unless image?
+
+    Rails.application.routes.url_helpers.rails_representation_url(file.variant(name), only_path: true)
+  rescue StandardError
+    nil
+  end
+
+  def display_url
+    variant_url(:display)
+  end
+
   def thumb_url
-    representation_url(:thumb)
+    variant_url(:thumb)
   end
 
   def preview_url
-    representation_url(:preview)
+    variant_url(:preview)
+  end
+
+  # Owner validations run before save syncs the audit columns from the blob.
+  def effective_content_type
+    file.attached? ? file.blob.content_type : content_type
+  end
+
+  def effective_byte_size
+    file.attached? ? file.blob.byte_size : file_size
   end
 
   # Removes this record after a failed storage upload. ActiveStorage uploads
@@ -106,18 +139,16 @@ class StoredFile < ApplicationRecord
 
   private
 
-  def representation_url(name)
-    return nil unless image?
-
-    Rails.application.routes.url_helpers.rails_representation_url(file.variant(name), only_path: true)
-  rescue StandardError
-    nil
-  end
-
   def folder_same_company
     return if folder.blank? || company_id.blank?
 
     errors.add(:folder, "must belong to the same company") unless folder.company_id == company_id
+  end
+
+  def attachable_name_pairing
+    return if attachment_name.blank?
+
+    errors.add(:attachable_id, :blank) if attachable.blank?
   end
 
   def attachable_same_company

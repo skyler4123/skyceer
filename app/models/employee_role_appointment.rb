@@ -52,6 +52,8 @@ class EmployeeRoleAppointment < ApplicationRecord
 
   def prevent_modification_if_owner
     return unless business_type == OWNER_BUSINESS_TYPE
+    return if Company.destroying_cascade?(company_id)
+
     raise ActiveRecord::ReadOnlyRecord, "Owner records cannot be modified."
   end
 

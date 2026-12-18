@@ -1,44 +1,45 @@
 # frozen_string_literal: true
 
 # CompanyTicket::FileAttachmentConcern — Atomic purpose: shared multi-file
-# attachments for CompanyTicket records.
+# StoredFile slot for CompanyTicket records.
 #
 # Why it exists: support tickets need bounded file attachments with consistent
 # count/size/type validation and URL generation.
-# How it works: adds has_many_attached :file_attachments, validates count, size,
-# and allowed MIME types, and exposes #file_attachment_urls.
-# Main associations: none directly; adds has_many_attached :file_attachments to
-# includers.
+# How it works: adds has_stored_files :files (StoredFile rows under
+# system/company_tickets/files via Storage::AttachService), validates count,
+# size, and allowed MIME types against the StoredFile effective fields, and
+# exposes #file_attachment_urls.
+# Main associations: adds has_many :files (StoredFile) to includers.
 module CompanyTicket::FileAttachmentConcern
   extend ActiveSupport::Concern
 
   included do
-    has_many_attached :file_attachments, dependent: :purge_later
+    include HasStoredFilesConcern
+
+    has_stored_files :files
 
     validate :acceptable_file_attachments
 
     def acceptable_file_attachments
-      return unless file_attachments.attached?
+      return if files.empty?
 
-      if file_attachments.length > MAX_TICKET_ATTACHMENTS
-        errors.add(:file_attachments, "cannot have more than #{MAX_TICKET_ATTACHMENTS} files")
+      if files.size > MAX_TICKET_ATTACHMENTS
+        errors.add(:files, "cannot have more than #{MAX_TICKET_ATTACHMENTS} files")
       end
 
-      file_attachments.each do |file|
-        unless file.blob.byte_size <= MAX_TICKET_FILE_SIZE
-          errors.add(:file_attachments, "contains a file that is too big (max #{MAX_TICKET_FILE_SIZE / 1.megabyte}MB)")
+      files.each do |file|
+        unless file.effective_byte_size.to_i <= MAX_TICKET_FILE_SIZE
+          errors.add(:files, "contains a file that is too big (max #{MAX_TICKET_FILE_SIZE / 1.megabyte}MB)")
         end
 
-        unless ACCEPTABLE_TICKET_FILE_TYPES.include?(file.blob.content_type)
-          errors.add(:file_attachments, "must be an image, PDF, text, Word or Excel file")
+        unless ACCEPTABLE_TICKET_FILE_TYPES.include?(file.effective_content_type)
+          errors.add(:files, "must be an image, PDF, text, Word or Excel file")
         end
       end
     end
 
     def file_attachment_urls
-      file_attachments.map do |attachment|
-        Rails.application.routes.url_helpers.rails_blob_path(attachment, only_path: true)
-      end
+      files.map(&:download_url)
     end
   end
 end

@@ -17,7 +17,7 @@ class Companies::CompanyTicketCommentsController < Companies::ApplicationControl
       ticket: ticket,
       employee: current_employee,
       message: comment_params[:message],
-      files: comment_params[:file_attachments]
+      files: comment_params[:files]
     )
 
     full_comment = format_comment(comment)
@@ -39,7 +39,7 @@ class Companies::CompanyTicketCommentsController < Companies::ApplicationControl
   private
 
   def comment_params
-    params.require(:company_ticket_comment).permit(:company_ticket_id, :message, file_attachments: [])
+    params.require(:company_ticket_comment).permit(:company_ticket_id, :message, files: [])
   end
 
   def format_comment(comment)
@@ -53,26 +53,18 @@ class Companies::CompanyTicketCommentsController < Companies::ApplicationControl
   def format_attachment(attachment)
     {
       "url" => attachment_url(attachment),
-      "filename" => attachment.filename.to_s,
+      "filename" => attachment.name,
       "content_type" => attachment.content_type,
-      "byte_size" => attachment.byte_size,
-      "image" => attachment.content_type.to_s.start_with?("image/")
+      "byte_size" => attachment.file_size,
+      "image" => attachment.image?
     }
   end
 
   def attachment_url(attachment)
-    if attachment.content_type.to_s.start_with?("image/")
-      Rails.application.routes.url_helpers.rails_representation_url(
-        attachment.variant(:display).processed, only_path: true
-      )
+    if attachment.image?
+      attachment.variant_url(:display) || attachment.download_url
     else
-      Rails.application.routes.url_helpers.rails_blob_path(
-        attachment, only_path: true, disposition: "attachment"
-      )
+      attachment.download_url
     end
-  rescue
-    Rails.application.routes.url_helpers.rails_blob_path(
-      attachment, only_path: true, disposition: "attachment"
-    )
   end
 end

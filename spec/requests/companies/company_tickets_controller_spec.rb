@@ -136,9 +136,8 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
   describe "GET #show" do
     it "returns the ticket with comments, logs and attachment flags" do
       comment = CompanyTicketComment.create_for!(ticket: ticket,
-        employee: owner_employee, message: "looking")
-      comment.image_attachment.attach(io: StringIO.new("fake png"), filename: "shot.png",
-        content_type: "image/png")
+        employee: owner_employee, message: "looking",
+        files: [ { io: StringIO.new("fake png"), filename: "shot.png", content_type: "image/png" } ])
 
       get company_company_ticket_path(company, ticket), as: :json
 
@@ -147,7 +146,28 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
       expect(body["name"]).to eq("Printer is down")
       expect(body["comments"].size).to eq(1)
       expect(body["comments"].first["attachments"].first["image"]).to be(true)
+      expect(body["comments"].first["attachments"].first["url"]).to include("/rails/active_storage/representations/")
       expect(body["logs"].map { |l| l["action"] }).to include("created", "commented")
+      expect(comment.reload.image).to be_present
+    end
+
+    it "serves ticket-level attachment images as download paths while comment images use display variants" do
+      attach_slot(ticket, :files,
+        upload_hash(png_bytes, filename: "ticket.png", content_type: "image/png"))
+      CompanyTicketComment.create_for!(ticket: ticket, employee: owner_employee, message: "comment shot",
+        files: [ { io: StringIO.new(png_bytes), filename: "comment.png", content_type: "image/png" } ])
+
+      get company_company_ticket_path(company, ticket), as: :json
+
+      body = JSON.parse(response.body)["company_ticket"]
+      ticket_attachment = body["attachments"].first
+      comment_attachment = body["comments"].first["attachments"].first
+      expect(ticket_attachment["filename"]).to eq("ticket.png")
+      expect(ticket_attachment["image"]).to be(true)
+      expect(ticket_attachment["url"]).to include("disposition=attachment")
+      expect(ticket_attachment["url"]).not_to include("/representations/")
+      expect(comment_attachment["filename"]).to eq("comment.png")
+      expect(comment_attachment["url"]).to include("/representations/")
     end
 
     it "returns each log's actor name and actor type" do
@@ -168,10 +188,10 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
     end
 
     it "renders excel attachments with image false" do
-      comment = CompanyTicketComment.create_for!(ticket: ticket,
-        employee: owner_employee, message: "doc")
-      comment.file_attachment.attach(io: StringIO.new("fake-xlsx"), filename: "a.xlsx",
-        content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+      CompanyTicketComment.create_for!(ticket: ticket,
+        employee: owner_employee, message: "doc",
+        files: [ { io: StringIO.new("fake-xlsx"), filename: "a.xlsx",
+          content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } ])
 
       get company_company_ticket_path(company, ticket), as: :json
 
@@ -266,6 +286,41 @@ RSpec.describe "Companies::CompanyTicketsController", type: :request do
       post company_company_tickets_path(company), params: {
         company_ticket: { name: "", ticket_category: "billing" }
       }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(JSON.parse(response.body)).to have_key("errors")
+    end
+
+    it "accepts file uploads and persists them as ticket attachments" do
+      expect {
+        post "/companies/#{company.id}/company_tickets.json", params: {
+          company_ticket: {
+            name: "WiFi down", ticket_category: "technical", files: [
+              Rack::Test::UploadedFile.new(
+                Rails.root.join("faker/images/randoms/580-200x300.jpg"), "image/jpeg")
+            ]
+          }
+        }
+      }.to change(CompanyTicket, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      created = CompanyTicket.last
+      expect(created.files.size).to eq(1)
+      expect(created.files.first.attachment_name).to eq("files")
+      expect(JSON.parse(response.body)["company_ticket"]["attachments"].first["filename"]).to eq("580-200x300.jpg")
+    end
+
+    it "rejects an invalid ticket attachment with 422 and rolls back the ticket" do
+      expect {
+        post "/companies/#{company.id}/company_tickets.json", params: {
+          company_ticket: {
+            name: "Bad file", ticket_category: "technical", files: [
+              Rack::Test::UploadedFile.new(
+                Rails.root.join("faker/files/customers-10.csv"), "text/csv")
+            ]
+          }
+        }
+      }.not_to change(CompanyTicket, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(JSON.parse(response.body)).to have_key("errors")

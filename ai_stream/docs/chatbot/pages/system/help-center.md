@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-faq, system-billing, authorization-permission-logs]
-last_verified: 2026-12-11
+last_verified: 2026-12-18
 ---
 
 # Help Center
@@ -46,7 +46,7 @@ changes; it does not change the ticket.
 |---|---|---|---|
 | New ticket | **Add** | Opens the form for a new support ticket | Opens a separate form page |
 | Row name | the subject | Opens the ticket | Opens the ticket page |
-| Attach | **Attach files** | Adds a screenshot or spreadsheet | Saves with the ticket |
+| Attach | **Attach files** | Adds up to five attachments to the ticket | Saves with the ticket |
 | Activity | **Activity** | Expands the history of who did what | Stays on the ticket page |
 | Comment | **Add a comment** with **Post Comment** | Adds a reply to the thread | Posts the comment and refreshes |
 | Back | **Back to Support Tickets** | Returns to the list | Opens Help Center |
@@ -55,8 +55,10 @@ changes; it does not change the ticket.
 
 - A ticket needs a category and a description. The subject is the one-line summary support
   reads first.
-- Attachments allow one image (PNG or JPEG, up to 2MB) or one Excel file (up to 1MB). A larger
-  file is refused with a message.
+- Ticket attachments allow up to five files, each up to 5MB: JPEG, PNG, or GIF images, PDF,
+  plain text, Word, or Excel files.
+- A comment can carry one attachment: one PNG or JPEG image up to 2MB, or one Excel file up to
+  1MB. A larger file or another format is refused with a message.
 - Comments are kept in order and cannot be edited or deleted after posting.
 - **Activity** starts collapsed and opens on click. Each entry names the person who acted
   and marks support entries with a **Support** badge.
@@ -65,8 +67,8 @@ changes; it does not change the ticket.
 
 ## If something goes wrong
 
-**“File is too big (images up to 2MB, Excel up to 1MB).”**
-Resize the image or reduce the spreadsheet, then attach again.
+**An attachment is refused.**
+Check the file type and size limits above, then attach again.
 
 **“Failed to load tickets.”** or **“Failed to load ticket options.”**
 The page did not load. Reload it.
@@ -100,5 +102,6 @@ Help Center is not part of the mobile app. Open the product in a desktop browser
 ## Not available yet
 
 - Closing or reopening a ticket yourself.
-- Attaching more than one file per ticket.
+- Adding more than five files to a ticket.
+- Adding more than one attachment to a comment.
 - Live chat with support.

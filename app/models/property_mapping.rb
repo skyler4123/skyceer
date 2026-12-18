@@ -121,7 +121,6 @@ class PropertyMapping < ApplicationRecord
   has_many :memberships, dependent: :restrict_with_error
   has_many :orders, dependent: :restrict_with_error
   has_many :order_groups, dependent: :restrict_with_error
-  has_many :payments, dependent: :restrict_with_error
   has_many :products, dependent: :restrict_with_error
   has_many :product_groups, dependent: :restrict_with_error
   has_many :projects, dependent: :restrict_with_error

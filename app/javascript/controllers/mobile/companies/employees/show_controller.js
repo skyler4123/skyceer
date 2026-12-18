@@ -59,7 +59,7 @@ export default class Mobile_Companies_Employees_ShowController extends Controlle
           ${avatar({
             url: user.avatar,
             updateUrl: Helpers.users_update_avatar_path(),
-            paramName: "user[avatar_attachment]",
+            paramName: "user[avatar]",
             className: "h-20 w-20",
             shape: "rounded-full",
             fallback: `<span class="flex h-full w-full items-center justify-center bg-primary/10 text-2xl font-bold text-primary">${escapeHtml(mobileInitials(employee.name))}</span>`,

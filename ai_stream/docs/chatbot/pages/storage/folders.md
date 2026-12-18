@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [storage-statistics, platform-documents]
-last_verified: 2026-12-14
+last_verified: 2026-12-18
 ---
 
 # Folders
@@ -75,6 +75,8 @@ Opening a file shows its details page: name, size, type, created date, **Downloa
   the target first. Delete the contents first.
 - Uploads count toward the company's storage; see **Storage Statistics**.
 - Folders are shared across the company, not personal.
+- A top-level folder cannot be named “system” in any capitalization; that name is reserved
+  for internal system files, which are not shown in Folders.
 - A failed upload leaves no partial file behind. If storage itself rejects the upload, the page
   shows “File upload failed. Please try again.” and the folder contains no file for that
   attempt — fix the problem and upload again.

@@ -126,13 +126,31 @@ RSpec.feature "My Profile", type: :feature, js: true do
 
   scenario "rejected avatar upload keeps the previous avatar" do
     oversized = oversized_jpeg
-    employee.avatar_attachment.purge
+    employee.reload.avatar&.destroy!
 
     visit company_employee_path(company, employee)
     find("input[type='file']", visible: :all).attach_file(oversized.path, make_visible: true)
 
     expect(page).to have_content("is too big", wait: 10)
     expect(page).not_to have_selector("img[src*='/rails/active_storage/']")
+  ensure
+    oversized&.close!
+  end
+
+  scenario "invalid replacement keeps the current avatar visible" do
+    attach_slot(employee, :avatar,
+      upload_hash(File.binread(avatar_jpeg), filename: "avatar.jpg", content_type: "image/jpeg"),
+      replace: true)
+    oversized = oversized_jpeg
+
+    visit company_employee_path(company, employee)
+    expect(page).to have_selector("img[src*='/rails/active_storage/']", wait: 10)
+
+    find("input[type='file']", visible: :all).attach_file(oversized.path, make_visible: true)
+
+    expect(page).to have_content("is too big", wait: 10)
+    expect(page).to have_selector("img[src*='/rails/active_storage/']", wait: 10)
+    expect(employee.reload.avatar).to be_present
   ensure
     oversized&.close!
   end

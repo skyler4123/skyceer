@@ -47,10 +47,10 @@ RSpec.feature "Mobile Employee Info", type: :feature, js: true do
   end
 
   scenario "shows the signed-in user's avatar in the top bar" do
-    employee.avatar_attachment.attach(
-      io: File.open(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
-      filename: "avatar.jpg", content_type: "image/jpeg"
-    )
+    attach_slot(employee, :avatar,
+      upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+        filename: "avatar.jpg", content_type: "image/jpeg"),
+      replace: true)
 
     sign_in(user)
     visit mobile_company_employee_path(company)
@@ -71,7 +71,7 @@ RSpec.feature "Mobile Employee Info", type: :feature, js: true do
 
   scenario "rejected avatar upload keeps the initials" do
     oversized = oversized_jpeg
-    employee.avatar_attachment.purge
+    employee.reload.avatar&.destroy!
 
     sign_in(user)
     visit mobile_company_employee_path(company)

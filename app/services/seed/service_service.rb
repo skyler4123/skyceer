@@ -63,7 +63,7 @@ class Seed::ServiceService
     end
     Seed::PropertyPopulator.populate(service)
     service.save!
-    Seed::AttachmentService.attach(record: service, relation: :image_attachments, number: 2)
+    Seed::AttachmentService.attach(record: service, relation: :images, number: 2)
     service
   end
 end

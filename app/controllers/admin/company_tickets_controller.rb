@@ -41,7 +41,7 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
 
   def show
     ticket = CompanyTicket.includes(
-      :company, :employee, :assigned_user, { ticket_comments: :employee }, { ticket_logs: :actor }
+      :company, :employee, :assigned_user, :files, { ticket_comments: [ :employee, :image, :file ] }, { ticket_logs: :actor }
     ).find(params[:id])
 
     respond_to do |format|
@@ -84,7 +84,7 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
         ticket: ticket,
         employee: Employees::CreateSystemEmployeeService.call(user: current_user),
         message: message,
-        files: params.dig(:company_ticket_comment, :file_attachments)
+        files: params.dig(:company_ticket_comment, :files)
       )
     rescue ActionController::ParameterMissing
       return render json: { errors: [ "comment message is required" ] }, status: :unprocessable_content
@@ -158,7 +158,7 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
       "description" => ticket.description,
       "comments" => ticket.ticket_comments.sort_by(&:created_at).map { |c| format_comment(c) },
       "logs" => ticket.ticket_logs.sort_by(&:created_at).map { |l| format_log(l) },
-      "attachments" => ticket.file_attachments.map { |a| format_attachment(a) }
+      "attachments" => ticket.files.map { |a| format_attachment(a) }
     )
   end
 
@@ -184,26 +184,18 @@ class Admin::CompanyTicketsController < Admin::ApplicationController
       # a spoofed content-type can never execute in the viewer's browser.
       # Images serve the :display variant (falls back to the blob on failure).
       "url" => attachment_url(attachment),
-      "filename" => attachment.filename.to_s,
+      "filename" => attachment.name,
       "content_type" => attachment.content_type,
-      "byte_size" => attachment.byte_size,
-      "image" => attachment.content_type.to_s.start_with?("image/")
+      "byte_size" => attachment.file_size,
+      "image" => attachment.image?
     }
   end
 
   def attachment_url(attachment)
-    if attachment.content_type.to_s.start_with?("image/")
-      Rails.application.routes.url_helpers.rails_representation_url(
-        attachment.variant(:display).processed, only_path: true
-      )
+    if attachment.image?
+      attachment.variant_url(:display) || attachment.download_url
     else
-      Rails.application.routes.url_helpers.rails_blob_path(
-        attachment, only_path: true, disposition: "attachment"
-      )
+      attachment.download_url
     end
-  rescue
-    Rails.application.routes.url_helpers.rails_blob_path(
-      attachment, only_path: true, disposition: "attachment"
-    )
   end
 end

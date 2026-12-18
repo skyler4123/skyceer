@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [platform-categories, storage-folders, organization-employees]
-last_verified: 2026-12-12
+last_verified: 2026-12-18
 ---
 
 # Documents
@@ -48,9 +48,9 @@ section with the uploaded files. A draft is marked “Draft — not visible to r
 | Add document | **Add** | Opens the form for a new document | Opens a separate form page |
 | Row name | the document name | Opens the document | Opens the document detail page |
 | Edit | pencil icon or **Edit Document** | Opens the editor | Opens a separate edit page |
-| Upload images | image file picker | Attaches JPG, PNG, or GIF images | Saves with the document |
-| Upload files | file picker | Attaches PDF, Word, Excel, text, or image files | Saves with the document |
-| Save | **Save Changes** | Saves the title, body, status, and attachments | Returns to the detail page |
+| Upload images | image file picker | Adds JPG, PNG, or GIF images to the document | Saves with the document |
+| Upload files | file picker | Adds PDF, Word, Excel, text, or image files to the document | Saves with the document |
+| Save | **Save Changes** | Saves the title, body, and status; new attachments are added and existing ones stay | Returns to the detail page |
 | Back | **Back to Documents** | Returns to the list | Opens the Documents list |
 
 ## Rules and consequences
@@ -62,7 +62,8 @@ section with the uploaded files. A draft is marked “Draft — not visible to r
   detail page.
 - Attachments save with the document. Images accept JPEG, PNG, and GIF; file attachments
   accept PDF, Word, Excel, text, and image files.
-- Removing an attachment in the editor removes it from the document.
+- Adding images or files in the editor adds them to the document; attachments already on
+  the document stay attached. There is no way to remove an attachment in the editor.
 - Documents cannot be deleted from this page.
 
 ## If something goes wrong
@@ -102,6 +103,7 @@ Documents is not part of the mobile app. Open the product in a desktop browser.
 ## Not available yet
 
 - Deleting a document.
+- Removing an attachment from a document.
 - Version history for the body.
 - Restricting a document to specific roles or employees.
 - Reading documents in the mobile app.

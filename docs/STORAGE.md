@@ -2,59 +2,183 @@
 
 > **Status**: Live v1. Company-scoped S3-like storage with metering-ready audit.
 > Roots act as buckets; files live only inside folders. Direct Rails
-> upload/download; no BYOS or credit deduction yet.
+> upload/download; no BYOS or credit deduction yet. All app attachments
+> (avatars, entity images, document/ticket/comment files) now go through the
+> same Folder + StoredFile model — see §2.
 
 ## 1. Models
 
 | Model | File | Key columns |
 |-------|------|-------------|
-| `Folder` | `app/models/folder.rb` | `company_id`, `parent_id` self-join, `name` unique per `[company_id, parent_id]` |
-| `StoredFile` | `app/models/stored_file.rb` | `company_id`, `folder_id` required, `attachable_type/id` polymorphic (Invoice, Purchase, ...), `file_size`, `extension`, `content_type`, `has_one_attached :file` (+ a `:thumb` variant) |
+| `Folder` | `app/models/folder.rb` | `company_id`, `parent_id` self-join, `name` unique per `[company_id, parent_id]`, `system_managed` (hidden system tree flag) |
+| `StoredFile` | `app/models/stored_file.rb` | `company_id`, `folder_id` required, `attachable_type/id` polymorphic (optional), `attachment_name` owner slot (required when attachable is present), `file_size`, `extension`, `content_type`, `has_one_attached :file` (+ browser and slot variants) |
 
-- `Company` has `has_many :folders/:stored_files, dependent: :destroy`; resource
-  names include `Folder`, `StoredFile` for ABAC assignment.
-- `Import#folder_id` reuses this storage: each import owns a folder whose
-  `StoredFile` is its uploaded CSV (see `docs/IMPORT.md`).
+- `Folder` is a self-referential tree. Unique `[company_id, parent_id, name]`
+  plus a partial root index on `[company_id, name] WHERE parent_id IS NULL`
+  (Postgres treats NULL `parent_id` values as distinct) so concurrent
+  first-upload races raise `RecordNotUnique`. Validations require same-company
+  parent, no self-parent, no cycle, and the system-folder rules in §2.
+- `StoredFile#attachment_name` is the owner slot (`"avatar"`, `"images"`,
+  `"files"`, `"image"`, `"file"`, `"source_file"`). It is required when
+  `attachable` is present and `nil` for plain folder-browser uploads.
 - `StoredFile#sync_file_metadata` (`before_save`) copies blob audit columns so
-  billing can `SUM(file_size)` without touching blobs.
-- `StoredFile#image?` / `#thumb_url` / `#preview_url` expose the `:thumb`
-  (`STORAGE_THUMB_DIMENSIONS`, 320×320) and `:preview`
-  (`STORAGE_PREVIEW_DIMENSIONS`, 1600×1600) variants used by the folder browser
-  and the file detail page. Only `file_category(content_type) == :image` gets a
-  preview URL; the URLs are representation redirects, so variants are processed
-  lazily on first view and cached. Variants live beside the original in the same
-  bucket and are purged with the blob (`dependent: :purge_later`), so deletion
-  stays a hard delete.
-- `Folder#prevent_destroy_if_not_empty` (`before_destroy`) blocks delete when
-  children or files exist — metering stays honest.
+  billing can `SUM(file_size)` without touching blobs. Owner-level validations
+  run against `effective_content_type` / `effective_byte_size` (read from the
+  attached blob when present, otherwise the columns) because validation runs
+  before that `before_save`.
+- `StoredFile` validations: `name` presence/max 255; `attachment_name` required
+  when `attachable_id` is present and paired with an attachable; folder and
+  attachable must belong to the same company; file must be attached;
+  `ACCEPTABLE_STORED_FILE_TYPES` + `STORED_FILE_MAX_SIZES_BY_TYPE` via
+  `acceptable_file` / `file_category`.
+- `HasStoredFilesConcern` (`app/models/concerns/has_stored_files_concern.rb`)
+  is the one DSL for attachment slots:
+  - `has_stored_file :avatar` → `has_one :avatar, -> { where(attachment_name: "avatar") }, as: :attachable, class_name: "StoredFile", dependent: :destroy`
+  - `has_stored_files :images` → the matching `has_many`.
+  - The association name **is** the slot name, so the system folder path is
+    `system/<owner.class.table_name>/<attachment_name>`.
+  - `dependent: :destroy` removes the StoredFile rows when the owner is
+    destroyed; each StoredFile's blob is purged through
+    `has_one_attached :file, dependent: :purge_later`.
+- `Company` declares `has_many :folders` / `has_many :stored_files` **without**
+  `dependent: :destroy`. Teardown runs in `before_destroy
+  :destroy_storage_cascade` after every earlier dependent association: it
+  destroys StoredFiles individually, then folders deepest-first so every
+  parent is empty before `Folder#prevent_destroy_if_not_empty` sees it.
+  `Company#destroy` wraps teardown in `Company.with_destroy_cascade(id)`
+  (thread-local) so the owner Employee and owner role/policy appointment
+  immutability guards allow deletion only during their own company's destroy.
+  `property_mappings` is declared last among dependent associations because
+  resource records restrict deletion while they still reference their mapping.
+- `Storage::StatisticsService` includes system-stored files in totals; the
+  `total_folders` count is `company.folders.visible.count`, so hidden system
+  folders are excluded from that card.
 
-## 2. Constants
+## 2. System folder tree and Storage::AttachService
+
+Every app-created attachment has an owner record and slot:
+`Employee#avatar`; `Branch/Brand/Customer/Department/Employee/Product/Service#images`;
+`Document#images/#files`; `CompanyTicket#files`;
+`CompanyTicketComment#image/#file`; `TicketComment#image/#file`; and
+`Import#source_file` (in the import's visible folder, with
+`attachment_name: "source_file"`).
+
+### Hidden system tree
+
+- `Storage::SystemFolderService.ensure!(company:, owner:, attachment_name:)`
+  finds or creates `system` → `<owner.class.table_name>` → `<attachment_name>`
+  in the owner's company, marking each folder `system_managed: true`. Each
+  create uses a savepoint and rescues `ActiveRecord::RecordNotUnique` by
+  re-finding the winner's folder (safe inside a caller transaction).
+- Root name `STORAGE_SYSTEM_ROOT_NAME = "system"` is reserved
+  case-insensitively for non-system root folders (`Folder#name_not_reserved`).
+  Normal folders cannot be created under a `system_managed` folder
+  (`parent_not_system_managed`), and persisted system folders cannot be
+  renamed, reparented, or unflagged (`system_managed_immutable`).
+- `Folder.visible` (`where(system_managed: false)`) is the scope every browser
+  query uses (`Companies::FoldersController`, `Companies::StoredFilesController`,
+  `Storage::StatisticsService#total_folders`). Hidden folders/files are never
+  listed; direct access to a hidden/foreign folder or file id returns 404 JSON
+  with an `errors` array (including `GET folders?parent_id=<hidden id>`).
+
+### `Storage::AttachService`
+
+`Storage::AttachService.call(owner:, attachment_name:, files:, replace: false)`
+is the single write path for owner-slot attachments:
+
+1. Resolve the owner's company via `SystemFolderService.company_for(owner)`
+   (`owner.company`). A company-less owner (e.g. a `Customer`) raises
+   `ActiveRecord::RecordInvalid` with `company: "is required to attach files"`
+   and persists nothing.
+2. Compact-blank `files`; an empty/blank list returns `[]` (no-op).
+3. Reject an occupied `has_one` slot unless `replace: true` (errors on the
+   existing slot; callers wanting to swap pass `replace: true`).
+4. Ensure the system folder leaf, then build unsaved candidate StoredFiles
+   directly (`StoredFile.new`) — **not** through the has_one association writer,
+   because Rails' `build_<has_one>` immediately replaces/destroys the previous
+   target. Candidate `name` comes from the upload filename before validation
+   (StoredFile validates `name` before `before_save :sync_file_metadata`).
+5. Validate **every** candidate first, then validate the owner with the
+   candidates temporarily visible through the association target (restoring or
+   resetting the association afterwards). Any invalid candidate or owner raises
+   `ActiveRecord::RecordInvalid` and persists nothing (all-or-nothing batch
+   validation).
+6. Save all candidates in a transaction. Uploads run in Active Storage's
+   `after_commit`; for `replace: true`, capture the previous persisted has_one
+   record and destroy it only after the new save succeeds, so a failed
+   replacement leaves the old avatar intact.
+7. Storage-failure handling at the caller transaction boundary:
+   `AttachService.with_upload_guard(records)` wraps the caller's transaction.
+   If the storage upload raises at commit, persisted records whose object is
+   missing are discarded via `StoredFile#discard_failed_upload!` and the first
+   failure is raised as `ActiveRecord::RecordInvalid` with
+   `UPLOAD_FAILED_MESSAGE` (`"upload failed. Please try again."`). Validation
+   failures raise before any save. Nested callers (e.g. Documents/ticket
+   comments) must wrap their transaction in `with_upload_guard(attached)`; a
+   failed upload after DB commit can leave scalar edits saved while the
+   attachment records are discarded.
+
+**Direct-attach exceptions (locked):** only two places call
+`stored_file.file.attach` directly instead of `AttachService`:
+
+1. `Companies::StoredFilesController#create` — folder-browser upload. It saves
+   a StoredFile with no attachable/attachment_name; on any storage failure it
+   calls `discard_failed_upload!` and returns a 422 `errors` toast so the folder
+   never lists a phantom file.
+2. `Imports::FileIngestService` — import CSV source ingest in the import's
+   visible folder, setting `attachment_name: "source_file"` and `metadata`
+   row count.
+
+Avatars, entity images, document attachments, support ticket files, and
+comment images/files must all use `Storage::AttachService`.
+
+## 3. Constants and variants
 
 In `config/initializers/constants.rb`:
 
 - `ACCEPTABLE_STORED_FILE_TYPES` — image, txt/csv, pdf, doc/docx, xls/xlsx, zip/rar MIME allowlist.
 - `STORED_FILE_MAX_SIZES_BY_TYPE` — `{ image: 10MB, pdf: 20MB, office: 20MB, text: 5MB, archive: 50MB }`.
+- `STORAGE_SYSTEM_ROOT_NAME` — `"system"` (reserved root name, case-insensitive).
+- `STORAGE_THUMB_DIMENSIONS` (320×320), `STORAGE_PREVIEW_DIMENSIONS`
+  (1600×1600) — folder-browser card/list thumb and detail preview.
+- `STORAGE_MINI_DIMENSIONS` (50×50) / `STORAGE_DISPLAY_DIMENSIONS` (800×800)
+  — shared entity thumb and ticket/comment display variants.
+- `AVATAR_*_DIMENSIONS` / `AVATAR_MAX_FILE_SIZE` / `AVATAR_ACCEPTABLE_TYPES`
+  — avatar variants and limits (see `docs/AVATAR.md`).
 
 Validation maps MIME → category (`image/`, `application/pdf`, text, archive,
 else office) and rejects over-limit with `errors` array.
 
-## 3. Backend
+`StoredFile` declares `:thumb`, `:preview`, `:mini`, `:medium`, `:profile`,
+`:display`, `:card`, and `:full` variants on its `file` attachment. Variants
+are processed lazily; `StoredFile#variant_url(name)` returns a representation
+redirect path (or `nil` for non-images / failures) **without** calling
+`.processed`. `display_url`, `thumb_url`, `preview_url`, and
+`download_url(disposition: "attachment")` wrap the routes. Variants live beside
+the original in the same bucket and are purged with the blob, so deletion stays
+a hard delete.
+
+## 4. Backend
 
 Routes (`config/routes.rb` under `companies`):
 
 - `resources :folders`
 - `resources :stored_files { member get :download }`
+- `resource :storage_statistics, only: :index`
 
 Controllers (Shell-First, `errors` plural):
 
-- `Companies::FoldersController` — index roots (plus `?parent_id=` children
-  listing kept for API/deep-link use) + breadcrumbs, show subfolders + a page of
-  files + `pagination` (`STORAGE_FILES_PER_PAGE`, `?page=N`; an out-of-range HTML
-  page redirects to the last real page), create/update/destroy JSON.
-- `Companies::StoredFilesController` — index `?folder_id=`, create multipart
-  `{ stored_file: { folder_id, name?, file, attachable_type/id? } }`,
-  download redirects to `rails_blob_path`, destroy purges via
-  `dependent: :purge_later`.
+- `Companies::FoldersController` — index **visible** roots (plus
+  `?parent_id=` children listing kept for API/deep-link use; hidden/unknown
+  parent id returns 404 JSON `errors`), show visible subfolders + a page of
+  files + `pagination` (`STORAGE_FILES_PER_PAGE`, `?page=N`; an out-of-range
+  HTML page redirects to the last real page), create/update/destroy JSON.
+- `Companies::StoredFilesController` — index `?folder_id=` over visible files,
+  create multipart `{ stored_file: { folder_id, name?, file,
+  attachable_type/id? } }` (direct-attach exception above), download redirects
+  to `rails_blob_path`, destroy purges via `dependent: :purge_later`. Show,
+  download, and destroy resolve through visible files only (hidden/foreign →
+  404 JSON).
 - Policies `Companies::FoldersPolicy`, `Companies::StoredFilesPolicy`
   (`record.can?`); owner bypasses via `all/all`.
 - Object storage is the `amazon` S3 service in `config/storage.yml`
@@ -66,12 +190,28 @@ Controllers (Shell-First, `errors` plural):
   checksum at a time") while RustFS accepted it. The upload then fails
   *after* the DB rows commit, leaving a listed file whose object does not
   exist (download 404s). Do not remove that key. Any storage failure during
-  `StoredFilesController#create` discards the just-committed `StoredFile`
-  (`StoredFile#discard_failed_upload!`) and returns a 422 `errors` toast, so
-  the folder never lists a file that has no object; retry the upload to
-  store the file for real.
+  upload goes through `StoredFile#discard_failed_upload!` and returns a 422
+  `errors` toast, so the folder never lists a file that has no object; retry the
+  upload to store the file for real.
 
-## 4. Frontend
+### Owner slots and update semantics
+
+| Owner | Slot | Notes |
+|---|---|---|
+| `Employee` | `avatar` (`has_one`) | Replaced via `AttachService` `replace: true` (old destroyed only after new commits). |
+| `Branch`, `Brand`, `Customer`, `Department`, `Employee`, `Product`, `Service` | `images` (`has_many`) | Max 3, 1MB each, JPEG/PNG/GIF; URLs via `download_url`. |
+| `Document` | `images`, `files` (`has_many`) | Max 10 images (1MB each) + max 5 files (5MB each); update **appends** new uploads and keeps existing ones, blank file params are a no-op; no editor removal path. |
+| `CompanyTicket` | `files` (`has_many`) | Max 5, 5MB each, images/PDF/text/Word/Excel. |
+| `CompanyTicketComment` | `image` / `file` (`has_one`, XOR) | Image PNG/JPEG max 2MB; file Excel max 1MB; routed by MIME in `create_for!`. |
+| `TicketComment` | `image` / `file` (`has_one`, XOR) | Routed by declared MIME; no owner-level type/size limits (StoredFile allowlist only). |
+| `Import` | `source_file` (`has_one` in the import's visible folder) | Direct attach via `Imports::FileIngestService`; `attachment_name: "source_file"`. |
+
+Document and comment controllers wrap saves + attachment calls in a transaction
+and `Storage::AttachService.with_upload_guard(attached)`; invalid uploads roll
+back the owner save, while storage failures discard the failed StoredFile(s)
+and return 422.
+
+## 5. Frontend
 
 - Sidebar group `storage` + item `folders` (`sidebar_items.js`), labels in
   `dictionary.js`, paths in `url_helpers.js`, JSDoc in `types.js`.
@@ -97,26 +237,52 @@ Controllers (Shell-First, `errors` plural):
 - `Companies_Folders_NewModalController` — `form()` + `handleSubmit` →
   `reloadThenToast()` on success, `error.errors` toast on failure; parent
   preset via `window.pendingFolderParentId` (set by index/show before open).
+- Entity/document/ticket/comment upload inputs post the new slot params
+  (`user[avatar]`, `document[images][]`, `document[files][]`,
+  `company_ticket[files][]`, `company_ticket_comment[files][]`).
 
-## 5. Testing
+## 6. Seeding and reset
 
-- Models: `spec/models/folder_spec.rb`, `stored_file_spec.rb` — real
-  `faker/files/*` uploads assert blob + `file_size` sync; `#image?`/`#thumb_url`
-  (PNG representation URL, nil for text); failures assert no top-level files,
-  cross-company folder, disallowed type, oversize via
-  `STORED_FILE_MAX_SIZES_BY_TYPE`.
-- Requests: `spec/requests/companies/folders_controller_spec.rb`,
-  `stored_files_controller_spec.rb` — paired success + `errors`-key failures,
-  `thumb_url`/`file_category`/`updated_at` on both formatters, `pagination`
-  shape + per-page cap + non-numeric page fallback, download redirect,
-  foreign-record 404s.
-- Features: `spec/features/companies/folders/{index,show}_spec.rb` — Cards
-  thumbnails + category icons, Card/List toggle persistence, escaping of markup
-  names, no-extension files, thumbnail fallback, 24-file pagination, out-of-range
-  redirect, drag-and-drop upload, empty states, panel fill.
-- Run: `bundle exec parallel_rspec -n 14 spec/models/folder_spec.rb spec/models/stored_file_spec.rb spec/requests/companies/folders_controller_spec.rb spec/requests/companies/stored_files_controller_spec.rb spec/features/companies/folders/index_spec.rb spec/features/companies/folders/show_spec.rb`
+- `Seed::AttachmentService.attach(record:, relation: :images, number: 2)` reads
+  demo files from `faker/images/randoms` and calls `Storage::AttachService`
+  with hash payloads; `MIME_TYPES` maps `.jpg`/`.jpeg` → `image/jpeg` (not
+  `image/jpg`) so validation passes.
+- Entity seeders (branch, brand, customer, department, product, service) attach
+  `relation: :images`; `Seed::EmployeeService` attaches `relation: :avatar,
+  number: 1` plus `relation: :images, number: 2`. A seeded company therefore
+  starts with system StoredFiles (owner avatar + two images) that count toward
+  Storage Statistics; specs asserting deterministic totals clear them in setup.
+- `Seed::ResetService` removes ActiveStorage tables from `SYSTEM_TABLES` (they
+  are wiped with every other model table) and purges every
+  `ActiveStorage::Attachment` first, then every `ActiveStorage::Blob`, before
+  the `delete_all` pass — so reseeding leaves no orphan storage objects.
 
-## 6. Storage Statistics page
+## 7. Testing
+
+- Models: `spec/models/folder_spec.rb`, `spec/models/stored_file_spec.rb`,
+  `spec/models/company_spec.rb` (destruction cascade with system tree +
+  nested visible folders), `document_spec.rb`, ticket/comment specs,
+  `user_spec.rb` — real `faker/files/*` uploads assert blob + `file_size`
+  sync; image variants/URLs; owner slot validations; cross-company, disallowed
+  type, oversize failures; company destroy cleans StoredFiles, folders, and
+  referenced rows.
+- Services: `spec/services/storage/system_folder_service_spec.rb` (tree
+  `system/<table>/<slot>`, per-company isolation, idempotency incl.
+  concurrent-create rescue, company-less owner), `attach_service_spec.rb`
+  (batch validation all-or-nothing, failed replace keeps old, storage failure
+  discard, upload guard), seed attachment/reset specs.
+- Requests: `folders_controller_spec.rb`, `stored_files_controller_spec.rb`
+  (hidden system folders/files excluded + 404 JSON, pagination/upload/download
+  behavior), `documents_controller_spec.rb` (append semantics, upload failure
+  guard), ticket/ticket-comment controllers, `users_avatar_spec.rb`,
+  `storage_statistics_controller_spec.rb`.
+- Features: `spec/features/companies/folders/{index,show}_spec.rb`,
+  `documents/{show,new,edit}_spec.rb`, `company_tickets/show_spec.rb`,
+  `storage_statistics/index_spec.rb`, my profile/mobile profile/tickets specs.
+- Helpers: `spec/support/storage_file_helper.rb` (`upload_hash`,
+  `attach_slot`).
+
+## 8. Storage Statistics page
 
 Read-only company-wide overview of storage usage at
 `GET /companies/:company_id/storage_statistics` — sidebar item
@@ -129,13 +295,17 @@ Read-only company-wide overview of storage usage at
   `CacheKeyService.company_storage_statistics(company_id)` with
   `CACHE_DEFAULT_EXPIRY` (1 hour). **No invalidation hooks** — after
   uploads/deletes the page keeps serving the cached numbers until the TTL
-  passes; delete the key (`Rails.sync_cache.delete(CacheKeyService.company_storage_statistics(company_id))`)
+  passes; delete the key
+  (`Rails.sync_cache.delete(CacheKeyService.company_storage_statistics(company_id))`)
   to refresh (the specs do exactly this).
 - `Storage::StatisticsService.call(company:)` — aggregates the `StoredFile`
-  audit columns only (`file_size`, `content_type`), never blobs. Buckets are
-  the 5 upload categories (`STORED_FILE_MAX_SIZES_BY_TYPE.keys`: image, pdf,
-  office, text, archive), zero-filled in that order; the MIME→bucket mapping
-  lives in `StoredFile.file_category` (also drives `#max_size_for`).
+  audit columns only (`file_size`, `content_type`), never blobs. It sums **all**
+  company StoredFiles, including hidden system-stored avatar/entity/document/
+  ticket attachments; `total_folders` counts `company.folders.visible` only.
+  Buckets are the 5 upload categories
+  (`STORED_FILE_MAX_SIZES_BY_TYPE.keys`: image, pdf, office, text, archive),
+  zero-filled in that order; the MIME→bucket mapping lives in
+  `StoredFile.file_category` (also drives `#max_size_for`).
 - JSON contract:
   `{ total_size, total_files, total_folders, by_type: [{ type, count, size }] }`
   (bytes; `type` is the bucket string).
@@ -158,17 +328,18 @@ Read-only company-wide overview of storage usage at
 
 - `spec/models/stored_file_spec.rb` (`.file_category` mapping),
   `spec/requests/companies/storage_statistics_controller_spec.rb` (totals,
-  zeroed buckets, shell, 403 + `errors`, cached-then-cleared),
+  zeroed buckets, system-stored file inclusion + hidden-folder exclusion,
+  shell, 403 + `errors`, cached-then-cleared),
   `spec/features/companies/storage_statistics/index_spec.rb` (sidebar link,
   cards + charts, BE seeding + cache clear moves the charts, empty state).
 
-## 7. Non-goals (v1)
+## 9. Non-goals (v1)
 
 BYOS `CompanyStorage`, signed/indirect URLs, versioning, quotas, credit
 deduction — audit columns exist so charging can sum later.
 
 ---
 
-*See also: `docs/MODEL_CALLBACKS.md` (Folder/StoredFile), `docs/SIDEBAR.md`,
-`docs/MODAL_PATTERN.md`, `docs/API_ERROR_FORMAT.md`, `docs/CACHE.md`
-(`local_cache` tier).*
+*See also: `docs/MODEL_CALLBACKS.md` (Folder/StoredFile/company cascade),
+`docs/AVATAR.md`, `docs/IMPORT.md`, `docs/SIDEBAR.md`, `docs/MODAL_PATTERN.md`,
+`docs/API_ERROR_FORMAT.md`, `docs/CACHE.md` (`local_cache` tier).*

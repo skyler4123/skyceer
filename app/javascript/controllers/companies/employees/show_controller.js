@@ -72,7 +72,7 @@ export default class Companies_Employees_ShowController extends Companies_Layout
     const avatarHTML = avatar({
       url: e.user?.avatar,
       updateUrl: isOwnProfile ? Helpers.users_update_avatar_path() : "",
-      paramName: isOwnProfile ? "user[avatar_attachment]" : "",
+      paramName: isOwnProfile ? "user[avatar]" : "",
       className: "size-24 shadow-lg",
       shape: "rounded-xl",
       reloadOnSuccess: isOwnProfile,

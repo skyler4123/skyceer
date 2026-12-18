@@ -106,7 +106,7 @@ export default class Companies_CompanyTickets_NewController extends Companies_La
 
           <div class="col-span-2 space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">${translate("Attach files")}</label>
-            <input type="file" name="company_ticket[file_attachments][]" multiple
+            <input type="file" name="company_ticket[files][]" multiple
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-muted-foreground cursor-pointer">
           </div>
         </div>

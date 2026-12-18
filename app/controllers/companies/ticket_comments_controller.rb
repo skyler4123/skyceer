@@ -1,13 +1,13 @@
 # app/controllers/companies/ticket_comments_controller.rb
 class Companies::TicketCommentsController < Companies::ApplicationController
   def create
-    comment_params = params.require(:ticket_comment).permit(:ticket_id, :message, file_attachments: [])
+    comment_params = params.require(:ticket_comment).permit(:ticket_id, :message, files: [])
     ticket = current_company.tickets.find(comment_params[:ticket_id])
     comment = TicketComment.create_for!(
       ticket: ticket,
       employee: current_employee,
       message: comment_params[:message],
-      files: comment_params[:file_attachments]
+      files: comment_params[:files]
     )
 
     full_comment = comment.as_json(only: [ :id, :message, :employee_id, :created_at ]).merge(

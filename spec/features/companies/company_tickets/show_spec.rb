@@ -35,7 +35,8 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
 
   def png_file
     file = Tempfile.new([ "shot", ".png" ])
-    file.write("fake-png-bytes")
+    file.binmode
+    file.write(png_bytes)
     file.rewind
     file
   end
@@ -64,7 +65,7 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
     expect(page).to have_content("VPN broken", wait: 10)
 
     fill_in "company_ticket_comment[message]", with: "Screen attached"
-    attach_file "company_ticket_comment[file_attachments][]", png.path
+    attach_file "company_ticket_comment[files][]", png.path
     click_button "Post Comment"
 
     expect(page).to have_content("Screen attached", wait: 10)
@@ -78,7 +79,7 @@ RSpec.feature "Companies::CompanyTickets Show", type: :feature, js: true do
     expect(page).to have_content("VPN broken", wait: 10)
 
     fill_in "company_ticket_comment[message]", with: "Report attached"
-    attach_file "company_ticket_comment[file_attachments][]", xlsx.path
+    attach_file "company_ticket_comment[files][]", xlsx.path
     click_button "Post Comment"
 
     expect(page).to have_content("Report attached", wait: 10)

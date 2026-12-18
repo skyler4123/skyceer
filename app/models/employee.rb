@@ -10,7 +10,9 @@
 # How it works: belongs to company/branch/user/category/property mapping; roles,
 # groups, departments, services, events, exams, tasks, projects, tickets, and
 # notification subscriptions attach through atomic appointments. Addresses,
-# avatars, tags, and permission helpers come from concerns; discard is supported.
+# avatars (Employee#avatar returns a StoredFile|nil via has_one :avatar; see
+# AvatarConcern), tags, and permission helpers come from concerns; discard is
+# supported.
 # Main associations: belongs_to :company, :category, :property_mapping (required),
 # :branch and :user (optional); has_many :roles, :employee_groups,
 # :managed_employee_groups, :departments,
@@ -218,7 +220,9 @@ class Employee < ApplicationRecord
   end
 
   def prevent_destroy_if_owner
-    return unless business_type.to_s == OWNER_BUSINESS_TYPE
+    return if business_type.to_s != OWNER_BUSINESS_TYPE
+    return if Company.destroying_cascade?(company_id)
+
     errors.add(:base, "Owner employee cannot be destroyed.")
     throw(:abort)
   end

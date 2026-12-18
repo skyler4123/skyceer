@@ -366,6 +366,54 @@ RSpec.describe Company, type: :model do
     end
   end
 
+  describe "storage destruction cascade" do
+    include ActiveJob::TestHelper
+
+    around do |example|
+      original = ActiveJob::Base.queue_adapter
+      ActiveJob::Base.queue_adapter = :test
+      example.run
+    ensure
+      ActiveJob::Base.queue_adapter = original
+    end
+
+    it "destroys StoredFiles and folders after dependent referrers, even when nested" do
+      company = create(:company)
+      employee = create(:employee, company: company)
+      attach_slot(employee, :avatar,
+        upload_hash(png_bytes, filename: "avatar.png", content_type: "image/png"))
+
+      visible_root = Folder.create!(company: company, name: "Docs")
+      visible_child = Folder.create!(company: company, name: "Nested", parent: visible_root)
+      nested_content = StoredFile.create!(
+        company: company, folder: visible_child, name: "handbook.pdf",
+        file: { io: StringIO.new("%PDF-1.4"), filename: "handbook.pdf", content_type: "application/pdf" }
+      )
+
+      import = create(:import, company: company, folder: visible_root, creator: employee)
+      logo = StoredFile.create!(
+        company: company, folder: visible_child, name: "logo.png",
+        file: { io: StringIO.new(png_bytes), filename: "logo.png", content_type: "image/png" }
+      )
+      brand_profile = BrandProfile.create!(company: company, domain: "cascade-#{SecureRandom.hex(4)}.test",
+        logo_stored_file: logo)
+
+      blob_ids = company.stored_files.joins(file_attachment: :blob).pluck("active_storage_blobs.id")
+      expect(blob_ids).not_to be_empty
+
+      perform_enqueued_jobs do
+        expect { company.destroy! }.to change(Company, :count).by(-1)
+      end
+
+      expect(Folder.where(company_id: company.id)).to be_empty
+      expect(StoredFile.where(company_id: company.id)).to be_empty
+      expect(Import.where(id: import.id)).to be_empty
+      expect(BrandProfile.where(id: brand_profile.id)).to be_empty
+      expect(ActiveStorage::Blob.where(id: blob_ids)).to be_empty
+      expect(nested_content.id).to be_present
+    end
+  end
+
   describe "cache keys" do
     it "writes the company record under the service key" do
       company = create(:company)

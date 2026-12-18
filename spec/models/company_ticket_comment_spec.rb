@@ -81,9 +81,24 @@ RSpec.describe CompanyTicketComment do
   end
 
   describe "attachments" do
+    let!(:folder) { Folder.create!(company: company, name: "Comment Specs") }
+
     def build_comment(message: "see attached")
       CompanyTicketComment.new(company: company, company_ticket: ticket,
         employee: employee, message: message)
+    end
+
+    def attach_image(comment, io: StringIO.new("fake png"), filename: "shot.png", content_type: "image/png")
+      sf = comment.build_image(company: company, folder: folder, attachment_name: "image")
+      sf.file.attach(io: io, filename: filename, content_type: content_type)
+      comment
+    end
+
+    def attach_comment_file(comment, io: StringIO.new("x"), filename: "report.xlsx",
+                            content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+      sf = comment.build_file(company: company, folder: folder, attachment_name: "file")
+      sf.file.attach(io: io, filename: filename, content_type: content_type)
+      comment
     end
 
     it "is valid with no attachments" do
@@ -91,94 +106,49 @@ RSpec.describe CompanyTicketComment do
     end
 
     it "accepts a png image up to 2MB" do
-      comment = build_comment
-      comment.image_attachment.attach(
-        io: StringIO.new("fake png"),
-        filename: "shot.png",
-        content_type: "image/png"
-      )
-      expect(comment).to be_valid
+      expect(attach_image(build_comment)).to be_valid
     end
 
     it "accepts a jpeg image" do
-      comment = build_comment
-      comment.image_attachment.attach(
-        io: StringIO.new("fake jpeg"),
-        filename: "shot.jpg",
-        content_type: "image/jpeg"
-      )
-      expect(comment).to be_valid
+      expect(attach_image(build_comment, filename: "shot.jpg", content_type: "image/jpeg")).to be_valid
     end
 
     it "rejects non-png/jpeg images" do
-      comment = build_comment
-      comment.image_attachment.attach(
-        io: StringIO.new("fake gif"),
-        filename: "anim.gif",
-        content_type: "image/gif"
-      )
-      expect(comment).not_to be_valid
+      expect(attach_image(build_comment, filename: "anim.gif", content_type: "image/gif")).not_to be_valid
     end
 
     it "rejects images over 2MB" do
-      comment = build_comment(message: "huge shot")
-      comment.image_attachment.attach(
-        io: StringIO.new("x" * (2.megabytes + 1)),
-        filename: "huge.png",
-        content_type: "image/png"
-      )
+      comment = attach_image(build_comment(message: "huge shot"), io: StringIO.new("x" * (2.megabytes + 1)),
+        filename: "huge.png", content_type: "image/png")
       expect(comment).not_to be_valid
     end
 
     it "accepts an excel file up to 1MB" do
-      comment = build_comment
-      comment.file_attachment.attach(
-        io: StringIO.new("x" * 1.megabyte),
-        filename: "report.xlsx",
-        content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      )
+      comment = attach_comment_file(build_comment, io: StringIO.new("x" * 1.megabyte))
       expect(comment).to be_valid
     end
 
     it "rejects non-excel files" do
-      comment = build_comment
-      comment.file_attachment.attach(
-        io: StringIO.new("%PDF"),
-        filename: "doc.pdf",
-        content_type: "application/pdf"
-      )
+      comment = attach_comment_file(build_comment, io: StringIO.new("%PDF"), filename: "doc.pdf",
+        content_type: "application/pdf")
       expect(comment).not_to be_valid
     end
 
     it "rejects excel files over 1MB" do
-      comment = build_comment(message: "heavy sheet")
-      comment.file_attachment.attach(
-        io: StringIO.new("x" * (1.megabyte + 1)),
-        filename: "heavy.xlsx",
-        content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      )
+      comment = attach_comment_file(build_comment(message: "heavy sheet"), io: StringIO.new("x" * (1.megabyte + 1)),
+        filename: "heavy.xlsx")
       expect(comment).not_to be_valid
     end
 
     it "rejects executable content types" do
-      comment = build_comment
-      comment.file_attachment.attach(
-        io: StringIO.new("MZ fake binary"),
-        filename: "run.exe",
-        content_type: "application/x-msdownload"
-      )
+      comment = attach_comment_file(build_comment, io: StringIO.new("MZ fake binary"), filename: "run.exe",
+        content_type: "application/x-msdownload")
       expect(comment).not_to be_valid
     end
 
     it "rejects having both an image and a file" do
-      comment = build_comment(message: "both")
-      comment.image_attachment.attach(
-        io: StringIO.new("fake png"), filename: "shot.png", content_type: "image/png"
-      )
-      comment.file_attachment.attach(
-        io: StringIO.new("x"), filename: "r.xlsx",
-        content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      )
+      comment = attach_image(build_comment(message: "both"))
+      attach_comment_file(comment, filename: "r.xlsx")
       expect(comment).not_to be_valid
       expect(comment.errors[:base].join).to match(/either.*or/i)
     end
@@ -188,16 +158,69 @@ RSpec.describe CompanyTicketComment do
         ticket: ticket, employee: employee, message: "shot",
         files: [ { io: StringIO.new("fake png"), filename: "shot.png", content_type: "image/png" } ]
       )
-      expect(image.image_attachment).to be_attached
-      expect(image.file_attachment).not_to be_attached
+      expect(image.reload.image).to be_present
+      expect(image.image.attachment_name).to eq("image")
+      expect(image.file).to be_nil
+      expect(image.image.folder.name).to eq("image")
+      expect(image.image.folder.parent.name).to eq("company_ticket_comments")
+      expect(image.image.folder.parent.parent.name).to eq(STORAGE_SYSTEM_ROOT_NAME)
 
       sheet = CompanyTicketComment.create_for!(
         ticket: ticket, employee: employee, message: "sheet",
         files: [ { io: StringIO.new("x"), filename: "r.xlsx",
           content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } ]
       )
-      expect(sheet.file_attachment).to be_attached
-      expect(sheet.image_attachment).not_to be_attached
+      expect(sheet.reload.file).to be_present
+      expect(sheet.file.attachment_name).to eq("file")
+      expect(sheet.image).to be_nil
+    end
+
+    it "rejects a GIF image through create_for! and rolls back the comment" do
+      expect {
+        CompanyTicketComment.create_for!(
+          ticket: ticket, employee: employee, message: "gif",
+          files: [ { io: StringIO.new("fake gif"), filename: "anim.gif", content_type: "image/gif" } ]
+        )
+      }.to raise_error(ActiveRecord::RecordInvalid, /PNG or JPEG/)
+      expect(ticket.ticket_comments.where(message: "gif")).to be_empty
+    end
+
+    it "rejects a PDF file through create_for! and attaches nothing" do
+      expect {
+        CompanyTicketComment.create_for!(
+          ticket: ticket, employee: employee, message: "pdf",
+          files: [ { io: StringIO.new("%PDF"), filename: "doc.pdf", content_type: "application/pdf" } ]
+        )
+      }.to raise_error(ActiveRecord::RecordInvalid, /Excel/)
+      expect(ticket.ticket_comments.where(message: "pdf")).to be_empty
+    end
+
+    it "rejects a StoredFile-disallowed type and leaves no StoredFile or blob" do
+      comment = CompanyTicketComment.create_for!(ticket: ticket, employee: employee, message: "base")
+      before_stored = StoredFile.count
+      before_blobs = ActiveStorage::Blob.count
+
+      expect {
+        comment.attach_routed({ io: StringIO.new("MZ fake"), filename: "run.exe", content_type: "application/x-msdownload" })
+      }.to raise_error(ActiveRecord::RecordInvalid)
+
+      expect(StoredFile.count).to eq(before_stored)
+      expect(ActiveStorage::Blob.count).to eq(before_blobs)
+      expect(comment.reload.image).to be_nil
+      expect(comment.file).to be_nil
+    end
+
+    it "rejects a second attachment routed into an occupied slot" do
+      comment = CompanyTicketComment.create_for!(
+        ticket: ticket, employee: employee, message: "one file",
+        files: [ { io: StringIO.new("fake png"), filename: "shot.png", content_type: "image/png" } ]
+      )
+
+      expect {
+        comment.attach_routed({ io: StringIO.new("x"), filename: "r.xlsx",
+          content_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
+      }.to raise_error(ActiveRecord::RecordInvalid, /Cannot attach both/)
+      expect(comment.reload.file).to be_nil
     end
 
     it "serves a display variant capped at 800px for large images" do
@@ -207,23 +230,10 @@ RSpec.describe CompanyTicketComment do
         files: [ File.open(path) ]
       )
 
-      variant = comment.image_attachment.variant(:display).processed
+      variant = comment.reload.image.file.variant(:display).processed
       image = MiniMagick::Image.open(ActiveStorage::Blob.service.path_for(variant.key))
       expect(image.width).to be <= 800
       expect(image.height).to be <= 800
-    end
-
-    it "leaves no orphan blobs when validation fails" do
-      ticket # warm up lazy factories — their seed blobs must not pollute the count
-      expect {
-        comment = build_comment(message: "x")
-        comment.file_attachment.attach(
-          io: StringIO.new("MZ fake binary"),
-          filename: "run.exe",
-          content_type: "application/x-msdownload"
-        )
-        comment.save
-      }.not_to change(ActiveStorage::Blob, :count)
     end
   end
 end

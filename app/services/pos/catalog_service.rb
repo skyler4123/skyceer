@@ -127,7 +127,7 @@ module Pos
     # Request specs have no ActiveStorage host; the image is optional, so a
     # missing URL must not take the whole catalog down.
     def image_url(record)
-      record.image_attachments.first&.variant(:thumb)&.processed&.url
+      record.images.first&.variant_url(:mini)
     rescue ArgumentError
       nil
     end

@@ -11,7 +11,9 @@
 # changes delete the user's other sessions, and cache hooks keep the user cache
 # fresh. #company_owner resolves the parent/owner user. The User stores no
 # profile data (name/phone/photo belong to the linked Employee record); #avatar
-# delegates to the first kept employee — see docs/PERSONAL_DATA_PROTECTION.md.
+# returns a URL String|nil and #avatar_url delegates to the first kept
+# employee's StoredFile (Employee#avatar returns StoredFile|nil) — see
+# docs/AVATAR.md and docs/PERSONAL_DATA_PROTECTION.md.
 # Main associations: has_many :sessions, :sign_in_tokens, :companies, :employees,
 # :customers, :child_users (dependent: :destroy); belongs_to :parent_user
 # (optional); has_many :assigned_company_tickets (nullify).
@@ -103,11 +105,12 @@ class User < ApplicationRecord
     employees.kept.order(:created_at, :id).first
   end
 
-  # Avatar URL of #avatar_employee's attachment (profile variant by default),
-  # or "" when there is no employee / no photo so the UI renders its fallback.
+  # Avatar URL of #avatar_employee's StoredFile avatar (profile variant by
+  # default), or "" when there is no employee / no photo so the UI renders its
+  # fallback.
   def avatar_url(variant = :profile)
     employee = avatar_employee
-    return "" if employee.nil? || !employee.avatar_attachment.attached?
+    return "" if employee.nil? || employee.avatar.blank?
 
     employee.avatar_url(variant)
   end

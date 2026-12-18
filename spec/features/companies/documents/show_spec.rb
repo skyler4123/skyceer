@@ -75,11 +75,12 @@ RSpec.feature "Companies::Documents Show", type: :feature, js: true do
   end
 
   scenario "lists attached images and files" do
-    document.image_attachments.attach(
-      io: StringIO.new("pngdata"), filename: "shot.png", content_type: "image/png")
-    document.file_attachments.attach(
-      io: StringIO.new("%PDF-1.4 fake"), filename: "handbook.pdf", content_type: "application/pdf")
-    document.save!
+    # Real PNG bytes: the document page renders variant thumbnails, and
+    # Active Storage processes them on request — fake bytes would 500.
+    attach_slot(document, :images,
+      upload_hash(png_bytes, filename: "shot.png", content_type: "image/png"))
+    attach_slot(document, :files,
+      upload_hash("%PDF-1.4 fake", filename: "handbook.pdf", content_type: "application/pdf"))
 
     visit company_document_path(company, document)
 

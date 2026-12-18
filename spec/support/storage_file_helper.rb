@@ -19,6 +19,23 @@ module StorageFileHelper
     record.file.attach(io: StringIO.new(png_bytes), filename: filename, content_type: "image/png")
     record
   end
+
+  # Builds a hash upload accepted by Storage::AttachService.
+  def upload_hash(bytes, filename:, content_type:)
+    { io: StringIO.new(bytes), filename: filename, content_type: content_type }
+  end
+
+  # Persists one or more uploads into an owner's StoredFile slot through the
+  # production write path. `files` may be a single hash/upload or an Array.
+  def attach_slot(record, slot, files, replace: false)
+    uploads = files.is_a?(Hash) ? [ files ] : Array(files)
+    Storage::AttachService.call(
+      owner: record,
+      attachment_name: slot.to_s,
+      files: uploads,
+      replace: replace
+    )
+  end
 end
 
 RSpec.configure { |config| config.include StorageFileHelper }

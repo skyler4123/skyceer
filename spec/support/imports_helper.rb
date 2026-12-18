@@ -79,6 +79,7 @@ module ImportsHelper
       company: import.company,
       folder: import.folder,
       name: filename,
+      attachment_name: "source_file",
       metadata: { "row_count" => row_count }
     )
     stored_file.file.attach(io: StringIO.new(csv), filename: filename, content_type: "text/csv")

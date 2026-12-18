@@ -49,6 +49,54 @@ RSpec.describe Folder, type: :model do
     end
   end
 
+  describe "system folders" do
+    it "reserves the lowercase system root name case-insensitively for non-system folders" do
+      expect(build_folder(name: "system")).not_to be_valid
+      expect(build_folder(name: "SYSTEM")).not_to be_valid
+      expect(build_folder(name: "System")).not_to be_valid
+    end
+
+    def seeded_root
+      company.folders.find_by!(parent_id: nil, name: STORAGE_SYSTEM_ROOT_NAME)
+    end
+
+    it "allows a system-managed root named system" do
+      folder = Folder.new(company: Company.new, name: STORAGE_SYSTEM_ROOT_NAME, system_managed: true)
+      expect(folder).to be_valid
+    end
+
+    it "rejects a non-system child under a system-managed folder" do
+      root = seeded_root
+      child = build_folder(name: "Documents", parent: root)
+
+      expect(child).not_to be_valid
+      expect(child.errors[:parent].join).to match(/not accessible/i)
+    end
+
+    it "blocks renaming, reparenting, or unflagging a system folder" do
+      root = seeded_root
+      resource = company.folders.find_by!(parent: root, name: "employees", system_managed: true)
+      other = build_folder(name: "Visible")
+      other.save!
+
+      expect(resource.update(name: "renamed")).to be false
+      expect(resource.update(parent: other)).to be false
+      expect(resource.update(system_managed: false)).to be false
+      expect(resource.reload.name).to eq("employees")
+      expect(resource.parent_id).to eq(root.id)
+      expect(resource.system_managed?).to be true
+    end
+
+    it "excludes system-managed folders from the visible scope" do
+      root = seeded_root
+      visible = build_folder(name: "Visible")
+      visible.save!
+
+      expect(Folder.visible).to include(visible)
+      expect(Folder.visible).not_to include(root)
+    end
+  end
+
   describe "destroy guard" do
     it "blocks destroy when children exist" do
       parent = build_folder

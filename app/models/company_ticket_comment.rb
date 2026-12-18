@@ -9,29 +9,29 @@
 # Employee-only so ticket history never keys off a login User.
 # How it works: belongs to company/company_ticket/employee; after create
 # stamps first_responded_at when a system employee replies and writes a
-# CompanyTicketLog. Attachments use built-in Active Storage slots (image XOR
-# file).
+# CompanyTicketLog. Attachments are StoredFile slots (image XOR file) stored
+# under system/company_ticket_comments/{image,file} via Storage::AttachService,
+# routed by MIME in create_for! (Marcel inference lives here only).
 # Main associations: belongs_to :company, :company_ticket, :employee
-# (required); has_one_attached :image_attachment, :file_attachment.
+# (required); has_stored_file :image, :file (StoredFile, XOR).
 class CompanyTicketComment < ApplicationRecord
+  include HasStoredFilesConcern
+
   attribute :permission_resource_name, :string, default: -> { self.name }
 
   # --- Enums ---
   enum :lifecycle_status, LIFECYCLE_STATUS, prefix: true
   enum :workflow_status, WORKFLOW_STATUS, prefix: true
 
-  # NOTE: built-in Active Storage slots (not the shared FileAttachmentConcern —
-  # comments take at most ONE image XOR ONE file, so the ticket's has_many
-  # contract does not apply). Images are served via the :display variant.
-  has_one_attached :image_attachment, dependent: :purge_later do |attachable|
-    attachable.variant :display, resize_to_limit: TICKET_COMMENT_IMAGE_DIMENSIONS
-  end
-  has_one_attached :file_attachment, dependent: :purge_later
-
   # --- Associations ---
   belongs_to :company
   belongs_to :company_ticket
   belongs_to :employee
+
+  # Comments take at most ONE image XOR ONE file (not the ticket has_many
+  # contract). Images are served via the StoredFile :display variant.
+  has_stored_file :image
+  has_stored_file :file
 
   # --- Validations ---
   validates :message, presence: true
@@ -45,36 +45,51 @@ class CompanyTicketComment < ApplicationRecord
 
   def self.create_for!(ticket:, employee:, message:, files: [])
     comment = new(company: ticket.company, company_ticket: ticket, employee: employee, message: message)
-    Array(files).reject(&:blank?).each { |f| comment.attach_routed(f) } if files.present?
-    comment.save!
+    uploaded = Array(files).compact_blank
+    attached = []
+    Storage::AttachService.with_upload_guard(attached) do
+      ActiveRecord::Base.transaction do
+        comment.save!
+        uploaded.each { |file| comment.attach_routed(file, attached) }
+      end
+    end
     comment
   end
 
   # Single upload entry point shared by create_for!: routes each file to its
-  # slot by MIME. Unknown types land in file_attachment so the type validation
-  # rejects them with a clear message. has_one replaces silently, so filling
-  # an occupied slot (or a second file) raises instead — the 422 contract holds.
-  def attach_routed(file)
-    content_type = routed_content_type(file)
-    if content_type.to_s.start_with?("image/")
-      raise ActiveRecord::RecordInvalid.new(self), "Cannot attach both an image and a file" if file_attachment.attached? || image_attachment.attached?
-      image_attachment.attach(file)
-    else
-      raise ActiveRecord::RecordInvalid.new(self), "Cannot attach both an image and a file" if file_attachment.attached? || image_attachment.attached?
-      file_attachment.attach(file)
+  # slot ("image" or "file") by MIME and persists it through AttachService.
+  # Unknown types land in the file slot so the type validation rejects them
+  # with a clear message. An occupied slot raises instead of silently
+  # replacing — the 422 contract holds, and the caller transaction rolls back.
+  def attach_routed(upload, attached = [])
+    unless image.nil? && file.nil? && Array(attached).empty?
+      raise_multiple_attachments!
     end
+
+    slot = routed_slot(upload)
+    attached.concat(Storage::AttachService.call(owner: self, attachment_name: slot, files: [ upload ]))
   end
 
   def display_attachments
-    [ image_attachment, file_attachment ].select(&:attached?)
+    [ image, file ].compact
   end
 
   private
 
-  def routed_content_type(file)
-    return file[:content_type] || file["content_type"] if file.is_a?(Hash)
+  def raise_multiple_attachments!
+    errors.add(:base, "Cannot attach both an image and a file")
+    raise ActiveRecord::RecordInvalid.new(self), "Cannot attach both an image and a file"
+  end
 
-    file.try(:content_type) || infer_content_type(file)
+  def routed_slot(upload)
+    content_type = routed_content_type(upload)
+    content_type.to_s.start_with?("image/") ? "image" : "file"
+  end
+
+  def routed_content_type(upload)
+    return upload[:content_type] || upload["content_type"] if upload.is_a?(Hash)
+
+    upload.try(:content_type) || infer_content_type(upload)
   end
 
   def infer_content_type(file)
@@ -84,31 +99,31 @@ class CompanyTicketComment < ApplicationRecord
   end
 
   def acceptable_image_attachment
-    return unless image_attachment.attached?
+    return if image.blank?
 
-    unless ACCEPTABLE_TICKET_COMMENT_IMAGE_TYPES.include?(image_attachment.blob.content_type)
-      errors.add(:image_attachment, "must be a PNG or JPEG image")
+    unless ACCEPTABLE_TICKET_COMMENT_IMAGE_TYPES.include?(image.effective_content_type)
+      errors.add(:image, "must be a PNG or JPEG image")
     end
 
-    unless image_attachment.blob.byte_size <= MAX_TICKET_COMMENT_IMAGE_SIZE
-      errors.add(:image_attachment, "is too big (max #{MAX_TICKET_COMMENT_IMAGE_SIZE / 1.megabyte}MB)")
+    unless image.effective_byte_size.to_i <= MAX_TICKET_COMMENT_IMAGE_SIZE
+      errors.add(:image, "is too big (max #{MAX_TICKET_COMMENT_IMAGE_SIZE / 1.megabyte}MB)")
     end
   end
 
   def acceptable_file_attachment
-    return unless file_attachment.attached?
+    return if file.blank?
 
-    unless ACCEPTABLE_TICKET_COMMENT_FILE_TYPES.include?(file_attachment.blob.content_type)
-      errors.add(:file_attachment, "must be an Excel file")
+    unless ACCEPTABLE_TICKET_COMMENT_FILE_TYPES.include?(file.effective_content_type)
+      errors.add(:file, "must be an Excel file")
     end
 
-    unless file_attachment.blob.byte_size <= MAX_TICKET_COMMENT_FILE_SIZE
-      errors.add(:file_attachment, "is too big (max #{MAX_TICKET_COMMENT_FILE_SIZE / 1.megabyte}MB)")
+    unless file.effective_byte_size.to_i <= MAX_TICKET_COMMENT_FILE_SIZE
+      errors.add(:file, "is too big (max #{MAX_TICKET_COMMENT_FILE_SIZE / 1.megabyte}MB)")
     end
   end
 
   def only_one_attachment
-    if image_attachment.attached? && file_attachment.attached?
+    if image.present? && file.present?
       errors.add(:base, "Attach either an image or a file, not both")
     end
   end

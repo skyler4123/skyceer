@@ -54,6 +54,12 @@ class Company < ApplicationRecord
     Ticket TicketComment TicketLog
     Document CompanySetting Dashboard Analytic Folder StoredFile
   ].freeze
+  # Tenant teardown marker: Thread.current key holding the company ids whose
+  # #destroy is in flight (see #destroy / .with_destroy_cascade). Owner
+  # Employee and owner role/policy appointment immutability guards stay in
+  # force for every other operation, but must not abort the parent company
+  # destroy; this marker scopes that exception to the company being destroyed.
+  DESTROY_CASCADE_KEY = :company_destroy_cascade_ids
   class_attribute :skip_init, default: false
   # Creation-time-only flag: System#ensure_company! marks its auto-created
   # company so initialize_company runs owner records only (no business-type
@@ -107,7 +113,6 @@ class Company < ApplicationRecord
   kredis_counter :credit_usage, key: ->(c) { CacheKeyService.company_credit_usage(c.id) }
   belongs_to :user
 
-  has_many :property_mappings, dependent: :destroy
   has_many :table_configs, dependent: :destroy
   has_many :table_config_logs, dependent: :destroy
   has_many :brands, dependent: :destroy
@@ -204,8 +209,11 @@ class Company < ApplicationRecord
   has_many :ticket_comments, dependent: :destroy
   has_many :ticket_logs, dependent: :destroy
   has_many :documents, dependent: :destroy
-  has_many :folders, dependent: :destroy
-  has_many :stored_files, dependent: :destroy
+  # Storage cascade is handled by before_destroy below (StoredFiles first then
+  # folders deepest-first) — do NOT add dependent: :destroy here or the folder
+  # guard would abort before files are removed.
+  has_many :folders
+  has_many :stored_files
   has_many :imports, dependent: :destroy
   has_many :import_logs, dependent: :destroy
   has_many :permission_logs, dependent: :destroy
@@ -238,9 +246,31 @@ class Company < ApplicationRecord
   has_many :identity_providers, dependent: :destroy
   has_many :network_policies, dependent: :destroy
   has_many :record_comments, dependent: :destroy
+  # Destroyed last among dependent associations: many resource models restrict
+  # deletion while rows still reference their PropertyMapping, and association
+  # callbacks run in declaration order (so employees/resources/categories go
+  # first).
+  has_many :property_mappings, dependent: :destroy
 
   # --- Scopes ---
   scope :system_companies, -> { where(id: System.select(:company_id)) }
+
+  # Tenant teardown destroys the owner Employee and owner Role/Permission
+  # appointments along with the company; see DESTROY_CASCADE_KEY above. The
+  # class helpers below read/write that thread-local marker.
+  def self.destroying_cascade?(company_id)
+    return false if company_id.blank?
+
+    Array(Thread.current[DESTROY_CASCADE_KEY]).include?(company_id)
+  end
+
+  def self.with_destroy_cascade(company_id)
+    ids = (Thread.current[DESTROY_CASCADE_KEY] ||= [])
+    ids << company_id
+    yield
+  ensure
+    ids&.delete_at(ids.rindex(company_id))
+  end
   # Companies that company-wide background jobs may process. Suspended companies
   # stay in (jobs are free-credit); disabled companies are skipped.
   scope :for_background_jobs, -> { where.not(workflow_status: workflow_statuses[:disabled]) }
@@ -269,6 +299,15 @@ class Company < ApplicationRecord
   # Validation for operational fields
   # validates :fiscal_year_end_month, presence: true, numericality: { in: 1..12 }
 
+  # Runs AFTER every dependent: :destroy association declared above (Rails
+  # registers association callbacks as before_destroy in declaration order), so
+  # models that reference folders/stored_files (imports.folder_id, brand
+  # profiles, exports, disbursement batches, applicants) are already gone.
+  # StoredFiles die individually so each blob gets its purge job; folders then
+  # delete deepest-first, leaving every parent empty for
+  # Folder#prevent_destroy_if_not_empty.
+  before_destroy :destroy_storage_cascade
+
   before_validation :assign_currency_from_country
 
   after_create :initialize_company
@@ -286,6 +325,12 @@ class Company < ApplicationRecord
   # Derived from the FK — the single source of truth; no memoization.
   def system_company?
     System.where(company_id: id).exists?
+  end
+
+  def destroy
+    return super unless persisted?
+
+    self.class.with_destroy_cascade(id) { super }
   end
 
   # The plan currently funding the subscription bucket. It may already have
@@ -469,6 +514,33 @@ class Company < ApplicationRecord
   end
 
   private
+
+  # Storage teardown for #destroy (declared among callbacks; runs after every
+  # dependent: :destroy association). StoredFiles die individually so each
+  # blob gets its purge job; folders then delete deepest-first, leaving every
+  # parent empty for Folder#prevent_destroy_if_not_empty.
+  def destroy_storage_cascade
+    stored_files.to_a.each(&:destroy!)
+    destroy_folders_deepest_first
+  end
+
+  def destroy_folders_deepest_first
+    records = folders.reload.to_a
+    by_id = records.index_by(&:id)
+    records.sort_by { |folder| -folder_depth(folder, by_id) }.each(&:destroy!)
+  end
+
+  def folder_depth(folder, by_id)
+    depth = 0
+    current = folder
+    seen = {}
+    while current && !seen[current.id]
+      seen[current.id] = true
+      depth += 1
+      current = current.parent_id && by_id[current.parent_id]
+    end
+    depth
+  end
 
   def create_default_dashboard
     dashboards.find_or_create_by!(name: Dashboard::DEFAULT_NAME) do |dashboard|

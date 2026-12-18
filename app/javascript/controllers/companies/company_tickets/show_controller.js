@@ -292,7 +292,7 @@ export default class Companies_CompanyTickets_ShowController extends Companies_L
               class="w-full px-3 py-2 border border-line rounded-lg bg-card text-sm text-foreground focus:ring-2 focus:ring-primary outline-none placeholder:text-muted-foreground"></textarea>
             <div class="flex items-center justify-between gap-3">
               <div class="flex flex-col gap-1">
-                <input type="file" name="company_ticket_comment[file_attachments][]"
+                <input type="file" name="company_ticket_comment[files][]"
                   accept="image/png,image/jpeg,.xls,.xlsx"
                   class="text-sm text-muted-foreground cursor-pointer">
                 <span class="text-xs text-muted-foreground">${translate("1 image (PNG/JPEG, up to 2MB) or 1 Excel file (up to 1MB)")}</span>

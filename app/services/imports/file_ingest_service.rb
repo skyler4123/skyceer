@@ -66,6 +66,7 @@ module Imports
           company: @company,
           folder: @import.folder,
           name: name,
+          attachment_name: "source_file",
           metadata: { "row_count" => row_count }
         )
         stored_file.file.attach(

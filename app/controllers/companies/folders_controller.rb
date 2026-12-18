@@ -14,7 +14,7 @@ class Companies::FoldersController < Companies::ApplicationController
       format.html { render html: "", layout: true }
       format.json do
         current_folder = find_current_folder
-        folders = current_folder ? current_folder.children.order(:name) : current_company.folders.where(parent_id: nil).order(:name)
+        folders = current_folder ? current_folder.children.visible.order(:name) : current_company.folders.visible.where(parent_id: nil).order(:name)
         folders = folders.includes(stored_files: { file_attachment: :blob })
 
         render json: {
@@ -24,10 +24,12 @@ class Companies::FoldersController < Companies::ApplicationController
         }
       end
     end
+  rescue ActiveRecord::RecordNotFound
+    render json: { errors: [ "Folder not found" ] }, status: :not_found
   end
 
   def show
-    folder = current_company.folders.includes(children: {}).find(params[:id])
+    folder = current_company.folders.visible.includes(children: {}).find(params[:id])
     file_scope = folder.stored_files.order(:name).includes(file_attachment: :blob)
     requested_page = params[:page].to_s.match?(/\A\d+\z/) ? params[:page].to_i : 1
     @pagy, files = pagy(:offset, file_scope, page: [ requested_page, 1 ].max,
@@ -43,7 +45,7 @@ class Companies::FoldersController < Companies::ApplicationController
       format.json do
         render json: {
           folder: format_folder(folder),
-          subfolders: folder.children.order(:name).map { |f| format_folder(f) },
+          subfolders: folder.children.visible.order(:name).map { |f| format_folder(f) },
           files: files.map { |sf| format_file(sf) },
           pagination: @pagy.data_hash,
           breadcrumbs: breadcrumbs_for(folder)
@@ -67,7 +69,7 @@ class Companies::FoldersController < Companies::ApplicationController
   end
 
   def update
-    folder = current_company.folders.find(params[:id])
+    folder = current_company.folders.visible.find(params[:id])
 
     if folder.update(folder_params)
       render json: { folder: format_folder(folder), message: "Folder updated successfully" }, status: :ok
@@ -81,7 +83,7 @@ class Companies::FoldersController < Companies::ApplicationController
   end
 
   def destroy
-    folder = current_company.folders.find(params[:id])
+    folder = current_company.folders.visible.find(params[:id])
 
     if folder.destroy
       render json: { message: "Folder deleted successfully" }, status: :ok
@@ -101,7 +103,7 @@ class Companies::FoldersController < Companies::ApplicationController
   def find_current_folder
     return nil if params[:parent_id].blank?
 
-    current_company.folders.find(params[:parent_id])
+    current_company.folders.visible.find(params[:parent_id])
   end
 
   def breadcrumbs_for(folder)

@@ -196,6 +196,56 @@ RSpec.describe CompanyTicket do
     end
   end
 
+  describe "attachments" do
+    def ticket_with_files
+      build_ticket.tap(&:save!)
+    end
+
+    def upload(name: "one.pdf", content_type: "application/pdf", io: "%PDF-1.4")
+      upload_hash(io, filename: name, content_type: content_type)
+    end
+
+    it "persists up to 5 files in the system ticket slot" do
+      ticket = ticket_with_files
+      5.times { |i| attach_slot(ticket, :files, upload(name: "f#{i}.pdf")) }
+
+      expect(ticket.reload.files.size).to eq(5)
+      expect(ticket.files.first.attachment_name).to eq("files")
+      expect(ticket.files.first.folder.name).to eq("files")
+      expect(ticket.files.first.folder.parent.name).to eq("company_tickets")
+      expect(ticket.file_attachment_urls.size).to eq(5)
+      expect(ticket.file_attachment_urls.first).to include("/rails/active_storage/")
+    end
+
+    it "rejects a 6th file and persists none" do
+      ticket = ticket_with_files
+      5.times { |i| attach_slot(ticket, :files, upload(name: "f#{i}.pdf")) }
+
+      expect {
+        attach_slot(ticket, :files, upload(name: "sixth.pdf"))
+      }.to raise_error(ActiveRecord::RecordInvalid, /cannot have more than 5/)
+      expect(ticket.reload.files.size).to eq(5)
+    end
+
+    it "rejects an oversized file" do
+      ticket = ticket_with_files
+
+      expect {
+        attach_slot(ticket, :files, upload(name: "big.pdf", io: "%PDF" + "a" * (5.megabytes + 1)))
+      }.to raise_error(ActiveRecord::RecordInvalid, /too big/)
+      expect(ticket.reload.files).to be_empty
+    end
+
+    it "rejects disallowed file types" do
+      ticket = ticket_with_files
+
+      expect {
+        attach_slot(ticket, :files, upload(name: "run.sh", content_type: "application/x-sh", io: "#!/bin/sh"))
+      }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(ticket.reload.files).to be_empty
+    end
+  end
+
   describe "creator deletion" do
     it "blocks hard-deleting the creator while tickets exist" do
       ticket = build_ticket

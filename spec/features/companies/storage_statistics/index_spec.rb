@@ -6,6 +6,9 @@ RSpec.feature "Companies::StorageStatistics Index", type: :feature, js: true do
   let!(:folder) { Folder.create!(company: company, name: "Bucket-#{SecureRandom.hex(3)}") }
 
   before do
+    # Seeded demo images/avatar are system StoredFiles and intentionally count
+    # toward totals; clear them so each scenario's math is deterministic.
+    company.stored_files.find_each(&:destroy!)
     sign_in(owner)
     page.execute_script("localStorage.clear()")
 
@@ -66,6 +69,20 @@ RSpec.feature "Companies::StorageStatistics Index", type: :feature, js: true do
 
     expect(find('[data-statistic="total_files"]', wait: 10)).to have_text("2")
     expect(page).to have_selector('[data-chart-container="size"][data-chart-series*="2048"]', wait: 10)
+  end
+
+  scenario "totals include system-stored files while folder count excludes system folders" do
+    employee = create(:employee, company: company)
+    attach_slot(employee, :avatar,
+      upload_hash(File.binread(Rails.root.join("faker/images/randoms/685-200x200.jpg")),
+        filename: "avatar.jpg", content_type: "image/jpeg"),
+      replace: true)
+    Rails.sync_cache.delete(CacheKeyService.company_storage_statistics(company.id))
+
+    visit company_storage_statistics_path(company)
+
+    expect(find('[data-statistic="total_files"]', wait: 10)).to have_text("1")
+    expect(find('[data-statistic="total_folders"]')).to have_text("1")
   end
 
   scenario "shows an empty state without charts when there are no files" do

@@ -30,6 +30,7 @@ RSpec.describe Imports::FileIngestService do
       expect(import.source_file).to be_present
       expect(import.source_file.folder).to eq(import.folder)
       expect(import.source_file.company).to eq(company)
+      expect(import.source_file.attachment_name).to eq("source_file")
       expect(import.source_filename).to eq("products.csv")
       expect(import.source_file_size).to eq(content.bytesize)
       expect(import.source_digest).to eq(Digest::SHA256.hexdigest(content))

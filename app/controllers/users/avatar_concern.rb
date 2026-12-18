@@ -1,11 +1,12 @@
 # app/controllers/users/avatar_concern.rb
 #
 # Users::AvatarConcern — updates the signed-in user's avatar from a multipart
-# upload. The photo is stored on the user's first employee record (User stores
-# no avatar of its own; see User#avatar_employee). Shared by every page that
-# renders the editable avatar() helper.
+# upload. The photo is stored as the user's first employee record's `avatar`
+# StoredFile (slot "avatar" under system/employees/avatar in that employee's
+# company; User stores no avatar of its own — see User#avatar_employee).
+# Shared by every page that renders the editable avatar() helper.
 # Serves Stimulus: avatar_controller (web employee profile, mobile profile)
-# Endpoints: PATCH /users/update_avatar (multipart: user[avatar_attachment])
+# Endpoints: PATCH /users/update_avatar (multipart: user[avatar])
 # Docs: docs/AVATAR.md, docs/MOBILE.md
 module Users::AvatarConcern
   extend ActiveSupport::Concern
@@ -19,37 +20,34 @@ module Users::AvatarConcern
         return
       end
 
-      uploaded = params.require(:user).permit(:avatar_attachment)[:avatar_attachment]
-      errors = avatar_upload_errors(uploaded)
-      if errors.any?
+      uploaded = begin
+        params.require(:user).permit(:avatar)[:avatar]
+      rescue ActionController::ParameterMissing
+        nil
+      end
+      if uploaded.blank?
+        render json: { errors: [ "Avatar is required" ] }, status: :unprocessable_content
+        return
+      end
+
+      begin
+        Storage::AttachService.call(
+          owner: employee,
+          attachment_name: "avatar",
+          files: [ uploaded ],
+          replace: true
+        )
+      rescue ActiveRecord::RecordInvalid => e
+        errors = e.record.errors.full_messages
+        errors = [ e.message ] if errors.empty?
         render json: { errors: errors }, status: :unprocessable_content
         return
       end
 
-      employee.avatar_attachment.attach(uploaded)
-      if employee.save
-        render json: {
-          url: current_user.avatar_url(:profile),
-          message: "Avatar updated!"
-        }
-      else
-        render json: { errors: employee.errors.full_messages }, status: :unprocessable_content
-      end
-    end
-
-    private
-
-    def avatar_upload_errors(uploaded)
-      return [ "Avatar attachment is required" ] if uploaded.blank?
-
-      errors = []
-      if uploaded.size > AVATAR_MAX_FILE_SIZE
-        errors << "Avatar attachment is too big (#{AVATAR_MAX_FILE_SIZE / 1.kilobyte}KB)"
-      end
-      unless AVATAR_ACCEPTABLE_TYPES.include?(uploaded.content_type)
-        errors << "Avatar attachment must be a JPEG or PNG"
-      end
-      errors
+      render json: {
+        url: current_user.avatar_url(:profile),
+        message: "Avatar updated!"
+      }
     end
   end
 end
