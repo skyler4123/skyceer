@@ -241,6 +241,13 @@ RSpec.describe StoredFile, type: :model do
       expect(sf.file.blob.service_name).to eq("test")
     end
 
+    it "accepts the file: constructor attribute, writing to the default provider" do
+      sf = build_file(file: pdf_attach)
+      expect(sf.save).to be(true)
+      expect(sf.test_attachment).to be_attached
+      expect(sf.file.blob.service_name).to eq("test")
+    end
+
     it "reads from the only attached copy when the default copy is missing" do
       stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
       stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
@@ -274,6 +281,26 @@ RSpec.describe StoredFile, type: :model do
       stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[amazon local])
       stub_const("STORED_FILE_FALLBACK_PROVIDER", :google)
       expect(described_class.provider_preference_order.first(3)).to eq(%i[amazon google local])
+    end
+  end
+
+  describe "replica enqueue callback" do
+    it "enqueues a replica job after create when more than one provider is active", :active_job do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+
+      expect { sf.save! }.to have_enqueued_job(Storage::ReplicaJob).with(sf.id)
+    end
+
+    it "enqueues nothing after create with a single active provider", :active_job do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+
+      expect { sf.save! }.not_to have_enqueued_job(Storage::ReplicaJob)
     end
   end
 

@@ -99,6 +99,7 @@ class StoredFile < ApplicationRecord
 
   # --- Callbacks ---
   before_save :sync_file_metadata
+  after_commit :enqueue_replica_job, on: :create, if: -> { STORED_FILE_ACTIVE_PROVIDERS.size > 1 }
 
   # The canonical attachment proxy: the current default provider's copy if
   # attached, else the fallback provider's, else any attached copy in
@@ -111,6 +112,13 @@ class StoredFile < ApplicationRecord
       return attachment if attachment.attached?
     end
     public_send(self.class.attachment_name_for(self.class.default_provider))
+  end
+
+  # Writer matching the old has_one_attached :file setter (constructor
+  # `file:` attribute / `record.file = io`): always writes to the current
+  # default provider's attachment, mirroring the #file getter's fallback.
+  def file=(attachable)
+    public_send("#{self.class.attachment_name_for(self.class.default_provider)}=", attachable)
   end
 
   def download_url(disposition: "attachment")
@@ -308,6 +316,10 @@ class StoredFile < ApplicationRecord
   end
 
   private
+
+  def enqueue_replica_job
+    Storage::ReplicaJob.perform_later(id)
+  end
 
   def folder_same_company
     return if folder.blank? || company_id.blank?

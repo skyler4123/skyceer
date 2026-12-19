@@ -11,7 +11,7 @@ class Companies::StoredFilesController < Companies::ApplicationController
     respond_to do |format|
       format.html { render html: "", layout: true }
       format.json do
-        scope = current_company.stored_files.joins(:folder).merge(Folder.visible).includes(file_attachment: :blob).order(:name)
+        scope = current_company.stored_files.joins(:folder).merge(Folder.visible).includes(local_attachment_attachment: :blob, amazon_attachment_attachment: :blob, test_attachment_attachment: :blob).order(:name)
         scope = scope.where(folder_id: params[:folder_id]) if params[:folder_id].present?
 
         render json: { stored_files: scope.map { |sf| format_file(sf) } }

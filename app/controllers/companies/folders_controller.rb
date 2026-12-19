@@ -15,7 +15,7 @@ class Companies::FoldersController < Companies::ApplicationController
       format.json do
         current_folder = find_current_folder
         folders = current_folder ? current_folder.children.visible.order(:name) : current_company.folders.visible.where(parent_id: nil).order(:name)
-        folders = folders.includes(stored_files: { file_attachment: :blob })
+        folders = folders.includes(stored_files: { local_attachment_attachment: :blob, amazon_attachment_attachment: :blob, test_attachment_attachment: :blob })
 
         render json: {
           folders: folders.map { |f| format_folder(f) },
@@ -30,7 +30,7 @@ class Companies::FoldersController < Companies::ApplicationController
 
   def show
     folder = current_company.folders.visible.includes(children: {}).find(params[:id])
-    file_scope = folder.stored_files.order(:name).includes(file_attachment: :blob)
+    file_scope = folder.stored_files.order(:name).includes(local_attachment_attachment: :blob, amazon_attachment_attachment: :blob, test_attachment_attachment: :blob)
     requested_page = params[:page].to_s.match?(/\A\d+\z/) ? params[:page].to_i : 1
     @pagy, files = pagy(:offset, file_scope, page: [ requested_page, 1 ].max,
                                             limit: STORAGE_FILES_PER_PAGE)

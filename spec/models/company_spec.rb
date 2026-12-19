@@ -398,7 +398,7 @@ RSpec.describe Company, type: :model do
       brand_profile = BrandProfile.create!(company: company, domain: "cascade-#{SecureRandom.hex(4)}.test",
         logo_stored_file: logo)
 
-      blob_ids = company.stored_files.joins(file_attachment: :blob).pluck("active_storage_blobs.id")
+      blob_ids = company.stored_files.joins(StoredFile.attachment_association_name_for(StoredFile.default_provider) => :blob).pluck("active_storage_blobs.id")
       expect(blob_ids).not_to be_empty
 
       perform_enqueued_jobs do
