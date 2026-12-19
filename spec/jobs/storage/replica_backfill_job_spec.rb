@@ -43,9 +43,12 @@ RSpec.describe Storage::ReplicaBackfillJob do
 
     expect(enqueued_jobs_of(Storage::ReplicaJob).size).to eq(2)
     expect(enqueued_jobs_of(Storage::ReplicaJob).map { |job| job[:args].first }).to match_array(expected_batch.map(&:id))
+    expect(enqueued_jobs_of(Storage::ReplicaJob).map { |job| job[:priority] })
+      .to eq([ JOB_PRIORITIES.fetch(:background) ] * 2)
     follow_ups = enqueued_jobs_of(described_class)
     expect(follow_ups.size).to eq(1)
     expect(follow_ups.first[:args]).to eq([ expected_batch.last.id ])
+    expect(follow_ups.first[:priority]).to eq(JOB_PRIORITIES.fetch(:background))
 
     records.each(&:destroy!)
   end

@@ -127,6 +127,23 @@ MOCK_API_PING_URL = resolve_env.("MOCK_API_PING_URL", "http://localhost:4000/api
 # --- Background jobs (config/queue.yml) ---
 JOB_CONCURRENCY = resolve_env.("JOB_CONCURRENCY", 1).to_i
 
+# Project-wide Solid Queue priority tiers (lower runs first; unset jobs
+# default to 0). Values span 0 (highest) to 100 (lowest). Existing jobs
+# that set no priority run at the :critical tier by default.
+JOB_PRIORITIES = {
+  # Highest priority: runs before everything else (also the unset default)
+  critical: 0,
+  # Above normal work: time-sensitive tasks that should not wait long
+  high: 25,
+  # Standard priority for regular background work
+  normal: 50,
+  # Below normal: deferrable work that can wait for idle workers
+  low: 75,
+  # Lowest priority: bulk background chores (e.g. storage replication);
+  # only runs when nothing else is pending
+  background: 100
+}.freeze
+
 # --- Redis (config/redis/shared.yml) ---
 REDIS_URL_PRODUCTION = resolve_env.("REDIS_URL_PRODUCTION", "redis://127.0.0.1:6379/0")
 

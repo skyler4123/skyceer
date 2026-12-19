@@ -186,6 +186,7 @@ RSpec.describe Storage::ReplicaJob do
       job = StoredFile.enqueue_missing_replicas
 
       expect(job.class).to eq(Storage::ReplicaBackfillJob)
+      expect(job.priority).to eq(JOB_PRIORITIES.fetch(:background))
       expect(sf.reload.local_attachment).not_to be_attached
       cleanup_record!(sf)
     end

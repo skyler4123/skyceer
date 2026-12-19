@@ -292,6 +292,8 @@ RSpec.describe StoredFile, type: :model do
       sf.file.attach(**pdf_attach)
 
       expect { sf.save! }.to have_enqueued_job(Storage::ReplicaJob).with(sf.id)
+      enqueued = ActiveJob::Base.queue_adapter.enqueued_jobs.select { |job| job[:job] == Storage::ReplicaJob }
+      expect(enqueued.map { |job| job[:priority] }).to eq([ JOB_PRIORITIES.fetch(:background) ])
     end
 
     it "enqueues nothing after create with a single active provider", :active_job do
@@ -318,6 +320,13 @@ RSpec.describe StoredFile, type: :model do
 
     it "defaults the replication pace to 100 records per minute" do
       expect(STORAGE_REPLICATION_RECORDS_PER_MINUTE).to eq(100)
+    end
+
+    it "pins the project job priority tiers within 0 to 100, strictly increasing" do
+      expect(JOB_PRIORITIES).to eq({ critical: 0, high: 25, normal: 50, low: 75, background: 100 })
+      values = JOB_PRIORITIES.values
+      expect(values).to all(be_between(0, 100))
+      expect(values).to eq(values.sort.uniq)
     end
 
     it "keeps every env entry consistent: fallback nil or active, active providers declared and configured" do

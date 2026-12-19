@@ -443,7 +443,11 @@ it is ~463/min. Tune from `replication_status`'s
 job in Solid Queue (no new batch is scheduled); resuming =
 `StoredFile.enqueue_missing_replicas` again (records whose earlier
 replica jobs failed permanently are picked up by that next sweep).
-Live jobs from new uploads are not paced. Note the sustained rate is
+Live jobs from new uploads are not paced. All replication jobs (live,
+backfill batches, and the backfill loop itself) enqueue at the lowest
+project priority tier, `JOB_PRIORITIES[:background]` (100) — copies only
+run when no normal-priority work is pending; reads are unaffected (the
+`#file` proxy serves primary/fallback). Note the sustained rate is
 the pacing budget: workers may burst through one minute's batch quickly
 (all queues share the `config/queue.yml` worker pool).
 

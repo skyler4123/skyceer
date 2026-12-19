@@ -253,7 +253,7 @@ class StoredFile < ApplicationRecord
   # BootTask-safe entry point: the boot winner only enqueues, the copying
   # happens in Storage::ReplicaJob workers. See docs/STORAGE.md runbook.
   def self.enqueue_missing_replicas
-    Storage::ReplicaBackfillJob.perform_later
+    Storage::ReplicaBackfillJob.set(priority: JOB_PRIORITIES.fetch(:background)).perform_later
   end
 
   # Synchronous backfill for console/rake/emergency use. Prefer
@@ -353,7 +353,7 @@ class StoredFile < ApplicationRecord
   private
 
   def enqueue_replica_job
-    Storage::ReplicaJob.perform_later(id)
+    Storage::ReplicaJob.set(priority: JOB_PRIORITIES.fetch(:background)).perform_later(id)
   end
 
   def folder_same_company

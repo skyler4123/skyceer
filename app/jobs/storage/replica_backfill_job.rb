@@ -30,11 +30,11 @@ module Storage
       records = batch.order(:id).limit(limit).to_a
 
       records.each do |record|
-        Storage::ReplicaJob.perform_later(record.id)
+        Storage::ReplicaJob.set(priority: JOB_PRIORITIES.fetch(:background)).perform_later(record.id)
       end
       return if records.size < limit
 
-      self.class.set(wait: 1.minute).perform_later(records.last.id)
+      self.class.set(wait: 1.minute, priority: JOB_PRIORITIES.fetch(:background)).perform_later(records.last.id)
     end
   end
 end
