@@ -40,6 +40,19 @@ RSpec.describe Storage::ReplicaJob do
       cleanup_record!(sf)
     end
 
+    it "preserves the source content type instead of re-detecting it" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file(name: "data.txt")
+      sf.file.attach(io: StringIO.new("a,b\n1,2\n"), filename: "data.txt", content_type: "text/csv")
+      sf.save!
+
+      sf.replicate_missing_providers!
+
+      expect(sf.local_attachment.blob.content_type).to eq("text/csv")
+      cleanup_record!(sf)
+    end
+
     it "is idempotent: a second run copies nothing and creates no new blob" do
       stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
       stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
