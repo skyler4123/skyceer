@@ -11,7 +11,7 @@
 | Model | File | Key columns |
 |-------|------|-------------|
 | `Folder` | `app/models/folder.rb` | `company_id`, `parent_id` self-join, `name` unique per `[company_id, parent_id]`, `system_managed` (hidden system tree flag) |
-| `StoredFile` | `app/models/stored_file.rb` | `company_id`, `folder_id` required, `attachable_type/id` polymorphic (optional), `attachment_name` owner slot (required when attachable is present), `file_size`, `extension`, `content_type`, `has_one_attached :file` (+ browser and slot variants) |
+| `StoredFile` | `app/models/stored_file.rb` | `company_id`, `folder_id` required, `attachable_type/id` polymorphic (optional), `attachment_name` owner slot (required when attachable is present), `file_size`, `extension`, `content_type`, per-provider `has_one_attached` (`:local_attachment`, `:amazon_attachment`, `:test_attachment`) behind the `#file` proxy (+ browser and slot variants on each) |
 
 - `Folder` is a self-referential tree. Unique `[company_id, parent_id, name]`
   plus a partial root index on `[company_id, name] WHERE parent_id IS NULL`
@@ -38,8 +38,8 @@
   - The association name **is** the slot name, so the system folder path is
     `system/<owner.class.table_name>/<attachment_name>`.
   - `dependent: :destroy` removes the StoredFile rows when the owner is
-    destroyed; each StoredFile's blob is purged through
-    `has_one_attached :file, dependent: :purge_later`.
+    destroyed; each StoredFile's blobs are purged through the per-provider
+    attachments' `dependent: :purge_later` (see §10).
 - `Company` declares `has_many :folders` / `has_many :stored_files` **without**
   `dependent: :destroy`. Teardown runs in `before_destroy
   :destroy_storage_cascade` after every earlier dependent association: it
@@ -150,13 +150,13 @@ Validation maps MIME → category (`image/`, `application/pdf`, text, archive,
 else office) and rejects over-limit with `errors` array.
 
 `StoredFile` declares `:thumb`, `:preview`, `:mini`, `:medium`, `:profile`,
-`:display`, `:card`, and `:full` variants on its `file` attachment. Variants
-are processed lazily; `StoredFile#variant_url(name)` returns a representation
-redirect path (or `nil` for non-images / failures) **without** calling
-`.processed`. `display_url`, `thumb_url`, `preview_url`, and
-`download_url(disposition: "attachment")` wrap the routes. Variants live beside
-the original in the same bucket and are purged with the blob, so deletion stays
-a hard delete.
+`:display`, `:card`, and `:full` variants on **each** per-provider attachment
+(see §10). Variants are processed lazily; `StoredFile#variant_url(name)`
+returns a representation redirect path (or `nil` for non-images / failures)
+**without** calling `.processed`. `display_url`, `thumb_url`, `preview_url`,
+and `download_url(disposition: "attachment")` wrap the routes through the
+`#file` proxy. Variants live beside the original in the same bucket and are
+purged with the blob, so deletion stays a hard delete.
 
 ## 4. Backend
 
@@ -181,8 +181,13 @@ Controllers (Shell-First, `errors` plural):
   404 JSON).
 - Policies `Companies::FoldersPolicy`, `Companies::StoredFilesPolicy`
   (`record.can?`); owner bypasses via `all/all`.
-- Object storage is the `amazon` S3 service in `config/storage.yml`
-  (RustFS locally, Cloudflare R2 in production). It sets
+- The default provider is `:local` in development and production (the
+  effective final `config.active_storage.service` line in each environment
+  file — do not re-add a service in the second configure block, it would
+  silently override). The `amazon` S3 service in `config/storage.yml`
+  (RustFS locally, Cloudflare R2 in production) is the second active
+  provider in development and the future production switch target (§10).
+  It sets
   `request_checksum_calculation: when_required`: the AWS SDK's default
   (`when_supported`) adds a CRC32 checksum on top of ActiveStorage's
   `Content-MD5`, and R2 rejects that combination with
@@ -337,6 +342,124 @@ Read-only company-wide overview of storage usage at
 
 BYOS `CompanyStorage`, signed/indirect URLs, versioning, quotas, credit
 deduction — audit columns exist so charging can sum later.
+
+## 10. Multi-provider replication (primary + replicas)
+
+One `StoredFile` row can hold a copy of its file on every **active**
+provider, so the default provider can be switched later (e.g. VPS disk →
+Amazon S3) by backfilling copies and flipping config — no data migration.
+
+### Model
+
+- Declared attachments (explicit macros, no metaprogramming; variants on
+  each): `:local_attachment` (`service: :local`), `:amazon_attachment`
+  (`service: :amazon`), `:test_attachment` (`service: :test`, specs only).
+  google/microsoft get a declaration + `config/storage.yml` entry + service
+  gem (`google-cloud-storage` / `azure-storage-blob`, not in the bundle
+  yet) together when activated — Rails refuses to declare an attachment
+  for an unconfigured service, so activation cannot happen by constants
+  alone.
+- `#file` is a hand-written proxy (getter + writer): the current default
+  provider's attachment if attached → the fallback provider's if set and
+  attached → any attached copy in preference order → the default's
+  (unattached, for writes). All existing `.file` callers (AttachService,
+  folder upload/download, import ingest, validations, variant/download
+  URLs, the `file:` constructor attribute) are unchanged.
+- Each provider copy is its own blob (own `key`, same checksum/metadata,
+  its own `service_name`), so purging one provider never touches another.
+  Destroying a `StoredFile` purges every copy (`dependent: :purge_later`
+  on each attachment) — hard delete in every provider at once.
+
+### Configuration (`config/initializers/constants.rb`)
+
+`STORED_FILE_PROVIDER_CONFIG` per environment, resolved into
+`STORED_FILE_ACTIVE_PROVIDERS` / `STORED_FILE_FALLBACK_PROVIDER`
+(unknown envs fall back to the production entry):
+
+| Env | Default (`config.active_storage.service`) | Active | Fallback |
+|---|---|---|---|
+| production (launch) | `:local` | `[:local]` | `nil` |
+| development | `:local` | `[:local, :amazon]` | `:local` |
+| test | `:test` | `[:test]` | `nil` |
+
+Invariants (spec-enforced in `spec/models/stored_file_spec.rb`): the
+default provider is always in the active list; the fallback is `nil` or in
+the active list. Fallback is only meaningful during a switch window.
+Multi-write mode is simply `active.size >= 2`; a single-entry list is the
+normal steady state and replication no-ops.
+
+### Replication
+
+- `after_commit on: :create` (only when >1 active provider) enqueues
+  `Storage::ReplicaJob` (`storage_replication` queue, retries with
+  backoff). It delegates to `StoredFile#replicate_missing_providers!`:
+  streams the source copy via Tempfile to each missing provider, creates +
+  uploads + attaches a new blob there; re-runs are idempotent, and an
+  attachment whose object was deleted externally is re-uploaded under the
+  same blob/key. The active list is re-read at perform time, so a provider
+  removed while jobs were queued is skipped. Logs record ids/provider
+  only — never filenames (personal data).
+- Variants are **not** copied; they regenerate lazily in whichever
+  provider `#file` resolves to.
+
+### Ops class methods (BootTask/console)
+
+- `StoredFile.enqueue_missing_replicas` — enqueues
+  `Storage::ReplicaBackfillJob`, which enqueues one `ReplicaJob` per
+  incomplete record. **This is the BootTask-safe entry point:** a BootTask
+  block may call it (boot only enqueues; copying happens in workers), but
+  must never copy inline (see `docs/BOOT_TASKS.md`).
+- `StoredFile.backfill_missing_replicas` — synchronous, console/rake only.
+- `StoredFile.missing_replica_count(provider)` — the switch gate: must be
+  0 before flipping the default / purging the old provider.
+- `StoredFile.purge_provider(provider)` — destroys that provider's
+  attachments everywhere (blobs purge via the purge queue), `StoredFile`
+  rows untouched. Refuses the default, the fallback, any still-active
+  provider, and undeclared providers.
+
+Inspect state in a runner: print `STORED_FILE_ACTIVE_PROVIDERS` /
+`STORED_FILE_FALLBACK_PROVIDER`, or call
+`StoredFile.missing_replica_count(:amazon)`.
+
+### Provider-switch runbook
+
+Launch state needs none of this: the app is pre-release, so launch =
+deploy, wipe DB + storage, reseed (no legacy `file` rows exist to migrate).
+For a **future** switch (e.g. production local → amazon):
+
+1. **Personal-data gate first** (`docs/PERSONAL_DATA_PROTECTION.md`):
+   record recipient/region (bucket `skyceer-production`, us-east-1),
+   consent basis, and the hard-delete path before adding a cloud provider
+   in production. STOP-and-ask if unresolved.
+2. Add `:amazon` to production `active` (fallback stays `nil`), deploy.
+   New files dual-write (async); add a dated BootTask
+   (`envs: [:production]`) calling `StoredFile.enqueue_missing_replicas`,
+   deploy, remove the BootTask line once enqueued. Backfill may take
+   days/weeks — that is expected; monitor `missing_replica_count(:amazon)`
+   toward 0.
+3. At ~0, flip production default to `:amazon` **and** set fallback
+   `:local` in the same deploy. Reads serve from amazon where the copy
+   exists, local otherwise; replica jobs finish the remainder and are
+   symmetric (they also keep local copies current while it stays active).
+4. Keep `[:local, :amazon]` for a soak period. Then remove `:local` from
+   `active` and set fallback `nil` (one deploy), then purge old copies
+   (dated BootTask or console: `StoredFile.purge_provider(:local)`).
+5. Optional later deploy: drop the `:local_attachment` declaration and
+   the `local:` entry in `config/storage.yml`.
+
+### Testing
+
+- `spec/models/stored_file_spec.rb` — proxy resolution (default/fallback/
+  any/write paths, `file:` attribute), provider-config invariants, create
+  callback enqueue gating.
+- `spec/jobs/storage/replica_job_spec.rb` — copy correctness (checksum/
+  content), idempotency, missing-object repair, per-provider failure
+  isolation, stale-provider skip, `purge_provider` guards+effect.
+- `spec/jobs/storage/replica_backfill_job_spec.rb` — enqueues only
+  incomplete records.
+- `spec/features/companies/stored_files/replication_spec.rb` — folder UI
+  upload → replica copy exists → download page resolves → delete purges
+  both copies.
 
 ---
 

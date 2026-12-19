@@ -416,11 +416,16 @@ storage through its own cascade (§ Company above), not through a
 | `validate :file_must_be_attached` | — | `file_must_be_attached` | Requires the Active Storage `file` attachment to be attached. |
 | `validate :acceptable_file` | — | `acceptable_file` | Enforces `ACCEPTABLE_STORED_FILE_TYPES` and `STORED_FILE_MAX_SIZES_BY_TYPE` (category via `StoredFile.file_category`); reports MIME/size errors on the candidate before save. |
 | `before_save :sync_file_metadata` | — | `sync_file_metadata` | Copies `file.blob` audit columns (`file_size`, `content_type`, `extension` from filename) so billing can sum without touching blobs. Fills `name` from blob filename when blank. |
+| `after_commit :enqueue_replica_job, on: :create` (only when >1 active provider) | — | `enqueue_replica_job` | Enqueues `Storage::ReplicaJob` to copy the new file to every other active provider. No-op in single-provider mode. See `docs/STORAGE.md` §10. |
 
 Associations: `belongs_to :folder`, `belongs_to :attachable, polymorphic: true,
-optional: true`, `has_one_attached :file, dependent: :purge_later` with variants
-`:mini`, `:medium`, `:profile`, `:display`, `:card`, `:full`, `:thumb`,
-`:preview` (see `docs/STORAGE.md`). `effective_content_type` /
+optional: true`, per-provider `has_one_attached :local_attachment` /
+`:amazon_attachment` / `:test_attachment` (each `dependent: :purge_later`)
+with variants `:mini`, `:medium`, `:profile`, `:display`, `:card`, `:full`,
+`:thumb`, `:preview` on every attachment (see `docs/STORAGE.md`). The
+`file` reader/writer is a hand-written proxy over those attachments
+(default provider → fallback → any attached), so `.file` callers and the
+`file:` constructor attribute keep working unchanged. `effective_content_type` /
 `effective_byte_size` expose blob values before metadata sync, so owner
 validations can run pre-save. `discard_failed_upload!` destroys a persisted row
 after a storage upload failure (rescued/logged best-effort). `Storage::AttachService`
