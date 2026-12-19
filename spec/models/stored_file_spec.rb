@@ -316,6 +316,10 @@ RSpec.describe StoredFile, type: :model do
       expect(STORED_FILE_PROVIDER_CONFIG.fetch(:test)).to eq({ active: %i[test], fallback: nil })
     end
 
+    it "defaults the replication pace to 100 records per minute" do
+      expect(STORAGE_REPLICATION_RECORDS_PER_MINUTE).to eq(100)
+    end
+
     it "keeps every env entry consistent: fallback nil or active, active providers declared and configured" do
       configured = File.read(Rails.root.join("config/storage.yml")).scan(/^([a-z_]+):/).flatten.map(&:to_sym)
       STORED_FILE_PROVIDER_CONFIG.each_value do |config|
@@ -325,6 +329,50 @@ RSpec.describe StoredFile, type: :model do
           expect(configured).to include(provider)
         end
       end
+    end
+  end
+
+  describe ".replication_status" do
+    it "reports counts, percent copied, pace and ETA for a provider" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      stub_const("STORAGE_REPLICATION_RECORDS_PER_MINUTE", 10)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      sf.save!
+
+      status = described_class.replication_status(:local)
+      missing = described_class.missing_replica_count(:local)
+      total = described_class.count
+
+      expect(status[:provider]).to eq(:local)
+      expect(status[:total_files]).to eq(total)
+      expect(status[:missing_files]).to eq(missing)
+      expect(status[:copied_files]).to eq(total - missing)
+      expect(status[:percent_copied]).to eq(((total - missing) * 100.0 / total).round(2))
+      expect(status[:records_per_minute]).to eq(10)
+      expect(status[:estimated_minutes_remaining]).to eq((missing / 10.0).ceil)
+    end
+  end
+
+  describe "#replication_status" do
+    it "lists present and missing active providers for the record" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      sf.save!
+
+      expect(sf.replication_status).to eq({ present_providers: %i[test], missing_providers: %i[local] })
+      expect(sf.replication_complete?).to be(false)
+
+      sf.replicate_missing_providers!
+      local_blob = sf.local_attachment.blob
+      expect(sf.replication_status).to eq({ present_providers: %i[test local], missing_providers: [] })
+      expect(sf.replication_complete?).to be(true)
+
+      sf.destroy!
+      local_blob.service.delete(local_blob.key)
     end
   end
 end

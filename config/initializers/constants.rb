@@ -703,6 +703,14 @@ STORED_FILE_ATTACHMENTS_BY_PROVIDER = {
   test: :test_attachment
 }.freeze
 
+# Backfill pace for multi-provider replication: Storage::ReplicaBackfillJob
+# enqueues at most this many per-record replica jobs per run, then
+# reschedules itself after a minute. This is the speed knob for a large
+# provider switch (e.g. 40 TB over 1-2 months): tune via ENV/credentials
+# without a deploy, and watch StoredFile.replication_status for progress.
+# New-upload replication is not paced. See docs/STORAGE.md §10.
+STORAGE_REPLICATION_RECORDS_PER_MINUTE = resolve_env.("STORAGE_REPLICATION_RECORDS_PER_MINUTE", 100).to_i
+
 # =============================================================================
 # Import — user-prepared CSV ingestion (docs/IMPORT.md)
 # Tables: imports/import_logs. Services: Imports::. Controller: Companies::ImportsController.

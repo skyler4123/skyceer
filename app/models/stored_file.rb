@@ -228,6 +228,27 @@ class StoredFile < ApplicationRecord
     where.missing(attachment_association_name_for(provider)).count
   end
 
+  # Sync progress for one provider, computed on demand from attachment
+  # presence (no stored counters): counts, percent copied, the pace budget,
+  # and minutes remaining at that pace. Attachment presence only — the
+  # replica job additionally verifies each object is reachable.
+  def self.replication_status(provider)
+    provider = provider.to_sym
+    missing = missing_replica_count(provider)
+    total = count
+    copied = total - missing
+    rate = STORAGE_REPLICATION_RECORDS_PER_MINUTE
+    {
+      provider: provider,
+      total_files: total,
+      copied_files: copied,
+      missing_files: missing,
+      percent_copied: total.zero? ? 100.0 : (copied * 100.0 / total).round(2),
+      records_per_minute: rate,
+      estimated_minutes_remaining: rate.to_i.positive? ? (missing.to_f / rate).ceil : nil
+    }
+  end
+
   # Enqueues the backfill batch job and returns immediately. This is the
   # BootTask-safe entry point: the boot winner only enqueues, the copying
   # happens in Storage::ReplicaJob workers. See docs/STORAGE.md runbook.
@@ -268,6 +289,20 @@ class StoredFile < ApplicationRecord
       purged += 1
     end
     purged
+  end
+
+  # This record's copy state across the active providers (attachment
+  # presence; see replication_complete?).
+  def replication_status
+    present = STORED_FILE_ACTIVE_PROVIDERS.select do |provider|
+      public_send(self.class.attachment_name_for(provider)).attached?
+    end
+    { present_providers: present, missing_providers: STORED_FILE_ACTIVE_PROVIDERS - present }
+  end
+
+  # True when every active provider holds a copy of this file.
+  def replication_complete?
+    replication_status[:missing_providers].empty?
   end
 
   # Copies this file to every active provider that does not already hold a

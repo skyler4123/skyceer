@@ -405,13 +405,20 @@ normal steady state and replication no-ops.
 ### Ops class methods (BootTask/console)
 
 - `StoredFile.enqueue_missing_replicas` — enqueues
-  `Storage::ReplicaBackfillJob`, which enqueues one `ReplicaJob` per
-  incomplete record. **This is the BootTask-safe entry point:** a BootTask
-  block may call it (boot only enqueues; copying happens in workers), but
-  must never copy inline (see `docs/BOOT_TASKS.md`).
+  `Storage::ReplicaBackfillJob` and returns immediately. **This is the
+  BootTask-safe entry point:** a BootTask block may call it (boot only
+  enqueues; copying happens in workers), but must never copy inline (see
+  `docs/BOOT_TASKS.md`).
 - `StoredFile.backfill_missing_replicas` — synchronous, console/rake only.
 - `StoredFile.missing_replica_count(provider)` — the switch gate: must be
   0 before flipping the default / purging the old provider.
+- `StoredFile.replication_status(provider)` — sync progress for one
+  provider: `total_files`, `copied_files`, `missing_files`,
+  `percent_copied`, `records_per_minute`, and
+  `estimated_minutes_remaining` at the current pace (computed on demand
+  from attachment presence). Per record: `record.replication_status`
+  (`present_providers` / `missing_providers`) and
+  `record.replication_complete?`.
 - `StoredFile.purge_provider(provider)` — destroys that provider's
   attachments everywhere (blobs purge via the purge queue), `StoredFile`
   rows untouched. Refuses the default, the fallback, any still-active
@@ -419,7 +426,26 @@ normal steady state and replication no-ops.
 
 Inspect state in a runner: print `STORED_FILE_ACTIVE_PROVIDERS` /
 `STORED_FILE_FALLBACK_PROVIDER`, or call
-`StoredFile.missing_replica_count(:amazon)`.
+`StoredFile.replication_status(:amazon)`.
+
+### Backfill pacing
+
+`Storage::ReplicaBackfillJob` does **not** enqueue every incomplete
+record at once. Each run enqueues replica jobs for the next
+`STORAGE_REPLICATION_RECORDS_PER_MINUTE` incomplete records after an id
+cursor (default 100, env/credential-tunable via `resolve_env` in
+`config/initializers/constants.rb`), then reschedules itself after a
+minute with the advanced cursor; a short batch ends the sweep. This is
+the speed knob for a large switch — e.g. 40 TB at ~10 MB average file
+size is ~4M files ≈ 46 records/min for a 60-day sync; at ~1 MB average
+it is ~463/min. Tune from `replication_status`'s
+`estimated_minutes_remaining`. Pausing = delete the scheduled backfill
+job in Solid Queue (no new batch is scheduled); resuming =
+`StoredFile.enqueue_missing_replicas` again (records whose earlier
+replica jobs failed permanently are picked up by that next sweep).
+Live jobs from new uploads are not paced. Note the sustained rate is
+the pacing budget: workers may burst through one minute's batch quickly
+(all queues share the `config/queue.yml` worker pool).
 
 ### Provider-switch runbook
 
@@ -434,9 +460,11 @@ For a **future** switch (e.g. production local → amazon):
 2. Add `:amazon` to production `active` (fallback stays `nil`), deploy.
    New files dual-write (async); add a dated BootTask
    (`envs: [:production]`) calling `StoredFile.enqueue_missing_replicas`,
-   deploy, remove the BootTask line once enqueued. Backfill may take
-   days/weeks — that is expected; monitor `missing_replica_count(:amazon)`
-   toward 0.
+   deploy, remove the BootTask line once enqueued. Backfill is paced by
+   `STORAGE_REPLICATION_RECORDS_PER_MINUTE` (see "Backfill pacing") and
+   may take weeks/months at large scale — that is expected; monitor
+   `StoredFile.replication_status(:amazon)` (missing count + ETA) toward
+   0, raising the pace via ENV if the window requires it.
 3. At ~0, flip production default to `:amazon` **and** set fallback
    `:local` in the same deploy. Reads serve from amazon where the copy
    exists, local otherwise; replica jobs finish the remainder and are
@@ -451,12 +479,13 @@ For a **future** switch (e.g. production local → amazon):
 
 - `spec/models/stored_file_spec.rb` — proxy resolution (default/fallback/
   any/write paths, `file:` attribute), provider-config invariants, create
-  callback enqueue gating.
+  callback enqueue gating, `replication_status` APIs.
 - `spec/jobs/storage/replica_job_spec.rb` — copy correctness (checksum/
   content), idempotency, missing-object repair, per-provider failure
   isolation, stale-provider skip, `purge_provider` guards+effect.
-- `spec/jobs/storage/replica_backfill_job_spec.rb` — enqueues only
-  incomplete records.
+- `spec/jobs/storage/replica_backfill_job_spec.rb` — enqueues at most the
+  per-minute pace, reschedules from the cursor, stops on a short batch,
+  never enqueues complete records.
 - `spec/features/companies/stored_files/replication_spec.rb` — folder UI
   upload → replica copy exists → download page resolves → delete purges
   both copies.
