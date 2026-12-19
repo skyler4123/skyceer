@@ -6,10 +6,17 @@
 # Why it exists: centralizes upload metadata, MIME/size validation, and import
 # bookkeeping; the polymorphic attachable lets a file belong to an import or
 # another record without a per-domain table.
-# How it works: has_one_attached :file with browser variants (:thumb, :preview)
-# plus the shared slot variants (:mini, :medium, :profile, :display, :card,
-# :full); variants are uploaded beside the original and purged with the blob on
-# delete (dependent: :purge_later). attachment_name discriminates owner slots
+# How it works: one named has_one_attached per declared storage provider
+# (:local_attachment, :amazon_attachment, :test_attachment; google/microsoft
+# get their declaration + service gem + storage.yml entry together when
+# activated), each with the browser variants
+# (:thumb, :preview) plus the shared slot variants (:mini, :medium,
+# :profile, :display, :card, :full); variants are uploaded beside the
+# original and purged with the blob on delete (dependent: :purge_later).
+# #file is a proxy returning the current default provider's attachment, then
+# the fallback provider's, then any attached provider's — so every existing
+# .file caller keeps working while copies replicate between providers (see
+# STORED_FILE_PROVIDER_CONFIG and docs/STORAGE.md). attachment_name discriminates owner slots
 # ("avatar", "images", "files", "image", "file"); it is required when attachable
 # is present and nil for plain folder-browser uploads. before_save syncs
 # file_size, content_type, extension, and name from the blob. Validations
@@ -18,8 +25,9 @@
 # row counts live in metadata via store_accessor (see docs/STORAGE.md,
 # docs/IMPORT.md).
 # Main associations: belongs_to :company (touch), :folder, :attachable
-# (polymorphic, optional); has_one_attached :file (+:thumb, :preview, :mini,
-# :medium, :profile, :display, :card, :full variants).
+# (polymorphic, optional); per-provider has_one_attached attachments
+# (+:thumb, :preview, :mini, :medium, :profile, :display, :card, :full
+# variants on each), read through the #file proxy.
 class StoredFile < ApplicationRecord
   attribute :permission_resource_name, :string, default: -> { self.name }
   store_accessor :metadata, :row_count
@@ -37,7 +45,38 @@ class StoredFile < ApplicationRecord
   has_many :versions, class_name: "StoredFile", foreign_key: :parent_stored_file_id, dependent: :nullify, inverse_of: :parent_stored_file
   has_many :signature_requests, dependent: :destroy
 
-  has_one_attached :file, dependent: :purge_later do |attachable|
+  # One attachment per storage provider, declared explicitly (no
+  # metaprogramming): STORED_FILE_ATTACHMENTS_BY_PROVIDER maps provider ->
+  # attachment for runtime dispatch, but the macros stay written out so a
+  # provider cannot appear/disappear by configuration alone. Variants are
+  # repeated on each attachment so whichever copy #file resolves to can
+  # render them (generated lazily in that provider's service).
+  has_one_attached :local_attachment, service: :local, dependent: :purge_later do |attachable|
+    attachable.variant :mini, resize_to_limit: STORAGE_MINI_DIMENSIONS
+    attachable.variant :medium, resize_to_limit: AVATAR_MEDIUM_DIMENSIONS
+    attachable.variant :profile, resize_to_limit: AVATAR_PROFILE_DIMENSIONS
+    attachable.variant :display, resize_to_limit: STORAGE_DISPLAY_DIMENSIONS
+    attachable.variant :card, resize_to_fill: AVATAR_CARD_DIMENSIONS
+    attachable.variant :full, resize_to_limit: AVATAR_FULL_DIMENSIONS
+    attachable.variant :thumb, resize_to_limit: STORAGE_THUMB_DIMENSIONS
+    attachable.variant :preview, resize_to_limit: STORAGE_PREVIEW_DIMENSIONS
+  end
+
+  has_one_attached :amazon_attachment, service: :amazon, dependent: :purge_later do |attachable|
+    attachable.variant :mini, resize_to_limit: STORAGE_MINI_DIMENSIONS
+    attachable.variant :medium, resize_to_limit: AVATAR_MEDIUM_DIMENSIONS
+    attachable.variant :profile, resize_to_limit: AVATAR_PROFILE_DIMENSIONS
+    attachable.variant :display, resize_to_limit: STORAGE_DISPLAY_DIMENSIONS
+    attachable.variant :card, resize_to_fill: AVATAR_CARD_DIMENSIONS
+    attachable.variant :full, resize_to_limit: AVATAR_FULL_DIMENSIONS
+    attachable.variant :thumb, resize_to_limit: STORAGE_THUMB_DIMENSIONS
+    attachable.variant :preview, resize_to_limit: STORAGE_PREVIEW_DIMENSIONS
+  end
+
+  # Test-only Disk service (config/storage.yml `test:`): declared so specs
+  # write through the same #file proxy as production. Never active outside
+  # the test environment's provider config.
+  has_one_attached :test_attachment, service: :test, dependent: :purge_later do |attachable|
     attachable.variant :mini, resize_to_limit: STORAGE_MINI_DIMENSIONS
     attachable.variant :medium, resize_to_limit: AVATAR_MEDIUM_DIMENSIONS
     attachable.variant :profile, resize_to_limit: AVATAR_PROFILE_DIMENSIONS
@@ -60,6 +99,19 @@ class StoredFile < ApplicationRecord
 
   # --- Callbacks ---
   before_save :sync_file_metadata
+
+  # The canonical attachment proxy: the current default provider's copy if
+  # attached, else the fallback provider's, else any attached copy in
+  # preference order. Returns the (unattached) default proxy when nothing is
+  # attached so `candidate.file.attach(...)` on a new record writes to the
+  # default provider. Every pre-existing .file caller keeps working.
+  def file
+    self.class.provider_preference_order.each do |provider|
+      attachment = public_send(self.class.attachment_name_for(provider))
+      return attachment if attachment.attached?
+    end
+    public_send(self.class.attachment_name_for(self.class.default_provider))
+  end
 
   def download_url(disposition: "attachment")
     return nil unless file.attached?
@@ -120,6 +172,24 @@ class StoredFile < ApplicationRecord
   rescue StandardError => e
     Rails.logger.warn("[StoredFile] Failed to discard failed upload #{id}: #{e.class}: #{e.message}")
     nil
+  end
+
+  # The provider new uploads are written to (config.active_storage.service).
+  def self.default_provider
+    Rails.application.config.active_storage.service.to_sym
+  end
+
+  # Provider -> attachment name (STORED_FILE_ATTACHMENTS_BY_PROVIDER).
+  def self.attachment_name_for(provider)
+    STORED_FILE_ATTACHMENTS_BY_PROVIDER.fetch(provider.to_sym)
+  end
+
+  # Read/source preference: default first, then the fallback provider (when
+  # set), then the remaining active providers, then any other declared
+  # provider — de-duplicated, nils removed.
+  def self.provider_preference_order
+    [ default_provider, STORED_FILE_FALLBACK_PROVIDER,
+      *STORED_FILE_ACTIVE_PROVIDERS, *STORED_FILE_ATTACHMENTS_BY_PROVIDER.keys ].compact.uniq
   end
 
   # Coarse upload category for a MIME type. Single source of truth for both

@@ -14,7 +14,10 @@ local:
 #   region: us-east-1
 #   bucket: your_own_bucket-<%= Rails.env %>
 
-# Remember not to checkin your GCS keyfile to a repository
+# Remember not to checkin your GCS keyfile to a repository. NOTE: declaring
+# a StoredFile attachment for google/microsoft also needs the
+# google-cloud-storage / azure-storage-blob gems (not in the bundle yet) --
+# add declaration + service config + gem together when activating either.
 # google:
 #   service: GCS
 #   project: your_project

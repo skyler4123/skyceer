@@ -694,13 +694,12 @@ STORED_FILE_FALLBACK_PROVIDER = STORED_FILE_PROVIDER_CONFIG.fetch(
 # are written out explicitly in StoredFile (no metaprogramming); this map is
 # only for runtime dispatch (the .file proxy, jobs, backfill/purge helpers).
 # :test exists so specs write through the same proxy on the test Disk
-# service; google/microsoft are declared but inactive until their
-# config/storage.yml entries are uncommented in the same deploy.
+# service. Only bundle-supported, configured providers are declared:
+# activating google/microsoft means adding the declaration, the
+# config/storage.yml entry, and the service gem in the same deploy.
 STORED_FILE_ATTACHMENTS_BY_PROVIDER = {
   local: :local_attachment,
   amazon: :amazon_attachment,
-  google: :google_attachment,
-  microsoft: :microsoft_attachment,
   test: :test_attachment
 }.freeze
 

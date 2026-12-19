@@ -232,6 +232,51 @@ RSpec.describe StoredFile, type: :model do
     end
   end
 
+  describe "#file proxy" do
+    it "writes through the default provider attachment for an unsaved record" do
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      expect(sf.test_attachment).to be_attached
+      expect(sf.file.attached?).to be(true)
+      expect(sf.file.blob.service_name).to eq("test")
+    end
+
+    it "reads from the only attached copy when the default copy is missing" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.local_attachment.attach(**pdf_attach)
+      sf.save!
+      expect(sf.file.blob.service_name).to eq("local")
+      expect(sf.download_url).to include("/rails/active_storage/blobs/")
+      local_blob = sf.local_attachment.blob
+      sf.local_attachment.purge
+      expect(local_blob.service.exist?(local_blob.key)).to be(false)
+    end
+
+    it "prefers the fallback provider over other attached copies" do
+      allow(Rails.application.config.active_storage).to receive(:service).and_return(:amazon)
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[amazon local test])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", :local)
+      sf = build_file
+      sf.test_attachment.attach(**pdf_attach)
+      sf.local_attachment.attach(**pdf_attach)
+      sf.save!
+      expect(sf.file.blob.service_name).to eq("local")
+      local_blob = sf.local_attachment.blob
+      sf.local_attachment.purge
+      expect(local_blob.service.exist?(local_blob.key)).to be(false)
+      sf.destroy!
+    end
+
+    it "orders providers default first, then fallback, then active, then declared" do
+      allow(Rails.application.config.active_storage).to receive(:service).and_return(:amazon)
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[amazon local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", :google)
+      expect(described_class.provider_preference_order.first(3)).to eq(%i[amazon google local])
+    end
+  end
+
   describe ".provider configuration" do
     it "includes the current default provider in the active list" do
       default = Rails.application.config.active_storage.service.to_sym
