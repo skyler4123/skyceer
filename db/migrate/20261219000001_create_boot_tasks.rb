@@ -2,10 +2,12 @@ class CreateBootTasks < ActiveRecord::Migration[8.1]
   def change
     create_table :boot_tasks, id: :uuid, default: -> { "uuidv7()" } do |t|
       # Infra ledger (no company/user FK, no personal data): one row per
-      # registered one-off boot block name. The first web instance to boot
-      # claims the name (status=running, instance_id stamped); every later
-      # boot skips it. See docs/BOOT_TASKS.md.
+      # (name, environment) replica of a registered one-off boot block.
+      # The first web instance to boot claims the name (status=running,
+      # instance_id stamped); every later boot skips it.
+      # See docs/BOOT_TASKS.md.
       t.string   :name, null: false
+      t.string   :environment, null: false
       t.integer  :status, null: false, default: 0
       t.string   :instance_id
       t.integer  :attempts, null: false, default: 0
@@ -25,6 +27,6 @@ class CreateBootTasks < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :boot_tasks, :name, unique: true
+    add_index :boot_tasks, [ :name, :environment ], unique: true
   end
 end

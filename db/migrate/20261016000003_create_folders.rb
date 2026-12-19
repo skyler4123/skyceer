@@ -4,6 +4,7 @@ class CreateFolders < ActiveRecord::Migration[8.0]
       t.references :company, null: false, foreign_key: true, type: :uuid
       t.uuid :parent_id
       t.string :name, null: false
+      t.boolean :system_managed, default: false, null: false
 
       t.string :external_id, index: true
 
@@ -22,5 +23,7 @@ class CreateFolders < ActiveRecord::Migration[8.0]
     add_index :folders, [ :company_id, :parent_id ]
     add_index :folders, [ :company_id, :parent_id, :name ], unique: true, name: "idx_folders_parent_name_uniq"
     add_index :folders, :parent_id
+    add_index :folders, [ :company_id, :system_managed ]
+    add_index :folders, [ :company_id, :name ], unique: true, where: "parent_id IS NULL", name: "idx_folders_root_name_uniq"
   end
 end
