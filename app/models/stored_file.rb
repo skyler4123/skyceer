@@ -192,6 +192,36 @@ class StoredFile < ApplicationRecord
       *STORED_FILE_ACTIVE_PROVIDERS, *STORED_FILE_ATTACHMENTS_BY_PROVIDER.keys ].compact.uniq
   end
 
+  # Copies this file to every active provider that does not already hold a
+  # reachable copy (see STORED_FILE_PROVIDER_CONFIG). Returns the providers
+  # copied/repaired this run. Every missing provider is attempted; the first
+  # failure is raised after the rest ran, so a retry only redoes what failed.
+  # Logs ids/provider only — filenames can be personal data.
+  def replicate_missing_providers!
+    return [] if STORED_FILE_ACTIVE_PROVIDERS.size < 2
+
+    missing = STORED_FILE_ACTIVE_PROVIDERS.reject { |provider| provider_copy_present?(provider) }
+    return [] if missing.empty?
+
+    source_blob = replication_source_blob
+    raise "no readable source copy for StoredFile #{id}" if source_blob.nil?
+
+    copied = []
+    first_error = nil
+    missing.each do |provider|
+      begin
+        copy_to_provider(provider, source_blob)
+        copied << provider
+      rescue StandardError => e
+        first_error ||= e
+        Rails.logger.warn("[StoredFile] Replica copy failed for #{id} to #{provider}: #{e.class}: #{e.message}")
+      end
+    end
+    raise first_error if first_error
+
+    copied
+  end
+
   # Coarse upload category for a MIME type. Single source of truth for both
   # #max_size_for and Storage::StatisticsService (stats buckets).
   def self.file_category(content_type)
@@ -251,6 +281,60 @@ class StoredFile < ApplicationRecord
 
   def max_size_for(content_type)
     STORED_FILE_MAX_SIZES_BY_TYPE[self.class.file_category(content_type)]
+  end
+
+  # True when the provider's attachment exists and its object is reachable
+  # in that provider's service.
+  def provider_copy_present?(provider)
+    attachment = public_send(self.class.attachment_name_for(provider))
+    return false unless attachment.attached?
+
+    blob = attachment.blob
+    blob.service.exist?(blob.key)
+  rescue StandardError
+    false
+  end
+
+  # First preference-ordered attached copy whose object is reachable.
+  def replication_source_blob
+    self.class.provider_preference_order.each do |provider|
+      attachment = public_send(self.class.attachment_name_for(provider))
+      next unless attachment.attached?
+
+      blob = attachment.blob
+      begin
+        return blob if blob.service.exist?(blob.key)
+      rescue StandardError
+        next
+      end
+    end
+    nil
+  end
+
+  # Streams the source blob (Tempfile via Blob#open, never whole-file in
+  # memory) to the target provider. When the target attachment already
+  # exists its object can only be missing (checked by the caller), so the
+  # bytes are re-uploaded under the same blob/key; otherwise a new blob is
+  # created on the target service, uploaded, then attached — an upload
+  # failure therefore never leaves a dangling attachment pointing at a
+  # missing object (at worst an unattached blob row/object).
+  def copy_to_provider(provider, source_blob)
+    attachment = public_send(self.class.attachment_name_for(provider))
+    source_blob.open do |file|
+      if attachment.attached?
+        blob = attachment.blob
+        blob.service.upload(blob.key, file, checksum: blob.checksum)
+      else
+        blob = ActiveStorage::Blob.create_and_upload!(
+          io: file,
+          filename: source_blob.filename,
+          content_type: source_blob.content_type,
+          metadata: source_blob.metadata,
+          service_name: provider.to_s
+        )
+        attachment.attach(blob)
+      end
+    end
   end
 
   def sync_file_metadata
