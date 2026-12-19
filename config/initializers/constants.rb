@@ -671,6 +671,39 @@ STORAGE_DISPLAY_DIMENSIONS = [ 800, 800 ].freeze
 # files). Reserved case-insensitively so a user folder cannot shadow it.
 STORAGE_SYSTEM_ROOT_NAME = "system".freeze
 
+# Multi-provider storage (docs/STORAGE.md): StoredFile keeps a copy of each
+# file on every ACTIVE provider; the default provider
+# (config.active_storage.service) receives new uploads and is always a member
+# of the active list. FALLBACK names the preferred read/source provider while
+# a default switch is still copying (nil in steady state). Adding a provider
+# to a list is a deploy-time edit; switching providers later is the backfill
+# runbook in docs/STORAGE.md, not a data migration.
+STORED_FILE_PROVIDER_CONFIG = {
+  test: { active: %i[test], fallback: nil },
+  development: { active: %i[local amazon], fallback: :local },
+  production: { active: %i[local], fallback: nil }
+}.freeze
+STORED_FILE_ACTIVE_PROVIDERS = STORED_FILE_PROVIDER_CONFIG.fetch(
+  Rails.env.to_sym, STORED_FILE_PROVIDER_CONFIG.fetch(:production)
+).fetch(:active).freeze
+STORED_FILE_FALLBACK_PROVIDER = STORED_FILE_PROVIDER_CONFIG.fetch(
+  Rails.env.to_sym, STORED_FILE_PROVIDER_CONFIG.fetch(:production)
+).fetch(:fallback)
+
+# Provider -> StoredFile attachment name. The has_one_attached declarations
+# are written out explicitly in StoredFile (no metaprogramming); this map is
+# only for runtime dispatch (the .file proxy, jobs, backfill/purge helpers).
+# :test exists so specs write through the same proxy on the test Disk
+# service; google/microsoft are declared but inactive until their
+# config/storage.yml entries are uncommented in the same deploy.
+STORED_FILE_ATTACHMENTS_BY_PROVIDER = {
+  local: :local_attachment,
+  amazon: :amazon_attachment,
+  google: :google_attachment,
+  microsoft: :microsoft_attachment,
+  test: :test_attachment
+}.freeze
+
 # =============================================================================
 # Import — user-prepared CSV ingestion (docs/IMPORT.md)
 # Tables: imports/import_logs. Services: Imports::. Controller: Companies::ImportsController.

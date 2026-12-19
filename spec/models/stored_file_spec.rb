@@ -231,4 +231,28 @@ RSpec.describe StoredFile, type: :model do
       expect(sf.effective_byte_size).to eq(123)
     end
   end
+
+  describe ".provider configuration" do
+    it "includes the current default provider in the active list" do
+      default = Rails.application.config.active_storage.service.to_sym
+      expect(STORED_FILE_ACTIVE_PROVIDERS).to include(default)
+    end
+
+    it "pins the launch topology per environment" do
+      expect(STORED_FILE_PROVIDER_CONFIG.fetch(:production)).to eq({ active: %i[local], fallback: nil })
+      expect(STORED_FILE_PROVIDER_CONFIG.fetch(:development)).to eq({ active: %i[local amazon], fallback: :local })
+      expect(STORED_FILE_PROVIDER_CONFIG.fetch(:test)).to eq({ active: %i[test], fallback: nil })
+    end
+
+    it "keeps every env entry consistent: fallback nil or active, active providers declared and configured" do
+      configured = File.read(Rails.root.join("config/storage.yml")).scan(/^([a-z_]+):/).flatten.map(&:to_sym)
+      STORED_FILE_PROVIDER_CONFIG.each_value do |config|
+        expect(config[:fallback].nil? || config[:active].include?(config[:fallback])).to be(true)
+        config[:active].each do |provider|
+          expect(STORED_FILE_ATTACHMENTS_BY_PROVIDER.keys).to include(provider)
+          expect(configured).to include(provider)
+        end
+      end
+    end
+  end
 end

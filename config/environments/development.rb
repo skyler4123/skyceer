@@ -95,8 +95,9 @@ Rails.application.configure do
   # Change to :null_store to avoid any caching.
   config.cache_store = :solid_cache_store
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :amazon
+  # Default provider stays :local from the first block above — see
+  # STORED_FILE_ACTIVE_PROVIDERS in config/initializers/constants.rb.
+  # Do not re-add a service here; this block would silently override it.
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
   config.active_job.queue_adapter = :solid_queue

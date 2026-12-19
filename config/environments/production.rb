@@ -100,7 +100,8 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :amazon
+  # Default provider stays :local from the first block above — see
+  # STORED_FILE_ACTIVE_PROVIDERS in config/initializers/constants.rb.
+  # Do not re-add a service here; this block would silently override it.
 end
 # ----------------------------------------------------------------------------------------------------
