@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -720,6 +720,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000001) do
     t.index ["discarded_at"], name: "index_bom_lines_on_discarded_at"
     t.index ["lifecycle_status"], name: "index_bom_lines_on_lifecycle_status"
     t.index ["workflow_status"], name: "index_bom_lines_on_workflow_status"
+  end
+
+  create_table "boot_tasks", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "status", default: 0, null: false
+    t.string "instance_id"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.text "last_error"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "environment", null: false
+    t.index ["business_type"], name: "index_boot_tasks_on_business_type"
+    t.index ["discarded_at"], name: "index_boot_tasks_on_discarded_at"
+    t.index ["lifecycle_status"], name: "index_boot_tasks_on_lifecycle_status"
+    t.index ["name", "environment"], name: "index_boot_tasks_on_name_and_environment", unique: true
+    t.index ["workflow_status"], name: "index_boot_tasks_on_workflow_status"
   end
 
   create_table "branch_event_appointments", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|

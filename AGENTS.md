@@ -141,6 +141,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | URL/controller structure, Stimulus naming, mandatory table fields | `docs/ARCHITECTURE_GUIDES.md` — technical standards incl. system-fields block |
 | A new resource type or pairwise join | `docs/RESOURCES.md` — gem/system/managed/appointment catalog + atomic-pair recipe |
 | Company seeding, init, or enrich flow | `docs/INIT_AND_ENRICH.md` |
+| One-off tasks that run once on web boot | `docs/BOOT_TASKS.md` — `after_initialize` registry in `config/initializers/boot_tasks.rb`, `boot_tasks` claim ledger, rename-to-rerun |
 | Answering an end-user where/what/how question, or changing the product chatbot corpus | `ai_stream/docs/chatbot/README.md` — sidebar-only contract, page doc contract, generators, and `bin/check_chatbot_docs` |
 
 ## Quick Commands
