@@ -12,7 +12,7 @@ A **merge migration** is *not* a Rails feature. It is a manual housekeeping comm
 2. **Deletes** the now-redundant incremental migration file(s).
 3. **Rewinds** `db/schema.rb`'s `define(version:)` to the newest *surviving* migration timestamp.
 
-Result: the table's full definition lives in **one place**, not scattered across `create_*` + several `add_*` patches. `db/migrate` stays lean (currently 213 files) and readable.
+Result: the table's full definition lives in **one place**, not scattered across `create_*` + several `add_*` patches. `db/migrate` stays lean (currently 309 files) and readable.
 
 | Before merge | After merge |
 |---|---|
@@ -172,6 +172,7 @@ In CI, clear the DB cache or force `db:schema:load` so `schema_migrations` match
 | uncommitted (2026-11-08) | `drop_operation_resolution_not_null_and_unique` (`operations.resolution` nullable; unique index `[company_id, operation_type]` replaces `[company_id, operation_type, resolution]`) | Folded into `create_operations` above System Fields; drop migration deleted; `schema.rb` version rewound `2026_11_08_000001` → `2026_11_07_000002`. |
 | uncommitted (2026-11-18) | `add_accounting_columns_to_commercial_documents`, `add_costing_columns_to_catalog`, `add_workforce_columns`, `add_delivery_columns` (25 references + ~45 columns/indexes across 17 base tables) | Plain columns/indexes folded into each table's own `create_*`; references to ERP tables created later in the same `20261117` block declare the column inline but put `add_foreign_key` in the target's `create_*` (same pattern as `employee_groups.manager_id`); self/earlier references keep `foreign_key:` inline; `schema.rb` version rewound `2026_11_17_000095` → `2026_11_17_000091`. |
 | `51d38434` (2026-12-11) | 13 follow-ups since 2026-11-18: notifications recipient, order fulfillment (backfill dropped), shift-close handovers, service/order-line tax snapshots (FKs in `create_tax_codes`), ticket visibility, employee-comment author (backfill dropped), company-scoped employee email, AI-chat `created_at` index + `reviewed_by`→employees, consent/subject-request tombstones | Folded into each table's `create_*` above System Fields; `drop_company_migration_tables` folded by deleting both `create_company_migrations*` files; `drop_ai_knowledge_tables` deleted alone (no create exists in tree). `schema.rb` version rewound `2026_12_11_075414` → `2026_12_10_000003`; all 307 surviving migrations replayed from scratch, regenerated schema verified order-insensitively identical to pre-merge dump. |
+| `merge migrations` (2026-12-19) | `remove_personal_columns_from_users` (7 columns + `username` unique index), `add_stored_file_slots_and_system_folders` (`stored_files.attachment_name` + composite index; `folders.system_managed` + `[company_id, system_managed]` index + partial root-name unique index), `add_environment_to_boot_tasks` (backfill + null change dropped) | Folded into `create_users` / `create_stored_files` / `create_folders` / `create_boot_tasks` above System Fields; 3 files deleted (312 → 309); `schema.rb` version rewound `2026_12_19_000002` → `2026_12_19_000001`; all 309 replayed from scratch via `db:migrate:primary` + `db:schema:load:{queue,cable,cache}`, regenerated schema set-identical to pre-merge dump (version line + 3 column-order moves only). |
 
 ---
 

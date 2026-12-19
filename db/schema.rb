@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -724,6 +724,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
 
   create_table "boot_tasks", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.string "name", null: false
+    t.string "environment", null: false
     t.integer "status", default: 0, null: false
     t.string "instance_id"
     t.integer "attempts", default: 0, null: false
@@ -739,7 +740,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "environment", null: false
     t.index ["business_type"], name: "index_boot_tasks_on_business_type"
     t.index ["discarded_at"], name: "index_boot_tasks_on_discarded_at"
     t.index ["lifecycle_status"], name: "index_boot_tasks_on_lifecycle_status"
@@ -4850,6 +4850,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
     t.uuid "company_id", null: false
     t.uuid "parent_id"
     t.string "name", null: false
+    t.boolean "system_managed", default: false, null: false
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -4860,7 +4861,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "system_managed", default: false, null: false
     t.index ["company_id", "name"], name: "idx_folders_root_name_uniq", unique: true, where: "(parent_id IS NULL)"
     t.index ["company_id", "parent_id", "name"], name: "idx_folders_parent_name_uniq", unique: true
     t.index ["company_id", "parent_id"], name: "index_folders_on_company_id_and_parent_id"
@@ -9355,6 +9355,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
     t.datetime "indexed_at"
     t.string "attachable_type"
     t.uuid "attachable_id"
+    t.string "attachment_name"
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -9365,7 +9366,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000002) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "attachment_name"
     t.index ["attachable_type", "attachable_id", "attachment_name"], name: "index_stored_files_on_attachable_and_attachment_name"
     t.index ["attachable_type", "attachable_id"], name: "index_stored_files_on_attachable_type_and_attachable_id"
     t.index ["company_id", "folder_id"], name: "index_stored_files_on_company_id_and_folder_id"

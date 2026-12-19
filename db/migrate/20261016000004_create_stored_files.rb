@@ -20,6 +20,7 @@ class CreateStoredFiles < ActiveRecord::Migration[8.0]
       # Polymorphic owner for business reuse (Invoice PDF, Purchase bill image, ...).
       t.string :attachable_type
       t.uuid :attachable_id
+      t.string :attachment_name
 
       t.string :external_id, index: true
 
@@ -37,5 +38,6 @@ class CreateStoredFiles < ActiveRecord::Migration[8.0]
 
     add_index :stored_files, [ :company_id, :folder_id ]
     add_index :stored_files, [ :attachable_type, :attachable_id ]
+    add_index :stored_files, [ :attachable_type, :attachable_id, :attachment_name ], name: "index_stored_files_on_attachable_and_attachment_name"
   end
 end
