@@ -399,6 +399,195 @@ RSpec.describe BootTask, type: :model do
     end
   end
 
+  describe "runner filter (run_on:)" do
+    it "defaults to the web runner and runs on a web boot" do
+      ran = []
+      described_class.define("2026-12-19_example") { ran << :block }
+
+      record = described_class.find_by(name: "2026-12-19_example")
+      expect(record.runner_type).to eq("web")
+      expect(record.runner_type_web?).to be(true)
+
+      described_class.run_all(instance_id: instance_id, logger: quiet_logger, runner_type: :web)
+
+      expect(ran).to eq([ :block ])
+      expect(record.reload.status_completed?).to be(true)
+    end
+
+    it "creates a pending job-runner record at definition time and completes it on a job boot" do
+      ran = []
+      described_class.define("2026-12-19_job_only", run_on: :job) { ran << :block }
+
+      record = described_class.find_by(name: "2026-12-19_job_only")
+      expect(record).to be_persisted
+      expect(record.status_pending?).to be(true)
+      expect(record.runner_type_job?).to be(true)
+
+      described_class.run_all(instance_id: instance_id, logger: quiet_logger, runner_type: :job)
+
+      expect(ran).to eq([ :block ])
+      expect(record.reload.status_completed?).to be(true)
+      expect(record.runner_type).to eq("job")
+    end
+
+    it "skips a job-runner definition on a web boot, leaving the row pending and untouched" do
+      ran = []
+      described_class.define("2026-12-19_job_only", run_on: :job) { ran << :block }
+
+      described_class.run_all(instance_id: instance_id, logger: quiet_logger, runner_type: :web)
+
+      record = described_class.find_by(name: "2026-12-19_job_only")
+      expect(ran).to be_empty
+      expect(record.status_pending?).to be(true)
+      expect(record.attempts).to eq(0)
+      expect(record.instance_id).to be_nil
+    end
+
+    it "accepts run_on given as a string" do
+      described_class.define("2026-12-19_job_only", run_on: "job") { nil }
+
+      expect(described_class.find_by(name: "2026-12-19_job_only").runner_type_job?).to be(true)
+    end
+
+    it "runs an any-runner definition exactly once across fleets (job boots first)" do
+      ran = []
+      described_class.define("2026-12-19_anywhere", run_on: :any) { ran << :block }
+
+      described_class.run_all(instance_id: "job-1", logger: quiet_logger, runner_type: :job)
+      described_class.run_all(instance_id: "web-1", logger: quiet_logger, runner_type: :web)
+
+      record = described_class.find_by(name: "2026-12-19_anywhere")
+      expect(ran).to eq([ :block ])
+      expect(record.status_completed?).to be(true)
+      expect(record.instance_id).to eq("job-1")
+      expect(record.attempts).to eq(1)
+    end
+
+    it "runs an any-runner definition exactly once across fleets (web boots first)" do
+      ran = []
+      described_class.define("2026-12-19_anywhere", run_on: :any) { ran << :block }
+
+      described_class.run_all(instance_id: "web-1", logger: quiet_logger, runner_type: :web)
+      described_class.run_all(instance_id: "job-1", logger: quiet_logger, runner_type: :job)
+
+      record = described_class.find_by(name: "2026-12-19_anywhere")
+      expect(ran).to eq([ :block ])
+      expect(record.status_completed?).to be(true)
+      expect(record.instance_id).to eq("web-1")
+      expect(record.attempts).to eq(1)
+    end
+
+    it "rejects an unknown run_on value and writes no row" do
+      expect { described_class.define("2026-12-19_example", run_on: :banana) { nil } }
+        .to raise_error(ArgumentError, /run_on/)
+      expect(described_class.where(name: "2026-12-19_example").exists?).to be(false)
+    end
+
+    it "rejects a nil run_on and writes no row" do
+      expect { described_class.define("2026-12-19_example", run_on: nil) { nil } }
+        .to raise_error(ArgumentError, /run_on/)
+      expect(described_class.where(name: "2026-12-19_example").exists?).to be(false)
+    end
+
+    it "rejects an empty run_on and writes no row" do
+      expect { described_class.define("2026-12-19_example", run_on: []) { nil } }
+        .to raise_error(ArgumentError, /run_on/)
+      expect(described_class.where(name: "2026-12-19_example").exists?).to be(false)
+    end
+
+    it "updates a pending row's runner_type when the name is redefined with a different run_on" do
+      described_class.define("2026-12-19_example", run_on: :web) { nil }
+      described_class.define("2026-12-19_example", run_on: :job) { nil }
+
+      record = described_class.find_by(name: "2026-12-19_example")
+      expect(record.runner_type_job?).to be(true)
+      expect(record.status_pending?).to be(true)
+    end
+
+    it "does not change a terminal row's runner_type when the name is redefined" do
+      claimed = described_class.claim(name: "2026-12-19_example", instance_id: instance_id)
+      claimed.mark_completed!
+
+      described_class.define("2026-12-19_example", run_on: :job) { nil }
+
+      record = described_class.find_by(name: "2026-12-19_example")
+      expect(record.runner_type_web?).to be(true)
+      expect(record.status_completed?).to be(true)
+    end
+
+    it "runs a repeatable job-runner block on every job boot and never on a web boot" do
+      ran = 0
+      described_class.define("2026-12-19_job_pulse", run_on: :job, repeat: true) { ran += 1 }
+
+      2.times { described_class.run_all(instance_id: "job-1", logger: quiet_logger, runner_type: :job) }
+      described_class.run_all(instance_id: "web-1", logger: quiet_logger, runner_type: :web)
+
+      record = described_class.find_by(name: "2026-12-19_job_pulse")
+      expect(ran).to eq(2)
+      expect(record.attempts).to eq(2)
+      expect(record.runner_type_job?).to be(true)
+    end
+
+    it "runs a repeatable any-runner block on every boot of either fleet, accumulating attempts on one row" do
+      ran = 0
+      described_class.define("2026-12-19_pulse", run_on: :any, repeat: true) { ran += 1 }
+
+      described_class.run_all(instance_id: "web-1", logger: quiet_logger, runner_type: :web)
+      described_class.run_all(instance_id: "job-1", logger: quiet_logger, runner_type: :job)
+      described_class.run_all(instance_id: "web-2", logger: quiet_logger, runner_type: :web)
+
+      record = described_class.find_by(name: "2026-12-19_pulse")
+      expect(ran).to eq(3)
+      expect(record.attempts).to eq(3)
+      expect(record.runner_type_any?).to be(true)
+      expect(record.instance_id).to eq("web-2")
+    end
+
+    it "applies both filters: a job-runner block in the wrong environment does not run on a job boot" do
+      ran = []
+      described_class.define("2026-12-19_dev_job", envs: [ :development ], run_on: :job) { ran << :block }
+
+      described_class.run_all(instance_id: "job-1", logger: quiet_logger, runner_type: :job)
+
+      expect(ran).to be_empty
+      expect(described_class.where(name: "2026-12-19_dev_job").exists?).to be(false)
+    end
+
+    it "treats a legacy tuple without a runner element as a web-runner definition" do
+      ran = []
+      definitions = [ [ "2026-12-19_legacy", -> { ran << :block }, nil, false ] ]
+
+      described_class.run_all(definitions: definitions, instance_id: "job-1", logger: quiet_logger, runner_type: :job)
+      expect(ran).to be_empty
+
+      described_class.run_all(definitions: definitions, instance_id: "web-1", logger: quiet_logger, runner_type: :web)
+      expect(ran).to eq([ :block ])
+      expect(described_class.find_by(name: "2026-12-19_legacy").runner_type_web?).to be(true)
+    end
+  end
+
+  describe ".detected_process_type" do
+    it "detects the standalone job process from bin/jobs" do
+      expect(described_class.detected_process_type(program_name: "bin/jobs", environment: "production")).to eq(:job)
+      expect(described_class.detected_process_type(program_name: "/rails/bin/jobs", environment: "production")).to eq(:job)
+    end
+
+    it "detects the web server process" do
+      expect(described_class.detected_process_type(program_name: "bin/rails server -b 0.0.0.0", environment: "production")).to eq(:web)
+      expect(described_class.detected_process_type(program_name: "/usr/local/bin/puma", environment: "production")).to eq(:web)
+    end
+
+    it "returns nil for rake and unknown CLI processes" do
+      expect(described_class.detected_process_type(program_name: "/usr/bin/rake", environment: "production")).to be_nil
+      expect(described_class.detected_process_type(program_name: "bin/rails runner", environment: "production")).to be_nil
+    end
+
+    it "returns nil in the test environment even for a server program name" do
+      expect(described_class.detected_process_type(program_name: "bin/jobs", environment: "test")).to be_nil
+      expect(described_class.detected_process_type(program_name: "bin/rails server", environment: "test")).to be_nil
+    end
+  end
+
   describe ".default_instance_id" do
     it "is globally unique per call and identifies host and process" do
       first = described_class.default_instance_id

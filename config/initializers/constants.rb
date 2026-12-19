@@ -998,6 +998,11 @@ PURGE_USER_STATUSES = { pending: 0, processing: 1, completed: 2, cancelled: 3, d
 # pending -> running -> completed, or running -> failed on exception.
 BOOT_TASK_STATUSES = { running: 0, completed: 1, failed: 2, pending: 3 }.freeze
 
+# One-off boot task runner fleet (see docs/BOOT_TASKS.md). A task's run_on
+# setting: web (Puma boot only, the default), job (standalone bin/jobs boot
+# only), or any (first eligible boot of either fleet claims it).
+BOOT_TASK_RUNNERS = { web: 0, job: 1, any: 2 }.freeze
+
 # Outbound notification transport.
 NOTIFICATION_CHANNEL_KINDS = { email: 0, slack: 1, teams: 2, zalo: 3, whatsapp: 4, push: 5, sms: 6 }.freeze
 
