@@ -184,12 +184,82 @@ class StoredFile < ApplicationRecord
     STORED_FILE_ATTACHMENTS_BY_PROVIDER.fetch(provider.to_sym)
   end
 
+  # Provider -> ActiveStorage association name for queries (where.missing,
+  # includes): has_one_attached :x defines the :x_attachment association
+  # behind the :x proxy, e.g. :local_attachment_attachment.
+  def self.attachment_association_name_for(provider)
+    :"#{attachment_name_for(provider)}_attachment"
+  end
+
   # Read/source preference: default first, then the fallback provider (when
   # set), then the remaining active providers, then any other declared
   # provider — de-duplicated, nils removed.
   def self.provider_preference_order
     [ default_provider, STORED_FILE_FALLBACK_PROVIDER,
       *STORED_FILE_ACTIVE_PROVIDERS, *STORED_FILE_ATTACHMENTS_BY_PROVIDER.keys ].compact.uniq
+  end
+
+  # Records missing a named attachment for at least one active provider.
+  # Attachment presence only (no object-level exist? check) — the replica
+  # job verifies reachability per provider before skipping. Empty in
+  # single-provider mode, where backfill is meaningless.
+  def self.missing_replicas
+    return none if STORED_FILE_ACTIVE_PROVIDERS.size < 2
+
+    # IN-subqueries per provider, OR-combined: where.missing scopes carry
+    # different LEFT JOINs, which Relation#or rejects as incompatible.
+    scopes = STORED_FILE_ACTIVE_PROVIDERS.map do |provider|
+      where(id: where.missing(attachment_association_name_for(provider)).select(:id))
+    end
+    scopes.reduce { |combined, scope| combined.or(scope) } || none
+  end
+
+  # How many records have no copy on the given provider — the deploy gate
+  # for a provider switch (must reach 0 before the old provider is purged).
+  def self.missing_replica_count(provider)
+    where.missing(attachment_association_name_for(provider)).count
+  end
+
+  # Enqueues the backfill batch job and returns immediately. This is the
+  # BootTask-safe entry point: the boot winner only enqueues, the copying
+  # happens in Storage::ReplicaJob workers. See docs/STORAGE.md runbook.
+  def self.enqueue_missing_replicas
+    Storage::ReplicaBackfillJob.perform_later
+  end
+
+  # Synchronous backfill for console/rake/emergency use. Prefer
+  # enqueue_missing_replicas anywhere boot or request time is involved.
+  def self.backfill_missing_replicas
+    missing_replicas.find_each do |record|
+      record.replicate_missing_providers!
+    end
+  end
+
+  # Removes every copy held on a retired provider (attachment destroyed,
+  # blob purged via Active Storage's purge queue); StoredFile rows and
+  # copies on other providers are untouched. Refuses the default provider,
+  # the fallback provider, any provider still in the active list, and
+  # undeclared providers — retire in order: remove from the active list
+  # (deploy), clear fallback, then purge. Returns the number purged.
+  def self.purge_provider(provider)
+    provider = provider.to_sym
+    raise ArgumentError, "unknown provider: #{provider}" unless STORED_FILE_ATTACHMENTS_BY_PROVIDER.key?(provider)
+    raise ArgumentError, "cannot purge the default provider (#{provider})" if provider == default_provider
+    raise ArgumentError, "cannot purge the fallback provider (#{provider})" if provider == STORED_FILE_FALLBACK_PROVIDER
+    if STORED_FILE_ACTIVE_PROVIDERS.include?(provider)
+      raise ArgumentError, "cannot purge a provider still in the active list (#{provider})"
+    end
+
+    attachment_name = attachment_name_for(provider)
+    purged = 0
+    find_each do |record|
+      attachment = record.public_send(attachment_name)
+      next unless attachment.attached?
+
+      attachment.purge_later
+      purged += 1
+    end
+    purged
   end
 
   # Copies this file to every active provider that does not already hold a

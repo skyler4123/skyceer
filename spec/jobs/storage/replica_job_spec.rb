@@ -136,4 +136,115 @@ RSpec.describe Storage::ReplicaJob do
       expect { described_class.perform_now(id) }.not_to raise_error
     end
   end
+
+  describe "StoredFile replication class methods" do
+    it "finds records missing an active copy and counts them per provider" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      baseline = StoredFile.missing_replica_count(:local)
+      incomplete = build_file(name: "a.pdf")
+      incomplete.file.attach(**pdf_attach)
+      incomplete.save!
+      complete = build_file(name: "b.pdf")
+      complete.file.attach(**pdf_attach)
+      complete.save!
+      complete.replicate_missing_providers!
+
+      expect(StoredFile.missing_replicas).to include(incomplete)
+      expect(StoredFile.missing_replicas).not_to include(complete)
+      expect(StoredFile.missing_replica_count(:local)).to eq(baseline + 1)
+      cleanup_record!(incomplete)
+      cleanup_record!(complete)
+    end
+
+    it "returns no missing replicas with a single active provider" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      expect(StoredFile.missing_replicas.count).to eq(0)
+    end
+
+    it "enqueues the backfill job without copying inline" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      sf.save!
+
+      job = StoredFile.enqueue_missing_replicas
+
+      expect(job.class).to eq(Storage::ReplicaBackfillJob)
+      expect(sf.reload.local_attachment).not_to be_attached
+      cleanup_record!(sf)
+    end
+
+    it "backfills synchronously when asked" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      sf.save!
+
+      StoredFile.backfill_missing_replicas
+
+      expect(sf.reload.local_attachment).to be_attached
+      cleanup_record!(sf)
+    end
+
+    it "skips a provider removed from the active list while its job was queued" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      sf.save!
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test])
+
+      Storage::ReplicaJob.perform_now(sf.id)
+
+      expect(sf.reload.local_attachment).not_to be_attached
+      cleanup_record!(sf)
+    end
+  end
+
+  describe ".purge_provider" do
+    it "purges only that provider's copies and keeps the record and other copies" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      sf = build_file
+      sf.file.attach(**pdf_attach)
+      sf.local_attachment.attach(**pdf_attach)
+      sf.save!
+      local_blob = sf.local_attachment.blob
+
+      expect(StoredFile.purge_provider(:local)).to eq(1)
+
+      sf.reload
+      expect(sf.local_attachment).not_to be_attached
+      expect(sf.test_attachment).to be_attached
+      ActiveStorage::PurgeJob.perform_now(local_blob)
+      expect(local_blob.service.exist?(local_blob.key)).to be(false)
+      cleanup_record!(sf)
+    end
+
+    it "refuses the default provider" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      expect { StoredFile.purge_provider(:test) }.to raise_error(ArgumentError, /default/)
+    end
+
+    it "refuses a provider still in the active list" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test local])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", nil)
+      expect { StoredFile.purge_provider(:local) }.to raise_error(ArgumentError, /active/)
+    end
+
+    it "refuses the fallback provider" do
+      stub_const("STORED_FILE_ACTIVE_PROVIDERS", %i[test])
+      stub_const("STORED_FILE_FALLBACK_PROVIDER", :amazon)
+      expect { StoredFile.purge_provider(:amazon) }.to raise_error(ArgumentError, /fallback/)
+    end
+
+    it "refuses an undeclared provider" do
+      expect { StoredFile.purge_provider(:google) }.to raise_error(ArgumentError, /unknown provider/)
+    end
+  end
 end
