@@ -1,4 +1,5 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
+import { storageHumanSize } from "controllers/helpers/storage_helpers"
 
 export default class Companies_StoredFiles_ShowController extends Companies_LayoutController {
   // File detail — image preview (when the file is an image), metadata,
@@ -82,7 +83,7 @@ export default class Companies_StoredFiles_ShowController extends Companies_Layo
           ${this.previewHTML()}
 
           <div class="mb-6">
-            ${row(translate("Size"), escapeHtml(this.humanSize(sf.file_size)))}
+            ${row(translate("Size"), escapeHtml(storageHumanSize(sf.file_size)))}
             ${row(translate("Type"), escapeHtml(`${sf.extension || "—"} · ${sf.content_type || ""}`))}
             ${row(translate("Created"), escapeHtml(Helpers.companyTime(sf.created_at)))}
           </div>
@@ -102,13 +103,6 @@ export default class Companies_StoredFiles_ShowController extends Companies_Layo
         </div>
       </div>
     `
-  }
-
-  humanSize(bytes) {
-    const n = Number(bytes) || 0
-    if (n < 1024) return `${n} B`
-    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
-    return `${(n / 1024 / 1024).toFixed(1)} MB`
   }
 
   previewHTML() {

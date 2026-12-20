@@ -1,6 +1,6 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 import Companies_Folders_NewModalController from "controllers/companies/folders/new_modal_controller"
-import { storageFileIcon, storageFolderTileHTML, storageViewMode, setStorageViewMode } from "controllers/helpers/storage_helpers"
+import { storageFileIcon, storageFolderTileHTML, storageHumanSize, storageViewMode, setStorageViewMode } from "controllers/helpers/storage_helpers"
 
 export default class Companies_Folders_ShowController extends Companies_LayoutController {
   // Folder detail — toolbar (Cards/List toggle, upload, new folder, delete),
@@ -354,7 +354,7 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
 
   fileMeta(file) {
     const extension = String(file.extension || "").toUpperCase()
-    return `${this.humanSize(file.file_size)}${extension ? ` · ${escapeHtml(extension)}` : ""}`
+    return `${storageHumanSize(file.file_size)}${extension ? ` · ${escapeHtml(extension)}` : ""}`
   }
 
   listHTML() {
@@ -415,7 +415,7 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
           </a>
         </td>
         <td class="hidden sm:table-cell px-4 py-2 text-sm text-muted-foreground">${extension ? escapeHtml(extension) : "—"}</td>
-        <td class="hidden md:table-cell px-4 py-2 text-sm text-muted-foreground">${this.humanSize(file.file_size)}</td>
+        <td class="hidden md:table-cell px-4 py-2 text-sm text-muted-foreground">${storageHumanSize(file.file_size)}</td>
         <td class="hidden lg:table-cell px-4 py-2 text-sm text-muted-foreground">${this.modifiedLabel(file)}</td>
       </tr>
     `
@@ -436,10 +436,4 @@ export default class Companies_Folders_ShowController extends Companies_LayoutCo
     return record?.updated_at ? Helpers.companyTime(record.updated_at) : "—"
   }
 
-  humanSize(bytes) {
-    const n = Number(bytes) || 0
-    if (n < 1024) return `${n} B`
-    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
-    return `${(n / 1024 / 1024).toFixed(1)} MB`
-  }
 }

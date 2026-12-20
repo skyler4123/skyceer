@@ -132,7 +132,6 @@ export default {
     },
     {
       slug: "storage-billing",
-      status: "planned",
       question: {
         en: "Is storage billed or quota-limited?",
         vi: "Lưu trữ có bị tính phí hoặc giới hạn hạn mức không?"
@@ -141,8 +140,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Not yet. Storage has per-file size limits and a type allowlist, but no company quota, no versioning, and no credit deduction for stored bytes. The storage statistics page shows total size, files, folders, and a by-type breakdown, and its numbers are kept for an hour, so it can lag after an upload. Metering and billing storage is tracked as a future capability; the size and file-type records already exist to support it.",
-            vi: "Chưa có. Lưu trữ có giới hạn kích thước từng tệp và danh sách loại cho phép, nhưng chưa có hạn mức công ty, chưa có phiên bản và chưa trừ tín dụng theo dung lượng. Trang thống kê lưu trữ hiện tổng dung lượng, số tệp, số thư mục và phân bổ theo loại; số liệu được giữ một giờ nên có thể chậm sau khi tải lên. Đo và tính phí lưu trữ đang được ghi là khả năng tương lai; dữ liệu kích thước và loại tệp đã có sẵn để hỗ trợ."
+            en: "Yes, storage is billed by the day, but there is no company quota or versioning. The first 250 MB is free. Once a day the app counts your stored files and deducts 100 credits for each GB above the free 250 MB, rounded down to whole credits — so 510 MB in storage costs 25 credits per day. The deduction uses plan credits first, then promo credits, then main credits, and it appears on the Usage page. Per-file size limits and the file-type allowlist still apply, and the storage statistics numbers are kept for an hour, so they can lag after an upload or deletion.",
+            vi: "Có, lưu trữ được tính phí theo ngày, nhưng chưa có hạn mức công ty hay phiên bản tệp. 250 MB đầu tiên được miễn phí. Mỗi ngày, ứng dụng đếm các tệp đã lưu và trừ 100 tín dụng cho mỗi GB vượt quá 250 MB miễn phí, làm tròn xuống thành tín dụng nguyên — vì vậy lưu trữ 510 MB tốn 25 tín dụng mỗi ngày. Tín dụng được trừ từ tín dụng gói trước, rồi tín dụng khuyến mãi, rồi tín dụng chính, và khoản trừ này hiện trên trang Sử dụng. Giới hạn dung lượng từng tệp và danh sách loại tệp cho phép vẫn áp dụng; số liệu ở trang thống kê lưu trữ được giữ trong một giờ nên có thể chậm sau khi tải lên hoặc xóa tệp."
           }
         }
       ]

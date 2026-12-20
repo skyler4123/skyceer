@@ -1,6 +1,13 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 import ApexCharts from "apexcharts"
 import { chartPalette, chartGridColor } from "controllers/helpers/chart_colors"
+import { storageHumanSize } from "controllers/helpers/storage_helpers"
+
+// Usage page (System → Usage) — wallet cards, daily chart, opt-in Usage Logs
+// (5-minute recording window), and the always-visible Storage Logs history.
+// Depends on BE: Companies::UsageController#show, #enable_logging, #disable_logging
+// Endpoints: GET <pathname>.json, POST enable_logging, POST disable_logging
+// Docs: docs/CREDIT_DEDUCTION.md §5.1, docs/STORAGE.md §7
 
 export default class Companies_Usage_ShowController extends Companies_LayoutController {
   static targets = ["usageChart"]
@@ -12,6 +19,7 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
   /** @type {number} */ monthlyTotal = 0
   /** @type {{active: boolean, until: string | null, seconds_remaining: number} | null} */ usageLogging = null
   /** @type {Array<{id: string, action_type: string, change_amount: number, balance_after: number, description: string | null, created_at: string}>} */ usageLogs = []
+  /** @type {StorageLog[]} */ storageLogs = []
 
   async connect() {
     super.connect()
@@ -35,6 +43,7 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
       this.monthlyTotal = response.monthly_total || 0
       this.usageLogging = response.usage_logging || null
       this.usageLogs = response.usage_logs || []
+      this.storageLogs = response.storage_logs || []
     } catch (error) {
       toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to load usage data") })
     }
@@ -192,6 +201,59 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
     `
   }
 
+  formatStorageLogDate(isoString) {
+    return Helpers.companyTime(isoString, "YYYY-MM-DD HH:mm")
+  }
+
+  storageSkipReasonLabel(reason) {
+    const labels = {
+      company_suspended: translate("Suspended — not charged"),
+      system_company: translate("System company — not charged"),
+      no_wallet: translate("No wallet — not charged")
+    }
+    return labels[reason] || "—"
+  }
+
+  storageLogRowsHTML() {
+    return this.storageLogs.map(log => `
+      <tr class="border-t border-line hover:bg-muted/50">
+        <td class="py-2.5 px-4 text-xs text-muted-foreground whitespace-nowrap font-mono">${this.formatStorageLogDate(log.scanned_at)}</td>
+        <td class="py-2.5 px-4 text-sm text-foreground whitespace-nowrap">${storageHumanSize(log.total_bytes)}</td>
+        <td class="py-2.5 px-4 text-sm text-muted-foreground whitespace-nowrap">${storageHumanSize(log.excess_bytes)}</td>
+        <td class="py-2.5 px-4 text-sm font-bold text-foreground whitespace-nowrap font-mono">${this.formatCredits(log.credits_charged)}</td>
+        <td class="py-2.5 px-4 text-sm text-muted-foreground">${this.storageSkipReasonLabel(log.skip_reason)}</td>
+      </tr>
+    `).join("")
+  }
+
+  storageLogBodyHTML() {
+    if (this.storageLogs.length === 0) {
+      return `
+        <div class="py-10 flex flex-col items-center gap-2 text-center">
+          <span class="material-symbols-outlined text-[32px] text-muted-foreground/60">hard_drive</span>
+          <p class="text-sm text-muted-foreground">${translate("No storage history yet")}</p>
+          <p class="text-xs text-muted-foreground">${translate("Storage is counted once a day. The first 250 MB is free; only usage above that is charged.")}</p>
+        </div>
+      `
+    }
+    return `
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="text-[10px] font-bold text-muted-foreground uppercase border-b border-line">
+              <th class="py-2 px-4">${translate("Date")}</th>
+              <th class="py-2 px-4">${translate("Storage Used")}</th>
+              <th class="py-2 px-4">${translate("Over Free Tier")}</th>
+              <th class="py-2 px-4">${translate("Credits Charged")}</th>
+              <th class="py-2 px-4">${translate("Note")}</th>
+            </tr>
+          </thead>
+          <tbody>${this.storageLogRowsHTML()}</tbody>
+        </table>
+      </div>
+    `
+  }
+
   contentHTML() {
     const planBalance = Number(this.wallet?.subscription_credit_balance || 0)
     const hasPlan = planBalance > 0 || Boolean(this.wallet?.subscription_expires_at)
@@ -277,6 +339,17 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
             </div>
           </div>
           ${this.usageLogBodyHTML()}
+        </div>
+
+        <div class="bg-card rounded-xl border border-line p-5">
+          <div class="flex items-center gap-1.5 mb-4">
+            <h3 class="text-sm font-bold text-foreground">${translate("Storage Logs")}</h3>
+            <span
+              ${tooltip(translate("Daily storage count and credits charged. Always visible; the toggle above controls only per-action usage logs."))}
+              class="material-symbols-outlined text-[16px] text-muted-foreground/60 hover:text-muted-foreground cursor-pointer"
+            >info</span>
+          </div>
+          ${this.storageLogBodyHTML()}
         </div>
       </div>
     `

@@ -10,6 +10,22 @@ export const storageViewMode = () => (localStorage.getItem(STORAGE_VIEW_KEY) ===
 /** @param {"cards"|"list"} view */
 export const setStorageViewMode = (view) => localStorage.setItem(STORAGE_VIEW_KEY, view === "list" ? "list" : "cards")
 
+/**
+ * Human-readable byte size (1024-based, one decimal past B). Single owner
+ * for every storage surface: folder browser, file detail, storage
+ * statistics, and the Usage page's Storage Logs.
+ * @param {number} bytes
+ * @returns {string}
+ */
+export const storageHumanSize = (bytes) => {
+  const n = Number(bytes) || 0
+  if (n < 1024) return `${n} B`
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
+  if (n < 1024 ** 3) return `${(n / (1024 * 1024)).toFixed(1)} MB`
+  if (n < 1024 ** 4) return `${(n / 1024 ** 3).toFixed(1)} GB`
+  return `${(n / 1024 ** 4).toFixed(1)} TB`
+}
+
 const EXTENSION_ICONS = {
   jpg: [ "image", "text-primary" ], jpeg: [ "image", "text-primary" ],
   png: [ "image", "text-primary" ], gif: [ "image", "text-primary" ], webp: [ "image", "text-primary" ],

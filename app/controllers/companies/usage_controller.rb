@@ -14,6 +14,10 @@
 # POST .../usage/enable_logging opens a short recording window on the wallet
 # (CompanyWallet#enable_usage_logging!), POST .../usage/disable_logging closes it.
 # While active, show also returns that window's CompanyUsageLog rows.
+#
+# Storage history is separate and always returned (no toggle): the latest
+# STORAGE_HISTORY_LIMIT CompanyStorageUsageLog rows, newest first, for the
+# Usage page's Storage Logs card (docs/STORAGE.md §7).
 class Companies::UsageController < Companies::ApplicationController
   # Read-only usage stays available so a suspended company can see what drained
   # its balance while recovering.
@@ -54,7 +58,8 @@ class Companies::UsageController < Companies::ApplicationController
           live_delta: live_delta,
           monthly_total: monthly&.total_credits.to_i,
           usage_logging: usage_logging_payload(wallet),
-          usage_logs: active_window_logs(wallet)
+          usage_logs: active_window_logs(wallet),
+          storage_logs: storage_logs_payload(current_company)
         }
       end
     end
@@ -105,6 +110,26 @@ class Companies::UsageController < Companies::ApplicationController
       .order(created_at: :desc)
       .limit(USAGE_LOGS_LIMIT)
       .map { |log| format_usage_log(log) }
+  end
+
+  # Always returned, independent of the opt-in logging window above.
+  def storage_logs_payload(company)
+    company.company_storage_usage_logs
+      .order(usage_date: :desc, scan_index: :desc)
+      .limit(STORAGE_HISTORY_LIMIT)
+      .map { |log| format_storage_log(log) }
+  end
+
+  def format_storage_log(log)
+    {
+      id: log.id,
+      scanned_at: log.scanned_at.iso8601,
+      total_bytes: log.total_bytes,
+      excess_bytes: log.excess_bytes,
+      credits_due: log.credits_due,
+      credits_charged: log.credits_charged,
+      skip_reason: log.skip_reason
+    }
   end
 
   def format_usage_log(log)

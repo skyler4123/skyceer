@@ -1,8 +1,8 @@
 # Storage (Folder + StoredFile)
 
-> **Status**: Live v1. Company-scoped S3-like storage with metering-ready audit.
-> Roots act as buckets; files live only inside folders. Direct Rails
-> upload/download; no BYOS or credit deduction yet.
+> **Status**: Live v1. Company-scoped S3-like storage with daily credit billing
+> above a free tier. Roots act as buckets; files live only inside folders.
+> Direct Rails upload/download; no BYOS or quota yet.
 
 ## 1. Models
 
@@ -37,6 +37,9 @@ In `config/initializers/constants.rb`:
 
 Validation maps MIME → category (`image/`, `application/pdf`, text, archive,
 else office) and rejects over-limit with `errors` array.
+
+- `STORAGE_FREE_TIER_BYTES` (250 MB), `STORAGE_CREDITS_PER_GB_PER_DAY` (100),
+  `STORAGE_SCANS_PER_DAY` (1) — storage billing knobs (§7).
 
 ## 3. Backend
 
@@ -114,6 +117,13 @@ Controllers (Shell-First, `errors` plural):
   thumbnails + category icons, Card/List toggle persistence, escaping of markup
   names, no-extension files, thumbnail fallback, 24-file pagination, out-of-range
   redirect, drag-and-drop upload, empty states, panel fill.
+- Billing: `spec/models/company_storage_usage_log_spec.rb`,
+  `spec/services/storage/counter_service_spec.rb`,
+  `spec/services/company_credit_deduction/storage_usage_service_spec.rb`,
+  `spec/jobs/counter_usage_job_spec.rb`,
+  `spec/features/companies/storage_billing/counter_usage_charge_spec.rb` —
+  formula table (510 MB → 25), slot idempotency, suspended/system/no-wallet
+  skips, job failure isolation, Usage page reflects the deduction.
 - Run: `bundle exec parallel_rspec -n 14 spec/models/folder_spec.rb spec/models/stored_file_spec.rb spec/requests/companies/folders_controller_spec.rb spec/requests/companies/stored_files_controller_spec.rb spec/features/companies/folders/index_spec.rb spec/features/companies/folders/show_spec.rb`
 
 ## 6. Storage Statistics page
@@ -162,10 +172,39 @@ Read-only company-wide overview of storage usage at
   `spec/features/companies/storage_statistics/index_spec.rb` (sidebar link,
   cards + charts, BE seeding + cache clear moves the charts, empty state).
 
-## 7. Non-goals (v1)
+## 7. Storage billing
 
-BYOS `CompanyStorage`, signed/indirect URLs, versioning, quotas, credit
-deduction — audit columns exist so charging can sum later.
+- `CounterUsageJob` (`config/recurring.yml`, daily 03:00) →
+  `Storage::CounterService.call(company:, usage_date:, scanned_at:, scan_index: 0)`:
+  sums `StoredFiles.file_size` only (never blobs or variants), writes one
+  `CompanyStorageUsageLog` per company/slot (the unique index makes a scan
+  idempotent), and deducts via `CompanyCreditDeduction::StorageUsageService`
+  (plan → promo → main + `record_credit_usage!`, drained hourly like any
+  deduction).
+- Formula: `due = excess_bytes × STORAGE_CREDITS_PER_GB_PER_DAY ÷ (1.gigabyte × STORAGE_SCANS_PER_DAY)`,
+  integer-floored per scan (510 MB → 25 credits; the first credit appears at
+  260.24 MB used). Log rows snapshot the free tier/rate/scans in force, so
+  tuning constants never rewrites history; rate 0 disables deduction.
+- Skips that still write the log with `credits_charged = 0`: suspended
+  companies (`skip_reason: company_suspended` — no debt spiral while they
+  cannot reach Storage to delete files), system companies, and missing wallet
+  (`no_wallet`). Disabled companies sit outside `Company.for_background_jobs`
+  and get no row.
+- The Usage page renders the newest `STORAGE_HISTORY_LIMIT` scans in an
+  always-visible **Storage Logs** card (no logging toggle); the toggle above
+  it controls only per-action Usage Logs (`docs/CREDIT_DEDUCTION.md` §5.1).
+- Dev seed (`Seed::StorageUsageService`, wired in `Seed::DemoService`): a
+  "Storage Demo" folder whose files' metadata totals 510 MB (tiny placeholder
+  blobs) plus 13 days of log history ending yesterday — including one
+  suspended-skip row — with the wallet untouched and no row for today, so
+  `CounterUsageJob` can be run live in dev. Dev/test only.
+- This job is the sole allowlisted exception to the controller-only deduction
+  boundary (`docs/CREDIT_DEDUCTION.md`; `spec/services/credit_deduction_boundary_spec.rb`).
+
+## 8. Non-goals (v1)
+
+BYOS `CompanyStorage`, signed/indirect URLs, versioning, quotas — billing
+above exists; the audit columns were built for it.
 
 ---
 

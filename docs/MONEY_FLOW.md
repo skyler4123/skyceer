@@ -261,8 +261,10 @@ CompanyCreditDeduction::BaseService#call
 ```
 
 Deduction is **controller-only**; background jobs are free-credit and never call
-this service. The one exception is Auto Balance, which expires plan credits at a
-term boundary — it is a lifecycle write-off, not usage. See
+this service. The exceptions are Auto Balance, which expires plan credits at a
+term boundary — it is a lifecycle write-off, not usage — and daily storage
+rent (`CounterUsageJob` → `Storage::CounterService` →
+`CompanyCreditDeduction::StorageUsageService`, the allowlisted job path). See
 `docs/CREDIT_DEDUCTION.md` for the full service hierarchy and the background-job
 boundary.
 
@@ -287,7 +289,7 @@ wallet.add_to!(balance: :promo, amount:, source:, description:)       # grant pr
 wallet.add_to!(balance: :subscription, amount:, source:, description:) # plan grant / activation
 wallet.deduct_up_to!(balance: :subscription, amount:, source:, ...)   # clamped plan deduction
 wallet.deduct_up_to!(balance: :promo, amount:, source:, ...)          # clamped promo deduction
-wallet.deduct_from!(balance: :main, amount:, source:, description:)   # controller-only main deduction / remainder
+wallet.deduct_from!(balance: :main, amount:, source:, description:)   # controller-only main deduction / remainder (storage-rent chain excepted)
 wallet.expire_subscription_credits!(source:)                          # Auto Balance only
 wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_source:) # Auto Balance/Payment
 ```
@@ -515,7 +517,7 @@ expect(invoice.transactions.sum(:price_cents)).to be >= invoice.price_cents
 | **Credit chain** (`CompanyOrder → CompanyInvoice → CompanyTransaction → CompanyWallet`) | ✅ Complete | `docs/ATOMIC_PURPOSE.md` |
 | **Two-balance wallet** (`main`/`promo`, negative allowed, `with_lock` atomicity, wallet logs) | ✅ Complete | `app/models/company_wallet.rb` |
 | **Top-up** (Mock QR + Mock Redirect gateways, webhooks, WS `top_up_completed`) | ✅ Complete | `app/services/top_ups/create_service.rb` |
-| **Deduction** (`CompanyCreditDeduction::*` after_action, promo→main) | ⚠️ Partial | Controller-only. Only `access_dashboard` wired (`Dashboards#index`); `create_order`/`create_customer` rates defined but no service classes yet |
+| **Deduction** (`CompanyCreditDeduction::*` after_action, promo→main) | ⚠️ Partial | Controller-only, plus daily storage rent (`CounterUsageJob`, allowlisted exception). Only `access_dashboard` wired (`Dashboards#index`); `create_order`/`create_customer` rates defined but no service classes yet |
 | **Company suspension** (derived `workflow_status`, hard web/API/mobile block, ram_cache boolean) | ✅ Complete | `docs/CREDIT_DEDUCTION.md` §4–5 |
 | **Usage metering** (Kredis delta → `CompanyUsageSyncJob` → Daily/Monthly) | ✅ Complete | `docs/ATOMIC_PURPOSE.md` Hot Path Rule |
 | **Opt-in usage logging** (`CompanyUsageLog`, 5-min window) | ✅ Complete | Usage page toggle |

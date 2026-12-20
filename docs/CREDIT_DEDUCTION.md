@@ -6,6 +6,8 @@
 > and seeds are **free-credit** — they may grant credits and drain usage
 > counters, but they must never call `CompanyCreditDeduction::*`,
 > `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!`.
+> **Sole exception**: `CounterUsageJob` → `Storage::CounterService` deducts
+> daily storage rent (§1) — mechanically allowlisted in the boundary spec.
 
 ---
 
@@ -29,8 +31,16 @@ credits out of the wallet.
 | Controller action via `deduct_company_credits_for` | ✅ | ✅ | ✅ |
 | `CompanyUsageSyncJob` | ❌ | ❌ | ❌ — it only drains the counter |
 | Promo campaign job / top-up completion | ❌ | ✅ | ❌ |
+| `CounterUsageJob` → `Storage::CounterService` (daily storage rent) | ✅ exception | ❌ | ✅ |
 | Order finalization job | ❌ | ❌ | ❌ |
 | Seed data | ❌ | ✅ (demo top-ups) | ✅ (demo usage only) |
+
+**Storage rent exception.** Stored bytes are passive state a company owns, not
+processing the system performed for it, so the daily `CounterUsageJob` may
+deduct for bytes above the free tier through `CompanyCreditDeduction::StorageUsageService`
+(plan → promo → main + usage metering, driven by `Storage::CounterService`).
+The guard spec allowlists exactly this chain; any other job/import/seed
+reference to deduction still fails.
 
 When a feature exists in both a controller and a background job (imports, order
 finalization, bulk updates), **the deduction belongs to the controller entry
@@ -238,7 +248,7 @@ wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_sourc
 ```
 
 - Every mutation runs inside **`with_lock`** (transaction + row-level `FOR UPDATE`) — concurrent deductions serialize on the wallet row.
-- `deduct_from!` does **not** raise on a low balance; it subtracts the full amount and may make the main balance negative. It raises for a subscription overdraw. `add_to!` / `add_credits!` are allowed from jobs (money IN); `deduct_from!` is controller-only (money OUT).
+- `deduct_from!` does **not** raise on a low balance; it subtracts the full amount and may make the main balance negative. It raises for a subscription overdraw. `add_to!` / `add_credits!` are allowed from jobs (money IN); `deduct_from!` is controller-only (money OUT), except the storage-rent chain above.
 - `expire_subscription_credits!` and `auto_balance_subscription!` are the only non-controller credit-out paths. They are lifecycle write-offs, not usage; only `CompanySubscriptions::AutoBalanceService` (and the activation path in `PaymentService`) may call them. They never call `record_credit_usage!`.
 - Every mutation writes a `CompanyWalletLog` audit row with `balance_type` (`main` / `promo` / `subscription`) + before/after snapshots, then calls `company.sync_credit_status!` so the company status follows the new total.
 - Balance keys are validated against `CompanyWallet::BALANCES` (single-file constant) — unknown keys raise `ArgumentError`.
@@ -294,6 +304,8 @@ Per-action detail rows (`CompanyUsageLog` — *why* a balance moved) are **opt-i
 | **Stop Logging** button | `POST .../usage/disable_logging` | `wallet.disable_usage_logging!` — closes the window immediately |
 
 While active, the page shows a table of that window's log rows; when off (the default), the table renders as an empty layout.
+
+**Storage Logs are separate and always-on.** Below the Usage Logs card, the page renders the newest `STORAGE_HISTORY_LIMIT` `CompanyStorageUsageLog` rows (date, storage used, over-free-tier bytes, credits charged, skip reason) with no toggle — the logging switch above governs only per-action Usage Logs. Suspended companies still see their storage history (the Usage page stays reachable while suspended).
 
 ---
 
@@ -461,6 +473,9 @@ See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for the `kredis_counter :credit_us
 | `app/controllers/companies/application_controller.rb` | Includes the concern for all company controllers |
 | `app/services/company_credit_deduction/base_service.rb` | Epic service: priority deduction + metering, subclass contract |
 | `app/services/company_credit_deduction/companies/dashboards/index_service.rb` | Dashboard-access deduction (reference implementation) |
+| `app/services/company_credit_deduction/storage_usage_service.rb` | Storage-rent deduction at an explicit computed cost (the job-path exception) |
+| `app/jobs/counter_usage_job.rb` + `app/services/storage/counter_service.rb` | Daily storage scan: SUM(file_size) → audit log → storage-rent deduction |
+| `app/models/company_storage_usage_log.rb` | One audit row per company per scan slot, with rate snapshots |
 | `app/models/company_wallet.rb` | Three-balance wallet: `add_to!` / `deduct_up_to!` / `deduct_from!` / `add_credits!`; plan write-off + auto-balance; status sync |
 | `app/models/company_wallet_log.rb` | Audit log with `balance_type` enum (`main` / `promo` / `subscription`) |
 | `app/models/company_subscription.rb` | Plan term/grant/queue record; statuses, bonus math, plan catalog lookup |

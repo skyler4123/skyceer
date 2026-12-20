@@ -95,6 +95,13 @@ class Seed::DemoService
       Seed::ConfigLogService.seed_for(company: company)
     end
 
+    # Demo storage usage (510 MB of files + 13 days of scan history ending
+    # yesterday) so Storage Statistics, Storage Logs, and a live
+    # CounterUsageJob run have data in dev. See docs/STORAGE.md §7.
+    [ company_1, company_2, company_3, company_4 ].each do |company|
+      Seed::StorageUsageService.seed_for(company: company)
+    end
+
     # Internal AI question log for /admin/ai_chat_messages. Rows mirror the
     # capture endpoint; model callbacks fill snapshots, labels, fingerprint.
     Seed::AiChatMessageService.create_samples!(
