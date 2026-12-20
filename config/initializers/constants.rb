@@ -664,6 +664,21 @@ STORAGE_THUMB_DIMENSIONS = [ 320, 320 ].freeze
 # Large preview variant used by the file detail page (docs/STORAGE.md).
 STORAGE_PREVIEW_DIMENSIONS = [ 1600, 1600 ].freeze
 
+# Storage billing (docs/STORAGE.md §7, docs/CREDIT_DEDUCTION.md): CounterUsageJob
+# scans each company daily and deducts credits for StoredFile bytes above the
+# free tier, floored to whole credits per scan:
+#   due = excess_bytes * STORAGE_CREDITS_PER_GB_PER_DAY
+#         / (1.gigabyte * STORAGE_SCANS_PER_DAY)   (integer division)
+# Temporary launch tuning — adjust from CompanyStorageUsageLog snapshots over
+# time. Rate 0 disables deduction (logs still record the scan).
+STORAGE_FREE_TIER_BYTES = 250.megabytes
+STORAGE_CREDITS_PER_GB_PER_DAY = 100
+STORAGE_SCANS_PER_DAY = 1
+
+# Storage Logs card on the Usage page: newest scans kept visible (one scan
+# per day, so 30 ≈ a month of history).
+STORAGE_HISTORY_LIMIT = 30
+
 # =============================================================================
 # Import — user-prepared CSV ingestion (docs/IMPORT.md)
 # Tables: imports/import_logs. Services: Imports::. Controller: Companies::ImportsController.

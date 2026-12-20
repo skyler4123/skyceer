@@ -5,9 +5,11 @@
 # CONTROLLER-ONLY. This service must never be called from a background job,
 # import, or seed. Background jobs are free-credit: they may
 # grant credits (top-ups, promo campaigns) and drain usage counters, but they
-# must not take credits out of a wallet. The only caller is
+# must not take credits out of a wallet. The caller is
 # Companies::CreditDeductionConcern's after_action DSL; controllers declare the
-# service per action and never deduct inline.
+# service per action and never deduct inline. Sole exception:
+# CompanyCreditDeduction::StorageUsageService, driven by
+# Storage::CounterService from CounterUsageJob (daily storage rent).
 #
 # One purpose: move credits out of the company wallet for a single controller
 # action and meter the usage. Subclasses represent ONE place/controller action

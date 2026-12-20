@@ -257,8 +257,10 @@ New items:
       and records exist but there is no form or approval inbox. FAQ: leave questions.
 - [ ] **Mobile exam pages** — question bank/exam/My Exams/timed attempt on the
       Android shell. FAQ: "Are exams available on mobile?"
-- [ ] **Storage quota and billing** — per-company quota, versioning, and credit
-      deduction for stored bytes. FAQ: "Is storage billed or quota-limited?"
+- [ ] **Storage quota and versioning** — per-company quota and file versioning.
+      (Storage billing shipped: daily `CounterUsageJob` charges credits above
+      the 250 MB free tier — see `docs/STORAGE.md` §7.) FAQ: "Is storage billed
+      or quota-limited?"
 - [ ] **BOM, zones, pallets, RFID** — inventory expansion only if a customer needs
       it; intentionally not modelled today. FAQ: "Why are BOM, zones, pallets, and
       RFID not available?"

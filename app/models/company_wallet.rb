@@ -11,7 +11,9 @@
 # grants. Credit OUT is CONTROLLER-ONLY via CompanyCreditDeduction::* — never
 # from a background job, import, or seed. Background jobs are
 # free-credit: they may grant credits and drain usage counters, but must never
-# call deduct_from! or CompanyCreditDeduction::*.
+# call deduct_from! or CompanyCreditDeduction::*. Sole exception:
+# CounterUsageJob → Storage::CounterService deducts daily storage rent (see
+# docs/CREDIT_DEDUCTION.md).
 # Balances: main — real purchased credits (top-ups land here via add_credits!);
 # promo — promotional credits (deducted after plan credits); subscription —
 # expiring plan credits (deducted FIRST by CompanyCreditDeduction::*).
@@ -47,7 +49,8 @@ class CompanyWallet < ApplicationRecord
   # add_to! / add_credits! are allowed from controllers, background jobs (promo
   # grants, top-up completion), and seeds. deduct_from! is CONTROLLER-ONLY via
   # CompanyCreditDeduction::* — background jobs are free-credit and must never
-  # take credits out of a wallet.
+  # take credits out of a wallet. Sole exception: the storage-rent chain
+  # (CounterUsageJob → Storage::CounterService → StorageUsageService).
 
   def add_to!(balance:, amount:, source: nil, description: nil, action_type: "top_up")
     column = balance_column!(balance)

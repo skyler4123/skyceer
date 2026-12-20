@@ -1,6 +1,7 @@
 import Companies_LayoutController from "controllers/companies/layout_controller"
 import ApexCharts from "apexcharts"
 import { chartPalette } from "controllers/helpers/chart_colors"
+import { storageHumanSize } from "controllers/helpers/storage_helpers"
 
 // Storage Statistics overview — company-wide usage totals with two
 // ApexCharts donuts (size and file count per type) plus a breakdown table.
@@ -43,15 +44,6 @@ export default class Companies_StorageStatistics_IndexController extends Compani
     return translate(this.TYPE_LABELS[type] || type)
   }
 
-  humanSize(bytes) {
-    const n = Number(bytes) || 0
-    if (n < 1024) return `${n} B`
-    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
-    if (n < 1024 ** 3) return `${(n / (1024 * 1024)).toFixed(1)} MB`
-    if (n < 1024 ** 4) return `${(n / 1024 ** 3).toFixed(1)} GB`
-    return `${(n / 1024 ** 4).toFixed(1)} TB`
-  }
-
   contentHTML() {
     const s = this.stats
 
@@ -63,7 +55,7 @@ export default class Companies_StorageStatistics_IndexController extends Compani
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-          ${this.statCard("total_size", translate("Total Used"), this.humanSize(s.total_size), "hard_drive")}
+          ${this.statCard("total_size", translate("Total Used"), storageHumanSize(s.total_size), "hard_drive")}
           ${this.statCard("total_files", translate("Total Files"), s.total_files, "description")}
           ${this.statCard("total_folders", translate("Total Folders"), s.total_folders, "folder")}
         </div>
@@ -141,7 +133,7 @@ export default class Companies_StorageStatistics_IndexController extends Compani
       <tr data-statistic-type="${bucket.type}" class="border-b border-line last:border-0">
         <td class="py-2.5 text-foreground">${this.typeLabel(bucket.type)}</td>
         <td class="py-2.5 text-foreground" data-statistic-count>${bucket.count}</td>
-        <td class="py-2.5 text-foreground" data-statistic-size>${this.humanSize(bucket.size)}</td>
+        <td class="py-2.5 text-foreground" data-statistic-size>${storageHumanSize(bucket.size)}</td>
         <td class="py-2.5 text-muted-foreground">${share}%</td>
       </tr>
     `
@@ -154,7 +146,7 @@ export default class Companies_StorageStatistics_IndexController extends Compani
     const labels = buckets.map((bucket) => this.typeLabel(bucket.type))
 
     this.buildChart(this.sizeChartTarget, labels, buckets.map((bucket) => bucket.size), {
-      tooltip: { y: { formatter: (val) => this.humanSize(val) } }
+      tooltip: { y: { formatter: (val) => storageHumanSize(val) } }
     })
     this.buildChart(this.countChartTarget, labels, buckets.map((bucket) => bucket.count), {})
   }

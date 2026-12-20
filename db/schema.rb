@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1744,6 +1744,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000003) do
     t.index ["company_id"], name: "index_company_settings_on_company_id"
     t.index ["discarded_at"], name: "index_company_settings_on_discarded_at"
     t.index ["external_id"], name: "index_company_settings_on_external_id"
+  end
+
+  create_table "company_storage_usage_logs", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "company_id", null: false
+    t.date "usage_date", null: false
+    t.integer "scan_index", default: 0, null: false
+    t.datetime "scanned_at", null: false
+    t.bigint "total_bytes", default: 0, null: false
+    t.bigint "free_tier_bytes", default: 0, null: false
+    t.bigint "excess_bytes", default: 0, null: false
+    t.integer "credits_per_gb_per_day", default: 0, null: false
+    t.integer "scans_per_day", default: 1, null: false
+    t.bigint "credits_due", default: 0, null: false
+    t.bigint "credits_charged", default: 0, null: false
+    t.string "external_id"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "usage_date", "scan_index"], name: "index_company_storage_usage_logs_on_company_date_slot", unique: true
+    t.index ["company_id"], name: "index_company_storage_usage_logs_on_company_id"
+    t.index ["discarded_at"], name: "index_company_storage_usage_logs_on_discarded_at"
+    t.index ["external_id"], name: "index_company_storage_usage_logs_on_external_id"
   end
 
   create_table "company_subscriptions", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
@@ -10685,6 +10713,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000003) do
   add_foreign_key "company_payment_method_appointments", "companies"
   add_foreign_key "company_payment_method_appointments", "payment_methods"
   add_foreign_key "company_settings", "companies"
+  add_foreign_key "company_storage_usage_logs", "companies"
   add_foreign_key "company_tag_appointments", "companies"
   add_foreign_key "company_tag_appointments", "tags"
   add_foreign_key "company_ticket_comments", "companies"

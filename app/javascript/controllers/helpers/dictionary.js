@@ -1957,6 +1957,16 @@ export const dictionary = () => {
     "Usage logging started": { vi: "Đã bật ghi nhật ký sử dụng" },
     "Usage logging stopped": { vi: "Đã dừng ghi nhật ký sử dụng" },
     "Failed to update usage logging": { vi: "Không thể cập nhật ghi nhật ký sử dụng" },
+    "Storage Logs": { vi: "Nhật Ký Lưu Trữ" },
+    "Daily storage count and credits charged. Always visible; the toggle above controls only per-action usage logs.": { vi: "Số lượng lưu trữ và tín dụng trừ mỗi ngày. Luôn hiển thị; nút bật/tắt phía trên chỉ điều khiển nhật ký sử dụng theo từng hành động." },
+    "Storage Used": { vi: "Dung Lượng Đã Dùng" },
+    "Over Free Tier": { vi: "Vượt Miễn Phí" },
+    "Credits Charged": { vi: "Tín Dụng Đã Trừ" },
+    "Suspended — not charged": { vi: "Đã treo — không trừ" },
+    "System company — not charged": { vi: "Công ty hệ thống — không trừ" },
+    "No wallet — not charged": { vi: "Chưa có ví — không trừ" },
+    "No storage history yet": { vi: "Chưa có lịch sử lưu trữ" },
+    "Storage is counted once a day. The first 250 MB is free; only usage above that is charged.": { vi: "Lưu trữ được đếm mỗi ngày một lần. 250 MB đầu tiên được miễn phí; chỉ phần vượt quá mới bị trừ tín dụng." },
 
     // === Discounts (Discount FE) ===
     "Discounts": { vi: "Giảm Giá" },

@@ -8,9 +8,11 @@
 #     deduct_company_credits_for :index, with: CompanyCreditDeduction::Companies::Dashboards::IndexService
 #   end
 #
-# DEDUCTION BOUNDARY: this concern is the only entry point for credit
+# DEDUCTION BOUNDARY: this concern is the entry point for credit
 # deduction. Background jobs, imports, and seeds are free-credit and must never
-# call CompanyCreditDeduction::* or record_credit_usage! directly.
+# call CompanyCreditDeduction::* or record_credit_usage! directly, with one
+# allowlisted exception: CounterUsageJob → Storage::CounterService deducts
+# daily storage rent (docs/CREDIT_DEDUCTION.md).
 #
 # The filter:
 #   - runs only after a SUCCESSFUL JSON response (no HTML, no 4xx/5xx)

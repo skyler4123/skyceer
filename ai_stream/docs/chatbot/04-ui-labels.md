@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2212
-last_verified: 2026-12-15
+labels: 2220
+last_verified: 2026-12-20
 ---
 
 # UI labels
@@ -450,6 +450,7 @@ Never invent a translation for a label that is not here.
 | Creative Talent | Talent sáng tạo |
 | Credit Balance | Số Dư Tín Dụng |
 | Credits | Tín Dụng |
+| Credits Charged | Tín Dụng Đã Trừ |
 | Credits Remaining | Tín Dụng Còn Lại |
 | Credits remaining | Tín dụng còn lại |
 | Critical | Nghiêm trọng |
@@ -1269,6 +1270,7 @@ Never invent a translation for a label that is not here.
 | No space linked | Chưa gắn không gian |
 | No stock movement yet | Chưa có biến động tồn kho |
 | No stock-tracked items in cart | Không có sản phẩm tồn kho trong giỏ hàng |
+| No storage history yet | Chưa có lịch sử lưu trữ |
 | No summary for this month | Chưa có tổng hợp cho tháng này |
 | No supplier | Không có nhà cung cấp |
 | No table configs found | Không tìm thấy cấu hình bảng |
@@ -1280,6 +1282,7 @@ Never invent a translation for a label that is not here.
 | No top-up options available | Không có gói nạp nào |
 | No upcoming events | Không có sự kiện sắp tới |
 | No urgent tickets | Không có thẻ khẩn cấp |
+| No wallet — not charged | Chưa có ví — không trừ |
 | No warehouse stock | Kho không còn hàng |
 | None | Không |
 | Not accepted yet | Chưa chấp nhận |
@@ -1402,6 +1405,7 @@ Never invent a translation for a label that is not here.
 | Outbound Transfer | Chuyển kho đi |
 | Output limit | Giới Hạn Đầu Ra |
 | Output tokens | Token đầu ra |
+| Over Free Tier | Vượt Miễn Phí |
 | Overall margin | Biên lợi nhuận tổng thể |
 | Overdue invoices | Hóa đơn quá hạn |
 | Overtime | Làm thêm |
@@ -1910,7 +1914,9 @@ Never invent a translation for a label that is not here.
 | Stop Logging | Dừng Ghi Nhật Ký |
 | Storage | Lưu trữ |
 | Storage by Type | Dung lượng theo loại |
+| Storage Logs | Nhật Ký Lưu Trữ |
 | Storage Statistics | Thống kê lưu trữ |
+| Storage Used | Dung Lượng Đã Dùng |
 | Store Conversion | Tỷ lệ chuyển đổi |
 | Store Fulfillment & Customer Orders Queue | Hàng chờ xử lý & đơn hàng khách |
 | Store Manager | Quản lý cửa hàng |
@@ -1940,6 +1946,7 @@ Never invent a translation for a label that is not here.
 | Support | Hỗ trợ |
 | Support Tickets | Phiếu Hỗ Trợ |
 | Support tickets | Phiếu hỗ trợ |
+| Suspended — not charged | Đã treo — không trừ |
 | Switch company | Chuyển công ty |
 | Sync: Real-time | Đồng bộ: Thời gian thực |
 | Synced | Đã đồng bộ |
@@ -1947,6 +1954,7 @@ Never invent a translation for a label that is not here.
 | Synced with live Event reservations | Đồng bộ với đặt phòng Event trực tiếp |
 | System | Hệ Thống |
 | System Admins | Quản trị viên hệ thống |
+| System company — not charged | Công ty hệ thống — không trừ |
 | System overview | Tổng quan hệ thống |
 | System Role | Vai trò hệ thống |
 | System Staff ID | Mã nhân viên hệ thống |

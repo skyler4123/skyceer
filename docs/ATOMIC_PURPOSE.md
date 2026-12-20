@@ -62,7 +62,10 @@ Rules:
 - **Deduction is controller-only.** Background jobs, imports, and seeds are
   free-credit. They may grant credits (money IN) and drain usage counters, but
   they must never deduct or record usage. Suspended companies may still be
-  processed by those jobs; that must remain free. Auto Balance is the one
+  processed by those jobs; that must remain free. The sole exception is
+  storage rent: `CounterUsageJob` (via `Storage::CounterService`) deducts
+  daily for bytes above the free tier — passive state the company owns — and
+  the boundary spec allowlists exactly that chain. Auto Balance is the one
   scheduled job allowed to move plan credits out, because it is expiring a term,
   not charging usage.
 
@@ -120,4 +123,5 @@ Reads: today = DB total + Redis delta; past = DB only
 | New subscription plan | Add a country/term entry to `COMPANY_SUBSCRIPTION_PLANS`, set `enabled: true`, and let `PurchaseService` read it. Monthly is the only enabled term today. |
 | New money flow | Place the model in the chain with ONE purpose; wire it through the model above it |
 | New usage metric | Add a Kredis counter key + a persisted usage model with store_accessor helpers |
+| Storage billing | `CounterUsageJob` → `Storage::CounterService` → `CompanyCreditDeduction::StorageUsageService`; audit rows in `CompanyStorageUsageLog` |
 | Turn on live credit inspection | `company.company_wallet.enable_usage_logging!` — detail rows for 5 minutes (see `CompanyUsageLog`) |

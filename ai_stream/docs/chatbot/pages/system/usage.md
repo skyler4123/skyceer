@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-top-up, system-billing, system-faq]
-last_verified: 2026-12-12
+last_verified: 2026-12-20
 ---
 
 # Usage
@@ -38,6 +38,9 @@ logging needs update permission.
 - **Credits** used since the last hourly system update. This is included in the daily figure and
   resets every hour.
 - A per-action record of credit movements, with **Enable Logging** when it is off.
+- **Storage Logs** — the daily storage count and credits charged for each scan
+  (latest 30), always shown. The first 250 MB is free; a row noted
+  “Suspended — not charged” was counted but not billed.
 
 A **Refresh** action reloads the numbers.
 
@@ -59,6 +62,8 @@ The page has no top-up action of its own. Credits are bought from **System** →
 - Usage is recorded per action; the log shows the action, the credits, and the change.
 - With logging off, the page shows no per-action rows and says “No activity captured yet”. The
   balances still update.
+- The logging toggle controls only the per-action Usage Logs. Storage Logs are
+  always visible and are not affected by it.
 - The hourly figure is a partial amount inside the daily figure, not an extra charge.
 - Balances are per company, not per employee.
 - There is no self-serve way to buy a subscription plan yet.
@@ -71,7 +76,8 @@ The page has no top-up action of its own. Credits are bought from **System** →
 
 **The balance dropped without a matching action.**
 Enable logging so future movements are recorded per action. Past movements cannot be
-back-filled.
+back-filled. A daily storage charge can also lower the balance — check
+**Storage Logs** on this page.
 
 **The daily figure looks lower than expected.**
 The current hour may not be included yet. The hourly update adds it; **Refresh** reloads.

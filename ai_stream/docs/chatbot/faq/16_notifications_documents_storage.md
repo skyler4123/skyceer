@@ -4,7 +4,7 @@ title: Notifications, documents & storage
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-15'
+last_verified: '2026-12-20'
 ---
 
 # Notifications, documents & storage
@@ -47,4 +47,4 @@ Images can be up to 10 MB; PDFs and Office files up to 20 MB; text and CSV up to
 
 ## Is storage billed or quota-limited?
 
-Not yet. Storage has per-file size limits and a type allowlist, but no company quota, no versioning, and no credit deduction for stored bytes. The storage statistics page shows total size, files, folders, and a by-type breakdown, and its numbers are kept for an hour, so it can lag after an upload. Metering and billing storage is tracked as a future capability; the size and file-type records already exist to support it.
+Yes, storage is billed by the day, but there is no company quota or versioning. The first 250 MB is free. Once a day the app counts your stored files and deducts 100 credits for each GB above the free 250 MB, rounded down to whole credits — so 510 MB in storage costs 25 credits per day. The deduction uses plan credits first, then promo credits, then main credits, and it appears on the Usage page. Per-file size limits and the file-type allowlist still apply, and the storage statistics numbers are kept for an hour, so they can lag after an upload or deletion.
