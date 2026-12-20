@@ -1,6 +1,6 @@
 # docker-compose.production.yml
 
-# RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
+# WEB_JOB_IMAGE_NAME= RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
 #
 # Localhost testing over plain HTTP (pre-release only): prefix the command
 # with ASSUME_SSL=false so Rails stops forcing HTTPS (see ASSUME_SSL in
@@ -29,11 +29,12 @@ x-rails-build: &rails-build
 
 services:
   web:
-    build: *rails-build
+    # build: *rails-build
+    image: ${WEB_JOB_IMAGE_NAME}
     # db:prepare creates every configured database (primary, queue, cache,
     # cable) and loads its schema when empty; db:create + db:migrate alone would
     # leave the queue database without Solid Queue tables once `job` is off.
-    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails assets:precompile && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
+    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:create && bundle exec rails db:migrate && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
