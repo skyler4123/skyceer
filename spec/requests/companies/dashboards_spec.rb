@@ -121,15 +121,17 @@ RSpec.describe "Companies::Dashboards", type: :request do
       expect(Dashboards::OverviewService).to have_received(:call).twice
     end
 
-    it "still deducts dashboard credits on a cache hit" do
+    it "never deducts on a cache hit or miss (page access is free)" do
       company.company_wallet.update_columns(promo_credit_balance: 0)
       company.company_wallet.add_credits!(amount: 100)
+      pending_before = company.company_wallet.pending_resource_total
 
       get company_dashboards_path(company, format: :json)
       get company_dashboards_path(company, format: :json)
 
-      expect(company.company_wallet.reload.main_credit_balance).to eq(96)
-      expect(company.credit_usage_delta).to eq(4)
+      expect(company.company_wallet.reload.main_credit_balance).to eq(100)
+      expect(company.credit_usage_delta).to eq(0)
+      expect(company.company_wallet.pending_resource_total).to eq(pending_before)
     end
   end
 end

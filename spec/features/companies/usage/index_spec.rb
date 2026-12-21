@@ -21,6 +21,13 @@ RSpec.feature "Companies::Usage", type: :feature, js: true do
     end
     company.record_credit_usage!(50)
 
+    # Deterministic baseline: discard Resource Usage pending charged by
+    # company setup itself (owner employee creation), leaving only the
+    # explicit 50 above as the unsynced delta.
+    wallet = company.company_wallet
+    CompanyCreditDeduction::ResourceUsageService::CHARGEABLE_TYPES.each { |t| wallet.claim_resource_usage!(t) }
+    wallet.refresh_resource_pending_membership
+
     page.execute_script("localStorage.clear()")
 
     company_data = JSON.parse(company.to_json).merge(
@@ -50,7 +57,7 @@ RSpec.feature "Companies::Usage", type: :feature, js: true do
     expect(page).to have_content(/main credits/i, wait: 10)
     expect(page).to have_content(/promo credits/i)
     expect(page).to have_content("1,500,000", wait: 10)
-    expect(page).to have_content(/latest hour usage/i, wait: 10)
+    expect(page).to have_content(/pending credits/i, wait: 10)
     expect(page).to have_content("50", wait: 10)
     expect(page).to have_content(/used this month/i, wait: 10)
   end
@@ -62,10 +69,11 @@ RSpec.feature "Companies::Usage", type: :feature, js: true do
     expect(chart_container).to have_selector("svg", wait: 10)
   end
 
-  scenario "includes the latest hour usage in today's total" do
+  scenario "includes the unsynced pending usage in today's total" do
     visit company_usage_path(company)
 
-    # i=0 → today: 100 credits + 50 latest-hour delta = 150
+    # i=0 → today: 100 seeded credits + 50 unsynced delta = 150 shown as Used Today
+    expect(page).to have_content(/used today/i, wait: 10)
     expect(page).to have_content("150", wait: 10)
   end
 end
