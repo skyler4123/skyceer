@@ -31,6 +31,12 @@ default: &default
     class: CompanyUsageSyncJob
     queue: default
     schedule: every 1 hours
+  # Resource Usage settlement — drains credit_cache pending counters into
+  # wallets. Schedule mirrors RESOURCE_USAGE_SETTLEMENT_INTERVAL_SECONDS (300).
+  company_resource_usage_settlement_job:
+    class: CompanyResourceUsageSettlementJob
+    queue: default
+    schedule: every 5 minutes
   # Daily storage scan (slot 0). If STORAGE_SCANS_PER_DAY is raised above 1,
   # add slot entries (args: [1], midday) and change the constant to match.
   counter_usage_job:

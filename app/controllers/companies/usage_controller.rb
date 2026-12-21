@@ -2,13 +2,15 @@
 
 # Companies::UsageController — Usage dashboard (hot-path aware).
 # Shell-first GET /companies/:id/usage: HTML shell + JSON with wallet snapshot +
-# 7-day daily totals (CompanyDailyUsage, app/models/company_daily_usage.rb:9) +
-# live Redis delta (company.credit_usage_delta, app/models/company.rb:154 kredis_counter) +
-# monthly total (CompanyMonthlyUsage, app/models/company_monthly_usage.rb:9).
-# today_total = DB total_credits + live_delta per docs/ATOMIC_PURPOSE.md Hot Path Rule;
-# past days = DB only. Usage is metered by CompanyCreditDeduction::* →
-# record_credit_usage! and drained by CompanyUsageSyncJob
-# (app/jobs/company_usage_sync_job.rb:30).
+# 7-day daily totals (CompanyDailyUsage) + live unsynced delta + monthly total
+# (CompanyMonthlyUsage).
+# today_total = DB total_credits + live_delta, where live_delta = the storage
+# credit_usage counter (drained hourly by CompanyUsageSyncJob) + pending
+# Resource Usage in credit_cache (drained every 5 minutes by
+# CompanyResourceUsageSettlementJob) — so a record created a second ago is
+# already visible. Wallet buckets are the SETTLED balances; pending charges
+# are reported separately (pending_resource_credits / breakdown) and the
+# effective total is DB total − pending. See docs/CREDIT_DEDUCTION.md.
 #
 # Opt-in detail logging (docs/ATOMIC_PURPOSE.md — live credit inspection):
 # POST .../usage/enable_logging opens a short recording window on the wallet
@@ -35,7 +37,8 @@ class Companies::UsageController < Companies::ApplicationController
         today = Time.current.to_date
         days = (6.days.ago.to_date..today).to_a
         rows = CompanyDailyUsage.where(company: current_company, usage_date: days).index_by(&:usage_date)
-        live_delta = current_company.credit_usage_delta
+        pending_total = wallet&.pending_resource_total || 0
+        live_delta = current_company.credit_usage_delta + pending_total
         monthly = CompanyMonthlyUsage.find_by(company: current_company, usage_month: today.beginning_of_month)
 
         daily_usage = days.map do |date|
@@ -51,12 +54,15 @@ class Companies::UsageController < Companies::ApplicationController
             subscription_credit_balance: wallet&.subscription_credit_balance || 0,
             subscription_expires_at: subscription&.expiration_date,
             subscription_plan_code: subscription&.plan_code,
+            pending_resource_credits: pending_total,
+            pending_resource_breakdown: wallet&.pending_resource_breakdown || [],
+            effective_total_credit_balance: (wallet&.total_credit_balance || 0) - pending_total,
             currency: current_company.currency
           },
           daily_usage: daily_usage,
           today_total: daily_usage.last[:total_credits],
           live_delta: live_delta,
-          monthly_total: monthly&.total_credits.to_i,
+          monthly_total: monthly&.total_credits.to_i + live_delta,
           usage_logging: usage_logging_payload(wallet),
           usage_logs: active_window_logs(wallet),
           storage_logs: storage_logs_payload(current_company)

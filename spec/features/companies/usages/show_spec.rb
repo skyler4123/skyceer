@@ -49,7 +49,7 @@ RSpec.feature "Usage logging toggle", type: :feature, js: true do
     expect(page).to have_content(/main credits/i, wait: 10)
     expect(page).to have_content(/promo credits/i)
     expect(page).to have_content(/used today/i)
-    expect(page).to have_content(/latest hour usage/i)
+    expect(page).to have_content(/pending credits/i)
     expect(page).to have_content(/used this month/i)
 
     expect(page).to have_no_content(/live delta/i)
@@ -71,14 +71,11 @@ RSpec.feature "Usage logging toggle", type: :feature, js: true do
     expect(page).to have_selector("span", text: /recording · 05:/i)
     expect(page).to have_content("No activity captured yet")
 
-    # Trigger a credit-consuming action while recording (dashboards deducts 2)
-    visit company_dashboards_path(company)
-    expect(page).to have_selector('[data-dashboard-section="kpis"]', wait: 10)
+    # Trigger a credit-consuming action while recording: creating a branch
+    # charges its Resource Usage rate (1,000) into credit_cache and, while the
+    # logging window is active, writes the opt-in detail row.
+    create(:branch, company: company)
 
-    10.times do
-      break if company.company_wallet.reload.company_usage_logs.exists?
-      sleep 0.2
-    end
     expect(company.company_wallet.reload.company_usage_logs.exists?).to be true
 
     visit company_usage_path(company)
@@ -86,8 +83,8 @@ RSpec.feature "Usage logging toggle", type: :feature, js: true do
 
     find('button[aria-label="Refresh"]').click
 
-    expect(page).to have_selector("td", text: /access dashboard/i, wait: 10)
-    expect(page).to have_selector("td", text: /\A-2\z/)
+    expect(page).to have_selector("td", text: /branch/i, wait: 10)
+    expect(page).to have_selector("td", text: /\A-1,000\z/)
 
     click_button "Stop Logging"
 

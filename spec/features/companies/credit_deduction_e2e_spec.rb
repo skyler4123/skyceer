@@ -2,6 +2,9 @@
 
 require "rails_helper"
 
+# Resource Usage E2E (docs/CREDIT_DEDUCTION.md): creating a priced resource
+# charges credit_cache pending (visible immediately on the Usage page), and
+# the 5-minute settlement job drains it into the wallet + daily/monthly usage.
 RSpec.feature "Credit deduction E2E", type: :feature, js: true do
   include ActiveSupport::Testing::TimeHelpers
 
@@ -9,8 +12,10 @@ RSpec.feature "Credit deduction E2E", type: :feature, js: true do
   let(:company) { branch.company }
   let(:owner) { company.user }
 
-  let!(:category) do
-    Seed::CategoryService.create(company: company, name: "E2E Cat", resource_name: "products")
+  # Fresh object per call: the settlement job runs in-process with its own
+  # Company/Wallet instances, so a memoized wallet would go stale.
+  def wallet
+    company.company_wallet.reload
   end
 
   before do
@@ -30,134 +35,131 @@ RSpec.feature "Credit deduction E2E", type: :feature, js: true do
     payload = {
       user: JSON.parse(owner.to_json),
       companies: [ company_data ],
-      enums: {},
+      enums: {
+        branch: {
+          business_types: [
+            { name: "Storefront", value: "storefront" },
+            { name: "Warehouse", value: "warehouse" },
+            { name: "Headquarters", value: "headquarters" }
+          ],
+          lifecycle_statuses: [],
+          workflow_statuses: []
+        }
+      },
       employees: []
     }
 
     page.execute_script("localStorage.setItem('client_cache_data', arguments[0])", payload.to_json)
     page.execute_script("localStorage.setItem('client_cache_version', 'forced')")
     page.execute_script("document.cookie = 'client_cache_version=forced; path=/'")
+
+    # Known baseline: company setup already created a branch + owner employee.
+    CompanyCreditDeduction::ResourceUsageService::CHARGEABLE_TYPES.each { |t| wallet.claim_resource_usage!(t) }
+    wallet.refresh_resource_pending_membership
   end
 
-  scenario "dashboard access flows from Kredis delta into CompanyDailyUsage and CompanyMonthlyUsage" do
-    snapshot = seed_random_wallet!(company)
+  def create_branch_via_ui(name)
+    visit new_company_branch_path(company)
+    expect(page).to have_selector('input[name="branch[name]"]', wait: 10)
+    fill_in "branch[name]", with: name
+    fill_in "branch[email]", with: "e2e-#{SecureRandom.hex(4)}@example.com"
+    select "Warehouse", from: "branch[business_type]"
+    click_button "Save Branch"
+    expect(page).to have_content(name, wait: 10)
+  end
+
+  scenario "branch creation flows from credit_cache pending into wallet and usage tables after settlement" do
+    snapshot = seed_random_wallet!(company, promo_range: 200..500, main_range: 200..500)
 
     travel_to(Time.zone.local(2026, 8, 18, 14, 5))
     begin
-      visit company_dashboards_path(company)
-      expect(page).to have_content(company.name, wait: 10)
+      create_branch_via_ui("E2E Branch")
 
-      # Wait for after_action deduct (JS fetch → JSON) to complete — mirror dashboards/index_spec wait
-      expect(page).to have_selector('[data-dashboard-section="kpis"]', wait: 10)
-
-      # Step 2: Redis delta (kredis_counter :credit_usage, app/models/company.rb:146)
-      # Poll for delta; Puma thread may still be processing after have_content.
-      # Uses polling with sleep (not arbitrary wait) — server-side Kredis, not Capybara UI.
-      delta = nil
+      pending = nil
       10.times do
-        delta = company.credit_usage_delta
-        break if delta == CREDIT_USAGE_RATES[:access_dashboard]
+        pending = wallet.pending_resource_credits(:branch)
+        break if pending == RESOURCE_USAGE_RATES[:branch]
         sleep 0.2
       end
-      expect(delta).to eq(CREDIT_USAGE_RATES[:access_dashboard]) # 2
+      expect(pending).to eq(RESOURCE_USAGE_RATES[:branch])
 
-      # Wallet — promo-first priority (BaseService:65)
-      wallet = company.company_wallet.reload
-      expect(wallet.promo_credit_balance).to eq(snapshot[:promo_start] - 2)
+      # Settled wallet untouched before the job runs; usage DB still empty.
+      expect(wallet.promo_credit_balance).to eq(snapshot[:promo_start])
       expect(wallet.main_credit_balance).to eq(snapshot[:main_start])
-
-      # DB still empty before drain
       expect(CompanyDailyUsage.count).to eq(0)
       expect(CompanyMonthlyUsage.count).to eq(0)
 
-      # Step 3: force sync (periodic via config/recurring.yml, here forced)
-      CompanyUsageSyncJob.perform_now
+      # Usage page already shows the pending charge in today's total.
+      visit company_usage_path(company)
+      expect(page).to have_content(/used today/i, wait: 10)
+      expect(page).to have_content("1,000")
+      expect(page).to have_content(/pending credits/i)
 
-      # Step 4: Redis reset + DB persisted (store_accessor h0..h23 / d1..d31)
-      expect(company.credit_usage_delta).to eq(0)
-      expect(company.credit_usage.value).to eq(0)
+      CompanyResourceUsageSettlementJob.perform_now
+
+      expect(wallet.pending_resource_total).to eq(0)
+      expect(wallet.promo_credit_balance).to eq(0)
+      expect(wallet.main_credit_balance).to eq(snapshot[:main_start] - (RESOURCE_USAGE_RATES[:branch] - snapshot[:promo_start]))
 
       daily = CompanyDailyUsage.find_by!(company: company, usage_date: Date.new(2026, 8, 18))
-      expect(daily.hour_usage(14)).to eq(2) # app/models/company_daily_usage.rb:26
-      expect(daily.total_credits).to eq(2) # denormalized sum, ATOMIC_PURPOSE.md debug aid
+      expect(daily.hour_usage(14)).to eq(1_000)
+      expect(daily.total_credits).to eq(1_000)
 
       monthly = CompanyMonthlyUsage.find_by!(company: company, usage_month: Date.new(2026, 8, 1))
-      expect(monthly.day_usage(18)).to eq(2) # app/models/company_monthly_usage.rb:26
-      expect(monthly.total_credits).to eq(2)
+      expect(monthly.day_usage(18)).to eq(1_000)
+      expect(monthly.total_credits).to eq(1_000)
+
+      # Usage page still correct after settlement (now from DB, not pending).
+      visit company_usage_path(company)
+      expect(page).to have_content(/used today/i, wait: 10)
+      expect(page).to have_content("1,000")
     ensure
       travel_back
     end
   end
 
-  scenario "accumulates multiple deducts across hourly drains" do
+  scenario "multiple creates accumulate and settle as one aggregated deduction" do
     snapshot = seed_random_wallet!(company, promo_range: 300..600, main_range: 300..600)
 
     travel_to(Time.zone.local(2026, 8, 18, 14, 5))
     begin
-      visit company_dashboards_path(company)
-      expect(page).to have_content(company.name, wait: 10)
-      expect(page).to have_selector('[data-dashboard-section="kpis"]', wait: 10)
+      create_branch_via_ui("E2E Branch One")
+      create_branch_via_ui("E2E Branch Two")
 
-      visit company_dashboards_path(company)
-      expect(page).to have_content(company.name, wait: 10)
-      expect(page).to have_selector('[data-dashboard-section="kpis"]', wait: 10)
-
-      delta = nil
+      pending = nil
       10.times do
-        delta = company.credit_usage_delta
-        break if delta == 4
+        pending = wallet.pending_resource_credits(:branch)
+        break if pending == 2 * RESOURCE_USAGE_RATES[:branch]
         sleep 0.2
       end
-      expect(delta).to eq(4)
-      expect(company.company_wallet.reload.promo_credit_balance).to eq(snapshot[:promo_start] - 4)
-      expect(company.company_wallet.reload.main_credit_balance).to eq(snapshot[:main_start])
+      expect(pending).to eq(2 * RESOURCE_USAGE_RATES[:branch])
 
-      CompanyUsageSyncJob.perform_now
+      log_count_before = company.company_wallet_logs.where(change_type: :debit).count
+      CompanyResourceUsageSettlementJob.perform_now
 
-      expect(company.credit_usage_delta).to eq(0)
-      daily = CompanyDailyUsage.find_by!(company: company, usage_date: Date.new(2026, 8, 18))
-      expect(daily.total_credits).to eq(4)
-      expect(daily.hour_usage(14)).to eq(4)
+      # One aggregated settlement: promo drains to 0, main absorbs the rest,
+      # exactly one debit log per bucket touched (promo + main).
+      expect(wallet.pending_resource_total).to eq(0)
+      expect(wallet.promo_credit_balance).to eq(0)
+      expect(wallet.main_credit_balance).to eq(snapshot[:main_start] - (2 * RESOURCE_USAGE_RATES[:branch] - snapshot[:promo_start]))
+      expect(company.company_wallet_logs.where(change_type: :debit).count - log_count_before).to eq(2)
 
-      monthly = CompanyMonthlyUsage.find_by!(company: company, usage_month: Date.new(2026, 8, 1))
-      expect(monthly.total_credits).to eq(4)
-      expect(monthly.day_usage(18)).to eq(4)
-
-      travel_to(Time.zone.local(2026, 8, 18, 15, 5))
-      visit company_dashboards_path(company)
-      expect(page).to have_content(company.name, wait: 10)
-      expect(page).to have_selector('[data-dashboard-section="kpis"]', wait: 10)
-
-      delta2 = nil
-      10.times do
-        delta2 = company.credit_usage_delta
-        break if delta2 == 2
-        sleep 0.2
-      end
-      expect(delta2).to eq(2)
-
-      CompanyUsageSyncJob.perform_now
+      log = company.company_wallet_logs.where(change_type: :debit).order(:id).last
+      expect(log.metadata["breakdown"]).to eq("branch" => { "credits" => 2_000, "count" => 2 })
 
       daily = CompanyDailyUsage.find_by!(company: company, usage_date: Date.new(2026, 8, 18))
-      expect(daily.hour_usage(15)).to eq(2)
-      expect(daily.total_credits).to eq(6)
-
-      monthly = CompanyMonthlyUsage.find_by!(company: company, usage_month: Date.new(2026, 8, 1))
-      expect(monthly.day_usage(18)).to eq(6)
-      expect(monthly.total_credits).to eq(6)
-      expect(company.credit_usage_delta).to eq(0)
+      expect(daily.total_credits).to eq(2_000)
     ensure
       travel_back
     end
   end
 
-  scenario "deducts plan credits before promo and main" do
+  scenario "settlement spends plan credits before promo and main" do
     plan = if company.country == "vn"
       create(:company_subscription, :vn, :active, company: company)
     else
       create(:company_subscription, :active, company: company)
     end
-    wallet = company.company_wallet
     wallet.update_columns(main_credit_balance: 0, promo_credit_balance: 0, subscription_credit_balance: 0)
     wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
     wallet.add_to!(balance: :promo, amount: 100)
@@ -165,18 +167,11 @@ RSpec.feature "Credit deduction E2E", type: :feature, js: true do
 
     travel_to(Time.zone.local(2026, 8, 18, 14, 5))
     begin
-      visit company_dashboards_path(company)
-      expect(page).to have_content(company.name, wait: 10)
-      expect(page).to have_selector('[data-dashboard-section="kpis"]', wait: 10)
+      create_branch_via_ui("E2E Plan Branch")
 
-      delta = nil
-      10.times do
-        delta = company.credit_usage_delta
-        break if delta == 2
-        sleep 0.2
-      end
-      expect(delta).to eq(2)
-      expect(wallet.reload.subscription_credit_balance).to eq(plan.credit_amount - 2)
+      CompanyResourceUsageSettlementJob.perform_now
+
+      expect(wallet.reload.subscription_credit_balance).to eq(plan.credit_amount - RESOURCE_USAGE_RATES[:branch])
       expect(wallet.promo_credit_balance).to eq(100)
       expect(wallet.main_credit_balance).to eq(100)
     ensure

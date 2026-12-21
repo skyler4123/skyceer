@@ -4,7 +4,7 @@ title: Inventory & stock
 kind: faq
 source: In-app FAQ page
 questions: 10
-last_verified: '2026-12-15'
+last_verified: '2026-12-21'
 ---
 
 # Inventory & stock

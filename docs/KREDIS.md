@@ -29,6 +29,7 @@ Kredis.redis.multi { |m| m.decrby("stock:#{id}:available", qty) }
 |-------|-------------|-----------------|
 | `app/models/stock.rb` | `kredis_counter :available_counter, key: ->(s) { CacheKeyService.stock_available(s.id) }` | `available_count` (read + self-heal), `reserve_stock!`, `release_reserved!` |
 | `app/models/company.rb` | `kredis_counter :credit_usage, key: ->(c) { CacheKeyService.company_credit_usage(c.id) }` | `record_credit_usage!`, `credit_usage_delta` |
+| `app/models/company_wallet.rb` | `kredis_counter :resource_pending_<type>` per `RESOURCE_USAGE_RATES` key + global `kredis_set :pending_resource_companies` (keys via `CacheKeyService`) | `charge_resource_usage!`, `pending_resource_credits`, `pending_resource_total`, `pending_resource_breakdown`, `claim_resource_usage!`, `release_resource_usage!`, `refresh_resource_pending_membership`, `CompanyWallet.pending_resource_company_ids`, `CompanyWallet.with_resource_settlement_lock` (lock lives in `Rails.credit_cache`) |
 
 ### The Swap Pattern
 

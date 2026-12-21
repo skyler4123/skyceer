@@ -24,6 +24,7 @@ class Customer < ApplicationRecord
   include TagConcern
   include MembershipConcern
   include Customer::ImageConcern
+  include ResourceUsageChargeable
   attribute :permission_resource_name, :string, default: -> { self.name }
 
   enum :country, COUNTRY_CODES, prefix: true, default: :us

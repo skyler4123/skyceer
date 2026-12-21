@@ -31,6 +31,7 @@ class Employee < ApplicationRecord
   include Employee::ManagerConcern
   include TagConcern
   include Discard::Model
+  include ResourceUsageChargeable
 
   attribute :permission_resource_name, :string, default: -> { self.name }
   normalizes :email, with: ->(email) { email.strip.downcase.presence }

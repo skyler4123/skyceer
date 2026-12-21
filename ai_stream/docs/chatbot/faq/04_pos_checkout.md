@@ -4,7 +4,7 @@ title: POS & checkout
 kind: faq
 source: In-app FAQ page
 questions: 13
-last_verified: '2026-12-15'
+last_verified: '2026-12-21'
 ---
 
 # POS & checkout

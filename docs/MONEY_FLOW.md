@@ -73,10 +73,10 @@ The two chains never cross. A `CompanyOrder` is not a thing the company sells �
 ```
   Top-up (money in)                     Deduction (credits out)
   ─────────────────                     ─────────────────────
-CompanyOrder (money tier → credits)     CompanyCreditDeduction::* after_action
-      │                                  │  deduct plan (if live) → promo → main
-      │ subscription kind                │  (main may go negative)
-      ▼                                  │  company.record_credit_usage!(cost)
+CompanyOrder (money tier → credits)     Resource create → credit_cache pending
+      │                                  │  settlement job (5 min): claim → deduct
+      │ subscription kind                │  plan (if live) → promo → main (may go negative)
+      ▼                                  │  Storage daily: live deduction + record_credit_usage!
 CompanySubscription (plan term)          ▼
       │  pending → scheduled/active  CompanyWallet (subscription/promo/main)
       │  Auto Balance replaces bucket     │  company_wallet_logs (audit)
@@ -84,7 +84,7 @@ CompanySubscription (plan term)          ▼
 CompanyInvoice (the bill)                │
       │  payment_status DERIVED          │
       ▼                                  ▼
-CompanyTransaction (gateway entry)   CompanyUsageSyncJob → CompanyDailyUsage / MonthlyUsage
+CompanyTransaction (gateway entry)   Settlement + UsageSync jobs → CompanyDailyUsage / MonthlyUsage
       │  status: pending → completed
       ▼
 CompanyWallet (add_credits! / plan grant)
@@ -96,7 +96,7 @@ Rules (see `docs/ATOMIC_PURPOSE.md`):
 - When the invoice becomes paid, `CompanyInvoice#complete_order_if_paid!` calls `CompanyOrder#complete!` (idempotent). A top-up credits main; a subscription hands the plan to `CompanySubscriptions::PaymentService`, which activates it or schedules it after the live queue tail.
 - `CompanySubscription` is a **credit plan**, not the removed feature-tier billing system. Plan credits are spent first because they expire; a scheduled plan does not reach the wallet until Auto Balance activates it.
 - `CompanySubscriptions::AutoBalanceJob` (every 5 minutes) closes an expired active plan, forfeits its remaining plan bucket, and either replaces the bucket with the next paid scheduled plan's grant or leaves it at 0. It never meters usage.
-- The hot usage path (`record_credit_usage!`) is a Kredis counter drained by `CompanyUsageSyncJob` — no DB writes per action.
+- Hot usage paths are Redis-only per action: storage via the `credit_usage` Kredis counter (hourly drain), Resource Usage via per-type `credit_cache` pending counters (5-minute settlement) — no DB writes per creation.
 
 ### 3.2 The Commerce Chain (B2C — customer pays company)
 
@@ -234,39 +234,36 @@ WEBSOCKET.publish_event(:top_up_completed)   → frontend redirects to Usage/Bil
 
 ### 5.2 Deduction (credits out)
 
-**Files**: `app/controllers/concerns/companies/credit_deduction_concern.rb`, `app/services/company_credit_deduction/*`
+**Files**: `app/models/concerns/resource_usage_chargeable.rb`, `app/services/company_credit_deduction/*`, `app/jobs/company_resource_usage_settlement_job.rb`
 
-Every consuming action (dashboard access, order creation, customer creation, ...) declares its deduction via an `after_action` filter — **never inline in the action**:
+Page access is free. Resource Usage charges on record creation: the model's `after_commit` increments a `credit_cache` pending counter (no DB, no balance check), and the 5-minute settlement job deducts the aggregated total:
 
 ```ruby
-class Companies::DashboardsController < Companies::ApplicationController
-  deduct_company_credits_for :index, with: CompanyCreditDeduction::Companies::Dashboards::IndexService
+class Employee < ApplicationRecord
+  include ResourceUsageChargeable   # after_commit → ResourceUsageService.charge
 end
 ```
 
 The service drains the wallet in priority order:
 
 ```
-CompanyCreditDeduction::BaseService#call
-  ├── should_run? ── no ──► return
-  ├── cost = CREDIT_USAGE_RATES[action_type] ── zero ──► return
-  ├── wallet = company.company_wallet ── missing ──► return
+CompanyCreditDeduction::BaseService (shared core)
   ├── wallet.with_lock
   │     ├── re-read the active CompanySubscription
   │     ├── deduct plan balance first (only when active + unexpired)
   │     ├── deduct promo balance next (clamped)
   │     └── deduct main balance last (absorbs the remainder, even below zero)
   ├── if the pre-deduction balance was negative: log + recheck workflow_status
-  └── company.record_credit_usage!(cost)   ← Kredis counter, always
+  └── record_credit_usage!(cost)   ← live storage path only; settlement writes
+                                      daily/monthly rows itself
 ```
 
-Deduction is **controller-only**; background jobs are free-credit and never call
-this service. The exceptions are Auto Balance, which expires plan credits at a
-term boundary — it is a lifecycle write-off, not usage — and daily storage
-rent (`CounterUsageJob` → `Storage::CounterService` →
-`CompanyCreditDeduction::StorageUsageService`, the allowlisted job path). See
-`docs/CREDIT_DEDUCTION.md` for the full service hierarchy and the background-job
-boundary.
+Wallet money OUT has exactly two allowlisted paths: daily storage rent
+(`CounterUsageJob` → `Storage::CounterService` → `StorageUsageService`, live)
+and Resource Usage settlement (`CompanyResourceUsageSettlementJob` →
+`ResourceSettlementService` → `BaseService.deduct_amount`). Auto Balance
+expires plan credits at a term boundary — a lifecycle write-off, not usage.
+See `docs/CREDIT_DEDUCTION.md` for the full model and boundary.
 
 ### 5.3 The Three-Balance Wallet
 
@@ -289,7 +286,7 @@ wallet.add_to!(balance: :promo, amount:, source:, description:)       # grant pr
 wallet.add_to!(balance: :subscription, amount:, source:, description:) # plan grant / activation
 wallet.deduct_up_to!(balance: :subscription, amount:, source:, ...)   # clamped plan deduction
 wallet.deduct_up_to!(balance: :promo, amount:, source:, ...)          # clamped promo deduction
-wallet.deduct_from!(balance: :main, amount:, source:, description:)   # controller-only main deduction / remainder (storage-rent chain excepted)
+wallet.deduct_from!(balance: :main, amount:, source:, description:)   # main deduction / remainder (only via CompanyCreditDeduction two paths)
 wallet.expire_subscription_credits!(source:)                          # Auto Balance only
 wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_source:) # Auto Balance/Payment
 ```
@@ -304,14 +301,17 @@ wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_sourc
 **Files**: `app/models/company.rb` (`kredis_counter :credit_usage`), `app/jobs/company_usage_sync_job.rb`, `app/models/company_daily_usage.rb`, `app/models/company_monthly_usage.rb`
 
 ```
-Service → company.record_credit_usage!(10)      Kredis INCR (unsynced delta)
-CompanyUsageSyncJob (periodic)                  drain counter → DB → reset to 0
-Reads: today = DB total + Redis delta; past = DB only
+Storage:  Service → company.record_credit_usage!(10)   Kredis INCR (unsynced delta)
+          CompanyUsageSyncJob (hourly)                  drain counter → DB slots
+Resource: after_commit create → credit_cache INCRBY       pending per type
+          CompanyResourceUsageSettlementJob (5 min)     claim → wallet deduct → DB slots
+Reads: today = DB total + unsynced Redis delta(s); past = DB only
 ```
 
-- The counter is a plain accumulator — it only counts and resets; agnostic to the sync period.
+- The storage counter is a plain accumulator — it only counts and resets; agnostic to the sync period.
+- Resource pending counters are claimed decrement-first under the settlement lock (never double-charge); settled totals land in the same daily/monthly slots at drain time.
 - `CompanyDailyUsage` stores hourly slots (`h0`..`h23`), `CompanyMonthlyUsage` stores daily slots (`d1`..`d31`), both with a denormalized `total_credits` column.
-- Callers go through the model wrappers only (`record_credit_usage!` / `credit_usage_delta`) — never the Kredis proxy directly (`docs/KREDIS.md`).
+- Callers go through the model wrappers only (`record_credit_usage!` / `credit_usage_delta`, `CompanyWallet#charge_resource_usage!` / `pending_resource_total`) — never the Kredis proxy directly (`docs/KREDIS.md`).
 - Opt-in detail logging (`CompanyUsageLog`) records *why* a balance moved for a 5-minute window — toggle on the Usage page.
 
 ---
@@ -517,7 +517,7 @@ expect(invoice.transactions.sum(:price_cents)).to be >= invoice.price_cents
 | **Credit chain** (`CompanyOrder → CompanyInvoice → CompanyTransaction → CompanyWallet`) | ✅ Complete | `docs/ATOMIC_PURPOSE.md` |
 | **Two-balance wallet** (`main`/`promo`, negative allowed, `with_lock` atomicity, wallet logs) | ✅ Complete | `app/models/company_wallet.rb` |
 | **Top-up** (Mock QR + Mock Redirect gateways, webhooks, WS `top_up_completed`) | ✅ Complete | `app/services/top_ups/create_service.rb` |
-| **Deduction** (`CompanyCreditDeduction::*` after_action, promo→main) | ⚠️ Partial | Controller-only, plus daily storage rent (`CounterUsageJob`, allowlisted exception). Only `access_dashboard` wired (`Dashboards#index`); `create_order`/`create_customer` rates defined but no service classes yet |
+| **Deduction** (`CompanyCreditDeduction::*`, plan→promo→main) | ✅ Complete | Two allowlisted paths: Resource Usage (create → `credit_cache` pending → 5-min settlement) + daily storage rent (`CounterUsageJob`, live). Page access free. |
 | **Company suspension** (derived `workflow_status`, hard web/API/mobile block, ram_cache boolean) | ✅ Complete | `docs/CREDIT_DEDUCTION.md` §4–5 |
 | **Usage metering** (Kredis delta → `CompanyUsageSyncJob` → Daily/Monthly) | ✅ Complete | `docs/ATOMIC_PURPOSE.md` Hot Path Rule |
 | **Opt-in usage logging** (`CompanyUsageLog`, 5-min window) | ✅ Complete | Usage page toggle |
@@ -537,25 +537,21 @@ Day 1:  Company active, wallet promo_balance 1,000,000, main_balance 0
         (SIGNUP_PROMO_CREDITS)
 
 09:00   Dashboard visit
-        → Dashboards#index JSON
-        → after_action CompanyCreditDeduction::Dashboards::IndexService (access_dashboard, 2)
-        → promo -2, main unchanged, record_credit_usage!(2)
+        → free (page access never deducts)
 
 09:05   Customer creation
-        → (future) Customers#create → CreateService (create_customer, 7)
-        → promo -7, main unchanged, record_credit_usage!(7)
+        → after_commit charge: credit_cache pending customer += 50 (visible instantly on Usage page)
 
-09:10   POS order paid (cash)
-        → OrderProcessingV1: Transaction completed → Invoice paid → order paid → FinalizeJob
-        → (future) create_order deduction (10)
-        → promo -10, main unchanged, record_credit_usage!(10)
+09:10   Branch creation
+        → after_commit charge: credit_cache pending branch += 1,000
 
-Wallet now: promo 981, main 0
+09:15   Settlement job runs: claim 1,050 → promo -1,050
+        → wallet logs with breakdown {customer: 50, branch: 1,000}; daily/monthly += 1,050
 
-Usage sync runs → CompanyDailyUsage[09:00] += 2, [09:05] += 7, [09:10] += 10 (total 19)
+Wallet now: promo 998,950, main 0 (signup promo 1,000,000 − 1,050)
 
 Week 2:  Company consumes aggressively; promo drains to 0; main 0
-         → the next deduction subtracts the full cost from main: 0 - 2 = -2
+         → the next settlement subtracts the full amount from main: 0 - 1,050 = -1,050
          → no warning on this first overdraw; workflow_status derives suspend
          → web requests now redirect to Top Up; JSON/mobile return 403
 
@@ -596,13 +592,14 @@ Owner recovers from the Top Up page
 | `app/services/company_credit_deduction/base_service.rb` | Deduction core (plan → promo → main, negative allowed + metering) |
 | `app/services/order_processing_v1/*` | POS pipeline services (checkout → pay → finalize) |
 | `app/services/payments/*` | `InitiateService` + gateway strategies |
-| `app/controllers/concerns/companies/credit_deduction_concern.rb` | `after_action` deduction DSL |
+| `app/models/concerns/resource_usage_chargeable.rb` + `app/services/company_credit_deduction/resource_*` | Resource Usage pending charge + settlement |
+| `app/jobs/company_resource_usage_settlement_job.rb` | 5-minute pending → wallet settlement sweep |
 | `app/controllers/webhooks/payments/*` | Mock gateway webhooks (dual lookup: CompanyTransaction then Transaction) |
 | `app/controllers/companies/top_ups_controller.rb` | Top-up page + gateway initiation |
 | `app/jobs/company_usage_sync_job.rb` | Drains Kredis usage delta → Daily/Monthly usage tables |
 | `app/jobs/company_subscriptions/auto_balance_job.rb` | 5-minute plan boundary sweep |
 | `docs/DISCOUNTS.md` | Single-use discount engine — reserve at pay, consume on invoice paid (the only sanctioned Invoice-level money callback besides the derivation) |
-| `config/initializers/constants.rb` | `CREDIT_RATES`, `CREDIT_USAGE_RATES`, `COMPANY_SUBSCRIPTION_PLANS`, `GATEWAY_STRATEGIES`, `GATEWAY_STRATEGY_CLASSES` |
+| `config/initializers/constants.rb` | `CREDIT_RATES`, `RESOURCE_USAGE_RATES`, `RESOURCE_USAGE_SETTLEMENT_*`, `COMPANY_SUBSCRIPTION_PLANS`, `GATEWAY_STRATEGIES`, `GATEWAY_STRATEGY_CLASSES` |
 
 ---
 

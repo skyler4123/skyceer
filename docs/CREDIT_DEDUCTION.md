@@ -1,165 +1,151 @@
 # Credit Deduction System
 
-> **Status**: Live. Credit deduction is controlled at the **controller action level** via an `after_action` filter, and the deduction logic lives in a dedicated service class hierarchy (`CompanyCreditDeduction::*`).
+> **Status**: Live. Two usage types: **Resource Usage** (flat price per record
+> creation, accumulated in `credit_cache`, settled into the wallet every
+> 5 minutes) and **Storage Usage** (daily scan, live deduction, full audit).
+> Page access is free — viewing a dashboard never deducts.
 >
-> **Hard boundary**: deduction is **controller-only**. Background jobs, imports,
-> and seeds are **free-credit** — they may grant credits and drain usage
-> counters, but they must never call `CompanyCreditDeduction::*`,
-> `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!`.
-> **Sole exception**: `CounterUsageJob` → `Storage::CounterService` deducts
-> daily storage rent (§1) — mechanically allowlisted in the boundary spec.
+> **Hard boundary**: wallet money OUT happens on exactly two paths, both
+> allowlisted in `spec/services/credit_deduction_boundary_spec.rb`:
+> `CounterUsageJob` → `Storage::CounterService` → `StorageUsageService`
+> (storage rent), and `CompanyResourceUsageSettlementJob` →
+> `ResourceSettlementService` → `BaseService.deduct_amount`. No other job,
+> service, import, or seed may call `CompanyCreditDeduction::*` deduction
+> entry points, `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!`.
+> Imports may only bulk-charge pending via `ResourceUsageService.charge_bulk`.
+> Record *creation* is not deduction: the `ResourceUsageChargeable`
+> `after_commit` callback increments a Redis pending counter on any creation
+> path (controllers, jobs, seeds, imports) — including for suspended
+> companies, deliberately (friendly policy, §1).
 
 ---
 
 ## 1. Overview
 
-Every credit-consuming action (dashboard access, order creation, customer creation, ...) must leave a trail: the wallet balance moves and usage is metered. This document defines **how** those deductions are wired and executed.
+Credit consumption has two kinds, with different economics:
 
-### The Two Rules
+| | Resource Usage | Storage Usage |
+|---|---|---|
+| **Charged when** | a priced record is created (branch/employee/customer/product/stock) | daily scan counts bytes above the free tier |
+| **Price** | flat per type in `RESOURCE_USAGE_RATES` (constants.rb) | `STORAGE_CREDITS_PER_GB_PER_DAY` prorated per scan |
+| **Hot path** | one Redis `INCRBY` in `credit_cache` via `after_commit` — no DB, no lock, no balance check | none (daily batch by construction) |
+| **Wallet deduction** | settlement job every 5 minutes, aggregated per company | live at scan time |
+| **Audit** | aggregated `CompanyWalletLog` rows with per-type breakdown metadata + daily/monthly totals | one `CompanyStorageUsageLog` per scan slot (full snapshot) |
+| **Usage page** | pending counters make today's total correct instantly | storage card history |
 
-1. **Never deduct inline in a controller action.** The demo pattern (`credit_warning = deduct_dashboard_credits` — a private controller method that mutates the wallet inside the action body) is deprecated: it couples business logic to the controller, duplicates the deduct/meter/rescue code in every action, and is not scalable.
-2. **Deduction is a filter concern; the logic belongs to a service class.** Each controller *declares* which `CompanyCreditDeduction::*` service runs for which action. The `after_action` filter executes the service after a successful JSON response.
+### The Friendly Policy (locked)
 
-### Deduction Boundary — Controllers Only
+- **Never check balance before creating.** Creation always succeeds, even for
+  suspended companies; suspension (≤0 total) only blocks at the FE/controller
+  gate (§5.2) once the wallet reflects it — i.e. at the next settlement.
+- **Never double-charge > never free.** A lost pending charge (Redis outage,
+  crash mid-claim) is accepted; a duplicate wallet deduction is a product-killing
+  bug. The settlement claim protocol (§2) is built around this priority.
+- **Seeds/demo charge too**, for consistency (signup promo absorbs seeding).
+- **Suspended companies keep accruing.** Any creation path (jobs, imports,
+  async pipelines) charges pending while suspended; settlement pushes `main`
+  further negative. How a suspended company creates records is explicitly not
+  policed.
+- **Every number is a constant** in `config/initializers/constants.rb`:
+  `RESOURCE_USAGE_RATES`, `RESOURCE_USAGE_SETTLEMENT_INTERVAL_SECONDS`,
+  `RESOURCE_USAGE_SETTLEMENT_BATCH_SIZE`, `RESOURCE_USAGE_SETTLEMENT_LOCK_TTL_SECONDS`.
 
-Background jobs are **free-credit**. A suspended company is still processed by
-company-wide jobs (usage sync, promo campaigns), and those runs must never move
-credits out of the wallet.
+### Deduction Boundary — Two Paths Only
 
-| Path | May deduct? | May grant credits? | May meter usage? |
-|------|-------------|--------------------|------------------|
-| Controller action via `deduct_company_credits_for` | ✅ | ✅ | ✅ |
-| `CompanyUsageSyncJob` | ❌ | ❌ | ❌ — it only drains the counter |
-| Promo campaign job / top-up completion | ❌ | ✅ | ❌ |
-| `CounterUsageJob` → `Storage::CounterService` (daily storage rent) | ✅ exception | ❌ | ✅ |
-| Order finalization job | ❌ | ❌ | ❌ |
-| Seed data | ❌ | ✅ (demo top-ups) | ✅ (demo usage only) |
+| Path | May deduct (wallet OUT)? | May charge pending? | May grant (IN)? |
+|------|--------------------------|---------------------|-----------------|
+| `CompanyResourceUsageSettlementJob` → `ResourceSettlementService` | ✅ allowlisted | — | ❌ |
+| `CounterUsageJob` → `Storage::CounterService` → `StorageUsageService` | ✅ allowlisted | — | ❌ |
+| Model `after_commit` on priced creates (any path) | ❌ | ✅ (1 INCRBY) | ❌ |
+| Imports run (bulk, once per run) | ❌ | ✅ via `charge_bulk` only | ❌ |
+| `CompanyUsageSyncJob` (drains storage counter) | ❌ | ❌ | ❌ |
+| Promo campaign job / top-up completion | ❌ | ❌ | ✅ |
+| Order finalization job | ❌ (its creates charge pending via callback) | via callback | ❌ |
+| Seed services (direct calls) | ❌ | via callback only | ✅ (demo top-ups) |
 
-**Storage rent exception.** Stored bytes are passive state a company owns, not
-processing the system performed for it, so the daily `CounterUsageJob` may
-deduct for bytes above the free tier through `CompanyCreditDeduction::StorageUsageService`
-(plan → promo → main + usage metering, driven by `Storage::CounterService`).
-The guard spec allowlists exactly this chain; any other job/import/seed
-reference to deduction still fails.
-
-When a feature exists in both a controller and a background job (imports, order
-finalization, bulk updates), **the deduction belongs to the controller entry
-point only**. Do not move it into a shared domain service that the job also
-calls. The mechanical guard is `spec/services/credit_deduction_boundary_spec.rb`,
-which scans `app/jobs`, `app/services/imports`, and `app/services/seed` for
-deduction calls.
-
-### Why a Service Subclass per Place/Action?
-
-The same **action type** can have different deduction rules in different places:
-
-| Place | Action type | Cost | Guard |
-|-------|-------------|------|-------|
-| `DashboardsController#index` | `access_dashboard` | 2 | JSON only |
-| Future: `DashboardController#export` | `access_dashboard` | 5 (heavier operation) | JSON only |
-| Future: `OrdersController#create` | `create_order` | 10 | Feature enabled |
-
-Because rules differ per place even for the same action type, each (controller, action) pair gets its **own subclass** of the epic `CompanyCreditDeduction::BaseService`. The subclass controls cost, description, and guards; the base class owns the deduction core (priority order + metering).
+The mechanical guard is `spec/services/credit_deduction_boundary_spec.rb`,
+which scans `app/jobs`, `app/services/**`, `app/services/imports`, and
+`app/services/seed` for deduction entry points and allowlists exactly the two
+chains above plus the imports bulk-charge.
 
 ---
 
-## 2. The after_action Filter (Controller Layer)
+## 2. The Resource Usage Charge + Settlement Paths
 
-**File**: `app/controllers/concerns/companies/credit_deduction_concern.rb`
+### 2.1 Charge (hot path — one Redis op)
 
-Included in `Companies::ApplicationController`, so every company-scoped controller inherits a single `after_action :run_credit_deduction`.
+**Files**: `app/models/concerns/resource_usage_chargeable.rb`, `app/services/company_credit_deduction/resource_usage_service.rb`, pending wrappers on `app/models/company_wallet.rb`.
 
-### Declarative DSL
+Priced models include the concern; it registers `after_commit :charge_resource_usage, on: :create` (**after_commit**, never `after_create` — a rolled-back transaction must not phantom-charge). The callback delegates to `ResourceUsageService.charge(company:, resource_type:, source:)`, which looks up `RESOURCE_USAGE_RATES[resource_type]` (miss = free no-op) and calls `CompanyWallet#charge_resource_usage!`: one Kredis `INCRBY` on `companies:<id>:resource_pending:<type>` plus `SADD` in the global `credit:pending_companies` set. No DB reads/writes beyond the record's own creation, no wallet lock, no `workflow_status` check. Any failure is rescued and logged (`[ResourceUsage] charge failed …`) — creation already committed and must never break; the charge is simply lost (friendly policy). There is deliberately **no live-DB fallback**: an ambiguous Redis timeout may have applied the INCR, so a fallback deduction could double-charge.
 
-```ruby
-class Companies::DashboardsController < Companies::ApplicationController
-  # Map one or more actions to their dedicated service.
-  deduct_company_credits_for :index, with: CompanyCreditDeduction::Companies::Dashboards::IndexService
-end
-```
+Bulk paths suppress per-row callbacks with `ResourceUsageService.without_charging { }` (thread-local) and charge once via `.charge_bulk(company:, resource_type:, count:)` — imports do exactly this at run end, so part-failed rows never charge.
 
-### Filter Behavior
+### 2.2 Settlement (every 5 minutes)
 
-| Rule | Detail |
-|------|--------|
-| **Runs after the action** | `after_action` — the response is already rendered |
-| **JSON only** | HTML shell requests never deduct |
-| **Successful responses only** | `response.successful?` — 4xx/5xx never deduct. A suspended company's JSON request is 403, so it never deducts. |
-| **Delegates entirely** | Calls `ServiceClass.call(company: current_company)` — the controller holds no deduct logic |
-| **Never breaks the request** | Any error inside the deduction is rescued and logged as `[CompanyCreditDeduction]` — the page always renders |
+**Files**: `app/jobs/company_resource_usage_settlement_job.rb` (recurring.yml `every 5 minutes`, mirroring `RESOURCE_USAGE_SETTLEMENT_INTERVAL_SECONDS`), `app/services/company_credit_deduction/resource_settlement_service.rb`.
 
-### Deprecated Demo Pattern (Do NOT Use)
+1. The job takes the single-runner lock (`CompanyWallet.with_resource_settlement_lock`, a `SET NX` token in `Rails.credit_cache` with `RESOURCE_USAGE_SETTLEMENT_LOCK_TTL_SECONDS` TTL). A second overlapping run skips entirely.
+2. It iterates `CompanyWallet.pending_resource_company_ids` (the pending set — never a key scan, never `Company.for_background_jobs`; suspended companies MUST settle, and disabled companies with leftover pending settle too).
+3. Per company, `ResourceSettlementService` **claims decrement-first**: per type, read the counter then immediately `DECRBY` the read amount. Charges landing after the read stay pending for the next run. A hard crash between claim and deduction loses at most that window's charges (free) — never duplicates.
+4. One aggregated `BaseService.deduct_amount` (plan → promo → main, main may go negative) writes one `CompanyWalletLog` per bucket touched, description `Resource usage settlement — Employee ×12 (1,200 credits), …`, metadata `{ breakdown: { employee: { credits:, count: } }, total_credits: }`.
+5. On deduction failure every claimed amount is **released** back to pending (`release_resource_usage!`) and retried next run. On success the total is added to `CompanyDailyUsage` (drain hour) / `CompanyMonthlyUsage` (drain day) directly — the `credit_usage` counter is not used on this path — and pending-set membership is refreshed remove-then-recheck-readd (closes the concurrent-charge race).
 
-```ruby
-# ❌ FORBIDDEN — inline deduction in the action body
-def index
-  credit_warning = deduct_dashboard_credits   # private controller method mutating the wallet
-  render json: { ..., credit_warning: credit_warning }
-end
-```
-
-Removed in the after_action refactor. The warning-surfacing responsibility moved out of the deduction path entirely — balance display is a separate concern (see §5).
+The dashboard JSON payload is cached for 5 minutes (`DASHBOARD_CACHE_EXPIRY`, `docs/CACHE.md` §7); page access is free, so caching never interacts with billing.
 
 ---
 
-## 3. The CompanyCreditDeduction Service Hierarchy (Service Layer)
+## 3. The CompanyCreditDeduction Service Layer
 
 ```
 app/services/company_credit_deduction/
-├── base_service.rb                                 # The epic — deduction core
-└── companies/
-    └── dashboards/
-        └── index_service.rb                        # CompanyCreditDeduction::Companies::Dashboards::IndexService
+├── base_service.rb                  # The epic — deduction core (priority + metering)
+├── storage_usage_service.rb         # Storage Usage: explicit per-scan cost, live path
+├── resource_usage_service.rb        # Resource Usage hot path: pending INCRBY in credit_cache
+└── resource_settlement_service.rb   # Settlement: claim → deduct_amount → daily/monthly
 ```
-
-**Naming convention**: the constant matches the route path exactly.
-
-| URL | Service class |
-|-----|---------------|
-| `/companies/:company_id/dashboards` + `index` | `CompanyCreditDeduction::Companies::Dashboards::IndexService` |
-| `/companies/:company_id/orders` + `create` | `CompanyCreditDeduction::Companies::Orders::CreateService` (future) |
-
-> The dashboard JSON payload is cached for 5 minutes (`DASHBOARD_CACHE_EXPIRY`,
-> `docs/CACHE.md` §7), but deduction still runs **per request** through the
-> `after_action` filter. A cache hit is still a dashboard access and is billed.
 
 ### 3.1 `CompanyCreditDeduction::BaseService` — The Epic
 
-One purpose: **move credits out of the wallet for one action and meter the usage.**
+One purpose: **move credits out of the company wallet with the bucket priority, and (live path only) meter the usage.**
+
+Two entry points share one core (`deduct_from_wallet`):
+
+| Entry | Caller | Meters `credit_usage`? |
+|-------|--------|------------------------|
+| `#call` (subclass contract below) | `StorageUsageService` only | ✅ always |
+| `.deduct_amount(company:, amount:, description:, action_type:, source:, metadata:)` | `ResourceSettlementService` | ❌ (settlement writes daily/monthly itself) |
+
+Live-path subclass contract:
 
 ```ruby
-class CompanyCreditDeduction::Companies::Dashboards::IndexService < CompanyCreditDeduction::BaseService
-  def action_type = "access_dashboard"   # key in CREDIT_USAGE_RATES + CompanyUsageLog
-  def description = "Dashboard access"   # human-readable audit log description
+class CompanyCreditDeduction::StorageUsageService < CompanyCreditDeduction::BaseService
+  def action_type = "storage_usage"   # explicit computed cost, not a rates key
+  def cost = @storage_cost
 end
 ```
 
 | Method | Default | Override? | Purpose |
 |--------|---------|-----------|---------|
-| `action_type` | **required** (raises if missing) | Always | Key into `CREDIT_USAGE_RATES`; mirrored in `CompanyUsageLog.action_type` |
-| `cost` | `CREDIT_USAGE_RATES[action_type]` | Optional | Place-specific pricing (same action type, different cost) |
+| `action_type` | **required** (raises if missing) | Always | Key into `RESOURCE_USAGE_RATES`; mirrored in `CompanyUsageLog.action_type` |
+| `cost` | `RESOURCE_USAGE_RATES[action_type]` | Optional | Explicit pricing (storage overrides with its computed per-scan cost) |
 | `description` | `action_type` humanized | Optional | Audit trail text |
-| `should_run?` | `company.present?` | Optional | Place-specific guards (feature gating, request format, ...) |
+| `should_run?` | `company.present?` | Optional | Place-specific guards |
 
-### 3.2 The Deduction Core (inherited — never reimplement)
+### 3.2 The Deduction Core (never reimplement per caller)
 
 ```
-call(company:)
-  ├── should_run?  ── no ──► return
-  ├── cost = cost() ── zero ──► return
-  ├── wallet = company.company_wallet ── missing ──► return
+call(company:)                                  deduct_amount(company:, amount:, …)
+  ├── should_run? / cost zero ──► return          (settlement guards its own zero)
   ├── wallet.with_lock
   │     ├── re-read the active CompanySubscription (inside the lock)
   │     ├── deduct plan balance first (only when the plan is active + unexpired)
   │     ├── deduct promo balance next (clamped under the lock)
   │     └── deduct main balance last (absorbs the remainder, even below zero)
-  │
-  ├── if balance_before < 0:
-  │     Rails.logger.warn("[CompanyCreditDeduction] deduction while negative ...")
-  │     company.sync_credit_status!(total_credit_balance: balance_after)
-  │
-  └── company.record_credit_usage!(cost)   ← Kredis counter, always
+  ├── if balance_before < 0: warn + sync_credit_status!
+  └── record_credit_usage!(cost)                  ← live path only
 ```
+
+Bucket deductions pass `metadata:` through to `CompanyWalletLog` (settlement breakdown).
 
 **Never raises for an insufficient balance.** Negative balances are allowed:
 `0 - 2 = -2` is silent. If a later deduction starts while the balance is already
@@ -248,8 +234,9 @@ wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_sourc
 ```
 
 - Every mutation runs inside **`with_lock`** (transaction + row-level `FOR UPDATE`) — concurrent deductions serialize on the wallet row.
-- `deduct_from!` does **not** raise on a low balance; it subtracts the full amount and may make the main balance negative. It raises for a subscription overdraw. `add_to!` / `add_credits!` are allowed from jobs (money IN); `deduct_from!` is controller-only (money OUT), except the storage-rent chain above.
-- `expire_subscription_credits!` and `auto_balance_subscription!` are the only non-controller credit-out paths. They are lifecycle write-offs, not usage; only `CompanySubscriptions::AutoBalanceService` (and the activation path in `PaymentService`) may call them. They never call `record_credit_usage!`.
+- `deduct_from!` does **not** raise on a low balance; it subtracts the full amount and may make the main balance negative. It raises for a subscription overdraw. `add_to!` / `add_credits!` are allowed from jobs (money IN); wallet deductions (money OUT) are allowed only via `CompanyCreditDeduction::*` on the two paths in §1 — storage live, resource settlement. The deduct methods accept `metadata:` for the settlement breakdown on the wallet-log row.
+- `expire_subscription_credits!` and `auto_balance_subscription!` are lifecycle write-offs, not usage; only `CompanySubscriptions::AutoBalanceService` (and the activation path in `PaymentService`) may call them. They never call `record_credit_usage!`.
+- Resource Usage pending state lives on the wallet as Kredis wrappers (`charge_resource_usage!`, `pending_resource_total`, `pending_resource_breakdown`, `claim_resource_usage!`, `release_resource_usage!`, `refresh_resource_pending_membership`) plus class-level pending-set/lock helpers — never raw kredis in services (docs/KREDIS.md).
 - Every mutation writes a `CompanyWalletLog` audit row with `balance_type` (`main` / `promo` / `subscription`) + before/after snapshots, then calls `company.sync_credit_status!` so the company status follows the new total.
 - Balance keys are validated against `CompanyWallet::BALANCES` (single-file constant) — unknown keys raise `ArgumentError`.
 
@@ -261,7 +248,7 @@ wallet.auto_balance_subscription!(next_amount:, expired_source:, activated_sourc
 |-------|---------|----------------|-----------------|----------|
 | `active` | Normal company with usable credit | Allowed | Processed | `total > 0` |
 | `disabled` | Owner no longer uses the app | Not suspension-blocked (manual state) | Skipped | Manual/back-office |
-| `suspend` | No usable credit (`total <= 0`) | Web redirects to top-up; JSON/mobile return 403 | Processed (free-credit) | `total <= 0` |
+| `suspend` | No usable credit (`total <= 0`) | Web redirects to top-up; JSON/mobile return 403 | Processed; creations still charge pending | `total <= 0` |
 
 - `companies.lifecycle_status` is legacy and is not used for access control.
 - `Company#suspended?` is backed by a `ram_cache` boolean; status changes write the
@@ -303,7 +290,9 @@ Per-action detail rows (`CompanyUsageLog` — *why* a balance moved) are **opt-i
 | **Enable Logging** button | `POST .../usage/enable_logging` | `wallet.enable_usage_logging!` — opens a 5-minute recording window |
 | **Stop Logging** button | `POST .../usage/disable_logging` | `wallet.disable_usage_logging!` — closes the window immediately |
 
-While active, the page shows a table of that window's log rows; when off (the default), the table renders as an empty layout.
+While active, the page shows a table of that window's log rows; when off (the default), the table renders as an empty layout. Resource charges write their detail row at charge time (source = the created record, `balance_after` = effective settled − pending); wallet movements from the live storage path and from settlement write theirs via the wallet methods as before.
+
+**Pending Resource Usage is always visible (no toggle).** The Usage payload's wallet snapshot carries `pending_resource_credits`, the per-type `pending_resource_breakdown`, and `effective_total_credit_balance` (settled DB total − pending). `today_total` / `monthly_total` / the today chart slot include pending, so a record created a second ago already shows. Bucket balances stay the settled DB values until settlement allocates plan → promo → main.
 
 **Storage Logs are separate and always-on.** Below the Usage Logs card, the page renders the newest `STORAGE_HISTORY_LIMIT` `CompanyStorageUsageLog` rows (date, storage used, over-free-tier bytes, credits charged, skip reason) with no toggle — the logging switch above governs only per-action Usage Logs. Suspended companies still see their storage history (the Usage page stays reachable while suspended).
 
@@ -342,57 +331,37 @@ deduction while already negative logs.
 
 ---
 
-## 6. Adding a New Deduction Point (Step by Step)
+## 6. Pricing a New Resource Type (Step by Step)
 
-**1. Add the action cost** (if the action type is new):
+**1. Add the price** — one constant entry. The pending counter is generated from the rates keys at model load, so the price alone activates charging:
 
 ```ruby
 # config/initializers/constants.rb
-CREDIT_USAGE_RATES = {
-  create_order: 10,
-  access_dashboard: 2,
-  create_customer: 7,
-  create_export: 5          # new action type
+RESOURCE_USAGE_RATES = {
+  branch: 1_000,
+  employee: 100,
+  customer: 50,
+  product: 50,
+  stock: 50,
+  order: 25            # new priced type
 }.freeze
 ```
 
-**2. Create the dedicated service subclass** (path matches the route):
+**2. Include the concern in the model** — one line. Resource type = underscored model name (`Order` → `:order`):
 
 ```ruby
-# app/services/company_credit_deduction/companies/dashboards/export_service.rb
-module CompanyCreditDeduction
-  module Companies
-    module Dashboards
-      class ExportService < CompanyCreditDeduction::BaseService
-        def action_type = "create_export"
-        def description = "Dashboard export"
-
-        # Optional place-specific guard:
-        # def should_run? = @company.feature_enabled?("analytics_dashboard")
-      end
-    end
-  end
+class Order < ApplicationRecord
+  include ResourceUsageChargeable   # after_commit charge on create
 end
 ```
 
-**3. Declare it in the controller** — one line, no other controller changes:
+**3. Update the callback registry** — add the model's `after_commit` row to `docs/MODEL_CALLBACKS.md` (mandatory when callbacks change).
 
-```ruby
-class Companies::DashboardsController < Companies::ApplicationController
-  deduct_company_credits_for :export, with: CompanyCreditDeduction::Companies::Dashboards::ExportService
-end
-```
+Creation paths need no wiring: controllers, services, jobs, imports, and seeds all charge through the same callback (imports suppress per-row and bulk-charge at run end — already handled generically in `Imports::RunService`). **Never** add a balance/status guard to the callback: suspended companies deliberately keep accruing (§1).
 
-Do **not** call the service from a background job, import, or seed.
-If the same action also runs in a job, deduct only at the controller entry point
-(see “Deduction Boundary — Controllers Only” above).
+**4. Specs** (TDD — write first): callback spec (`spec/models/resource_usage_chargeable_spec.rb` pattern — create charges, update/rollback don't), plus the feature proof (create via UI → Usage page pending → settlement).
 
-**4. Specs** (TDD — write first):
-
-```ruby
-# spec/services/company_credit_deduction/companies/dashboards/export_service_spec.rb
-# + request-level coverage in spec/requests/companies/credit_deduction_spec.rb
-```
+To add a *computed-cost* deduction instead (like storage), that is a boundary change: new service under `CompanyCreditDeduction::`, allowlisted in the boundary spec, documented here first — never ad-hoc wallet writes.
 
 ---
 
@@ -433,10 +402,10 @@ snapshot = seed_random_wallet!(company)
 # => { promo_start: 200..500, main_start: 200..500, subscription_start: 0 }
 snapshot = seed_random_wallet!(company, promo_range: 300..600, main_range: 300..600, subscription_range: 300..600)
 
-visit company_dashboards_path(company)
-expect(company.company_wallet.reload.promo_credit_balance).to eq(snapshot[:promo_start] - 2)
-expect(company.company_wallet.reload.main_credit_balance).to eq(snapshot[:main_start])
-expect(company.credit_usage_delta).to eq(CREDIT_USAGE_RATES[:access_dashboard])
+create(:customer, company: company)   # charges pending, wallet untouched
+expect(company.company_wallet.reload.pending_resource_credits(:customer)).to eq(RESOURCE_USAGE_RATES[:customer])
+CompanyResourceUsageSettlementJob.perform_now
+expect(company.company_wallet.reload.promo_credit_balance).to eq(snapshot[:promo_start] - RESOURCE_USAGE_RATES[:customer])
 ```
 
 For specs that need a zero wallet without the signup bonus:
@@ -456,12 +425,12 @@ Auto-loaded via `spec/rails_helper.rb:26` (`Rails.root.glob('spec/support/**/*.r
 This is the canonical pattern proven in `spec/features/companies/credit_deduction_e2e_spec.rb:1`:
 
 ```
-visit (trigger after_action deduct → Kredis INCR) → assert credit_usage_delta
-  → CompanyUsageSyncJob.perform_now (drain counter → DB)
-  → assert CompanyDailyUsage h<HH> / CompanyMonthlyUsage d<DD> / total_credits
+create branch via UI (after_commit → credit_cache INCRBY) → assert pending_resource_credits
+  → CompanyResourceUsageSettlementJob.perform_now (claim → wallet deduct → usage rows)
+  → assert wallet balances / CompanyDailyUsage h<HH> / CompanyMonthlyUsage d<DD> / pending 0
 ```
 
-See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for the `kredis_counter :credit_usage` + `CompanyUsageSyncJob` drain details.
+Pending assertions are relative or cleared first (`claim_resource_usage!` discard per type): company setup itself charges its owner employee + seeded branch. See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for both counter-drain patterns (storage `credit_usage` hourly; resource pending every 5 minutes).
 
 ---
 
@@ -469,15 +438,17 @@ See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for the `kredis_counter :credit_us
 
 | File | Purpose |
 |------|---------|
-| `app/controllers/concerns/companies/credit_deduction_concern.rb` | `after_action :run_credit_deduction` + `deduct_company_credits_for` DSL |
-| `app/controllers/companies/application_controller.rb` | Includes the concern for all company controllers |
-| `app/services/company_credit_deduction/base_service.rb` | Epic service: priority deduction + metering, subclass contract |
-| `app/services/company_credit_deduction/companies/dashboards/index_service.rb` | Dashboard-access deduction (reference implementation) |
-| `app/services/company_credit_deduction/storage_usage_service.rb` | Storage-rent deduction at an explicit computed cost (the job-path exception) |
+| `app/models/concerns/resource_usage_chargeable.rb` | `after_commit` charge callback for priced models (Branch/Employee/Customer/Product/Stock) |
+| `app/services/company_credit_deduction/base_service.rb` | Epic service: priority deduction core (`#call` live + `.deduct_amount` settlement) |
+| `app/services/company_credit_deduction/resource_usage_service.rb` | Hot path: pending INCRBY via wallet wrappers, bulk charge, `without_charging`, rescue-log |
+| `app/services/company_credit_deduction/resource_settlement_service.rb` | Claim → aggregated deduction → daily/monthly; release on failure |
+| `app/jobs/company_resource_usage_settlement_job.rb` | 5-minute sweep over the pending set under the single-runner lock |
+| `config/initializers/cache.rb` (`Rails.credit_cache`) | Credit Redis tier: settlement lock store (no namespace — `CacheKeyService` owns key strings verbatim, ready to repoint to a dedicated Redis instance); pending counters are Kredis in the same Redis |
+| `app/services/company_credit_deduction/storage_usage_service.rb` | Storage-rent deduction at an explicit computed cost (live path) |
 | `app/jobs/counter_usage_job.rb` + `app/services/storage/counter_service.rb` | Daily storage scan: SUM(file_size) → audit log → storage-rent deduction |
 | `app/models/company_storage_usage_log.rb` | One audit row per company per scan slot, with rate snapshots |
-| `app/models/company_wallet.rb` | Three-balance wallet: `add_to!` / `deduct_up_to!` / `deduct_from!` / `add_credits!`; plan write-off + auto-balance; status sync |
-| `app/models/company_wallet_log.rb` | Audit log with `balance_type` enum (`main` / `promo` / `subscription`) |
+| `app/models/company_wallet.rb` | Three-balance wallet: `add_to!` / `deduct_up_to!` / `deduct_from!` / `add_credits!`; plan write-off + auto-balance; status sync; Resource Usage pending counters/set/lock wrappers |
+| `app/models/company_wallet_log.rb` | Audit log with `balance_type` enum (`main` / `promo` / `subscription`) + settlement `metadata` breakdown |
 | `app/models/company_subscription.rb` | Plan term/grant/queue record; statuses, bonus math, plan catalog lookup |
 | `app/services/company_subscriptions/queue_service.rb` | Latest live active/scheduled tail; next start |
 | `app/services/company_subscriptions/purchase_service.rb` | Pending plan purchase chain + gateway initiation |
@@ -487,19 +458,22 @@ See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for the `kredis_counter :credit_us
 | `app/models/company.rb` | `COMPANY_WORKFLOW_STATUS`, `suspended?`, `sync_credit_status!`, `active_company_subscription`, signup promo, suspension cache |
 | `app/controllers/concerns/companies/suspended_company_concern.rb` | Web HTML redirect / JSON 403 |
 | `app/controllers/concerns/mobile/companies/suspended_company_concern.rb` | Mobile 403 page |
-| `config/initializers/constants.rb` | `CREDIT_USAGE_RATES`, `COMPANY_WORKFLOW_STATUS`, `SIGNUP_PROMO_CREDITS`, `COMPANY_SUBSCRIPTION_PLANS` |
+| `config/initializers/constants.rb` | `RESOURCE_USAGE_RATES`, `RESOURCE_USAGE_SETTLEMENT_*`, `COMPANY_WORKFLOW_STATUS`, `SIGNUP_PROMO_CREDITS`, `COMPANY_SUBSCRIPTION_PLANS` |
 | `db/migrate/20261209000003_create_company_subscriptions.rb` | Wallet plan balance, order plan snapshots, subscription table/indexes |
 | `spec/support/credit_wallet_helper.rb` | **Reusable `seed_random_wallet!` helper (plan/promo/main randomization)** |
-| `spec/services/credit_deduction_boundary_spec.rb` | Mechanical guard: jobs/imports/seeds never deduct or write off plan credits |
+| `spec/services/credit_deduction_boundary_spec.rb` | Mechanical guard: only the two allowlisted deduction chains move wallet money |
 | `spec/services/company_credit_deduction/base_service_spec.rb` | Priority/deduction/metering coverage |
-| `spec/services/company_credit_deduction/companies/dashboards/index_service_spec.rb` | Dashboard service contract |
+| `spec/services/company_credit_deduction/resource_usage_service_spec.rb` | Hot-path charge, bulk, suppression, suspended-charges, failure rescue |
+| `spec/services/company_credit_deduction/resource_settlement_service_spec.rb` | Claim/aggregate/release, breakdown metadata, no double-charge |
+| `spec/jobs/company_resource_usage_settlement_job_spec.rb` | Pending-set sweep, lock exclusion |
+| `spec/models/resource_usage_chargeable_spec.rb` | Callback: create charges, update/rollback don't |
 | `spec/services/company_credit_deduction/concurrency_spec.rb` | Concurrent plan deduction clamp |
-| `spec/requests/companies/credit_deduction_spec.rb` | after_action filter behavior (JSON-only, rescue, payload) |
+| `spec/requests/companies/credit_deduction_spec.rb` | Dashboard request is free (balances/counter/pending untouched, no `access_cost`) |
 | `spec/features/companies/company_subscriptions/auto_balance_spec.rb` | Plan boundary E2E (read-only display) |
 | `app/controllers/companies/usage_controller.rb` | Usage page: wallet/daily/monthly JSON + opt-in `enable_logging` / `disable_logging` endpoints + window log feed |
 | `spec/features/companies/usages/show_spec.rb` | Usage-page toggle + plan-card E2E |
-| `spec/features/companies/dashboards/index_spec.rb` | End-to-end dashboard deduction scenarios |
-| `spec/features/companies/credit_deduction_e2e_spec.rb` | **E2E js:true — Kredis delta → SyncJob → Daily/Monthly DB** |
+| `spec/features/companies/dashboards/index_spec.rb` | Dashboard page-access-is-free scenarios + plan display |
+| `spec/features/companies/credit_deduction_e2e_spec.rb` | **E2E js:true — UI create → credit_cache pending → settlement → wallet + Daily/Monthly** |
 
 ---
 
@@ -507,7 +481,8 @@ See `docs/ATOMIC_PURPOSE.md` § Hot Path Rule for the `kredis_counter :credit_us
 
 - `docs/ATOMIC_PURPOSE.md` — the credit chain (`CompanyTransaction → CompanyInvoice → CompanyOrder → CompanySubscription → CompanyWallet`) and the atomic-purpose pattern; the wallet's per-balance entry points are called by `CompanyCreditDeduction::*` services
 - `docs/MONEY_FLOW.md` — the two money vocabularies and the company-paid credit chain
-- `docs/CONSTANTS.md` — constant conventions (`CREDIT_USAGE_RATES` is the single source of action costs; `COMPANY_SUBSCRIPTION_PLANS` is the plan catalog)
+- `docs/CONSTANTS.md` — constant conventions (`RESOURCE_USAGE_RATES` is the single source of resource prices; `COMPANY_SUBSCRIPTION_PLANS` is the plan catalog)
+- `docs/CREDIT_DEDUCTION_REFACTOR_PLAN.md` — the refactor plan this design was implemented from (locked decisions, inventory, verification)
 
 ---
 

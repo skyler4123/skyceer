@@ -44,7 +44,7 @@ Callbacks defined directly in the model file (not inherited from a concern).
 | `after_initialize :set_defaults_from_company, if: :new_record?` | 97 | `set_defaults_from_company` | Copies `timezone` and `currency_code` from parent `Company` to new Branch records (only on new record creation, not on find). |
 | `after_create :initialize_payment_methods` | 107 | `initialize_payment_methods` | Auto-creates a `BranchPaymentMethodAppointment` for each **active** `company.company_payment_method_appointments` row (`lifecycle_status: :active`). Copies the company appointment's name (suffixed `" for #{branch.name}"`), code (suffixed `-BR-<hex>`), `business_type`, `workflow_status`, and merchant fields; sets `lifecycle_status: :active`. Ensures every new branch inherits the company's payment methods. |
 
-> Operation appointments are created by `OperationAppointmentConcern`; operations-page cache invalidation is handled by `OperationPageCacheConcern` (both below).
+> Operation appointments are created by `OperationAppointmentConcern`; operations-page cache invalidation is handled by `OperationPageCacheConcern`; Resource Usage charging on create is handled by `ResourceUsageChargeable` (all below).
 
 ---
 
@@ -347,7 +347,7 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 
 ### Stock (`app/models/stock.rb`)
 
-_No direct model callbacks since the 2026-09-09 stocks-taxonomy change._ The previous
+_No direct model callbacks since the 2026-09-09 stocks-taxonomy change._ (Resource Usage charging on create arrives via `ResourceUsageChargeable`, §2.) The previous
 `before_validation :inherit_category_from_product` and
 `validate :category_must_match_product_category` were removed: stocks now belong to
 their **own** `stocks`-resource categories (assigned by `CategoryConcern` / seed
@@ -508,6 +508,18 @@ Deletes the company-level Operations and Operation Configs index cache keys when
 | `after_save :clear_operation_page_caches` + `after_destroy :clear_operation_page_caches` | `clear_operation_page_caches` | Deletes `CacheKeyService.company_operation_appointments(company_id)` and `CacheKeyService.company_operation_configs(company_id)` through `Rails.sync_cache`. Delete-only, so it is safe inside transactional tests. |
 
 **Included in (5 models):** `Operation`, `BranchOperationAppointment`, `OperationWarehouseAppointment`, `Branch`, `Warehouse`.
+
+---
+
+### ResourceUsageChargeable (`app/models/concerns/resource_usage_chargeable.rb`)
+
+Charges Resource Usage when a priced record is created: one `credit_cache` pending-counter increment via `CompanyCreditDeduction::ResourceUsageService` (docs/CREDIT_DEDUCTION.md). `after_commit` (never `after_create`) so rolled-back creations cannot phantom-charge; no balance or `workflow_status` check — suspended companies' creations charge too. Suppressed inside `ResourceUsageService.without_charging` (imports bulk-charge once per run instead).
+
+| Callback | Method | Description |
+|----------|--------|-------------|
+| `after_commit :charge_resource_usage, on: :create` | `charge_resource_usage` | Delegates to `ResourceUsageService.charge(company:, resource_type: <model name underscored>, source: self)`; unpriced types no-op; failures rescued/logged in the service, never raise. |
+
+**Included in (5 models):** `Branch`, `Employee`, `Customer`, `Product`, `Stock` (the `RESOURCE_USAGE_RATES` keys). Adding a price + include prices a new type.
 
 ---
 

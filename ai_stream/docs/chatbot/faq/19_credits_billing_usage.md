@@ -4,7 +4,7 @@ title: Credits, billing & usage
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-15'
+last_verified: '2026-12-21'
 ---
 
 # Credits, billing & usage
@@ -28,7 +28,7 @@ Plan credits come from a subscription plan applied to your company. They are spe
 
 ## Which actions consume credits, and when exactly?
 
-The app enables metering only for specific actions, and the rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from the short-lived data cache still counts as an access. The charge never blocks the page response.
+Credits are charged when records are created, at the flat rates in the rate table: a branch costs 1,000 credits, an employee 100, and a customer, product, or stock record 50 each. Viewing pages is free. A creation is charged only after it succeeds, the charge appears on the Usage page right away, and it is settled from your balances within a few minutes. Stored files are charged separately once a day for space above the free tier. A charge never blocks creating the record.
 
 ## What happens when the balance reaches zero or goes negative?
 

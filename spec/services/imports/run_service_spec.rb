@@ -38,6 +38,15 @@ RSpec.describe Imports::RunService do
       expect(serum.property_mapping).to eq(category.default_property_mapping)
     end
 
+    it "charges Resource Usage exactly once per created row (bulk, never doubled)" do
+      import = approved_import
+      wallet = company.company_wallet
+
+      expect { described_class.call(import: import) }
+        .to change { wallet.pending_resource_credits(:product) }
+        .by(2 * RESOURCE_USAGE_RATES[:product])
+    end
+
     it "publishes progress and is idempotent only while approved/processing" do
       import = approved_import
 

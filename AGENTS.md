@@ -76,7 +76,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | Moving money (invoice, payment, credit, discount, stock) | `docs/MONEY_FLOW.md` — absolute rules + the two money vocabularies |
 | Inventory quantities | `docs/STOCK.md` — two numbers + hot counter, single write path, immutable tenets |
 | Discounts or promos | `docs/DISCOUNTS.md` — engine + why invoice price is reduced at creation |
-| Spending or deducting company credits | `docs/CREDIT_DEDUCTION.md` — `after_action` filter + service hierarchy + wallet seeding in tests |
+| Spending or deducting company credits | `docs/CREDIT_DEDUCTION.md` — Resource Usage (credit_cache + 5-min settlement) vs Storage Usage + wallet seeding in tests |
 | Payment methods, branch/company scoping | `docs/PAYMENT_METHODS.md` — two levels + tenant derivation |
 | POS checkout / retail cashier flow | `docs/ORDER_PROCESSING_V1.md` — pipeline: FE controller → services → job → Kredis |
 | Buy/approval/state-machine processes | `docs/PURCHASE_WORKFLOW.md` — `Workflows::AdvanceService` + ABAC + category bridge |
@@ -156,7 +156,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 
 ## Pre-Commit Checklist
 - **Personal data (mandatory)** — if the change touches personal data in any form (see “Personal data protection” above), the STOP-gate questions are answered in the plan/PR and `docs/PERSONAL_DATA_PROTECTION.md` was read before coding; no real PII in seeds/specs/logs, no bundled/pre-ticked consent, deletion means hard delete across DB/index/backups where required.
-- **Credit deduction is controller-only** — never call `CompanyCreditDeduction::*`, `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!` from a background job, import, seed, or migration. Background jobs are free-credit and may still process suspended companies. Sole exception: `CounterUsageJob` → `Storage::CounterService` deducts daily storage rent (allowlisted in the boundary spec). See `docs/CREDIT_DEDUCTION.md`.
+- **Credit deduction has exactly two wallet-OUT paths** — storage rent (`CounterUsageJob` → `Storage::CounterService` → `StorageUsageService`, live daily) and Resource Usage settlement (`CompanyResourceUsageSettlementJob` → `ResourceSettlementService` → `BaseService.deduct_amount`, every 5 min). Never call `CompanyCreditDeduction::*` deduction entry points, `CompanyWallet#deduct_from!`, or `Company#record_credit_usage!` anywhere else (jobs/imports/seeds/migrations). Record creation charges *pending* via the `ResourceUsageChargeable` `after_commit` callback on any path (incl. suspended companies — friendly policy); imports bulk-charge once via `ResourceUsageService.charge_bulk`. Page access is free. All prices/intervals are constants (`RESOURCE_USAGE_RATES`, `RESOURCE_USAGE_SETTLEMENT_*`). See `docs/CREDIT_DEDUCTION.md`.
 - **Update** `docs/MODEL_CALLBACKS.md` if model/concern callbacks were added or modified
 - **Chatbot corpus** — any user-visible change updates its page doc; see “Chatbot docs follow the feature” above, bump `version` in `ai_stream/docs/chatbot/_meta/ingest.yml` when an ingested file changed, then run `bin/check_chatbot_docs --strict`.
 - **Constants** — All app-wide constants must be in `config/initializers/constants.rb`, never hardcoded inline. See `docs/CONSTANTS.md`.

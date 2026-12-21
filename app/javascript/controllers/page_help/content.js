@@ -387,7 +387,7 @@ export const PAGE_HELP = {
     how: [
       "Blocks come from Dashboard Config; only enabled blocks render.",
       "Figures come from recorded orders, stock, and attendance.",
-      "The wallet block shows the balance before the next access fee."
+      "Viewing the dashboard is free; credits are used when records are created."
     ],
     links: [
       { label: "Analytics", icon: "insights", path: (cid) => Helpers.company_analytics_path(cid) },

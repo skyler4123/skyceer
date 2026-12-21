@@ -4,7 +4,7 @@ title: Notifications, documents & storage
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-20'
+last_verified: '2026-12-21'
 ---
 
 # Notifications, documents & storage

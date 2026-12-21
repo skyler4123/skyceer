@@ -12,6 +12,7 @@ The app uses a **4-tier server-side caching strategy** plus a **browser client c
 | **Local Cache** | `Rails.local_cache` | Solid Cache (SQLite) | Per-server | No sync |
 | **Sync Cache** | `Rails.sync_cache` | Solid Cache + Redis pub/sub | Cross-cluster | Reads: local; writes/delete: pub/sub invalidation |
 | **Global Cache** | `Rails.global_cache` | Redis | Cross-cluster | Always consistent (centralized) |
+| **Credit Cache** | `Rails.credit_cache` | Redis | Cross-cluster | Always consistent; Kredis pending counters share this Redis (data-bearing, no TTL); no store namespace — `CacheKeyService` owns key strings verbatim, so this tier can move to its own Redis instance by config only |
 
 | Feature | `Rails.ram_cache` (MemoryStore) | `Rails.local_cache` (Solid Cache) |
 |---------|---------------------------------|-----------------------------------|
@@ -330,6 +331,10 @@ end
 
 When Redis is down, order processing stock reservations fail safely (no incorrect reservations), while core app reads continue unaffected via `sync_cache` and `local_cache`.
 
+### 5.1 Credit Cache (`Rails.credit_cache`) — Resource Usage pending state
+
+Purpose-built Redis tier for credit deductions (docs/CREDIT_DEDUCTION.md): the store holds the Resource Usage settlement lock (`credit:resource_settlement:lock`); the data-bearing pending counters (`companies:<id>:resource_pending:<type>`) and the `credit:pending_companies` set are Kredis proxies in the same Redis, reached **only** through `CompanyWallet` wrappers (docs/KREDIS.md). There is deliberately no ActiveSupport namespace on this store — every key string comes from `CacheKeyService` verbatim, so when this tier gets its own Redis instance the move is config-only (same keys, new endpoint; data-bearing counters migrate by key pattern during a settlement pause). No TTL on data-bearing keys: pending charges must survive until the 5-minute settlement claims them (decrement-first). A Redis outage loses pending charges (friendly policy — undercharge, never double-charge); eviction must be disabled on this Redis database in production ops config.
+
 ---
 
 ## 6. Cache Constants
@@ -393,6 +398,9 @@ Two key families:
 | `company_storage_statistics(id)` | `company:<id>:storage_statistics` | `sync_cache` | 1 hour | TTL only — uploads/deletes intentionally do not bust it |
 | `stock_available(id)` | `stock:<id>:available` | Kredis | none | never delete — data-bearing counter |
 | `company_credit_usage(id)` | `companies:<id>:credit_usage` | Kredis | none | never delete — data-bearing delta counter |
+| `company_resource_pending(company_id, resource_type:)` | `companies:<id>:resource_pending:<type>` | credit_cache (Kredis) | none | never delete — data-bearing pending Resource Usage; claimed decrement-first by settlement |
+| `credit_pending_companies` | `credit:pending_companies` | credit_cache (Kredis set) | none | membership refreshed by `CompanyWallet#refresh_resource_pending_membership` |
+| `credit_resource_settlement_lock` | `credit:resource_settlement:lock` | credit_cache | `RESOURCE_USAGE_SETTLEMENT_LOCK_TTL_SECONDS` | token-checked delete by `CompanyWallet.with_resource_settlement_lock` |
 
 Notes:
 

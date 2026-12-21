@@ -4,7 +4,7 @@
 # See docs/CREDIT_DEDUCTION.md §7 — all deduction tests must seed via this helper.
 module RandomizedWalletHelper
   # Clears the signup promo baseline, then seeds promo + main with random
-  # integers so 1-3 deducts (cost 2 each) do not go negative. Pass
+  # integers with headroom for a few resource-rate settlement deducts. Pass
   # subscription_range to also seed the plan bucket (the caller must create an
   # active CompanySubscription separately). Returns a snapshot for relative
   # assertions.

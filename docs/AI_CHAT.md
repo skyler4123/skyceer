@@ -753,7 +753,7 @@ corpus is the only source, and its guard scripts are what keep answers true.
   per-employee caps only — 5 questions/minute and 50 per company-local day
   (`Ai::Chat::Config`), enforced on the token endpoint with `Rails.global_cache`.
   The Gemini key quota is external and managed at the provider; if billing is
-  ever needed, add controller-only credit deduction (see `docs/CREDIT_DEDUCTION.md`).
+  ever needed, add a Resource Usage-style charge + settlement (see `docs/CREDIT_DEDUCTION.md`).
 - The caps are global constants: changing them is a deploy. They are per user,
   not per company or per plan.
 - The rate-limit counters are fail-open. `RedisCacheStore#increment` is wrapped in

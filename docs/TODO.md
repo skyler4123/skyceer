@@ -185,7 +185,7 @@ database table, no sync job, no admin upload/key editor. See `docs/AI_CHAT.md`.
       `ai_stream/selector.go` behind the same `Select(ctx, messages, catalog)` seam.
 - [ ] Persist durable token usage if prompt cost needs history: Go currently keeps
       only the last answer's counts in memory.
-- [ ] Add AI usage quota/credits (controller-only, per `docs/CREDIT_DEDUCTION.md`).
+- [ ] Add AI usage quota/credits (Resource Usage-style pending + settlement, per `docs/CREDIT_DEDUCTION.md`).
 - [ ] Wire the Go service into `docker-compose.production.yml` with HTTPS, Traefik,
       and production secrets.
 - [ ] Add a shared per-user stream lock when the streamer runs more than one instance.
