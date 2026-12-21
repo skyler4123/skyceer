@@ -3,7 +3,10 @@
 require "rails_helper"
 
 RSpec.describe CompanyCreditDeduction::StorageUsageService do
-  let(:company) { create(:company, :without_signup_promo) }
+  # Pin US: the subscription factory carries US plan amounts, while the
+  # company factory rolls a random country (us/vn) — a vn roll makes the
+  # :active subscription examples fail plan validation intermittently.
+  let(:company) { create(:company, :without_signup_promo, country: :us, currency: :usd) }
   let(:wallet) { company.company_wallet }
 
   describe "success" do
