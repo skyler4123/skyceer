@@ -84,9 +84,37 @@ RSpec.feature "Usage page resource logs", type: :feature, js: true do
 
     find('button[aria-label="Refresh"]').click
 
-    expect(page).to have_selector("td", text: /branch/i, wait: 10)
+    expect(page).to have_selector("td", text: /resource usage/i, wait: 10)
     expect(page).to have_selector("td", text: /\A-1,000\z/)
-    expect(page).to have_selector("td", text: /Branch ×1 created/)
+    expect(page).to have_selector("td", text: /Resource usage settlement/)
+    expect(page).to have_no_content("Branch ×1")
+  end
+
+  scenario "one settlement row expands to its per-resource breakdown" do
+    seed_random_wallet!(company)
+    wallet = company.company_wallet
+    CompanyCreditDeduction::ResourceUsageService::CHARGEABLE_TYPES.each { |t| wallet.claim_resource_usage!(t) }
+    wallet.refresh_resource_pending_membership
+
+    create(:branch, company: company)
+    create(:customer, company: company)
+    expect(company.company_wallet.pending_resource_total).to eq(
+      RESOURCE_USAGE_RATES[:branch] + RESOURCE_USAGE_RATES[:customer]
+    )
+
+    CompanyResourceUsageSettlementJob.perform_now
+
+    visit company_usage_path(company)
+    expect(page).to have_content("Resource Logs", wait: 10)
+    expect(page).to have_selector("td", text: /\AResource Usage\z/, count: 1, wait: 10)
+    expect(page).to have_selector("td", text: /\A-1,050\z/)
+    expect(page).to have_no_content("Branch ×1")
+
+    find('button[aria-label="Details"]').click
+
+    expect(page).to have_content("Branch ×1", wait: 10)
+    expect(page).to have_content("Customer ×1")
+    expect(page).to have_selector("span", text: /\A-50\z/)
   end
 
   scenario "shows plan credits before promo and main" do

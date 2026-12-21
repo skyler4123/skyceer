@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2211
+labels: 2213
 last_verified: 2026-12-21
 ---
 
@@ -528,6 +528,7 @@ Never invent a translation for a label that is not here.
 | Desk Zones | Khu vực bàn |
 | Desktop | Máy tính |
 | Destination warehouse | Kho đích |
+| Details | Chi Tiết |
 | Devices | Thiết bị |
 | Diagnostics | Chẩn đoán |
 | Direction | Chiều đánh giá |
@@ -1645,6 +1646,7 @@ Never invent a translation for a label that is not here.
 | Resource Directory | Danh mục tài nguyên |
 | Resource Logs | Nhật Ký Tài Nguyên |
 | Resource Name | Tên tài nguyên |
+| Resource Usage | Sử Dụng Tài Nguyên |
 | Restaurant | Nhà hàng |
 | Restock requisitions need attention | Các yêu cầu bổ sung hàng cần xử lý |
 | Restore my account | Khôi phục tài khoản của tôi |

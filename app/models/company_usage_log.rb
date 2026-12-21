@@ -1,19 +1,23 @@
 # frozen_string_literal: true
 
-# CompanyUsageLog — Atomic purpose: always-on Resource Logs detail rows, one
-# per resource type per settlement, explaining WHY a wallet balance moved
-# (action_type mirrors RESOURCE_USAGE_RATES keys).
+# CompanyUsageLog — Atomic purpose: always-on Resource Logs rows, one per
+# settlement scan, explaining WHY a wallet balance moved (action_type
+# "resource_usage" for settlement rows; legacy rows written before the
+# one-row-per-scan change carry per-type RESOURCE_USAGE_RATES keys and
+# remain valid).
 #
 # Why it exists: settlement aggregates pending charges into wallet-log rows;
-# these rows keep the per-type breakdown queryable for the Usage page's
-# Resource Logs card without string-matching wallet-log descriptions.
+# these rows keep the per-type breakdown queryable in metadata["breakdown"]
+# for the Usage page's Resource Logs card without string-matching
+# wallet-log descriptions.
 # How it works: written ONLY by CompanyCreditDeduction::ResourceSettlementService
 # after a successful aggregated deduction — never on the creation hot path.
 # Main associations: belongs_to :company, :company_wallet (required);
 # belongs_to :source, polymorphic: true (optional).
 class CompanyUsageLog < ApplicationRecord
-  # Resource types only (RESOURCE_USAGE_RATES keys, e.g. "employee").
-  VALID_ACTION_TYPES = RESOURCE_USAGE_RATES.keys.map(&:to_s).freeze
+  # Settlement rows ("resource_usage") plus legacy per-type rows
+  # (RESOURCE_USAGE_RATES keys, e.g. "employee").
+  VALID_ACTION_TYPES = ([ "resource_usage" ] + RESOURCE_USAGE_RATES.keys.map(&:to_s)).freeze
 
   attribute :permission_resource_name, :string, default: -> { self.name }
 

@@ -12,8 +12,9 @@
 # are reported separately (pending_resource_credits / breakdown) and the
 # effective total is DB total − pending. See docs/CREDIT_DEDUCTION.md.
 #
-# Resource Logs are always-on settlement detail rows (CompanyUsageLog,
-# written by ResourceSettlementService per type per run) — no toggle.
+# Resource Logs are always-on settlement rows (CompanyUsageLog, written by
+# ResourceSettlementService one per run with the per-type breakdown in
+# metadata; legacy per-type rows keep their empty metadata) — no toggle.
 #
 # Storage history is separate and always returned (no toggle): the latest
 # STORAGE_HISTORY_LIMIT CompanyStorageUsageLog rows, newest first, for the
@@ -105,6 +106,7 @@ class Companies::UsageController < Companies::ApplicationController
       action_type: log.action_type,
       change_amount: log.change_amount,
       balance_after: log.balance_after,
+      metadata: log.metadata || {},
       description: log.description,
       created_at: log.created_at.iso8601
     }

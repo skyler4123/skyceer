@@ -30,12 +30,14 @@ module CompanyCreditDeduction
       total = claimed.values.sum
       return false if total.zero?
 
+      metadata = settlement_metadata(claimed, total)
+
       begin
         CompanyCreditDeduction::BaseService.deduct_amount(
           company: @company, amount: total,
           description: settlement_description(claimed),
           action_type: "resource_usage",
-          metadata: settlement_metadata(claimed, total)
+          metadata: metadata
         )
       rescue StandardError => e
         claimed.each { |type, credits| wallet.release_resource_usage!(type, credits) }
@@ -44,7 +46,7 @@ module CompanyCreditDeduction
       end
 
       record_settled_usage(total)
-      record_resource_logs(wallet, claimed)
+      record_resource_log(wallet, total, metadata)
       wallet.refresh_resource_pending_membership
       true
     end
@@ -75,19 +77,18 @@ module CompanyCreditDeduction
       { "breakdown" => breakdown, "total_credits" => total }
     end
 
-    # Always-on Resource Logs (Usage page): one detail row per settled type,
-    # written at settlement time — never on the creation hot path.
-    def record_resource_logs(wallet, claimed)
-      balance_after = wallet.reload.total_credit_balance
-      claimed.each do |type, credits|
-        count = credits / RESOURCE_USAGE_RATES.fetch(type)
-        CompanyUsageLog.create!(
-          company: @company, company_wallet: wallet,
-          action_type: type.to_s, source: nil,
-          change_amount: -credits, balance_after: balance_after,
-          description: "#{type.to_s.humanize} ×#{count} created"
-        )
-      end
+    # Always-on Resource Logs (Usage page): ONE row per settlement scan,
+    # written at settlement time — never on the creation hot path. The
+    # per-type detail lives in metadata["breakdown"] (same shape as the
+    # wallet-log metadata), so change/balance_after describe the single
+    # aggregated deduction truthfully.
+    def record_resource_log(wallet, total, metadata)
+      CompanyUsageLog.create!(
+        company: @company, company_wallet: wallet,
+        action_type: "resource_usage", source: nil,
+        change_amount: -total, balance_after: wallet.reload.total_credit_balance,
+        description: "Resource usage settlement", metadata: metadata
+      )
     end
 
     def record_settled_usage(total)

@@ -1943,6 +1943,8 @@ export const dictionary = () => {
     "Coming soon": { vi: "Sắp Ra Mắt" },
     "Settings": { vi: "Cài Đặt" },
     "Resource Logs": { vi: "Nhật Ký Tài Nguyên" },
+    "Resource Usage": { vi: "Sử Dụng Tài Nguyên" },
+    "Details": { vi: "Chi Tiết" },
     "Refresh": { vi: "Làm Mới" },
     "Time": { vi: "Thời Gian" },
     "Action": { vi: "Hành Động" },

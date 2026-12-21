@@ -38,8 +38,9 @@ The page is web-only. It needs permission to read the company wallet.
   Used Today; the amounts settle from your balances shortly after.
 - Credits are charged when records are created (for example a branch, an employee, a
   customer, a product, or a stock record). Viewing pages is free.
-- **Resource Logs** — settled resource charges, newest first, always shown. A charge appears
-  here after its settlement, every few minutes.
+- **Resource Logs** — settled resource charges, newest first, always shown. Each settlement
+  appears once with its total charge and the balance after it; open **Details** on the row to
+  see the charge split by resource type. A settlement appears here every few minutes.
 - **Storage Logs** — the daily storage count and credits charged for each scan
   (latest 30), always shown. The first 250 MB is free; a row noted
   “Suspended — not charged” was counted but not billed.
@@ -51,6 +52,7 @@ A **Refresh** action reloads the numbers.
 | Control | Exact label | What it does | Destination |
 |---|---|---|---|
 | Refresh | **Refresh** | Reloads the balances and the logs | Updates the page in place |
+| Details | **Details** | Expands a Resource Logs row to show its charge split by resource type | Shows the breakdown in place |
 
 The page has no top-up action of its own. Credits are bought from **System** → **Top Up**.
 
@@ -60,8 +62,8 @@ The page has no top-up action of its own. Credits are bought from **System** →
   at the end of the plan term.
 - Promotional credits are spent after plan credits and before purchased credits.
 - Unused plan credits are not carried over when the plan term ends.
-- Resource usage is recorded per settled batch; Resource Logs show the resource, the credits,
-  and the remaining balance. There is no logging toggle.
+- Resource usage is recorded once per settled batch; Resource Logs show the batch total and
+  the remaining balance, with the per-resource split under **Details**. There is no logging toggle.
 - Until the first settlement, Resource Logs say “No resource charges yet”.
 - The Pending Credits figure is a partial amount inside the daily figure, not an extra charge.
   Record-creation charges appear there right away and settle from the balances within a few
