@@ -71,8 +71,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "The app enables metering only for specific actions, and the rate table sets the cost. The action metered today is Dashboard access at two credits per successful data load; the rate table also defines costs for order creation and customer creation, but those charges are not active yet. A request is charged only after it succeeds, not for a failed request, and a response served from the short-lived data cache still counts as an access. The charge never blocks the page response.",
-            vi: "Ứng dụng chỉ bật tính phí cho một số thao tác cụ thể, và bảng giá của ứng dụng đặt chi phí. Thao tác đang được tính hôm nay là truy cập Bảng điều khiển với hai tín dụng mỗi lần tải dữ liệu thành công; bảng giá cũng định nghĩa chi phí tạo đơn hàng và tạo khách hàng, nhưng các khoản đó chưa hoạt động. Yêu cầu chỉ bị trừ sau khi thành công, không trừ khi thất bại, và phản hồi lấy từ bộ đệm dữ liệu ngắn hạn của ứng dụng vẫn tính là một lần truy cập. Việc trừ không bao giờ chặn phản hồi trang."
+            en: "Credits are charged when records are created, at the flat rates in the rate table: a branch costs 1,000 credits, an employee 100, and a customer, product, or stock record 50 each. Viewing pages is free. A creation is charged only after it succeeds, the charge appears on the Usage page right away, and it is settled from your balances within a few minutes. Stored files are charged separately once a day for space above the free tier. A charge never blocks creating the record.",
+            vi: "Tín dụng được trừ khi tạo bản ghi, theo mức cố định trong bảng giá: một chi nhánh tốn 1.000 tín dụng, một nhân viên 100, và mỗi bản ghi khách hàng, sản phẩm hoặc tồn kho tốn 50. Xem trang là miễn phí. Việc tạo chỉ bị trừ sau khi thành công, khoản trừ xuất hiện ngay trên trang Mức dùng, và được khấu trừ từ số dư của bạn trong vài phút. Tệp đã lưu được tính phí riêng mỗi ngày đối với dung lượng vượt mức miễn phí. Khoản trừ không bao giờ chặn việc tạo bản ghi."
           }
         }
       ]

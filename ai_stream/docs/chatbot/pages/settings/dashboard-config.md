@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [general-dashboard, settings-analytics-config, settings-company]
-last_verified: 2026-12-05
+last_verified: 2026-12-21
 ---
 
 # Dashboard Config

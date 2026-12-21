@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-top-up, system-billing, system-faq]
-last_verified: 2026-12-20
+last_verified: 2026-12-21
 ---
 
 # Usage
@@ -34,9 +34,11 @@ logging needs update permission.
 - **Plan Credits** — appears only when a subscription plan has been applied to the company;
   the tooltip shows the expiry.
 - **Daily Usage** — credits used per day over the last seven days.
-- Used today, including the amount from the latest hourly update.
-- **Credits** used since the last hourly system update. This is included in the daily figure and
-  resets every hour.
+- Used today, including charges that are still settling.
+- **Pending Credits** — credits queued since the last update (a few minutes ago). Included in
+  Used Today; the amounts settle from your balances shortly after.
+- Credits are charged when records are created (for example a branch, an employee, a
+  customer, a product, or a stock record). Viewing pages is free.
 - A per-action record of credit movements, with **Enable Logging** when it is off.
 - **Storage Logs** — the daily storage count and credits charged for each scan
   (latest 30), always shown. The first 250 MB is free; a row noted
@@ -64,7 +66,9 @@ The page has no top-up action of its own. Credits are bought from **System** →
   balances still update.
 - The logging toggle controls only the per-action Usage Logs. Storage Logs are
   always visible and are not affected by it.
-- The hourly figure is a partial amount inside the daily figure, not an extra charge.
+- The Pending Credits figure is a partial amount inside the daily figure, not an extra charge.
+  Record-creation charges appear there right away and settle from the balances within a few
+  minutes; the balances shown are the settled amounts, with pending charges reported apart.
 - Balances are per company, not per employee.
 - There is no self-serve way to buy a subscription plan yet.
 - To stop a plan renewing, the company owner turns off auto-renewal on **System** → **Billing**.
@@ -80,7 +84,8 @@ back-filled. A daily storage charge can also lower the balance — check
 **Storage Logs** on this page.
 
 **The daily figure looks lower than expected.**
-The current hour may not be included yet. The hourly update adds it; **Refresh** reloads.
+Charges settle a few minutes after a record is created. Wait a moment, then use **Refresh**
+to reload the numbers.
 
 **“Failed to load usage data.”**
 The page did not load. Reload it. If it keeps failing, open **System** → **Help Center**.

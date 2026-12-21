@@ -4,7 +4,7 @@ title: 'HR: shifts & attendance'
 kind: faq
 source: In-app FAQ page
 questions: 11
-last_verified: '2026-12-15'
+last_verified: '2026-12-21'
 ---
 
 # HR: shifts & attendance

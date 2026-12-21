@@ -273,7 +273,7 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
       { label: translate("Promo Credits"), value: this.formatCredits(this.wallet?.promo_credit_balance), icon: "redeem", color: "bg-danger/10 text-danger ", hint: translate("Free promotional credits. Used after plan credits run out.") },
       { label: translate("Main Credits"), value: this.formatCredits(this.wallet?.main_credit_balance), icon: "savings", color: "bg-success/10 text-success ", hint: translate("Credits purchased through top-ups. Used after plan and promotional credits run out.") },
       { label: translate("Used Today"), value: this.formatCredits(this.todayTotal), icon: "today", color: "bg-primary/10 text-primary", hint: translate("Credits consumed since midnight today — already includes the latest-hour amount shown beside it.") },
-      { label: translate("Latest Hour Usage"), value: this.formatCredits(this.liveDelta), icon: "hourglass_top", color: "bg-warning/10 text-warning ", hint: translate("Credits used since the last hourly system update. Included in Used Today. Resets every hour.") },
+      { label: translate("Pending Credits"), value: this.formatCredits(this.liveDelta), icon: "hourglass_top", color: "bg-warning/10 text-warning ", hint: translate("Credits queued since the last update (a few minutes ago). Included in Used Today.") },
       { label: translate("Used This Month"), value: this.formatCredits(this.monthlyTotal), icon: "calendar_month", color: "bg-primary/10 text-primary ", hint: translate("Total credits consumed this calendar month.") },
     ]
     const gridCols = hasPlan ? "xl:grid-cols-6" : "xl:grid-cols-5"

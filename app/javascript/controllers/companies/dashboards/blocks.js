@@ -59,7 +59,7 @@ export const DASHBOARD_BLOCKS = [
   {
     key: "company_wallet",
     label: "Company wallet",
-    description: "Available credits, usage this month, and access fee.",
+    description: "Available credits and usage this month.",
     icon: "account_balance_wallet"
   }
 ]

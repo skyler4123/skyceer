@@ -51,33 +51,38 @@ Rules:
 - **Usage deduction flows through `CompanyCreditDeduction::*` services** (see `docs/CREDIT_DEDUCTION.md`).
   The chain above handles money IN; the `CompanyCreditDeduction::BaseService`
   hierarchy handles credit OUT (deduct plan → promo → main, allowing a negative
-  main balance), triggered by an `after_action` filter at the controller action level
-  — never inline in actions.
+  main balance) on exactly two paths: Storage Usage live daily, and Resource
+  Usage settled every 5 minutes from `credit_cache` pending counters.
 - **Plan expiry is a lifecycle write-off, not usage.** Only
   `CompanySubscriptions::AutoBalanceService` (and the activation path in
   `PaymentService` for a stale bucket) may call
   `CompanyWallet#expire_subscription_credits!` / `#auto_balance_subscription!`.
   It writes `CompanyWalletLog` rows but never calls `record_credit_usage!` or
   `CompanyCreditDeduction::*`.
-- **Deduction is controller-only.** Background jobs, imports, and seeds are
-  free-credit. They may grant credits (money IN) and drain usage counters, but
-  they must never deduct or record usage. Suspended companies may still be
-  processed by those jobs; that must remain free. The sole exception is
-  storage rent: `CounterUsageJob` (via `Storage::CounterService`) deducts
-  daily for bytes above the free tier — passive state the company owns — and
-  the boundary spec allowlists exactly that chain. Auto Balance is the one
-  scheduled job allowed to move plan credits out, because it is expiring a term,
-  not charging usage.
+- **Wallet money OUT has exactly two paths** (boundary spec allowlist): storage
+  rent (`CounterUsageJob` → `Storage::CounterService` → `StorageUsageService`,
+  daily, bytes are passive state the company owns) and Resource Usage settlement
+  (`CompanyResourceUsageSettlementJob` → `ResourceSettlementService` → `BaseService.deduct_amount`).
+  Record *creation* is not deduction: the `ResourceUsageChargeable` after_commit
+  callback increments a Redis pending counter on any creation path (controllers,
+  jobs, seeds, imports) — suspended companies charge too (friendly policy).
+  Imports may only bulk-charge pending once per run. Auto Balance remains the
+  one scheduled job allowed to move plan credits out as a lifecycle write-off.
 
 ## The Hot Path Rule (usage tracking)
 
-Per-action credit consumption is too hot for DB writes:
+Per-action credit consumption is too hot for DB writes. Two accumulator patterns coexist:
 
 ```
-Service → company.record_credit_usage!(10)     Kredis INCR (unsynced delta)
-CompanyUsageSyncJob (periodic)                 drain counter → DB → reset to 0
-Reads: today = DB total + Redis delta; past = DB only
+Storage Usage:  StorageUsageService → company.record_credit_usage!(10)   Kredis INCR
+                CompanyUsageSyncJob (hourly) → drain counter → DB slots
+Resource Usage: after_commit create → wallet.charge_resource_usage!        credit_cache INCRBY
+                CompanyResourceUsageSettlementJob (5 min) → claim (decrement-first)
+                  → ONE wallet deduction + daily/monthly slots
+Reads: today = DB total + unsynced Redis delta(s); past = DB only
 ```
+
+Resource pending counters live on `CompanyWallet` (`resource_pending_<type>` per `RESOURCE_USAGE_RATES` key, keys via `CacheKeyService.company_resource_pending`), with a global `credit:pending_companies` set so settlement iterates only indebted companies. Claim discipline differs from the storage drain on purpose: settlement deducts **money**, so it claims decrement-first under a single-runner lock and releases on failure — a crash loses charges (free), never duplicates. The storage counter drain keeps its decrement-after-read accumulator semantics.
 
 - One counter per company, declared with the **`kredis_counter` DSL** (never raw
   `Kredis.counter`, no hardcoded keys — the DSL generates
@@ -117,8 +122,8 @@ Reads: today = DB total + Redis delta; past = DB only
 
 | Task | What to do |
 |------|------------|
-| New credit cost action | Add key to `CREDIT_USAGE_RATES` (e.g. `create_export: 5`) |
-| New deduction point | Create a `CompanyCreditDeduction::*` service subclass + declare it via `deduct_company_credits_for` (see `docs/CREDIT_DEDUCTION.md` §6) |
+| New priced resource type | Add key to `RESOURCE_USAGE_RATES` + `include ResourceUsageChargeable` in the model (see `docs/CREDIT_DEDUCTION.md` §6) |
+| New computed-cost deduction | New `CompanyCreditDeduction::*` service + boundary-spec allowlist entry — a boundary change, documented first |
 | New purchase tier | Add `{ money_cents => credits }` entry to `CREDIT_RATES[country]` |
 | New subscription plan | Add a country/term entry to `COMPANY_SUBSCRIPTION_PLANS`, set `enabled: true`, and let `PurchaseService` read it. Monthly is the only enabled term today. |
 | New money flow | Place the model in the chain with ONE purpose; wire it through the model above it |

@@ -339,8 +339,7 @@ module Dashboards
           .where(change_type: :debit, created_at: current_range)
           .sum(:change_amount)
           .abs,
-        currency: company.currency,
-        access_cost: CREDIT_USAGE_RATES[:access_dashboard]
+        currency: company.currency
       }
     end
 

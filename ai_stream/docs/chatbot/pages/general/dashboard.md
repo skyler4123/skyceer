@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [settings-dashboard-config, general-analytics, sales-orders]
-last_verified: 2026-12-09
+last_verified: 2026-12-21
 ---
 
 # Dashboard
@@ -73,6 +73,8 @@ plan yet.
 - Hiding a block is a company setting, not a personal one.
 - Plan credits are spent before promo and main; unused plan credits expire at the end of the
   plan term.
+- Viewing the dashboard is free; credits are used when records are created (for example a
+  branch, an employee, or a customer) and for daily storage above the free tier.
 
 ## If something goes wrong
 

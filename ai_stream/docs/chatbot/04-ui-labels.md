@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2220
-last_verified: 2026-12-20
+labels: 2219
+last_verified: 2026-12-21
 ---
 
 # UI labels
@@ -21,7 +21,6 @@ Never invent a translation for a label that is not here.
 | Absent | Vắng mặt |
 | Accept policies | Chấp nhận chính sách |
 | Accepted | Đã chấp nhận |
-| Access fee | Phí truy cập |
 | Access Roles | Vai trò truy cập |
 | Account | Tài khoản |
 | Account & Contact | Tài khoản & Liên hệ |
@@ -1032,7 +1031,6 @@ Never invent a translation for a label that is not here.
 | Last reviewed: December 2026 | Cập nhật lần cuối: Tháng 12, 2026 |
 | Last update | Cập nhật cuối |
 | Late | Đi muộn |
-| Latest Hour Usage | Mức Dùng Giờ Gần Nhất |
 | Launch | Khởi chạy |
 | Layout Manifest | Bố cục |
 | Layout Manifest (JSON) | Bố cục (JSON) |
@@ -1447,6 +1445,7 @@ Never invent a translation for a label that is not here.
 | Pending action failed | Thao tác giữ kho thất bại |
 | Pending approvals | Phê duyệt đang chờ |
 | Pending cancelled | Đã hủy giữ kho |
+| Pending Credits | Tín dụng đang chờ |
 | Pending released | Đã giải phóng giữ kho |
 | Pending Review | Chờ chấm |
 | Pending review | Chờ chấm |

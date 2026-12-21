@@ -21,6 +21,7 @@ class Stock < ApplicationRecord
   include PropertyMappingConcern
   include DynamicSearchConcern
   include TagConcern # rubocop:enable Layout/ClassStructure
+  include ResourceUsageChargeable
 
   # One reorder-point formula for every console: the per-product/warehouse rule
   # when present, otherwise LOW_STOCK_THRESHOLD (docs/STOCK.md).

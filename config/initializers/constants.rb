@@ -498,13 +498,26 @@ CREDIT_RATES = {
   vn: { 10_000_000 => 400_000, 100_000_000 => 800_000 }
 }.freeze
 
-# Per-action credit cost (global — not country-based).
-# CompanyUsageLog.action_type strings mirror these keys.
-CREDIT_USAGE_RATES = {
-  create_order: 10,
-  access_dashboard: 2,
-  create_customer: 7
+# Resource Usage pricing (global — not country-based): flat credit cost charged
+# when a record of the resource type is CREATED. Keys are resource types; they
+# double as the pending-counter suffixes in credit_cache and as
+# CompanyUsageLog.action_type values. Adding a key prices that resource type
+# (unpriced types are free). Page access is free. See docs/CREDIT_DEDUCTION.md.
+RESOURCE_USAGE_RATES = {
+  branch: 1_000,
+  employee: 100,
+  customer: 50,
+  product: 50,
+  stock: 50
 }.freeze
+
+# Resource Usage settlement: CompanyResourceUsageSettlementJob drains the
+# credit_cache pending counters into the wallet every interval (mirrored by
+# the recurring.yml schedule), in batches of companies per slice. The lock TTL
+# must exceed one run's runtime so two runners never claim concurrently.
+RESOURCE_USAGE_SETTLEMENT_INTERVAL_SECONDS = 300
+RESOURCE_USAGE_SETTLEMENT_BATCH_SIZE = 50
+RESOURCE_USAGE_SETTLEMENT_LOCK_TTL_SECONDS = 600
 
 # Company subscription plans (the app → company prepaid credit plans).
 #

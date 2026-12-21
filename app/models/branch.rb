@@ -24,6 +24,7 @@ class Branch < ApplicationRecord
   include Branch::ImageConcern
   include OperationAppointmentConcern
   include OperationPageCacheConcern
+  include ResourceUsageChargeable
   attribute :permission_resource_name, :string, default: -> { self.name }
 
   # --- Enums ---

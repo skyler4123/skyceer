@@ -4,7 +4,7 @@ title: Reception
 kind: faq
 source: In-app FAQ page
 questions: 8
-last_verified: '2026-12-15'
+last_verified: '2026-12-21'
 ---
 
 # Reception

@@ -40,6 +40,22 @@ module Rails
       end
     end
 
+    # Credit tier: the Redis-backed home of Resource Usage state (docs/CREDIT_DEDUCTION.md).
+    # Holds the settlement lock; the per-company pending counters and the
+    # pending-companies set are Kredis proxies (data-bearing keys) that live in
+    # the same Redis database under CacheKeyService keys. Business code reaches
+    # this tier only through CompanyWallet wrappers (docs/KREDIS.md) — never raw.
+    # Deliberately NO ActiveSupport namespace: CacheKeyService owns every key
+    # string verbatim (the lock key is `credit:resource_settlement:lock`), so
+    # splitting this tier onto its own Redis instance later is a config change
+    # only — same keys, new endpoint.
+    def credit_cache
+      @credit_cache ||= begin
+        redis_config = Rails.application.config_for("redis/shared").symbolize_keys
+        ActiveSupport::Cache.lookup_store(:redis_cache_store, redis_config)
+      end
+    end
+
     # Wraps local_cache with Redis pub/sub invalidation.
     # Read path: local_cache only — no Redis call per request.
     # Write/delete path: local_cache + broadcasts invalidation to Redis.

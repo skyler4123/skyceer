@@ -7,7 +7,6 @@ class Companies::ApplicationController < ApplicationController
   # Registration order matters: suspension is checked after authorization.
   include Companies::SuspendedCompanyConcern
   include ApplicationController::WebsocketConcern
-  include Companies::CreditDeductionConcern
 
   before_action :set_websocket_channels
 

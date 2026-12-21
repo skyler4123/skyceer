@@ -7,10 +7,13 @@ RSpec.describe CompanyCreditDeduction::BaseService do
   let(:wallet) { company.company_wallet }
 
   # Concrete subclass — the epic base is exercised through a real implementation.
+  # Explicit cost 2 keeps the balance scenarios small; the default rate lookup
+  # is covered by its own example below.
   let(:service_class) do
     Class.new(described_class) do
-      def action_type = "access_dashboard"
-      def description = "Dashboard access"
+      def action_type = "employee"
+      def description = "Employee created"
+      def cost = 2
     end
   end
 
@@ -63,8 +66,19 @@ RSpec.describe CompanyCreditDeduction::BaseService do
       expect(wallet.reload.main_credit_balance).to eq(-4)
       expect(company.reload.workflow_status).to eq("suspend")
       expect(Rails.logger).to have_received(:warn).with(
-        /deduction while negative.*company=#{company.id}.*action=access_dashboard.*balance_before=-2.*cost=2.*balance_after=-4/
+        /deduction while negative.*company=#{company.id}.*action=employee.*balance_before=-2.*cost=2.*balance_after=-4/
       )
+    end
+
+    it "resolves the default cost from RESOURCE_USAGE_RATES" do
+      wallet.add_to!(balance: :main, amount: 500)
+      default_cost_service = Class.new(described_class) do
+        def action_type = "employee"
+      end
+
+      default_cost_service.call(company: company)
+
+      expect(wallet.reload.main_credit_balance).to eq(500 - RESOURCE_USAGE_RATES[:employee])
     end
 
     it "records credit usage via the Kredis counter" do
@@ -96,7 +110,7 @@ RSpec.describe CompanyCreditDeduction::BaseService do
     it "lets subclasses control whether the deduction runs" do
       wallet.add_to!(balance: :main, amount: 100)
       guarded_service = Class.new(described_class) do
-        def action_type = "access_dashboard"
+        def action_type = "employee"
         def should_run? = false
       end
 
@@ -190,7 +204,7 @@ RSpec.describe CompanyCreditDeduction::BaseService do
 
     it "uses plan, promo, and main in order when the cost spans all three" do
       costly_service = Class.new(described_class) do
-        def action_type = "access_dashboard"
+        def action_type = "employee"
         def cost = 4
       end
 

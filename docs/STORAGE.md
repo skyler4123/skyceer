@@ -198,8 +198,9 @@ Read-only company-wide overview of storage usage at
   blobs) plus 13 days of log history ending yesterday — including one
   suspended-skip row — with the wallet untouched and no row for today, so
   `CounterUsageJob` can be run live in dev. Dev/test only.
-- This job is the sole allowlisted exception to the controller-only deduction
-  boundary (`docs/CREDIT_DEDUCTION.md`; `spec/services/credit_deduction_boundary_spec.rb`).
+- This job is one of the two allowlisted wallet-deduction paths (the other is
+  Resource Usage settlement; `docs/CREDIT_DEDUCTION.md`;
+  `spec/services/credit_deduction_boundary_spec.rb`).
 
 ## 8. Non-goals (v1)
 

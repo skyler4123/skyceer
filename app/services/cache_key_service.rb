@@ -325,6 +325,39 @@ class CacheKeyService
     "companies:#{company_id}:credit_usage"
   end
 
+  # Pattern: companies:<company_id>:resource_pending:<resource_type>
+  # Purpose: Resource Usage credits charged on create, awaiting settlement
+  # into the wallet by the 5-minute settlement job.
+  # Store: Rails.credit_cache (Kredis)
+  # TTL: none — data-bearing; decrement-first claim by the settlement job
+  # Written by: CompanyWallet#charge_resource_usage!
+  # Cleared by: CompanyWallet#claim_resource_usage! (settlement decrement)
+  def self.company_resource_pending(company_id, resource_type:)
+    "companies:#{company_id}:resource_pending:#{resource_type}"
+  end
+
+  # Pattern: credit:pending_companies
+  # Purpose: company ids with pending Resource Usage awaiting settlement, so
+  # the settlement job iterates only indebted companies (never a key scan).
+  # Store: Rails.credit_cache (Kredis set)
+  # TTL: none — data-bearing membership, refreshed after each settlement
+  # Written by: CompanyWallet#charge_resource_usage! (add) / #refresh_resource_pending_membership (remove)
+  # Cleared by: CompanyWallet.refresh_resource_pending_membership
+  def self.credit_pending_companies
+    "credit:pending_companies"
+  end
+
+  # Pattern: credit:resource_settlement:lock
+  # Purpose: single-runner lock for CompanyResourceUsageSettlementJob so two
+  # overlapping runs can never claim the same pending amounts twice.
+  # Store: Rails.credit_cache
+  # TTL: RESOURCE_USAGE_SETTLEMENT_LOCK_TTL_SECONDS
+  # Written by: CompanyWallet.with_resource_settlement_lock
+  # Cleared by: CompanyWallet.with_resource_settlement_lock (token-checked delete)
+  def self.credit_resource_settlement_lock
+    "credit:resource_settlement:lock"
+  end
+
   class << self
     private
 

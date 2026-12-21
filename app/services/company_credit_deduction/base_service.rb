@@ -2,20 +2,15 @@
 
 # CompanyCreditDeduction::BaseService — the epic credit-deduction service.
 #
-# CONTROLLER-ONLY. This service must never be called from a background job,
-# import, or seed. Background jobs are free-credit: they may
-# grant credits (top-ups, promo campaigns) and drain usage counters, but they
-# must not take credits out of a wallet. The caller is
-# Companies::CreditDeductionConcern's after_action DSL; controllers declare the
-# service per action and never deduct inline. Sole exception:
-# CompanyCreditDeduction::StorageUsageService, driven by
-# Storage::CounterService from CounterUsageJob (daily storage rent).
-#
-# One purpose: move credits out of the company wallet for a single controller
-# action and meter the usage. Subclasses represent ONE place/controller action
-# (e.g. CompanyCreditDeduction::Companies::Dashboards::IndexService) because the
-# deduction rules can differ between places even for the same action type
-# (cost, description, guards).
+# Credit OUT has exactly two paths (docs/CREDIT_DEDUCTION.md):
+#   1. Storage Usage — live daily deduction (StorageUsageService, driven by
+#      Storage::CounterService from CounterUsageJob). The job exception.
+#   2. Resource Usage settlement — CompanyResourceUsageSettlementJob drains
+#      credit_cache pending counters via ResourceSettlementService, which
+#      calls .deduct_amount below.
+# No other background job, import, or seed may deduct. Subclasses represent
+# ONE explicit-cost deduction (storage); Resource Usage goes through
+# .deduct_amount with an aggregated amount.
 #
 # Deduction priority: plan credits first (only while the active plan is
 # unexpired), then the promo balance, then main absorbs the remainder. Plan and
@@ -29,6 +24,17 @@ module CompanyCreditDeduction
       new(company: company, **kwargs).call
     end
 
+    # Aggregated deduction entry point for the Resource Usage settlement job:
+    # deducts `amount` in one wallet lock (plan → promo → main), writing one
+    # CompanyWalletLog per bucket touched, carrying `metadata` (settlement
+    # breakdown). Does NOT record credit_usage — settlement writes the daily /
+    # monthly usage rows itself.
+    def self.deduct_amount(company:, amount:, description:, action_type:, source: nil, metadata: nil)
+      new(company: company).deduct_from_wallet(
+        amount: amount, description: description, action_type: action_type, source: source, metadata: metadata
+      )
+    end
+
     def initialize(company:, **kwargs)
       @company = company
     end
@@ -40,8 +46,47 @@ module CompanyCreditDeduction
       wallet = @company.company_wallet
       return unless wallet
 
-      deduct(wallet, cost)
+      deduct_from_wallet(amount: cost, description: description, action_type: action_type)
       @company.record_credit_usage!(cost)
+      true
+    end
+
+    # The deduction core — shared by #call (live storage path) and
+    # .deduct_amount (resource settlement). Returns false without a wallet.
+    def deduct_from_wallet(amount:, description:, action_type:, source: nil, metadata: nil)
+      wallet = @company.company_wallet
+      return false unless wallet
+
+      was_negative = false
+
+      wallet.with_lock do
+        was_negative = wallet.total_credit_balance.negative?
+
+        remaining = deduct_plan(wallet, amount, description: description, action_type: action_type, metadata: metadata)
+        if remaining.positive?
+          remaining = deduct_from_balance(
+            wallet, :promo, remaining, description: description, action_type: action_type, metadata: metadata
+          )
+        end
+        if remaining.positive?
+          wallet.deduct_from!(
+            balance: :main, amount: remaining,
+            source: source || @company, description: description, action_type: action_type, metadata: metadata
+          )
+        end
+      end
+
+      sync_status_past_an_expired_plan(wallet)
+
+      if was_negative
+        balance_after = wallet.total_credit_balance
+        Rails.logger.warn(
+          "[CompanyCreditDeduction] deduction while negative " \
+          "company=#{@company.id} action=#{action_type} " \
+          "balance_before=#{wallet.total_credit_balance + amount} cost=#{amount} balance_after=#{balance_after}"
+        )
+        @company.sync_credit_status!(total_credit_balance: balance_after)
+      end
       true
     end
 
@@ -49,7 +94,7 @@ module CompanyCreditDeduction
 
     # -- Subclass contract -----------------------------------------------------
 
-    # String key mirrored in CREDIT_USAGE_RATES and CompanyUsageLog.action_type.
+    # String key mirrored in RESOURCE_USAGE_RATES and CompanyUsageLog.action_type.
     def action_type
       raise NotImplementedError, "#{self.class} must implement #action_type"
     end
@@ -59,48 +104,19 @@ module CompanyCreditDeduction
       action_type.to_s.tr("_", " ")
     end
 
-    # Credit cost — resolved from CREDIT_USAGE_RATES by default; subclasses
-    # can override for place-specific pricing.
+    # Credit cost — resolved from RESOURCE_USAGE_RATES by default; subclasses
+    # can override for place-specific pricing (storage overrides with its
+    # computed per-scan cost).
     def cost
-      CREDIT_USAGE_RATES.fetch(action_type.to_sym, 0)
+      RESOURCE_USAGE_RATES.fetch(action_type.to_sym, 0)
     end
 
-    # Subclasses can guard the deduction (e.g. only for JSON requests,
-    # only when a feature is enabled).
+    # Subclasses can guard the deduction (e.g. only when a feature is enabled).
     def should_run?
       @company.present?
     end
 
-    # -- Deduction core --------------------------------------------------------
-
-    def deduct(wallet, amount)
-      was_negative = false
-
-      wallet.with_lock do
-        was_negative = wallet.total_credit_balance.negative?
-
-        remaining = deduct_plan(wallet, amount)
-        remaining = deduct_from_balance(wallet, :promo, remaining) if remaining.positive?
-        if remaining.positive?
-          wallet.deduct_from!(
-            balance: :main, amount: remaining,
-            source: @company, description: description, action_type: action_type
-          )
-        end
-      end
-
-      sync_status_past_an_expired_plan(wallet)
-
-      return unless was_negative
-
-      balance_after = wallet.total_credit_balance
-      Rails.logger.warn(
-        "[CompanyCreditDeduction] deduction while negative " \
-        "company=#{@company.id} action=#{action_type} " \
-        "balance_before=#{wallet.total_credit_balance + amount} cost=#{amount} balance_after=#{balance_after}"
-      )
-      @company.sync_credit_status!(total_credit_balance: balance_after)
-    end
+    # -- Deduction core helpers --------------------------------------------------
 
     # An expired plan may still be in the wallet bucket until Auto Balance
     # closes it. Never let that stale number mask an empty promo/main balance:
@@ -117,7 +133,7 @@ module CompanyCreditDeduction
 
     # Plan credits expire, so they are spent before promo and main. An expired
     # plan is skipped even when the Auto Balance job has not closed it yet.
-    def deduct_plan(wallet, amount)
+    def deduct_plan(wallet, amount, description:, action_type:, metadata: nil)
       return amount if amount.zero?
 
       subscription = @company.active_company_subscription
@@ -125,19 +141,19 @@ module CompanyCreditDeduction
 
       taken = wallet.deduct_up_to!(
         balance: :subscription, amount: amount,
-        source: subscription, description: description, action_type: action_type
+        source: subscription, description: description, action_type: action_type, metadata: metadata
       )
       amount - taken
     end
 
     # Drains as much as possible from one non-main balance; returns the
     # remaining amount. The wallet clamps the taken amount under its row lock.
-    def deduct_from_balance(wallet, balance, amount)
+    def deduct_from_balance(wallet, balance, amount, description:, action_type:, metadata: nil)
       return amount if amount.zero?
 
       taken = wallet.deduct_up_to!(
         balance: balance, amount: amount,
-        source: @company, description: description, action_type: action_type
+        source: @company, description: description, action_type: action_type, metadata: metadata
       )
       amount - taken
     end

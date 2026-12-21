@@ -273,8 +273,7 @@ RSpec.describe Dashboards::OverviewService do
         promo_credit_balance: 0,
         total_credit_balance: 90,
         used_this_month: 10,
-        currency: "usd",
-        access_cost: 2
+        currency: "usd"
       )
     end
   end

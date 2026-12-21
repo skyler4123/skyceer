@@ -543,9 +543,7 @@ export default class Companies_Dashboards_IndexController extends Companies_Layo
         </div>
         <div class="flex items-center justify-between mt-3 text-[11px] text-muted-foreground">
           <span>${translate("Used this month")}: ${this.number(wallet.used_this_month)}</span>
-          <span>${translate("Access fee")}: ${this.number(wallet.access_cost)} ${translate("credits")}</span>
         </div>
-        <p class="text-[10px] text-muted-foreground mt-1">${translate("Balance is shown before this visit's access fee.")}</p>
       </div>
     `
   }

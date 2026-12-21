@@ -2,6 +2,9 @@
 
 require "rails_helper"
 
+# Page access is free (docs/CREDIT_DEDUCTION.md): no controller deducts.
+# Credits move only for Resource Usage (creates → credit_cache → settlement)
+# and daily Storage Usage.
 RSpec.describe "Credit deduction via after_action", type: :request do
   let(:company) { create(:company, :without_signup_promo, country: :us, currency: :usd) }
   let(:owner_user) { company.user }
@@ -18,34 +21,36 @@ RSpec.describe "Credit deduction via after_action", type: :request do
   end
 
   describe "GET /companies/:company_id/dashboards" do
-    it "deducts dashboard credits after a successful JSON request" do
+    it "does not deduct on a successful JSON request" do
       company.company_wallet.add_to!(balance: :main, amount: 100)
+      pending_before = company.company_wallet.pending_resource_total
 
       get "/companies/#{company.id}/dashboards.json"
 
       expect(response).to have_http_status(:ok)
-      expect(company.company_wallet.reload.main_credit_balance).to eq(98)
-      expect(company.credit_usage_delta).to eq(2)
+      expect(company.company_wallet.reload.main_credit_balance).to eq(100)
+      expect(company.credit_usage_delta).to eq(0)
+      expect(company.company_wallet.pending_resource_total).to eq(pending_before)
     end
 
-    it "deducts from the promo balance before the main balance" do
+    it "does not deduct from the promo balance" do
       company.company_wallet.add_to!(balance: :promo, amount: 5)
       company.company_wallet.add_to!(balance: :main, amount: 100)
 
       get "/companies/#{company.id}/dashboards.json"
 
-      expect(company.company_wallet.reload.promo_credit_balance).to eq(3)
+      expect(company.company_wallet.reload.promo_credit_balance).to eq(5)
       expect(company.company_wallet.reload.main_credit_balance).to eq(100)
     end
 
-    it "allows the balance to go negative and still renders" do
+    it "leaves a low balance untouched (no visit-driven suspension)" do
       company.company_wallet.add_to!(balance: :main, amount: 1)
 
       get "/companies/#{company.id}/dashboards.json"
 
       expect(response).to have_http_status(:ok)
-      expect(company.company_wallet.reload.main_credit_balance).to eq(-1)
-      expect(company.reload.workflow_status).to eq("suspend")
+      expect(company.company_wallet.reload.main_credit_balance).to eq(1)
+      expect(company.reload.workflow_status).to eq("active")
     end
 
     it "does not deduct on HTML requests" do
@@ -56,16 +61,7 @@ RSpec.describe "Credit deduction via after_action", type: :request do
       expect(company.company_wallet.reload.main_credit_balance).to eq(100)
     end
 
-    it "never breaks the response when the deduction raises" do
-      allow(CompanyCreditDeduction::Companies::Dashboards::IndexService).to receive(:call).and_raise(RuntimeError, "boom")
-      company.company_wallet.add_to!(balance: :main, amount: 100)
-
-      get "/companies/#{company.id}/dashboards.json"
-
-      expect(response).to have_http_status(:ok)
-    end
-
-    it "exposes the wallet balances in the JSON payload" do
+    it "exposes the wallet balances in the JSON payload without access_cost" do
       company.company_wallet.add_to!(balance: :promo, amount: 3)
       company.company_wallet.add_to!(balance: :main, amount: 50)
 
@@ -77,6 +73,7 @@ RSpec.describe "Credit deduction via after_action", type: :request do
         "promo_credit_balance" => 3
       )
       expect(body["wallet"]).not_to have_key("debt_credit_balance")
+      expect(body["wallet"]).not_to have_key("access_cost")
     end
 
     it "does not include a credit_warning key in the payload" do

@@ -6,6 +6,10 @@ require "csv"
 # ImportLog audit row, so RollbackService can destroy exactly those records.
 # Invalid rows are counted and sampled, and never abort the run; unexpected
 # errors propagate to Imports::RunJob, which owns the failed status.
+#
+# Resource Usage: per-row after_commit charges are suppressed during the run;
+# one bulk charge (created count × rate) lands in credit_cache at the end, so
+# a part-failed import never charges for rows that did not persist.
 module Imports
   class RunService
     def self.call(import:)
@@ -50,12 +54,15 @@ module Imports
         error_samples: []
       )
 
-      @import.source_file.file.blob.open do |tmp|
-        CSV.foreach(tmp, headers: true, encoding: "bom|utf-8") do |csv_row|
-          process_row(csv_row)
-          flush if (@processed % IMPORT_BATCH_SIZE).zero?
+      CompanyCreditDeduction::ResourceUsageService.without_charging do
+        @import.source_file.file.blob.open do |tmp|
+          CSV.foreach(tmp, headers: true, encoding: "bom|utf-8") do |csv_row|
+            process_row(csv_row)
+            flush if (@processed % IMPORT_BATCH_SIZE).zero?
+          end
         end
       end
+      charge_imported_resources
 
       flush
       { success: true, errors: [] }
@@ -127,6 +134,18 @@ module Imports
         "category_id" => schema["category_id"],
         "property_mapping_id" => @import.category.default_property_mapping.id
       }
+    end
+
+    # One aggregated Resource Usage charge for every row this run created.
+    # Unpriced target types are a no-op inside the service.
+    def charge_imported_resources
+      return unless @created.positive?
+
+      CompanyCreditDeduction::ResourceUsageService.charge_bulk(
+        company: @company,
+        resource_type: @model.name.demodulize.underscore.to_sym,
+        count: @created
+      )
     end
 
     def failure(message)

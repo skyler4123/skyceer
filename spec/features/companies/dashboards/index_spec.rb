@@ -209,7 +209,7 @@ RSpec.feature "Companies::Dashboards", type: :feature, js: true do
     end
   end
 
-  context "with credit deduction edge cases" do
+  context "page access is free" do
     let(:company) { create(:company, :without_signup_promo, name: "Credit Spec Co", country: :vn, currency: :vnd) }
     let(:owner) { company.user }
 
@@ -218,19 +218,21 @@ RSpec.feature "Companies::Dashboards", type: :feature, js: true do
       seed_client_cache(company: company, user: owner)
     end
 
-    scenario "deducts 2 credits from main per visit and records usage" do
+    scenario "does not deduct credits per visit" do
       company.company_wallet.add_credits!(amount: 100)
+      pending_before = company.company_wallet.pending_resource_total
 
       visit company_dashboards_path(company)
 
       expect(page).to have_content("Company health", wait: 10)
       expect(page).to have_content(company.name, wait: 10)
-      expect(company.company_wallet.reload.main_credit_balance).to eq(98)
-      expect(CompanyWalletLog.last.change_type).to eq("debit")
-      expect(company.credit_usage_delta).to eq(2)
+      expect(page).not_to have_content("Access fee")
+      expect(company.company_wallet.reload.main_credit_balance).to eq(100)
+      expect(company.credit_usage_delta).to eq(0)
+      expect(company.company_wallet.pending_resource_total).to eq(pending_before)
     end
 
-    scenario "deducts from promo before main when no plan is active" do
+    scenario "leaves promo and main untouched when no plan is active" do
       company.company_wallet.add_to!(balance: :promo, amount: 5)
       company.company_wallet.add_to!(balance: :main, amount: 100)
 
@@ -238,11 +240,11 @@ RSpec.feature "Companies::Dashboards", type: :feature, js: true do
 
       expect(page).to have_content("Company health", wait: 10)
       expect(page).to have_content(company.name, wait: 10)
-      expect(company.company_wallet.reload.promo_credit_balance).to eq(3)
+      expect(company.company_wallet.reload.promo_credit_balance).to eq(5)
       expect(company.company_wallet.reload.main_credit_balance).to eq(100)
     end
 
-    scenario "allows the balance to go negative and still renders without a warning" do
+    scenario "renders with a low balance and stays active (visit never suspends)" do
       company.company_wallet.add_credits!(amount: 1)
 
       visit company_dashboards_path(company)
@@ -250,11 +252,11 @@ RSpec.feature "Companies::Dashboards", type: :feature, js: true do
       expect(page).to have_content("Company health", wait: 10)
       expect(page).to have_content(company.name, wait: 10)
       expect(page).not_to have_content("Insufficient credits")
-      expect(company.company_wallet.reload.main_credit_balance).to eq(-1)
-      expect(company.reload.workflow_status).to eq("suspend")
+      expect(company.company_wallet.reload.main_credit_balance).to eq(1)
+      expect(company.reload.workflow_status).to eq("active")
     end
 
-    scenario "shows plan credits and spends them before promo and main" do
+    scenario "shows plan credits without spending them on the visit" do
       plan = create(:company_subscription, :vn, :active, company: company)
       wallet = company.company_wallet
       wallet.add_to!(balance: :subscription, amount: plan.credit_amount)
@@ -266,10 +268,10 @@ RSpec.feature "Companies::Dashboards", type: :feature, js: true do
       expect(page).to have_selector('[data-dashboard-section="wallet"]', wait: 10)
       expect(page).to have_content("480,000", wait: 10)
       expect(page).to have_content("Plan", wait: 10)
-      expect(wallet.reload.subscription_credit_balance).to eq(479_998)
+      expect(wallet.reload.subscription_credit_balance).to eq(480_000)
       expect(wallet.promo_credit_balance).to eq(100)
       expect(wallet.main_credit_balance).to eq(100)
-      expect(company.credit_usage_delta).to eq(2)
+      expect(company.credit_usage_delta).to eq(0)
       expect(page).to have_no_button("Subscribe")
     end
   end

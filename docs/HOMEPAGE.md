@@ -99,7 +99,7 @@ so no visitor mistakes the numbers or rows for account data.
 | Charts | **None on this page.** ApexCharts is still pinned for `companies/dashboards`; the homepage does not import it |
 
 Per-action credit amounts are intentionally absent from the demo rows: they
-would contradict `CREDIT_USAGE_RATES`. The deck shows actions, not prices.
+would contradict `RESOURCE_USAGE_RATES`. The deck shows actions, not prices.
 
 Server-rendered initial values (`$14,820.00`, `8,450`, …) double as the no-JS
 fallback and the spec anchors (`[data-live="sales"]`, `[data-tenant-panel]`).
