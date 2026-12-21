@@ -248,6 +248,7 @@ class Company < ApplicationRecord
 
   # --- Validations ---
   validates :name, presence: true, uniqueness: { scope: :user_id }, length: { maximum: 255 }
+  validate :owner_company_limit, on: :create
   validates :description, length: { maximum: 5000 }, allow_blank: true
 
   validates :business_type, presence: true
@@ -470,6 +471,21 @@ class Company < ApplicationRecord
   end
 
   private
+
+  # Backstop for the per-owner cap (MAX_COMPANIES_PER_OWNER) enforced as the
+  # :company_limit gate in User#company_creation_block_reason: no creation
+  # path (controller, seeds, system companies, future callers) may give one
+  # owner more than the cap. Counts kept companies of any workflow_status —
+  # suspended and disabled still count; discarded do not (default scope).
+  # Create-only, so updating a company at the cap is never blocked. The
+  # normal UI flow never reaches this (the gate blocks first with its own
+  # localized message); this error is for programmatic callers.
+  def owner_company_limit
+    return if user_id.blank? || user.blank?
+    return if user.companies.count < MAX_COMPANIES_PER_OWNER
+
+    errors.add(:base, "Owner already has the maximum of #{MAX_COMPANIES_PER_OWNER} companies")
+  end
 
   def create_default_dashboard
     dashboards.find_or_create_by!(name: Dashboard::DEFAULT_NAME) do |dashboard|

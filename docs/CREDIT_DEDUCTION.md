@@ -33,6 +33,8 @@ Credit consumption has two kinds, with different economics:
 | **Audit** | aggregated `CompanyWalletLog` rows with per-type breakdown metadata + daily/monthly totals | one `CompanyStorageUsageLog` per scan slot (full snapshot) |
 | **Usage page** | pending counters make today's total correct instantly | storage card history |
 
+> **Storage hard cap (not a deduction):** new `StoredFile` uploads are rejected when they would push a company over `STORAGE_QUOTA_LIMIT_BYTES` (1 GB = 1024 MB per company; `StoredFile#within_storage_quota`, no-op when `STORAGE_QUOTA_ENABLED` is false — see `docs/STORAGE.md` §7). The cap blocks creation only and never moves wallet money, so the two-path deduction boundary below is unchanged; charging above the 250 MB free tier and up to the cap is exactly the daily scan described here.
+
 ### The Friendly Policy (locked)
 
 - **Never check balance before creating.** Creation always succeeds, even for

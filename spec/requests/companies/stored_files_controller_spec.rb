@@ -63,6 +63,38 @@ RSpec.describe "Companies::StoredFilesController", type: :request do
       big&.close!
     end
 
+    it "returns 422 errors when the upload would exceed the company storage quota" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+      seeded = attach_png(folder.stored_files.build(company: company, name: "seeded.png"))
+      seeded.save!
+      seeded.update_column(:file_size, 999)
+
+      expect {
+        post "/companies/#{company.id}/stored_files", params: {
+          stored_file: { name: "notes.txt", folder_id: folder.id, file: txt_upload }
+        }
+      }.not_to change(StoredFile, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(JSON.parse(response.body)["errors"].join).to match(/storage limit/i)
+    end
+
+    it "uploads over the quota when the quota is disabled" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+      stub_const("STORAGE_QUOTA_ENABLED", false)
+      seeded = attach_png(folder.stored_files.build(company: company, name: "seeded.png"))
+      seeded.save!
+      seeded.update_column(:file_size, 999)
+
+      expect {
+        post "/companies/#{company.id}/stored_files", params: {
+          stored_file: { name: "notes.txt", folder_id: folder.id, file: txt_upload }
+        }
+      }.to change(StoredFile, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+    end
+
     it "returns 422 errors for disallowed type" do
       sh = Tempfile.new([ "run", ".sh" ])
       sh.write("#!/bin/sh")

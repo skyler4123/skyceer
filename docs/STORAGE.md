@@ -1,8 +1,9 @@
 # Storage (Folder + StoredFile)
 
 > **Status**: Live v1. Company-scoped S3-like storage with daily credit billing
-> above a free tier. Roots act as buckets; files live only inside folders.
-> Direct Rails upload/download; no BYOS or quota yet.
+> above a free tier and a per-company hard quota (1 GB = 1024 MB). Roots act
+> as buckets; files live only inside folders. Direct Rails upload/download;
+> no BYOS yet.
 
 ## 1. Models
 
@@ -40,6 +41,11 @@ else office) and rejects over-limit with `errors` array.
 
 - `STORAGE_FREE_TIER_BYTES` (250 MB), `STORAGE_CREDITS_PER_GB_PER_DAY` (100),
   `STORAGE_SCANS_PER_DAY` (1) — storage billing knobs (§7).
+- `STORAGE_QUOTA_ENABLED` (true), `STORAGE_QUOTA_LIMIT_BYTES` (1 GB) —
+  per-company hard quota on `SUM(file_size)` (§7). **Unit definition for
+  this app: 1 GB = 1024 MB** (binary units: 1 MB = 1024 × 1024 bytes,
+  1 GB = 1,073,741,824 bytes — not decimal 1000-based units). The free
+  tier above is in the same units.
 
 ## 3. Backend
 
@@ -124,6 +130,13 @@ Controllers (Shell-First, `errors` plural):
   `spec/features/companies/storage_billing/counter_usage_charge_spec.rb` —
   formula table (510 MB → 25), slot idempotency, suspended/system/no-wallet
   skips, job failure isolation, Usage page reflects the deduction.
+- Quota: `spec/models/stored_file_spec.rb` (storage quota block:
+  1 GB = 1024 MB constants, under/at/over limit, flag off, rename over
+  limit), `spec/features/companies/folders/show_spec.rb` (quota toast +
+  stays on page, fits, flag off), `spec/requests/companies/stored_files_controller_spec.rb`
+  (422 `errors` plural over limit, 201 with flag off),
+  `spec/services/imports/file_ingest_service_spec.rb` (import CSV rejected
+  over quota).
 - Run: `bundle exec parallel_rspec -n 14 spec/models/folder_spec.rb spec/models/stored_file_spec.rb spec/requests/companies/folders_controller_spec.rb spec/requests/companies/stored_files_controller_spec.rb spec/features/companies/folders/index_spec.rb spec/features/companies/folders/show_spec.rb`
 
 ## 6. Storage Statistics page
@@ -193,6 +206,25 @@ Read-only company-wide overview of storage usage at
 - The Usage page renders the newest `STORAGE_HISTORY_LIMIT` scans in an
   always-visible **Storage Logs** card (no toggle), below the always-on
   Resource Logs card (`docs/CREDIT_DEDUCTION.md` §5.1).
+- **Hard quota (enforcement, not charging)**: `StoredFile#within_storage_quota`
+  (`validate …, on: :create`) rejects a new file when
+  `SUM(file_size) + incoming blob byte_size > STORAGE_QUOTA_LIMIT_BYTES`
+  (1 GB = 1024 MB per company; exactly at the limit is allowed) while
+  `STORAGE_QUOTA_ENABLED` is true. One enforcement point covers folder
+  uploads and import CSVs (both create `StoredFile` rows; imports destroy
+  the previous source file first, so replacements net out). The rejection
+  is a normal validation error — folder upload → 422 `errors` toast and
+  the user stays on the page; import → `{success: false, errors: [...]}`.
+  Renames, downloads, and deletes are never blocked (create-only), system
+  companies are not exempt, and `STORAGE_QUOTA_ENABLED = false` restores
+  pre-quota behavior. Bytes between the 250 MB free tier and the cap are
+  still charged by the scan above — the quota never deducts. Not counted
+  (same meter as billing/statistics): `:thumb`/`:preview` variant bytes
+  and every non-`StoredFile` attachment (avatars, product images, …), so
+  actual R2 bucket bytes exceed the metered `SUM(file_size)`. Two
+  concurrent uploads can race past the cap by at most one file (accepted;
+  the folder UI uploads sequentially). Raise the cap by editing
+  `STORAGE_QUOTA_LIMIT_BYTES` and redeploying.
 - Dev seed (`Seed::StorageUsageService`, wired in `Seed::DemoService`): a
   "Storage Demo" folder whose files' metadata totals 510 MB (tiny placeholder
   blobs) plus 13 days of log history ending yesterday — including one
@@ -204,8 +236,9 @@ Read-only company-wide overview of storage usage at
 
 ## 8. Non-goals (v1)
 
-BYOS `CompanyStorage`, signed/indirect URLs, versioning, quotas — billing
-above exists; the audit columns were built for it.
+BYOS `CompanyStorage`, signed/indirect URLs, versioning, per-plan or
+per-company quota tiers, quota warnings/progress UI — billing and the
+1 GB hard quota above exist; the audit columns were built for them.
 
 ---
 

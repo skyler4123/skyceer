@@ -39,6 +39,10 @@ RSpec.feature "Companies::StorageStatistics Index", type: :feature, js: true do
   end
 
   scenario "shows cards, breakdown, and both charts" do
+    # Seeded display total (1.5 GB) is over the 1 GB upload quota — statistics
+    # must still render over-quota totals; quota enforcement itself is covered
+    # in spec/features/companies/folders/show_spec.rb.
+    stub_const("STORAGE_QUOTA_ENABLED", false)
     create_file(name: "big.png", content_type: "image/png", body: "a", size: 1.5.gigabytes)
     create_file(name: "notes.txt", content_type: "text/plain", body: "hello world")
 

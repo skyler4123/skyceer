@@ -163,6 +163,48 @@ RSpec.describe "CompaniesController#new", type: :request do
     end
   end
 
+  describe "when an owner reaches the per-owner company limit" do
+    before { stub_const("MAX_COMPANIES_PER_OWNER", 1) }
+
+    let(:owner_at_limit) { create(:user, :company_owner) }
+
+    before do
+      create(:company, user: owner_at_limit)
+      get sign_in_for_test_path(email: owner_at_limit.email)
+    end
+
+    it "redirects GET /companies/new to the homepage with the limit flash" do
+      get new_company_path
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq(I18n.t("companies.creation_limit_reached", count: 1))
+    end
+
+    it "returns 403 with the limit message for JSON" do
+      get new_company_path(format: :json)
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body["errors"]).to contain_exactly(I18n.t("companies.creation_limit_reached", count: 1))
+    end
+
+    it "does not create another company on POST" do
+      expect {
+        post companies_path, params: { company: { name: "Extra Co #{SecureRandom.hex(4)}", business_type: :retail, country: :us } }
+      }.not_to change(Company, :count)
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq(I18n.t("companies.creation_limit_reached", count: 1))
+    end
+
+    it "still lets an owner under the limit create a company" do
+      owner = create(:user, :company_owner)
+      get sign_in_for_test_path(email: owner.email)
+
+      expect {
+        post companies_path, params: { company: { name: "Allowed Co #{SecureRandom.hex(4)}", business_type: :retail, country: :us } }
+      }.to change(Company, :count).by(1)
+    end
+  end
+
   describe "when the owner cap is not reached" do
     it "lets a fresh account create its first company and promotes it to owner" do
       fresh_user = create(:user)

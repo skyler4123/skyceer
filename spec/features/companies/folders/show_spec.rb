@@ -319,6 +319,57 @@ RSpec.feature "Companies::Folders Show", type: :feature, js: true do
     FileUtils.rm_f(sh_bin)
   end
 
+  scenario "uploads a file that fits within the company storage quota" do
+    stub_const("STORAGE_QUOTA_LIMIT_BYTES", 10_000)
+    parent = Folder.create!(company: company, name: "Roomy-#{SecureRandom.hex(3)}")
+    seeded = attach_png(parent.stored_files.build(company: company, name: "seeded.png"))
+    seeded.save!
+    seeded.update_column(:file_size, 200)
+
+    visit company_folder_path(company, parent)
+    expect(page).to have_content(parent.name, wait: 10)
+
+    attach_file "file", Rails.root.join("faker/files/Untitled document.txt")
+
+    expect(page).to have_content("Untitled document.txt", wait: 10)
+    expect(StoredFile.find_by(folder: parent, name: "Untitled document.txt")).to be_present
+  end
+
+  scenario "rejects an upload that would exceed the company storage quota and stays on the page" do
+    stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+    parent = Folder.create!(company: company, name: "Full-#{SecureRandom.hex(3)}")
+    seeded = attach_png(parent.stored_files.build(company: company, name: "seeded.png"))
+    seeded.save!
+    seeded.update_column(:file_size, 999)
+
+    visit company_folder_path(company, parent)
+    expect(page).to have_content(parent.name, wait: 10)
+
+    expect {
+      attach_file "file", Rails.root.join("faker/files/Untitled document.txt")
+      expect(page).to have_content("storage limit", wait: 10)
+      expect(page).to have_content(parent.name)
+    }.not_to change(StoredFile, :count)
+    expect(StoredFile.find_by(folder: parent, name: "Untitled document.txt")).to be_nil
+  end
+
+  scenario "uploads over the quota when the quota is disabled" do
+    stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+    stub_const("STORAGE_QUOTA_ENABLED", false)
+    parent = Folder.create!(company: company, name: "Uncapped-#{SecureRandom.hex(3)}")
+    seeded = attach_png(parent.stored_files.build(company: company, name: "seeded.png"))
+    seeded.save!
+    seeded.update_column(:file_size, 999)
+
+    visit company_folder_path(company, parent)
+    expect(page).to have_content(parent.name, wait: 10)
+
+    attach_file "file", Rails.root.join("faker/files/Untitled document.txt")
+
+    expect(page).to have_content("Untitled document.txt", wait: 10)
+    expect(StoredFile.find_by(folder: parent, name: "Untitled document.txt")).to be_present
+  end
+
   scenario "folder panel fills the remaining page area" do
     parent = Folder.create!(company: company, name: "Filler-#{SecureRandom.hex(3)}")
 

@@ -149,7 +149,7 @@ localized homepage (`/` or `/vi`, never the referrer) with the
 |------|----------|
 | What counts | One slot per `company_owner` **user**, not per company; one owner with several companies consumes one slot |
 | Sign-up | Never blocked — a pending account simply cannot create its first company while the door is closed |
-| Existing owners | Never capped; they can keep adding companies at any cap |
+| Existing owners | Not subject to this global cap; capped per owner instead by `MAX_COMPANIES_PER_OWNER` (§6.2) |
 | Company members / customers | Unchanged `"You are not authorized to perform this action."` |
 | Admin / super admin | Unchanged (admin portal, not this flow) |
 | System companies | Do not promote their user to `company_owner` (`system_owned`), so they do not count |
@@ -167,6 +167,25 @@ User.where(system_role: :company_owner).count
 The same gate changes the no-company "Go to Dashboard" alert to
 `redirect.companies.no_company_closed`, so a fresh account is not told to
 create a company it cannot create (`RedirectController#companies`).
+
+### 6.2 Per-owner company cap
+
+`MAX_COMPANIES_PER_OWNER` (`config/initializers/constants.rb`, default `3`)
+caps how many companies one owner account can have. It applies to
+`company_owner` accounts in `User#company_creation_block_reason`
+(`:company_limit`), and a `Company` create validation
+(`Company#owner_company_limit`) backstops every other creation path
+(seeds, system companies, future callers) — the admin portal has no
+company-create endpoint.
+
+| Rule | Behavior |
+|------|----------|
+| What counts | The owner's kept companies (`user.companies`), any `workflow_status` — **active, suspended, and disabled all count**; discarded companies do not |
+| Refusal | Localized homepage with the `companies.creation_limit_reached` flash (count interpolated from the constant) for HTML; 403 `{errors: [...]}` for JSON — same treatment as §6.1 |
+| Homepage link | Stays visible for owners by role (§9); the click lands home with the limit flash, mirroring §6.1 |
+| Updates | Renaming/updating an existing company at the cap is never blocked (create-only, both layers) |
+| Raise | Edit `MAX_COMPANIES_PER_OWNER` and deploy |
+| Exactness | Soft cap — simultaneous creations can overshoot by a few; no DB lock (same as §6.1) |
 
 > After deleting any Stimulus controller file, run `bin/rails assets:clobber`
 > **then** `bin/rails tailwindcss:build` — clobber wipes the Tailwind build
@@ -270,7 +289,9 @@ homepage in the language chosen by the `language_code` cookie — `/vi` with a
 Vietnamese alert, or `/` with an English alert. It has no dashboard yet and must
 create its first company; New Company is already revealed for that account.
 While `MAX_COMPANY_OWNERS` closes that door (§6.1), the link stays visible and
-the click lands on the homepage with the `companies.creation_closed` flash; the
+the click lands on the homepage with the `companies.creation_closed` flash; an
+owner at the `MAX_COMPANIES_PER_OWNER` cap (§6.2) gets the same visible-link
+behavior with the `companies.creation_limit_reached` flash; the
 Go to Dashboard alert switches to `redirect.companies.no_company_closed` so it
 does not tell the account to create a company it cannot create. The homepage
 locale itself stays URL-driven; the cookie only chooses which homepage the
@@ -316,7 +337,7 @@ controller deletion (§6).
 | `app/views/home/index.html.erb` | Entire page: localized head tags, dual header, all 8 sections, footer |
 | `app/views/home/sitemap.xml.erb` / `robots.text.erb` | Published locale sitemap and robots |
 | `config/locales/home.en.yml` / `home.vi.yml` | Server-rendered homepage copy |
-| `config/initializers/constants.rb` | `CANONICAL_BASE_URL`, `PUBLISHED_LOCALES`, `LANGUAGE_NAMES`, `OG_LOCALES`, `MAX_COMPANY_OWNERS` (first-company gate, §6.1) |
+| `config/initializers/constants.rb` | `CANONICAL_BASE_URL`, `PUBLISHED_LOCALES`, `LANGUAGE_NAMES`, `OG_LOCALES`, `MAX_COMPANY_OWNERS` (first-company gate, §6.1), `MAX_COMPANIES_PER_OWNER` (per-owner cap, §6.2) |
 | `app/javascript/controllers/home/index_controller.js` | Header swap, role-gated links, demo panel switch, sales ticker |
 | `app/javascript/controllers/home/language_controller.js` | Syncs `localStorage.languageCode` + `language_code` cookie on explicit switcher click |
 | `app/javascript/controllers/home/header/authentication_controller.js` | Avatar-only slot inside `#header-signedin` |
@@ -326,7 +347,7 @@ controller deletion (§6).
 | `app/javascript/controllers/companies/new_controller.js` | Company creation page form |
 | `app/controllers/sessions_controller.rb` | `new` shell + `create` (failures → `sign_in_path`) |
 | `app/controllers/registrations_controller.rb` | `new` shell + `create` (failures → `sign_up_path`) |
-| `app/controllers/companies_controller.rb` | `new` shell + `create` (owner/master-account guarded via `User#can_create_company?`; first-company door by `MAX_COMPANY_OWNERS`) |
+| `app/controllers/companies_controller.rb` | `new` shell + `create` (owner/master-account guarded via `User#can_create_company?`; first-company door by `MAX_COMPANY_OWNERS`, per-owner cap by `MAX_COMPANIES_PER_OWNER`) |
 | `app/controllers/concerns/sessions_controller/omniauth_concern.rb` | Auth filter — `new` must stay skipped |
 | `config/routes.rb` | Locale root, `/en` redirect, `/sitemap.xml`, `/robots.txt`, `GET /sign_in`, `GET /sign_up` |
 | `config/importmap.rb` | `apexcharts` pin (@5.3.6); controllers auto-registered via `pin_all_from` |

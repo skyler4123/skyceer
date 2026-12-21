@@ -48,8 +48,9 @@ export default class Home_IndexController extends Controller {
   // flow (User#can_create_company?): revealed for company owners and accounts
   // that belong to no company yet (fresh signups creating their first
   // business); members of existing companies only ever see Go to Dashboard.
-  // It stays visible while MAX_COMPANY_OWNERS closes first-company creation —
-  // the click lands on the homepage with an explanatory flash.
+  // It stays visible while MAX_COMPANY_OWNERS closes first-company creation,
+  // and for owners at the MAX_COMPANIES_PER_OWNER cap — the click lands on
+  // the homepage with an explanatory flash either way.
   // The link ships hidden in the ERB, like the admin link.
   syncRoleLinks() {
     poll(() => {
