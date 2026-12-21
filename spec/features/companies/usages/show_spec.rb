@@ -117,6 +117,35 @@ RSpec.feature "Usage page resource logs", type: :feature, js: true do
     expect(page).to have_selector("span", text: /\A-50\z/)
   end
 
+  scenario "service, facility, and event creations settle as one priced settlement row" do
+    seed_random_wallet!(company)
+    wallet = company.company_wallet
+    CompanyCreditDeduction::ResourceUsageService::CHARGEABLE_TYPES.each { |t| wallet.claim_resource_usage!(t) }
+    wallet.refresh_resource_pending_membership
+
+    Seed::ServiceService.create(company: company, branch: branch)
+    create(:facility, company: company)
+    create(:event, company: company)
+    expect(company.company_wallet.pending_resource_total).to eq(
+      RESOURCE_USAGE_RATES[:service] + RESOURCE_USAGE_RATES[:facility] + RESOURCE_USAGE_RATES[:event]
+    )
+
+    CompanyResourceUsageSettlementJob.perform_now
+
+    visit company_usage_path(company)
+    expect(page).to have_content("Resource Logs", wait: 10)
+    expect(page).to have_selector("td", text: /\AResource Usage\z/, count: 1, wait: 10)
+    expect(page).to have_selector("td", text: /\A-150\z/)
+    expect(page).to have_no_content("Service ×1")
+
+    find('button[aria-label="Details"]').click
+
+    expect(page).to have_content("Service ×1", wait: 10)
+    expect(page).to have_content("Facility ×1")
+    expect(page).to have_content("Event ×1")
+    expect(page).to have_selector("span", text: /\A-50\z/, minimum: 3)
+  end
+
   scenario "shows plan credits before promo and main" do
     plan = if company.country == "vn"
       create(:company_subscription, :vn, :active, company: company)

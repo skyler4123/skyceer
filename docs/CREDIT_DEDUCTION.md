@@ -26,7 +26,7 @@ Credit consumption has two kinds, with different economics:
 
 | | Resource Usage | Storage Usage |
 |---|---|---|
-| **Charged when** | a priced record is created (branch/employee/customer/product/stock) | daily scan counts bytes above the free tier |
+| **Charged when** | a priced record is created (branch/employee/customer/product/stock/service/facility/event) | daily scan counts bytes above the free tier |
 | **Price** | flat per type in `RESOURCE_USAGE_RATES` (constants.rb) | `STORAGE_CREDITS_PER_GB_PER_DAY` prorated per scan |
 | **Hot path** | one Redis `INCRBY` in `credit_cache` via `after_commit` — no DB, no lock, no balance check | none (daily batch by construction) |
 | **Wallet deduction** | settlement job every 5 minutes, aggregated per company | live at scan time |
@@ -431,7 +431,7 @@ Pending assertions are relative or cleared first (`claim_resource_usage!` discar
 
 | File | Purpose |
 |------|---------|
-| `app/models/concerns/resource_usage_chargeable.rb` | `after_commit` charge callback for priced models (Branch/Employee/Customer/Product/Stock) |
+| `app/models/concerns/resource_usage_chargeable.rb` | `after_commit` charge callback for priced models (Branch/Employee/Customer/Product/Stock/Service/Facility/Event) |
 | `app/services/company_credit_deduction/base_service.rb` | Epic service: priority deduction core (`#call` live + `.deduct_amount` settlement) |
 | `app/services/company_credit_deduction/resource_usage_service.rb` | Hot path: pending INCRBY via wallet wrappers, bulk charge, `without_charging`, rescue-log |
 | `app/services/company_credit_deduction/resource_settlement_service.rb` | Claim → aggregated deduction → daily/monthly; release on failure |

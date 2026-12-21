@@ -4,6 +4,7 @@ require "rails_helper"
 
 RSpec.describe "ResourceUsageChargeable callbacks" do
   let(:company) { create(:company, :without_signup_promo) }
+  let(:branch) { create(:branch, company: company) }
   let(:wallet) { company.company_wallet }
 
   before do
@@ -27,6 +28,24 @@ RSpec.describe "ResourceUsageChargeable callbacks" do
     expect { create(:branch, company: company) }
       .to change { wallet.pending_resource_credits(:branch) }
       .by(RESOURCE_USAGE_RATES[:branch])
+  end
+
+  it "charges when a service is created" do
+    expect { Seed::ServiceService.create(company: company, branch: branch) }
+      .to change { wallet.pending_resource_credits(:service) }
+      .by(RESOURCE_USAGE_RATES[:service])
+  end
+
+  it "charges when a facility is created" do
+    expect { create(:facility, company: company) }
+      .to change { wallet.pending_resource_credits(:facility) }
+      .by(RESOURCE_USAGE_RATES[:facility])
+  end
+
+  it "charges when an event is created" do
+    expect { create(:event, company: company) }
+      .to change { wallet.pending_resource_credits(:event) }
+      .by(RESOURCE_USAGE_RATES[:event])
   end
 
   it "does not charge on update" do
