@@ -129,4 +129,4 @@ Resource pending counters live on `CompanyWallet` (`resource_pending_<type>` per
 | New money flow | Place the model in the chain with ONE purpose; wire it through the model above it |
 | New usage metric | Add a Kredis counter key + a persisted usage model with store_accessor helpers |
 | Storage billing | `CounterUsageJob` → `Storage::CounterService` → `CompanyCreditDeduction::StorageUsageService`; audit rows in `CompanyStorageUsageLog` |
-| Turn on live credit inspection | `company.company_wallet.enable_usage_logging!` — detail rows for 5 minutes (see `CompanyUsageLog`) |
+| Resource Logs detail | Written by `ResourceSettlementService` per settled type (see `CompanyUsageLog`); always on, no toggle |

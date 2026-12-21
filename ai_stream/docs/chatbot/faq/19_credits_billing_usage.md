@@ -44,7 +44,7 @@ Open Top Up from the System group. The page shows the country-based credit tiers
 
 ## What do the Usage and Billing pages show?
 
-Usage shows the wallet snapshot, the last seven daily totals, today's live counter, and the monthly total; an optional short logging window lists the individual usage rows. Billing shows the wallet snapshot and the purchase history behind it: company orders, their invoices, and transactions. When a plan is active, both pages show plan credits and the plan expiry alongside promo and main credits. Both are read-only and stay available while the company is suspended, because they are how the owner understands and fixes the balance.
+Usage shows the wallet snapshot, the last seven daily totals, today's live counter, and the monthly total; its Resource Logs list the settled resource charges, newest first, with no toggle needed. Billing shows the wallet snapshot and the purchase history behind it: company orders, their invoices, and transactions. When a plan is active, both pages show plan credits and the plan expiry alongside promo and main credits. Both are read-only and stay available while the company is suspended, because they are how the owner understands and fixes the balance.
 
 **Where to go**
 

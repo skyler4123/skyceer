@@ -20,8 +20,6 @@
 # Main associations: belongs_to :company, :walletable (polymorphic, required);
 # has_many :company_wallet_logs, :company_usage_logs (dependent: :destroy).
 class CompanyWallet < ApplicationRecord
-  USAGE_LOGGING_WINDOW = 5.minutes
-
   # Single-file constant: map balance key → column name.
   BALANCES = {
     main: "main_credit_balance",
@@ -82,7 +80,6 @@ class CompanyWallet < ApplicationRecord
         change_amount: amount, balance_before: before, balance_after: public_send(column),
         balance_type: balance, source: source, description: description
       )
-      record_usage_log!(action_type: action_type, source: source, change_amount: amount, description: description)
       company.sync_credit_status!(total_credit_balance: total_credit_balance)
     end
     public_send(column)
@@ -104,7 +101,6 @@ class CompanyWallet < ApplicationRecord
         change_amount: -amount, balance_before: current, balance_after: public_send(column),
         balance_type: balance, source: source, description: description, metadata: metadata || {}
       )
-      record_usage_log!(action_type: action_type, source: source, change_amount: -amount, description: description)
       company.sync_credit_status!(total_credit_balance: total_credit_balance)
     end
     public_send(column)
@@ -130,7 +126,6 @@ class CompanyWallet < ApplicationRecord
           change_amount: -taken, balance_before: current, balance_after: current - taken,
           balance_type: balance, source: source, description: description, metadata: metadata || {}
         )
-        record_usage_log!(action_type: action_type, source: source, change_amount: -taken, description: description)
         company.sync_credit_status!(total_credit_balance: total_credit_balance)
       end
     end
@@ -287,31 +282,15 @@ class CompanyWallet < ApplicationRecord
         balance_type: :subscription, source: activated_source,
         description: description || "Next plan activated"
       )
-      record_usage_log!(
-        action_type: "subscription_activation", source: activated_source,
-        change_amount: next_amount, description: description || "Next plan activated"
-      )
       company.sync_credit_status!(total_credit_balance: total_credit_balance)
     end
     forfeited
-  end
-
-  def usage_logging_active?
-    usage_logging_until.present? && usage_logging_until > Time.current
   end
 
   # Usable balance = plan + promo + purchased credits. May be negative when a
   # deduction exceeded the available credit.
   def total_credit_balance
     main_credit_balance + promo_credit_balance + subscription_credit_balance
-  end
-
-  def enable_usage_logging!(window: USAGE_LOGGING_WINDOW)
-    update!(usage_logging_until: Time.current + window)
-  end
-
-  def disable_usage_logging!
-    update!(usage_logging_until: nil)
   end
 
   private
@@ -328,15 +307,5 @@ class CompanyWallet < ApplicationRecord
     raise ArgumentError, "unknown balance: #{balance}" unless column
 
     column
-  end
-
-  def record_usage_log!(action_type:, source:, change_amount:, description:)
-    return unless usage_logging_active?
-
-    CompanyUsageLog.create!(
-      company: company, company_wallet: self,
-      action_type: action_type, change_amount: change_amount,
-      balance_after: total_credit_balance, source: source, description: description
-    )
   end
 end

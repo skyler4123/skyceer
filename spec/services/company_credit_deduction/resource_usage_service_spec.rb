@@ -56,13 +56,9 @@ RSpec.describe CompanyCreditDeduction::ResourceUsageService do
         .not_to raise_error
     end
 
-    it "records an opt-in usage log row while the logging window is active" do
-      wallet.enable_usage_logging!
-      source = create(:employee, company: company)
-
-      expect(wallet.company_usage_logs.reload.where(action_type: "employee")).to exist
-      expect(wallet.company_usage_logs.last.source).to eq(source)
-      expect(wallet.company_usage_logs.last.change_amount).to eq(-RESOURCE_USAGE_RATES[:employee])
+    it "does not write a usage log row on charge (rows are written at settlement)" do
+      expect { described_class.charge(company: company, resource_type: :employee) }
+        .not_to change(CompanyUsageLog, :count)
     end
   end
 

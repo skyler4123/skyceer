@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.feature "Usage logging toggle", type: :feature, js: true do
+RSpec.feature "Usage page resource logs", type: :feature, js: true do
   let(:branch) { create(:branch) }
   let(:company) { branch.company }
   let(:owner) { company.user }
@@ -33,12 +33,12 @@ RSpec.feature "Usage logging toggle", type: :feature, js: true do
     page.execute_script("document.cookie = 'client_cache_version=forced; path=/'")
   end
 
-  scenario "usage log table renders an empty layout by default" do
+  scenario "resource logs render an empty layout by default with no toggle" do
     visit company_usage_path(company)
 
-    expect(page).to have_content("Usage Logs", wait: 10)
-    expect(page).to have_content("Enable logging to capture credit movements")
-    expect(page).to have_button("Enable Logging")
+    expect(page).to have_content("Resource Logs", wait: 10)
+    expect(page).to have_content("No resource charges yet")
+    expect(page).to have_no_button("Enable Logging")
     expect(page).to have_no_button("Stop Logging")
     expect(page).to have_no_selector("tbody tr")
   end
@@ -55,42 +55,38 @@ RSpec.feature "Usage logging toggle", type: :feature, js: true do
     expect(page).to have_no_content(/live delta/i)
     expect(page).to have_no_content(/monthly total/i)
 
-    # 5 card tooltips + Daily Usage + Usage Logs section tooltips + refresh
+    # 5 card tooltips + Daily Usage + Resource/Storage Logs section tooltips + refresh
     expect(page).to have_selector('[data-controller="tooltip"]', minimum: 6)
   end
 
-  scenario "enabling logging records wallet movements and stopping clears the table" do
+  scenario "resource logs record settled charges with no toggle" do
     seed_random_wallet!(company)
+    wallet = company.company_wallet
+    # Deterministic baseline: discard pending charged by factory setup itself.
+    CompanyCreditDeduction::ResourceUsageService::CHARGEABLE_TYPES.each { |t| wallet.claim_resource_usage!(t) }
+    wallet.refresh_resource_pending_membership
 
     visit company_usage_path(company)
-    expect(page).to have_button("Enable Logging", wait: 10)
+    expect(page).to have_content("Resource Logs", wait: 10)
+    expect(page).to have_no_button("Enable Logging")
+    expect(page).to have_no_button("Stop Logging")
+    expect(page).to have_content("No resource charges yet")
 
-    click_button "Enable Logging"
-
-    expect(page).to have_button("Stop Logging", wait: 10)
-    expect(page).to have_selector("span", text: /recording · 05:/i)
-    expect(page).to have_content("No activity captured yet")
-
-    # Trigger a credit-consuming action while recording: creating a branch
-    # charges its Resource Usage rate (1,000) into credit_cache and, while the
-    # logging window is active, writes the opt-in detail row.
+    # Creating a branch charges pending (1,000); the settlement job writes the
+    # always-on Resource Logs row. No logging window is involved.
     create(:branch, company: company)
+    expect(company.company_wallet.pending_resource_total).to eq(RESOURCE_USAGE_RATES[:branch])
 
-    expect(company.company_wallet.reload.company_usage_logs.exists?).to be true
+    CompanyResourceUsageSettlementJob.perform_now
 
     visit company_usage_path(company)
-    expect(page).to have_button("Stop Logging", wait: 10)
+    expect(page).to have_no_button("Enable Logging")
 
     find('button[aria-label="Refresh"]').click
 
     expect(page).to have_selector("td", text: /branch/i, wait: 10)
     expect(page).to have_selector("td", text: /\A-1,000\z/)
-
-    click_button "Stop Logging"
-
-    expect(page).to have_button("Enable Logging", wait: 10)
-    expect(page).to have_content("Enable logging to capture credit movements")
-    expect(page).to have_no_selector("tbody tr")
+    expect(page).to have_selector("td", text: /Branch ×1 created/)
   end
 
   scenario "shows plan credits before promo and main" do

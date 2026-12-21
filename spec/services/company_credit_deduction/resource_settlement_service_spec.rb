@@ -96,6 +96,22 @@ RSpec.describe CompanyCreditDeduction::ResourceSettlementService do
     expect(wallet.reload.main_credit_balance).to eq(500)
   end
 
+  it "writes one always-on resource log row per settled type" do
+    wallet.add_to!(balance: :main, amount: 500)
+    charge!(:employee, 2)
+    charge!(:customer, 1)
+
+    expect { described_class.call(company: company) }
+      .to change(CompanyUsageLog, :count).by(2)
+
+    rows = wallet.company_usage_logs.order(:id).last(2).index_by(&:action_type)
+    expect(rows["employee"].change_amount).to eq(-200)
+    expect(rows["employee"].description).to include("×2")
+    expect(rows["employee"].balance_after).to eq(250)
+    expect(rows["customer"].change_amount).to eq(-50)
+    expect(rows["customer"].balance_after).to eq(250)
+  end
+
   it "removes the company from the pending set once fully settled" do
     wallet.add_to!(balance: :main, amount: 500)
     charge!(:customer, 1)

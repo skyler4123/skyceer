@@ -44,6 +44,7 @@ module CompanyCreditDeduction
       end
 
       record_settled_usage(total)
+      record_resource_logs(wallet, claimed)
       wallet.refresh_resource_pending_membership
       true
     end
@@ -72,6 +73,21 @@ module CompanyCreditDeduction
         [ type.to_s, { "credits" => credits, "count" => credits / RESOURCE_USAGE_RATES.fetch(type) } ]
       end
       { "breakdown" => breakdown, "total_credits" => total }
+    end
+
+    # Always-on Resource Logs (Usage page): one detail row per settled type,
+    # written at settlement time — never on the creation hot path.
+    def record_resource_logs(wallet, claimed)
+      balance_after = wallet.reload.total_credit_balance
+      claimed.each do |type, credits|
+        count = credits / RESOURCE_USAGE_RATES.fetch(type)
+        CompanyUsageLog.create!(
+          company: @company, company_wallet: wallet,
+          action_type: type.to_s, source: nil,
+          change_amount: -credits, balance_after: balance_after,
+          description: "#{type.to_s.humanize} ×#{count} created"
+        )
+      end
     end
 
     def record_settled_usage(total)

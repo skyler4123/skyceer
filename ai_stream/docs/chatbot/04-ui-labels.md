@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2219
+labels: 2211
 last_verified: 2026-12-21
 ---
 
@@ -634,8 +634,6 @@ Never invent a translation for a label that is not here.
 | Empty shelf | Kệ trống |
 | Enable at company level first | Vui lòng kích hoạt ở cấp công ty trước |
 | Enable email notifications | Bật thông báo email |
-| Enable Logging | Bật Ghi Nhật Ký |
-| Enable logging to capture credit movements | Bật ghi nhật ký để theo dõi biến động tín dụng |
 | Enable mobile notifications | Bật thông báo di động |
 | Enable this filter on the index page | Bật bộ lọc này trên trang danh sách |
 | Enabled | Đã bật |
@@ -812,7 +810,6 @@ Never invent a translation for a label that is not here.
 | Failed to update permission | Không thể cập nhật quyền |
 | Failed to update stock pending | Không thể cập nhật phiếu giữ kho |
 | Failed to update tax config | Không cập nhật được cấu hình thuế |
-| Failed to update usage logging | Không thể cập nhật ghi nhật ký sử dụng |
 | Failed to update visibility | Không thể cập nhật quyền xem |
 | Failed to upload CSV | Không tải được CSV lên |
 | Failed to upload file | Không thể tải tệp lên |
@@ -1192,7 +1189,6 @@ Never invent a translation for a label that is not here.
 | Next month | Tháng sau |
 | Next Shift | Ca tiếp theo |
 | No | Không |
-| No activity captured yet | Chưa ghi nhận hoạt động nào |
 | No activity yet | Chưa có hoạt động |
 | No analytics data available | Chưa có dữ liệu phân tích |
 | No attempts found | Không tìm thấy lượt làm bài |
@@ -1253,6 +1249,7 @@ Never invent a translation for a label that is not here.
 | No questions found | Không tìm thấy câu hỏi |
 | No Quick Links groups yet | Chưa có nhóm Liên Kết Nhanh |
 | No reception activity yet | Chưa có hoạt động lễ tân |
+| No resource charges yet | Chưa có khoản trừ tài nguyên nào |
 | No revenue data for this period | Không có dữ liệu doanh thu cho kỳ này |
 | No revenue yet | Chưa có doanh thu |
 | No role | Không có vai trò |
@@ -1325,7 +1322,6 @@ Never invent a translation for a label that is not here.
 | Now | Bây giờ |
 | Number field | Ô nhập số |
 | Occupied | Đang dùng |
-| Off | Tắt |
 | Office | Office |
 | Office Supplies | Văn phòng phẩm |
 | On Duty | Đang trực |
@@ -1595,7 +1591,6 @@ Never invent a translation for a label that is not here.
 | Recipient | Người nhận |
 | Recorded via check-in | Ghi nhận qua chấm công |
 | Recorded via request | Ghi nhận qua yêu cầu |
-| Recording | Đang Ghi |
 | Records | Bản ghi |
 | Records that stay with a company: | Hồ sơ vẫn thuộc về công ty: |
 | Reference | Mã tham chiếu |
@@ -1648,6 +1643,7 @@ Never invent a translation for a label that is not here.
 | Resource / Space | Tài nguyên / Không gian |
 | Resource added successfully | Đã thêm tài nguyên thành công |
 | Resource Directory | Danh mục tài nguyên |
+| Resource Logs | Nhật Ký Tài Nguyên |
 | Resource Name | Tên tài nguyên |
 | Restaurant | Nhà hàng |
 | Restock requisitions need attention | Các yêu cầu bổ sung hàng cần xử lý |
@@ -1910,7 +1906,6 @@ Never invent a translation for a label that is not here.
 | Stocks | Tồn kho |
 | Stocks in this warehouse | Tồn kho trong kho này |
 | Stocks of this product | Tồn kho của sản phẩm này |
-| Stop Logging | Dừng Ghi Nhật Ký |
 | Storage | Lưu trữ |
 | Storage by Type | Dung lượng theo loại |
 | Storage Logs | Nhật Ký Lưu Trữ |
@@ -2121,9 +2116,6 @@ Never invent a translation for a label that is not here.
 | Urgent | Khẩn cấp |
 | Urgent tickets | Thẻ khẩn cấp |
 | Usage | Sử dụng |
-| Usage logging started | Đã bật ghi nhật ký sử dụng |
-| Usage logging stopped | Đã dừng ghi nhật ký sử dụng |
-| Usage Logs | Nhật Ký Sử Dụng |
 | Use company default | Dùng mặc định công ty |
 | Used | Đã dùng |
 | Used At | Dùng Lúc |

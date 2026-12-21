@@ -281,20 +281,13 @@ The frontend decides what to surface from those numbers. Suspension itself is
 enforced by the request block (§5.2), not by a warning key. The old
 `credit_warning` JSON key was removed with the demo pattern.
 
-### 5.1 Opt-in Detail Logging (Usage Page)
+### 5.1 Resource Logs (Usage Page) — Always On
 
-Per-action detail rows (`CompanyUsageLog` — *why* a balance moved) are **opt-in** and hot-table safe. The Usage page (`GET /companies/:id/usage`) exposes the toggle:
+The **Resource Logs** card lists settled Resource Usage detail rows (`CompanyUsageLog`): one row per resource type per settlement run, written by `ResourceSettlementService` (action_type = resource type, change = −credits, `balance_after` = settled wallet total, description e.g. `Employee ×12 created`). There is **no toggle** — settlement is the batching point, so detail is written there instead of on the creation hot path. The Usage payload returns the newest `RESOURCE_LOGS_LIMIT` (50) rows as `resource_logs`; the card is always visible (empty state until the first settlement).
 
-| Control | Endpoint | Effect |
-|---------|----------|--------|
-| **Enable Logging** button | `POST .../usage/enable_logging` | `wallet.enable_usage_logging!` — opens a 5-minute recording window |
-| **Stop Logging** button | `POST .../usage/disable_logging` | `wallet.disable_usage_logging!` — closes the window immediately |
+**Pending Resource Usage is always visible.** The Usage payload's wallet snapshot carries `pending_resource_credits`, the per-type `pending_resource_breakdown`, and `effective_total_credit_balance` (settled DB total − pending). `today_total` / `monthly_total` / the today chart slot include pending, so a record created a second ago already shows. Bucket balances stay the settled DB values until settlement allocates plan → promo → main — cards therefore move in settlement steps (a round promo balance dropping by the settled batch in Image-2 fashion is expected, not a bug).
 
-While active, the page shows a table of that window's log rows; when off (the default), the table renders as an empty layout. Resource charges write their detail row at charge time (source = the created record, `balance_after` = effective settled − pending); wallet movements from the live storage path and from settlement write theirs via the wallet methods as before.
-
-**Pending Resource Usage is always visible (no toggle).** The Usage payload's wallet snapshot carries `pending_resource_credits`, the per-type `pending_resource_breakdown`, and `effective_total_credit_balance` (settled DB total − pending). `today_total` / `monthly_total` / the today chart slot include pending, so a record created a second ago already shows. Bucket balances stay the settled DB values until settlement allocates plan → promo → main.
-
-**Storage Logs are separate and always-on.** Below the Usage Logs card, the page renders the newest `STORAGE_HISTORY_LIMIT` `CompanyStorageUsageLog` rows (date, storage used, over-free-tier bytes, credits charged, skip reason) with no toggle — the logging switch above governs only per-action Usage Logs. Suspended companies still see their storage history (the Usage page stays reachable while suspended).
+**Storage Logs are separate and always-on.** Below the Resource Logs card, the page renders the newest `STORAGE_HISTORY_LIMIT` `CompanyStorageUsageLog` rows (date, storage used, over-free-tier bytes, credits charged, skip reason). Suspended companies still see their storage history (the Usage page stays reachable while suspended).
 
 ---
 
@@ -470,7 +463,7 @@ Pending assertions are relative or cleared first (`claim_resource_usage!` discar
 | `spec/services/company_credit_deduction/concurrency_spec.rb` | Concurrent plan deduction clamp |
 | `spec/requests/companies/credit_deduction_spec.rb` | Dashboard request is free (balances/counter/pending untouched, no `access_cost`) |
 | `spec/features/companies/company_subscriptions/auto_balance_spec.rb` | Plan boundary E2E (read-only display) |
-| `app/controllers/companies/usage_controller.rb` | Usage page: wallet/daily/monthly JSON + opt-in `enable_logging` / `disable_logging` endpoints + window log feed |
+| `app/controllers/companies/usage_controller.rb` | Usage page: wallet/daily/monthly JSON + always-on Resource Logs / Storage Logs feeds |
 | `spec/features/companies/usages/show_spec.rb` | Usage-page toggle + plan-card E2E |
 | `spec/features/companies/dashboards/index_spec.rb` | Dashboard page-access-is-free scenarios + plan display |
 | `spec/features/companies/credit_deduction_e2e_spec.rb` | **E2E js:true — UI create → credit_cache pending → settlement → wallet + Daily/Monthly** |

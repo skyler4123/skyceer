@@ -81,7 +81,7 @@ RSpec.feature "Storage billing via CounterUsageJob", type: :feature, js: true do
 
     visit company_usage_path(company)
 
-    expect(page).to have_content("Usage Logs", wait: 10)
+    expect(page).to have_content("Resource Logs", wait: 10)
     expect(page).to have_content(/promo credits/i)
     expect(page).to have_content("975")
 
@@ -104,7 +104,7 @@ RSpec.feature "Storage billing via CounterUsageJob", type: :feature, js: true do
 
     visit company_usage_path(company)
 
-    expect(page).to have_content("Usage Logs", wait: 10)
+    expect(page).to have_content("Resource Logs", wait: 10)
     expect(page).to have_content(/promo credits/i)
 
     log = CompanyStorageUsageLog.find_by!(company: company)
@@ -114,7 +114,7 @@ RSpec.feature "Storage billing via CounterUsageJob", type: :feature, js: true do
     expect(CompanyDailyUsage.where(company: company)).to be_empty
   end
 
-  scenario "shows storage history without enabling logging while Usage Logs keeps its enable empty-state" do
+  scenario "shows storage history while Resource Logs keeps its empty state (no toggle)" do
     seed_wallet!
     seed_storage!(510.megabytes)
     CounterUsageJob.perform_now
@@ -124,7 +124,8 @@ RSpec.feature "Storage billing via CounterUsageJob", type: :feature, js: true do
     expect(page).to have_content("Storage Logs", wait: 10)
     expect(page).to have_content("510.0 MB")
     expect(page).to have_content("260.0 MB")
-    expect(page).to have_content("Enable logging to capture credit movements")
+    expect(page).to have_content("No resource charges yet")
+    expect(page).to have_no_button("Enable Logging")
   end
 
   scenario "shows a skipped scan with a not-charged note" do

@@ -23,12 +23,8 @@ RSpec.describe CompanyUsageLog, type: :model do
       end
     end
 
-    it "includes the wallet movement defaults (top_up, deduction)" do
-      expect(described_class::VALID_ACTION_TYPES).to include("top_up", "deduction")
-    end
-
-    it "includes the aggregated deduction paths (storage_usage, resource_usage)" do
-      expect(described_class::VALID_ACTION_TYPES).to include("storage_usage", "resource_usage")
+    it "is exactly the RESOURCE_USAGE_RATES keys (settlement rows only)" do
+      expect(described_class::VALID_ACTION_TYPES).to contain_exactly(*RESOURCE_USAGE_RATES.keys.map(&:to_s))
     end
 
     it "has no duplicate entries" do

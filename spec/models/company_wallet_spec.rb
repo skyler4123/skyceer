@@ -201,56 +201,18 @@ RSpec.describe CompanyWallet, type: :model do
     end
   end
 
-  describe "usage logging toggle" do
+  describe "usage log ownership" do
     let(:company) { create(:company, :without_signup_promo) }
     let(:wallet) { company.company_wallet }
 
-    it "is inactive by default" do
-      expect(wallet.usage_logging_active?).to be false
-    end
-
-    it "becomes active within the window and expires after it" do
-      travel_to(Time.zone.local(2026, 8, 18, 10, 0, 0)) do
-        wallet.enable_usage_logging!(window: 5.minutes)
-        expect(wallet.usage_logging_active?).to be true
-
-        travel(6.minutes)
-        expect(wallet.usage_logging_active?).to be false
-      end
-    end
-
-    it "can be disabled immediately" do
-      wallet.enable_usage_logging!
-      wallet.disable_usage_logging!
-      expect(wallet.usage_logging_active?).to be false
-    end
-
-    it "writes a CompanyUsageLog only while logging is active" do
-      expect {
-        wallet.add_credits!(amount: 100)
-      }.not_to change(CompanyUsageLog, :count)
-
-      wallet.enable_usage_logging!(window: 5.minutes)
-      expect {
-        wallet.deduct_from!(balance: :main, amount: 10, source: nil, description: "Customer", action_type: "customer")
-      }.to change(CompanyUsageLog, :count).by(1)
-
-      log = CompanyUsageLog.last
-      expect(log.action_type).to eq("customer")
-      expect(log.change_amount).to eq(-10)
-      expect(log.balance_after).to eq(90)
-    end
-
-    it "logs wallet movements that rely on default action types while active" do
-      wallet.enable_usage_logging!(window: 5.minutes)
-
+    # CompanyUsageLog rows are settlement-owned (ResourceSettlementService);
+    # raw wallet movements never write them.
+    it "does not write CompanyUsageLog rows from wallet movements" do
       expect {
         wallet.add_credits!(amount: 50)
         wallet.deduct_from!(balance: :main, amount: 10)
         wallet.add_to!(balance: :promo, amount: 5)
-      }.to change(CompanyUsageLog, :count).by(3)
-
-      expect(CompanyUsageLog.pluck(:action_type)).to contain_exactly("top_up", "deduction", "top_up")
+      }.not_to change(CompanyUsageLog, :count)
     end
   end
 end

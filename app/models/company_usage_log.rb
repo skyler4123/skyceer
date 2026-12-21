@@ -1,22 +1,19 @@
 # frozen_string_literal: true
 
-# CompanyUsageLog — Atomic purpose: opt-in per-action detail log explaining WHY a
-# wallet balance moved (action_type mirrors RESOURCE_USAGE_RATES keys).
+# CompanyUsageLog — Atomic purpose: always-on Resource Logs detail rows, one
+# per resource type per settlement, explaining WHY a wallet balance moved
+# (action_type mirrors RESOURCE_USAGE_RATES keys).
 #
-# Why it exists: the hot path only keeps counters; when a live balance looks
-# wrong, this table records the individual actions behind the movement for a short
-# window.
-# How it works: rows are written ONLY while the wallet's usage logging window is
-# active (CompanyWallet#usage_logging_active?, default 5 minutes); action_type
-# accepts RESOURCE_USAGE_RATES keys plus wallet movement defaults.
+# Why it exists: settlement aggregates pending charges into wallet-log rows;
+# these rows keep the per-type breakdown queryable for the Usage page's
+# Resource Logs card without string-matching wallet-log descriptions.
+# How it works: written ONLY by CompanyCreditDeduction::ResourceSettlementService
+# after a successful aggregated deduction — never on the creation hot path.
 # Main associations: belongs_to :company, :company_wallet (required);
 # belongs_to :source, polymorphic: true (optional).
 class CompanyUsageLog < ApplicationRecord
-  # Dual vocabulary: Resource Usage types (RESOURCE_USAGE_RATES keys, e.g.
-  # "employee") + wallet movement defaults ("top_up" / "deduction" from
-  # CompanyWallet#add_to! / #deduct_from!) + the two aggregated deduction
-  # paths ("storage_usage", "resource_usage").
-  VALID_ACTION_TYPES = (RESOURCE_USAGE_RATES.keys.map(&:to_s) + %w[top_up deduction storage_usage resource_usage]).freeze
+  # Resource types only (RESOURCE_USAGE_RATES keys, e.g. "employee").
+  VALID_ACTION_TYPES = RESOURCE_USAGE_RATES.keys.map(&:to_s).freeze
 
   attribute :permission_resource_name, :string, default: -> { self.name }
 
