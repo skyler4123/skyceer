@@ -3,10 +3,10 @@ import ApexCharts from "apexcharts"
 import { chartPalette, chartGridColor } from "controllers/helpers/chart_colors"
 import { storageHumanSize } from "controllers/helpers/storage_helpers"
 
-// Usage page (System → Usage) — wallet cards, daily chart, opt-in Usage Logs
-// (5-minute recording window), and the always-visible Storage Logs history.
-// Depends on BE: Companies::UsageController#show, #enable_logging, #disable_logging
-// Endpoints: GET <pathname>.json, POST enable_logging, POST disable_logging
+// Usage page (System → Usage) — wallet cards, daily chart, always-on Resource
+// Logs (settlement detail rows), and the always-visible Storage Logs history.
+// Depends on BE: Companies::UsageController#show
+// Endpoints: GET <pathname>.json
 // Docs: docs/CREDIT_DEDUCTION.md §5.1, docs/STORAGE.md §7
 
 export default class Companies_Usage_ShowController extends Companies_LayoutController {
@@ -17,8 +17,7 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
   /** @type {number} */ todayTotal = 0
   /** @type {number} */ liveDelta = 0
   /** @type {number} */ monthlyTotal = 0
-  /** @type {{active: boolean, until: string | null, seconds_remaining: number} | null} */ usageLogging = null
-  /** @type {Array<{id: string, action_type: string, change_amount: number, balance_after: number, description: string | null, created_at: string}>} */ usageLogs = []
+  /** @type {Array<{id: string, action_type: string, change_amount: number, balance_after: number, description: string | null, created_at: string}>} */ resourceLogs = []
   /** @type {StorageLog[]} */ storageLogs = []
 
   async connect() {
@@ -41,8 +40,7 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
       this.todayTotal = response.today_total || 0
       this.liveDelta = response.live_delta || 0
       this.monthlyTotal = response.monthly_total || 0
-      this.usageLogging = response.usage_logging || null
-      this.usageLogs = response.usage_logs || []
+      this.resourceLogs = response.resource_logs || []
       this.storageLogs = response.storage_logs || []
     } catch (error) {
       toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to load usage data") })
@@ -58,28 +56,8 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
     })
   }
 
-  async enableLogging(event) {
-    if (event) event.preventDefault()
-    await this.toggleLogging(Helpers.company_usage_enable_logging_path(currentCompany().id))
-  }
-
-  async disableLogging(event) {
-    if (event) event.preventDefault()
-    await this.toggleLogging(Helpers.company_usage_disable_logging_path(currentCompany().id))
-  }
-
   async refreshLogs(event) {
     if (event) event.preventDefault()
-    await this.loadData()
-  }
-
-  async toggleLogging(url) {
-    try {
-      const response = await fetchJson(url, { method: "POST" })
-      toast({ type: "success", message: response.message || "" })
-    } catch (error) {
-      toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to update usage logging") })
-    }
     await this.loadData()
   }
 
@@ -106,45 +84,6 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
     return Number(value || 0).toLocaleString("en-US")
   }
 
-  loggingActive() {
-    return this.usageLogging?.active === true
-  }
-
-  remainingLabel() {
-    const total = Math.max(0, Math.floor(this.usageLogging?.seconds_remaining || 0))
-    const minutes = String(Math.floor(total / 60)).padStart(2, "0")
-    const seconds = String(total % 60).padStart(2, "0")
-    return `${minutes}:${seconds}`
-  }
-
-  statusBadgeHTML() {
-    if (this.loggingActive()) {
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success/10 text-success text-xs font-bold uppercase"><span class="size-1.5 rounded-full bg-success/100 animate-pulse"></span>${translate("Recording")} · ${this.remainingLabel()}</span>`
-    }
-    return `<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-muted text-muted-foreground text-xs font-bold uppercase">${translate("Off")}</span>`
-  }
-
-  toggleButtonHTML() {
-    if (this.loggingActive()) {
-      return `<button
-  type="button"
-  data-action="click->${this.identifier}#disableLogging"
-  class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-danger hover:bg-danger/90 text-danger-foreground rounded-lg font-medium text-xs whitespace-nowrap cursor-pointer "
->
-  <span class="material-symbols-outlined text-[16px]">stop_circle</span>
-  ${translate("Stop Logging")}
-</button>`
-    }
-    return `<button
-  type="button"
-  data-action="click->${this.identifier}#enableLogging"
-  class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium text-xs whitespace-nowrap cursor-pointer "
->
-  <span class="material-symbols-outlined text-[16px]">play_circle</span>
-  ${translate("Enable Logging")}
-</button>`
-  }
-
   formatLogTime(isoString) {
     return Helpers.companyTime(isoString, "HH:mm:ss")
   }
@@ -154,8 +93,8 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
     return `${sign}${this.formatCredits(value)}`
   }
 
-  usageLogRowsHTML() {
-    return this.usageLogs.map(log => `
+  resourceLogRowsHTML() {
+    return this.resourceLogs.map(log => `
       <tr class="border-t border-line hover:bg-muted/50">
         <td class="py-2.5 px-4 text-xs text-muted-foreground whitespace-nowrap font-mono">${this.formatLogTime(log.created_at)}</td>
         <td class="py-2.5 px-4 text-sm text-foreground whitespace-nowrap capitalize">${(log.action_type || "").replace(/_/g, " ")}</td>
@@ -166,20 +105,13 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
     `).join("")
   }
 
-  usageLogBodyHTML() {
-    if (!this.loggingActive()) {
-      return `
-        <div class="py-10 flex flex-col items-center gap-2 text-center">
-          <span class="material-symbols-outlined text-[32px] text-muted-foreground/60">monitor_heart</span>
-          <p class="text-sm text-muted-foreground">${translate("Enable logging to capture credit movements")}</p>
-        </div>
-      `
-    }
-    if (this.usageLogs.length === 0) {
+  resourceLogBodyHTML() {
+    if (this.resourceLogs.length === 0) {
       return `
         <div class="py-10 flex flex-col items-center gap-2 text-center">
           <span class="material-symbols-outlined text-[32px] text-muted-foreground/60">hourglass_empty</span>
-          <p class="text-sm text-muted-foreground">${translate("No activity captured yet")}</p>
+          <p class="text-sm text-muted-foreground">${translate("No resource charges yet")}</p>
+          <p class="text-xs text-muted-foreground">${translate("Charges appear here after each settlement, every few minutes.")}</p>
         </div>
       `
     }
@@ -189,13 +121,13 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
           <thead>
             <tr class="text-[10px] font-bold text-muted-foreground uppercase border-b border-line">
               <th class="py-2 px-4">${translate("Time")}</th>
-              <th class="py-2 px-4">${translate("Action")}</th>
+              <th class="py-2 px-4">${translate("Resource")}</th>
               <th class="py-2 px-4">${translate("Change")}</th>
               <th class="py-2 px-4">${translate("Credits Remaining")}</th>
               <th class="py-2 px-4">${translate("Description")}</th>
             </tr>
           </thead>
-          <tbody>${this.usageLogRowsHTML()}</tbody>
+          <tbody>${this.resourceLogRowsHTML()}</tbody>
         </table>
       </div>
     `
@@ -315,37 +247,31 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
 
         <div class="bg-card rounded-xl border border-line p-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-sm font-bold text-foreground">${translate("Usage Logs")}</h3>
-                <span
-                  ${tooltip(translate("Per-action record of credit movements. Enable logging to capture them live."))}
-                  class="material-symbols-outlined text-[16px] text-muted-foreground/60 hover:text-muted-foreground cursor-pointer"
-                >info</span>
-              </div>
-              ${this.statusBadgeHTML()}
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-sm font-bold text-foreground">${translate("Resource Logs")}</h3>
+              <span
+                ${tooltip(translate("Settled resource charges, newest first. New charges appear here after each settlement, every few minutes."))}
+                class="material-symbols-outlined text-[16px] text-muted-foreground/60 hover:text-muted-foreground cursor-pointer"
+              >info</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                data-action="click->${this.identifier}#refreshLogs"
-                aria-label="${translate("Refresh")}"
-                ${tooltip(translate("Refresh"))}
-                class="inline-flex items-center justify-center p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg cursor-pointer "
-              >
-                <span class="material-symbols-outlined text-[18px]!">refresh</span>
-              </button>
-              ${this.toggleButtonHTML()}
-            </div>
+            <button
+              type="button"
+              data-action="click->${this.identifier}#refreshLogs"
+              aria-label="${translate("Refresh")}"
+              ${tooltip(translate("Refresh"))}
+              class="inline-flex items-center justify-center p-2 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg cursor-pointer "
+            >
+              <span class="material-symbols-outlined text-[18px]!">refresh</span>
+            </button>
           </div>
-          ${this.usageLogBodyHTML()}
+          ${this.resourceLogBodyHTML()}
         </div>
 
         <div class="bg-card rounded-xl border border-line p-5">
           <div class="flex items-center gap-1.5 mb-4">
             <h3 class="text-sm font-bold text-foreground">${translate("Storage Logs")}</h3>
             <span
-              ${tooltip(translate("Daily storage count and credits charged. Always visible; the toggle above controls only per-action usage logs."))}
+              ${tooltip(translate("Daily storage count and credits charged. Always visible."))}
               class="material-symbols-outlined text-[16px] text-muted-foreground/60 hover:text-muted-foreground cursor-pointer"
             >info</span>
           </div>

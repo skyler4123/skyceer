@@ -435,8 +435,6 @@ export const company_faq_path = (companyId) => `/companies/${companyId}/faq`
 export const company_chat_path = (companyId) => `/companies/${companyId}/chat`
 export const company_chat_token_path = (companyId) => `/companies/${companyId}/chat/token`
 export const company_chat_message_path = (companyId) => `/companies/${companyId}/chat/messages`
-export const company_usage_enable_logging_path = (companyId) => `/companies/${companyId}/usage/enable_logging`
-export const company_usage_disable_logging_path = (companyId) => `/companies/${companyId}/usage/disable_logging`
 export const new_company_top_up_path = (companyId) => `/companies/${companyId}/top_ups/new`
 export const mock_qr_gateway_company_top_ups_path = (companyId) => `/companies/${companyId}/top_ups/mock_qr_gateway`
 export const mock_redirect_gateway_company_top_ups_path = (companyId) => `/companies/${companyId}/top_ups/mock_redirect_gateway`

@@ -12,10 +12,8 @@
 # are reported separately (pending_resource_credits / breakdown) and the
 # effective total is DB total − pending. See docs/CREDIT_DEDUCTION.md.
 #
-# Opt-in detail logging (docs/ATOMIC_PURPOSE.md — live credit inspection):
-# POST .../usage/enable_logging opens a short recording window on the wallet
-# (CompanyWallet#enable_usage_logging!), POST .../usage/disable_logging closes it.
-# While active, show also returns that window's CompanyUsageLog rows.
+# Resource Logs are always-on settlement detail rows (CompanyUsageLog,
+# written by ResourceSettlementService per type per run) — no toggle.
 #
 # Storage history is separate and always returned (no toggle): the latest
 # STORAGE_HISTORY_LIMIT CompanyStorageUsageLog rows, newest first, for the
@@ -25,8 +23,8 @@ class Companies::UsageController < Companies::ApplicationController
   # its balance while recovering.
   skip_before_action :block_suspended_company
 
-  # Single-file constant: max detail rows returned for the active window.
-  USAGE_LOGS_LIMIT = 50
+  # Single-file constant: max Resource Log rows returned (newest first).
+  RESOURCE_LOGS_LIMIT = 50
 
   def show
     respond_to do |format|
@@ -63,62 +61,25 @@ class Companies::UsageController < Companies::ApplicationController
           today_total: daily_usage.last[:total_credits],
           live_delta: live_delta,
           monthly_total: monthly&.total_credits.to_i + live_delta,
-          usage_logging: usage_logging_payload(wallet),
-          usage_logs: active_window_logs(wallet),
+          resource_logs: resource_logs_payload(wallet),
           storage_logs: storage_logs_payload(current_company)
         }
       end
     end
   end
 
-  def enable_logging
-    wallet = current_company.company_wallet
-    return render_wallet_missing unless wallet
-
-    wallet.enable_usage_logging!
-    render json: {
-      message: "Usage logging started — recording credit movements for #{CompanyWallet::USAGE_LOGGING_WINDOW / 60} minutes",
-      usage_logging: usage_logging_payload(wallet)
-    }
-  end
-
-  def disable_logging
-    wallet = current_company.company_wallet
-    return render_wallet_missing unless wallet
-
-    wallet.disable_usage_logging!
-    render json: {
-      message: "Usage logging stopped",
-      usage_logging: usage_logging_payload(wallet)
-    }
-  end
-
   private
 
-  def usage_logging_payload(wallet)
-    until_time = wallet&.usage_logging_until
-    active = wallet.present? && wallet.usage_logging_active?
-    {
-      active: active,
-      until: until_time&.iso8601,
-      seconds_remaining: active ? ((until_time - Time.current).ceil).clamp(0, nil) : 0
-    }
-  end
+  # Always-on Resource Logs: newest settlement detail rows first.
+  def resource_logs_payload(wallet)
+    return [] unless wallet
 
-  # Detail rows exist only inside the active window — once it closes (or is
-  # stopped) the table falls back to an empty layout.
-  def active_window_logs(wallet)
-    return [] unless wallet&.usage_logging_active?
-
-    window_start = wallet.usage_logging_until - CompanyWallet::USAGE_LOGGING_WINDOW
     wallet.company_usage_logs
-      .where(created_at: window_start..)
-      .order(created_at: :desc)
-      .limit(USAGE_LOGS_LIMIT)
+      .order(created_at: :desc, id: :desc)
+      .limit(RESOURCE_LOGS_LIMIT)
       .map { |log| format_usage_log(log) }
   end
 
-  # Always returned, independent of the opt-in logging window above.
   def storage_logs_payload(company)
     company.company_storage_usage_logs
       .order(usage_date: :desc, scan_index: :desc)
@@ -147,9 +108,5 @@ class Companies::UsageController < Companies::ApplicationController
       description: log.description,
       created_at: log.created_at.iso8601
     }
-  end
-
-  def render_wallet_missing
-    render json: { errors: [ "Wallet not found" ] }, status: :unprocessable_content
   end
 end

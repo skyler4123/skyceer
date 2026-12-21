@@ -7,43 +7,53 @@ note: Draft from controllers. Verify each control on the real screen before docu
 sources:
 - app/javascript/controllers/companies/usage
 labels:
-- Action
 - Change
+- Charges appear here after each settlement, every few minutes.
 - Credits
+- Credits Charged
 - Credits Remaining
 - Credits consumed since midnight today — already includes the latest-hour amount
   shown beside it.
-- Credits purchased through top-ups. Used after promotional credits run out.
+- Credits purchased through top-ups. Used after plan and promotional credits run out.
+- Credits queued since the last update (a few minutes ago). Included in Used Today.
 - Credits used per day over the last 7 days.
-- Credits used since the last hourly system update. Included in Used Today. Resets
-  every hour.
 - Daily Usage
+- Daily storage count and credits charged. Always visible.
+- Date
 - Description
-- Enable Logging
-- Enable logging to capture credit movements
+- Expires
 - Failed to load usage data
-- Failed to update usage logging
-- Free promotional credits. Spent first automatically.
-- Latest Hour Usage
+- Free promotional credits. Used after plan credits run out.
 - Main Credits
-- No activity captured yet
-- 'Off'
-- Per-action record of credit movements. Enable logging to capture them live.
+- No resource charges yet
+- No storage history yet
+- No wallet — not charged
+- Note
+- Over Free Tier
+- Pending Credits
+- Plan Credits
+- Plan credits are used first and expire when the plan term ends.
 - Promo Credits
-- Recording
 - Refresh
-- Stop Logging
+- Resource
+- Resource Logs
+- Self-serve plans are not available yet.
+- Settled resource charges, newest first. New charges appear here after each settlement,
+  every few minutes.
+- Storage Logs
+- Storage Used
+- Storage is counted once a day. The first 250 MB is free; only usage above that is
+  charged.
+- Suspended — not charged
+- System company — not charged
 - Time
 - Total credits consumed this calendar month.
-- Usage Logs
 - Used This Month
 - Used Today
 route_helpers:
-- company_usage_disable_logging_path
-- company_usage_enable_logging_path
 - company_usage_path
 urls: []
 actions:
   opens_dialog: 0
   calls:
-    fetchJson: 2
+    fetchJson: 1

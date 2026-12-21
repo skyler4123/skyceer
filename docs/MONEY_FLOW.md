@@ -80,7 +80,7 @@ CompanyOrder (money tier → credits)     Resource create → credit_cache pendi
 CompanySubscription (plan term)          ▼
       │  pending → scheduled/active  CompanyWallet (subscription/promo/main)
       │  Auto Balance replaces bucket     │  company_wallet_logs (audit)
-      ▼                                  │  company_usage_logs (opt-in detail)
+      ▼                                  │  company_usage_logs (Resource Logs detail)
 CompanyInvoice (the bill)                │
       │  payment_status DERIVED          │
       ▼                                  ▼
@@ -312,7 +312,7 @@ Reads: today = DB total + unsynced Redis delta(s); past = DB only
 - Resource pending counters are claimed decrement-first under the settlement lock (never double-charge); settled totals land in the same daily/monthly slots at drain time.
 - `CompanyDailyUsage` stores hourly slots (`h0`..`h23`), `CompanyMonthlyUsage` stores daily slots (`d1`..`d31`), both with a denormalized `total_credits` column.
 - Callers go through the model wrappers only (`record_credit_usage!` / `credit_usage_delta`, `CompanyWallet#charge_resource_usage!` / `pending_resource_total`) — never the Kredis proxy directly (`docs/KREDIS.md`).
-- Opt-in detail logging (`CompanyUsageLog`) records *why* a balance moved for a 5-minute window — toggle on the Usage page.
+- Resource Logs detail (`CompanyUsageLog`) records settled per-type charges at settlement time — always on, no toggle.
 
 ---
 
@@ -520,7 +520,7 @@ expect(invoice.transactions.sum(:price_cents)).to be >= invoice.price_cents
 | **Deduction** (`CompanyCreditDeduction::*`, plan→promo→main) | ✅ Complete | Two allowlisted paths: Resource Usage (create → `credit_cache` pending → 5-min settlement) + daily storage rent (`CounterUsageJob`, live). Page access free. |
 | **Company suspension** (derived `workflow_status`, hard web/API/mobile block, ram_cache boolean) | ✅ Complete | `docs/CREDIT_DEDUCTION.md` §4–5 |
 | **Usage metering** (Kredis delta → `CompanyUsageSyncJob` → Daily/Monthly) | ✅ Complete | `docs/ATOMIC_PURPOSE.md` Hot Path Rule |
-| **Opt-in usage logging** (`CompanyUsageLog`, 5-min window) | ✅ Complete | Usage page toggle |
+| **Resource Logs** (`CompanyUsageLog`, settlement-written per type) | ✅ Complete | Always-on card on the Usage page, no toggle |
 | **POS Order Processing V1** (checkout → pay → finalize, cash + Mock QR) | ✅ Complete | `docs/ORDER_PROCESSING_V1.md` |
 | **PaymentMethod / PaymentMethodAppointment** (global catalog + merchant identity) | ✅ Complete | `docs/PAYMENT_METHODS.md` |
 | **Commerce Invoice/Transaction derivation** | ✅ Complete | `Transaction` `status` enum + completion-gated `sync_invoice_payment_status` |

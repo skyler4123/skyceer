@@ -56,7 +56,6 @@ module CompanyCreditDeduction
 
       amount = price * @count
       wallet.charge_resource_usage!(@resource_type, amount: amount)
-      record_usage_log!(wallet, amount)
       true
     rescue StandardError => e
       # A lost charge is acceptable (friendly policy); a raised error or a
@@ -68,28 +67,7 @@ module CompanyCreditDeduction
       false
     end
 
-    private
-
-    # Opt-in detail logging (5-minute window): one row per charge carrying the
-    # created record as source, balance_after = effective (settled − pending).
-    # Reloads the wallet first: long-lived company objects (jobs, imports)
-    # may hold an association loaded before the window was enabled.
-    def record_usage_log!(wallet, amount)
-      wallet.reload
-      return unless wallet.usage_logging_active?
-
-      CompanyUsageLog.create!(
-        company: @company, company_wallet: wallet,
-        action_type: @resource_type.to_s, source: @source,
-        change_amount: -amount,
-        balance_after: wallet.total_credit_balance - wallet.pending_resource_total,
-        description: charge_description(amount)
-      )
-    end
-
-    def charge_description(amount)
-      label = @resource_type.to_s.humanize
-      @count > 1 ? "#{label} ×#{@count} created" : "#{label} created"
-    end
+    # Detail rows are written at settlement time (ResourceSettlementService),
+    # never here — the creation hot path stays one Redis INCRBY.
   end
 end

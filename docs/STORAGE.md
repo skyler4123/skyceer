@@ -191,8 +191,8 @@ Read-only company-wide overview of storage usage at
   (`no_wallet`). Disabled companies sit outside `Company.for_background_jobs`
   and get no row.
 - The Usage page renders the newest `STORAGE_HISTORY_LIMIT` scans in an
-  always-visible **Storage Logs** card (no logging toggle); the toggle above
-  it controls only per-action Usage Logs (`docs/CREDIT_DEDUCTION.md` §5.1).
+  always-visible **Storage Logs** card (no toggle), below the always-on
+  Resource Logs card (`docs/CREDIT_DEDUCTION.md` §5.1).
 - Dev seed (`Seed::StorageUsageService`, wired in `Seed::DemoService`): a
   "Storage Demo" folder whose files' metadata totals 510 MB (tiny placeholder
   blobs) plus 13 days of log history ending yesterday — including one

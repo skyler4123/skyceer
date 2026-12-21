@@ -338,10 +338,7 @@ Rails.application.routes.draw do
         end
       end
 
-      resource :usage, only: :show, controller: :usage do
-        post :enable_logging
-        post :disable_logging
-      end
+      resource :usage, only: :show, controller: :usage
       resource :billing, only: :show, controller: :billing do
         patch :cancel_auto_renewal
       end

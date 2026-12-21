@@ -17,15 +17,14 @@ last_verified: 2026-12-21
 ## What is this page for?
 
 Usage shows how the company spends its credits: what is left, what was used today, the last
-seven days, and a per-action record when logging is on. Credits pay for platform actions, so
-this page explains a balance that looks lower than expected.
+seven days, and settled resource charges in **Resource Logs**. Credits pay for created
+records and stored files, so this page explains a balance that looks lower than expected.
 
 ## Where do I find it?
 
 Open **System** → **Usage** in the sidebar.
 
-The page is web-only. It needs permission to read the company wallet; enabling or disabling
-logging needs update permission.
+The page is web-only. It needs permission to read the company wallet.
 
 ## What do I see?
 
@@ -39,7 +38,8 @@ logging needs update permission.
   Used Today; the amounts settle from your balances shortly after.
 - Credits are charged when records are created (for example a branch, an employee, a
   customer, a product, or a stock record). Viewing pages is free.
-- A per-action record of credit movements, with **Enable Logging** when it is off.
+- **Resource Logs** — settled resource charges, newest first, always shown. A charge appears
+  here after its settlement, every few minutes.
 - **Storage Logs** — the daily storage count and credits charged for each scan
   (latest 30), always shown. The first 250 MB is free; a row noted
   “Suspended — not charged” was counted but not billed.
@@ -50,8 +50,7 @@ A **Refresh** action reloads the numbers.
 
 | Control | Exact label | What it does | Destination |
 |---|---|---|---|
-| Refresh | **Refresh** | Reloads the balances and the log | Updates the page in place |
-| Enable logging | **Enable Logging** | Starts recording credit movements per action | Posts the action and refreshes |
+| Refresh | **Refresh** | Reloads the balances and the logs | Updates the page in place |
 
 The page has no top-up action of its own. Credits are bought from **System** → **Top Up**.
 
@@ -61,11 +60,9 @@ The page has no top-up action of its own. Credits are bought from **System** →
   at the end of the plan term.
 - Promotional credits are spent after plan credits and before purchased credits.
 - Unused plan credits are not carried over when the plan term ends.
-- Usage is recorded per action; the log shows the action, the credits, and the change.
-- With logging off, the page shows no per-action rows and says “No activity captured yet”. The
-  balances still update.
-- The logging toggle controls only the per-action Usage Logs. Storage Logs are
-  always visible and are not affected by it.
+- Resource usage is recorded per settled batch; Resource Logs show the resource, the credits,
+  and the remaining balance. There is no logging toggle.
+- Until the first settlement, Resource Logs say “No resource charges yet”.
 - The Pending Credits figure is a partial amount inside the daily figure, not an extra charge.
   Record-creation charges appear there right away and settle from the balances within a few
   minutes; the balances shown are the settled amounts, with pending charges reported apart.
@@ -79,9 +76,8 @@ The page has no top-up action of its own. Credits are bought from **System** →
 ## If something goes wrong
 
 **The balance dropped without a matching action.**
-Enable logging so future movements are recorded per action. Past movements cannot be
-back-filled. A daily storage charge can also lower the balance — check
-**Storage Logs** on this page.
+Check **Resource Logs** for the settled creation charges behind the drop. A daily storage
+charge can also lower the balance — check **Storage Logs** on this page.
 
 **The daily figure looks lower than expected.**
 Charges settle a few minutes after a record is created. Wait a moment, then use **Refresh**
@@ -89,9 +85,6 @@ to reload the numbers.
 
 **“Failed to load usage data.”**
 The page did not load. Reload it. If it keeps failing, open **System** → **Help Center**.
-
-**“Failed to update usage logging.”**
-The toggle did not save. Reload and try again.
 
 **Credits ran out.**
 Open **System** → **Top Up** to buy more, or **System** → **Billing** to review the history.
