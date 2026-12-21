@@ -17,7 +17,7 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
   /** @type {number} */ todayTotal = 0
   /** @type {number} */ liveDelta = 0
   /** @type {number} */ monthlyTotal = 0
-  /** @type {Array<{id: string, action_type: string, change_amount: number, balance_after: number, description: string | null, created_at: string}>} */ resourceLogs = []
+  /** @type {Array<{id: string, action_type: string, change_amount: number, balance_after: number, metadata: { breakdown?: Record<string, { credits: number, count: number }>, total_credits?: number }, description: string | null, created_at: string}>} */ resourceLogs = []
   /** @type {StorageLog[]} */ storageLogs = []
 
   async connect() {
@@ -93,16 +93,77 @@ export default class Companies_Usage_ShowController extends Companies_LayoutCont
     return `${sign}${this.formatCredits(value)}`
   }
 
-  resourceLogRowsHTML() {
-    return this.resourceLogs.map(log => `
-      <tr class="border-t border-line hover:bg-muted/50">
-        <td class="py-2.5 px-4 text-xs text-muted-foreground whitespace-nowrap font-mono">${this.formatLogTime(log.created_at)}</td>
-        <td class="py-2.5 px-4 text-sm text-foreground whitespace-nowrap capitalize">${(log.action_type || "").replace(/_/g, " ")}</td>
-        <td class="py-2.5 px-4 text-sm font-bold whitespace-nowrap ${log.change_amount >= 0 ? "text-success " : "text-danger "}">${this.formatChange(log.change_amount)}</td>
-        <td class="py-2.5 px-4 text-sm text-foreground whitespace-nowrap font-mono">${this.formatCredits(log.balance_after)}</td>
-        <td class="py-2.5 px-4 text-sm text-muted-foreground">${log.description || "—"}</td>
+  resourceLogLabel(log) {
+    return log.action_type === "resource_usage"
+      ? translate("Resource Usage")
+      : (log.action_type || "").replace(/_/g, " ")
+  }
+
+  resourceLogBreakdown(log) {
+    const breakdown = log.metadata?.breakdown
+    if (!breakdown || typeof breakdown !== "object") return []
+    return Object.entries(breakdown)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([type, detail]) => ({
+        type: type.replace(/_/g, " "),
+        count: detail?.count || 0,
+        credits: detail?.credits || 0
+      }))
+  }
+
+  resourceLogDetailRowHTML(breakdown) {
+    return `
+      <tr class="hidden border-t border-line bg-muted/30">
+        <td colspan="5" class="py-2.5 px-4">
+          <div class="flex flex-wrap gap-2">
+            ${breakdown.map(entry => `
+              <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-2 py-1 text-xs">
+                <span class="capitalize text-foreground">${entry.type} ×${entry.count}</span>
+                <span class="font-bold text-danger">-${this.formatCredits(entry.credits)}</span>
+              </span>
+            `).join("")}
+          </div>
+        </td>
       </tr>
-    `).join("")
+    `
+  }
+
+  toggleResourceLogDetails(event) {
+    const button = event.currentTarget
+    const detailRow = button.closest("tr")?.nextElementSibling
+    if (!detailRow) return
+
+    const expanded = detailRow.classList.toggle("hidden") === false
+    button.setAttribute("aria-expanded", String(expanded))
+    button.querySelector("[data-resource-log-chevron]")?.classList.toggle("rotate-180", expanded)
+  }
+
+  resourceLogRowsHTML() {
+    return this.resourceLogs.map(log => {
+      const breakdown = this.resourceLogBreakdown(log)
+      const detailsButton = breakdown.length === 0 ? "" : `
+        <button
+          type="button"
+          data-action="click->${this.identifier}#toggleResourceLogDetails"
+          aria-expanded="false"
+          aria-label="${translate("Details")}"
+          class="inline-flex items-center gap-0.5 ml-2 align-middle px-1.5 py-0.5 rounded-md text-xs font-semibold text-primary hover:bg-primary/10 cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-[16px]! transition-transform" data-resource-log-chevron>expand_more</span>
+          ${translate("Details")}
+        </button>
+      `
+      return `
+        <tr class="border-t border-line hover:bg-muted/50">
+          <td class="py-2.5 px-4 text-xs text-muted-foreground whitespace-nowrap font-mono">${this.formatLogTime(log.created_at)}</td>
+          <td class="py-2.5 px-4 text-sm text-foreground whitespace-nowrap capitalize">${this.resourceLogLabel(log)}</td>
+          <td class="py-2.5 px-4 text-sm font-bold whitespace-nowrap ${log.change_amount >= 0 ? "text-success " : "text-danger "}">${this.formatChange(log.change_amount)}</td>
+          <td class="py-2.5 px-4 text-sm text-foreground whitespace-nowrap font-mono">${this.formatCredits(log.balance_after)}</td>
+          <td class="py-2.5 px-4 text-sm text-muted-foreground">${log.description || "—"}${detailsButton}</td>
+        </tr>
+        ${breakdown.length === 0 ? "" : this.resourceLogDetailRowHTML(breakdown)}
+      `
+    }).join("")
   }
 
   resourceLogBodyHTML() {

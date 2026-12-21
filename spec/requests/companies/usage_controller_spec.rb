@@ -115,15 +115,41 @@ RSpec.describe "Companies::UsageController", type: :request do
 
       body = JSON.parse(response.body)
       logs = body["resource_logs"]
-      expect(logs.size).to eq(2)
-      by_action = logs.index_by { |log| log["action_type"] }
-      expect(by_action["employee"]).to include(
-        "change_amount" => -200,
-        "description" => "Employee ×2 created"
+      expect(logs.size).to eq(1)
+      expect(logs.first).to include(
+        "action_type" => "resource_usage",
+        "change_amount" => -250,
+        "description" => "Resource usage settlement"
       )
-      expect(by_action["customer"]).to include("change_amount" => -50)
       expect(logs.first["balance_after"]).to eq(wallet.reload.total_credit_balance)
+      expect(logs.first["metadata"]).to eq(
+        "breakdown" => {
+          "employee" => { "credits" => 200, "count" => 2 },
+          "customer" => { "credits" => 50, "count" => 1 }
+        },
+        "total_credits" => 250
+      )
       expect(logs.first["created_at"]).to be_present
+    end
+
+    it "still returns legacy per-type rows with empty metadata" do
+      CompanyUsageLog.create!(
+        company: company, company_wallet: wallet,
+        action_type: "employee", change_amount: -100, balance_after: 999_900,
+        description: "Employee ×1 created"
+      )
+
+      get "/companies/#{company.id}/usage.json"
+
+      logs = JSON.parse(response.body)["resource_logs"]
+      expect(logs.size).to eq(1)
+      expect(logs.first).to include(
+        "action_type" => "employee",
+        "change_amount" => -100,
+        "balance_after" => 999_900,
+        "description" => "Employee ×1 created"
+      )
+      expect(logs.first["metadata"]).to eq({})
     end
 
     it "does not route the removed logging toggle endpoints" do

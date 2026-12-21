@@ -23,8 +23,8 @@ RSpec.describe CompanyUsageLog, type: :model do
       end
     end
 
-    it "is exactly the RESOURCE_USAGE_RATES keys (settlement rows only)" do
-      expect(described_class::VALID_ACTION_TYPES).to contain_exactly(*RESOURCE_USAGE_RATES.keys.map(&:to_s))
+    it "is exactly resource_usage plus the RESOURCE_USAGE_RATES keys" do
+      expect(described_class::VALID_ACTION_TYPES).to contain_exactly("resource_usage", *RESOURCE_USAGE_RATES.keys.map(&:to_s))
     end
 
     it "has no duplicate entries" do
