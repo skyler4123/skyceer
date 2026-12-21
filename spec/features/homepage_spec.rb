@@ -314,6 +314,27 @@ RSpec.feature "Homepage", type: :feature, js: true do
     end
   end
 
+  describe "Signed in owner at the per-owner company limit" do
+    let(:owner) { create(:user, :company_owner) }
+
+    before do
+      stub_const("MAX_COMPANIES_PER_OWNER", 1)
+      create(:company, user: owner)
+      sign_in(owner)
+    end
+
+    it "keeps New Company visible and explains the limit" do
+      visit root_path
+
+      expect(page).to have_link("New Company", wait: 10)
+      click_link "New Company"
+
+      expect(page).to have_current_path(root_path, wait: 10)
+      expect(page).to have_selector("#alert", text: I18n.t("companies.creation_limit_reached", count: 1), wait: 10)
+      expect(page).to have_no_selector('input[name="company[name]"]')
+    end
+  end
+
   describe "Signed in employee without an employee record" do
     let(:user) { create(:user) }
 

@@ -75,6 +75,40 @@ RSpec.describe Company, type: :model do
     context "employee_count" do
       it { should validate_numericality_of(:employee_count).is_greater_than_or_equal_to(0) }
     end
+
+    context "per-owner company limit" do
+      it "rejects another company for an owner already at the limit" do
+        stub_const("MAX_COMPANIES_PER_OWNER", 2)
+        owner = create(:user, :company_owner)
+        2.times { create(:company, user: owner) }
+
+        extra = Seed::CompanyService.new(user: owner)
+        expect(extra).not_to be_valid
+        expect(extra.errors.full_messages.join).to match(/maximum of 2 companies/i)
+        expect { extra.save }.not_to change(described_class, :count)
+      end
+
+      it "still allows a company for a different owner" do
+        stub_const("MAX_COMPANIES_PER_OWNER", 2)
+        owner = create(:user, :company_owner)
+        2.times { create(:company, user: owner) }
+        other_owner = create(:user, :company_owner)
+
+        extra = Seed::CompanyService.new(user: other_owner)
+        expect(extra).to be_valid
+        expect { extra.save }.to change(described_class, :count).by(1)
+      end
+
+      it "allows updating a company when its owner is at the limit" do
+        stub_const("MAX_COMPANIES_PER_OWNER", 2)
+        owner = create(:user, :company_owner)
+        existing = create(:company, user: owner)
+        create(:company, user: owner)
+
+        existing.name = "Renamed #{SecureRandom.hex(3)}"
+        expect(existing.save).to be true
+      end
+    end
   end
 
   describe "country" do

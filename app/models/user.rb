@@ -193,25 +193,36 @@ class User < ApplicationRecord
     end
   end
 
-  # New Company is a master-account (owner) flow: company owners can always
-  # create more companies, and accounts that do not belong to any company yet
-  # create their first one (fresh signups — including Google, which start as
-  # :company_employee). Platform admins use the admin dashboard, and members of
-  # existing companies (company_employee / company_customer) must not — company
-  # creation promotes the creator to :company_owner (Company#initialize_company).
-  # First companies are capped by MAX_COMPANY_OWNERS; the cap never applies to
-  # existing owners, so they can keep adding companies.
+  # New Company is a master-account (owner) flow: company owners can add
+  # companies up to MAX_COMPANIES_PER_OWNER, and accounts that do not belong
+  # to any company yet create their first one (fresh signups — including
+  # Google, which start as :company_employee). Platform admins use the admin
+  # dashboard, and members of existing companies (company_employee /
+  # company_customer) must not — company creation promotes the creator to
+  # :company_owner (Company#initialize_company). First companies are capped
+  # globally by MAX_COMPANY_OWNERS; the per-owner cap applies on top for
+  # existing owners.
   def can_create_company?
     company_creation_block_reason.nil?
   end
 
   # nil when the account may create a company right now; otherwise why:
   #   :platform_staff   — admins create companies from the admin portal instead
+  #   :company_limit    — owner already has MAX_COMPANIES_PER_OWNER companies
   #   :existing_company — already belongs to a company without being its owner
   #   :owner_limit      — first-company creation is temporarily closed
   def company_creation_block_reason
     return :platform_staff if platform_staff?
-    return nil if system_role_company_owner?
+
+    if system_role_company_owner?
+      # companies.count keeps the default (kept) scope and counts every
+      # workflow_status — suspended and disabled companies still count
+      # toward the cap.
+      return :company_limit if companies.count >= MAX_COMPANIES_PER_OWNER
+
+      return nil
+    end
+
     return :existing_company unless accessible_companies.empty?
     return :owner_limit if self.class.where(system_role: :company_owner).count >= MAX_COMPANY_OWNERS
 

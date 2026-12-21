@@ -275,6 +275,28 @@ RSpec.describe User, type: :model do
       expect(owner_user.company_creation_block_reason).to be_nil
     end
 
+    it "defines the per-owner company cap as 3" do
+      expect(MAX_COMPANIES_PER_OWNER).to eq(3)
+    end
+
+    it "returns true for an owner under the per-owner company limit" do
+      stub_const("MAX_COMPANIES_PER_OWNER", 2)
+      create(:company, user: owner_user)
+
+      expect(owner_user.can_create_company?).to be true
+      expect(owner_user.company_creation_block_reason).to be_nil
+    end
+
+    it "returns false for an owner at the per-owner company limit, even with a disabled company" do
+      stub_const("MAX_COMPANIES_PER_OWNER", 2)
+      create(:company, user: owner_user)
+      disabled = create(:company, user: owner_user)
+      disabled.update_columns(workflow_status: Company.workflow_statuses[:disabled])
+
+      expect(owner_user.can_create_company?).to be false
+      expect(owner_user.company_creation_block_reason).to eq(:company_limit)
+    end
+
     it "counts owner accounts, not the companies they own" do
       stub_const("MAX_COMPANY_OWNERS", 2)
       owner_user = create(:user, :company_owner)

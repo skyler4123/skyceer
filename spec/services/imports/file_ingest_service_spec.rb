@@ -103,6 +103,20 @@ RSpec.describe Imports::FileIngestService do
       expect(result[:errors]).to include("import is locked")
     end
 
+    it "rejects an upload that would exceed the company storage quota" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+      seeded = attach_png(StoredFile.new(company: company, folder: Folder.create!(company: company, name: "Seeded"), name: "seeded.png"))
+      seeded.save!
+      seeded.update_column(:file_size, 999)
+
+      result = nil
+      expect { result = upload(product_import_csv) }.not_to change(StoredFile, :count)
+
+      expect(result[:success]).to be(false)
+      expect(result[:errors].join).to match(/storage limit/i)
+      expect(import.reload.source_file).to be_nil
+    end
+
     it "rejects more than IMPORT_MAX_ROWS data rows" do
       rows = Array.new(IMPORT_MAX_ROWS + 1) { [ "Row", "physical" ] }
       content = import_csv(headers: [ "name", "business_type" ], rows: rows)

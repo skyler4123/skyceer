@@ -12,7 +12,9 @@
 # delete (dependent: :purge_later). before_save syncs file_size, content_type,
 # extension, and name from the blob. Validations enforce the same company for
 # folder/attachable plus the ACCEPTABLE_STORED_FILE_TYPES and
-# STORED_FILE_MAX_SIZES_BY_TYPE limits. Import row counts live in metadata via
+# STORED_FILE_MAX_SIZES_BY_TYPE limits, and the per-company storage quota
+# (STORAGE_QUOTA_LIMIT_BYTES on create — see #within_storage_quota).
+# Import row counts live in metadata via
 # store_accessor (see docs/STORAGE.md, docs/IMPORT.md).
 # Main associations: belongs_to :company (touch), :folder, :attachable
 # (polymorphic, optional); has_one_attached :file (+:thumb, :preview variants).
@@ -45,6 +47,7 @@ class StoredFile < ApplicationRecord
   validate :attachable_same_company
   validate :file_must_be_attached
   validate :acceptable_file
+  validate :within_storage_quota, on: :create
 
   # --- Callbacks ---
   before_save :sync_file_metadata
@@ -146,6 +149,25 @@ class StoredFile < ApplicationRecord
     if file.blob.byte_size > limit
       errors.add(:file, "is too big (max #{limit / 1.megabyte}MB for this file type)")
     end
+  end
+
+  # Hard per-company cap (STORAGE_QUOTA_LIMIT_BYTES, 1 GB = 1024 MB) on the
+  # SUM(file_size) meter — the same total Storage::CounterService bills
+  # from. Create-only: renames/metadata updates of existing files are
+  # never blocked, and deletes always free quota. Incoming size is the
+  # blob's byte_size (file_size syncs only in before_save, after
+  # validation). STORAGE_QUOTA_ENABLED is read here, at validation time,
+  # so specs can stub_const it.
+  def within_storage_quota
+    return unless STORAGE_QUOTA_ENABLED
+    return if company.blank? || !file.attached? || file.blob.blank?
+
+    projected = company.stored_files.sum(:file_size).to_i + file.blob.byte_size
+    return if projected <= STORAGE_QUOTA_LIMIT_BYTES
+
+    errors.add(:file, "would exceed the company storage limit of " \
+                       "#{STORAGE_QUOTA_LIMIT_BYTES / 1.megabyte} MB — " \
+                       "delete some files to free space")
   end
 
   def max_size_for(content_type)

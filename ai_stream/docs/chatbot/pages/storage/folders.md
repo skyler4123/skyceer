@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [storage-statistics, platform-documents]
-last_verified: 2026-12-14
+last_verified: 2026-12-21
 ---
 
 # Folders
@@ -74,6 +74,10 @@ Opening a file shows its details page: name, size, type, created date, **Downloa
 - Deleting a folder is blocked while it still contains folders or files; the confirmation names
   the target first. Delete the contents first.
 - Uploads count toward the company's storage; see **Storage Statistics**.
+- A company's files can total at most **1 GB (1024 MB)**. An upload that would go
+  over that limit is refused, nothing is saved, and the page shows a storage-limit
+  message. Delete files to free space, then upload again. Downloads and deletes
+  always work.
 - Folders are shared across the company, not personal.
 - A failed upload leaves no partial file behind. If storage itself rejects the upload, the page
   shows “File upload failed. Please try again.” and the folder contains no file for that
@@ -86,6 +90,11 @@ Open a folder in the tree, then upload.
 
 **“Failed to upload file.”**
 The upload did not complete. Check the file size and type, then try again.
+
+**“File would exceed the company storage limit of 1024 MB — delete some files to
+free space.”**
+Your company's files already add up to the 1 GB limit, and this upload would take
+them over it. Delete some files in Folders, then upload again.
 
 **“Failed to delete folder.”**
 The folder still exists. Reload and try again; a folder that is not empty is protected.

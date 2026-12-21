@@ -480,8 +480,17 @@ MOCK_OAUTH_EMAIL = "Manager_1_clinic_1@company3.com".freeze
 #
 # Set to 0 to close the first-company door completely. Raise it (100, 200, …)
 # and deploy to open more owner slots. Lowering it never affects existing
-# owners; the code is in User#company_creation_block_reason.
+# owners (they have their own per-owner cap below); the code is in
+# User#company_creation_block_reason.
 MAX_COMPANY_OWNERS = 10
+
+# Per-owner cap: maximum companies one owner account can have, enforced for
+# company_owner users in User#company_creation_block_reason and backstopped
+# by a Company create validation. Counts the owner's kept companies of any
+# workflow_status (active, suspended, and disabled all count); discarded
+# companies do not. Independent of MAX_COMPANY_OWNERS above, which counts
+# owner accounts globally and gates only a fresh account's first company.
+MAX_COMPANIES_PER_OWNER = 3
 
 # =============================================================================
 # Credit System (Pay-as-You-Go)
@@ -690,6 +699,18 @@ STORAGE_PREVIEW_DIMENSIONS = [ 1600, 1600 ].freeze
 STORAGE_FREE_TIER_BYTES = 250.megabytes
 STORAGE_CREDITS_PER_GB_PER_DAY = 100
 STORAGE_SCANS_PER_DAY = 1
+
+# Per-company hard quota for StoredFile bytes (docs/STORAGE.md §7):
+# 1 GB = 1024 MB = 1_073_741_824 bytes in this app (binary units — see
+# STORAGE_FREE_TIER_BYTES: 1 MB = 1024 KB, 1 GB = 1024 MB, not decimal
+# 1000-based units). Bytes between the 250 MB free tier and this cap are
+# still charged daily by Storage::CounterService; the cap only blocks new
+# StoredFile uploads that would exceed it (folder uploads and import
+# CSVs alike, via the StoredFile validation). Set
+# STORAGE_QUOTA_ENABLED = false to disable enforcement without touching
+# the validation. Raise the cap by changing STORAGE_QUOTA_LIMIT_BYTES.
+STORAGE_QUOTA_ENABLED = true
+STORAGE_QUOTA_LIMIT_BYTES = 1.gigabyte
 
 # Storage Logs card on the Usage page: newest scans kept visible (one scan
 # per day, so 30 ≈ a month of history).

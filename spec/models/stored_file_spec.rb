@@ -92,6 +92,67 @@ RSpec.describe StoredFile, type: :model do
     end
   end
 
+  describe "storage quota" do
+    # Persist one tiny PNG then force its metered size, mirroring
+    # spec/services/storage/counter_service_spec.rb#seed_storage: the quota
+    # reads SUM(file_size), never the placeholder blob bytes.
+    def seed_existing_bytes(bytes)
+      seeded = attach_png(build_file(name: "seeded.png"))
+      seeded.save!
+      seeded.update_column(:file_size, bytes)
+      seeded
+    end
+
+    it "defines the per-company quota as 1 GB = 1024 MB" do
+      expect(STORAGE_QUOTA_LIMIT_BYTES).to eq(1024.megabytes)
+      expect(STORAGE_QUOTA_LIMIT_BYTES).to eq(1_073_741_824)
+      expect(STORAGE_QUOTA_ENABLED).to be(true)
+    end
+
+    it "allows an upload that stays under the quota" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+      seed_existing_bytes(200)
+
+      sf = attach_png(build_file(name: "photo.png"))
+      expect(sf.save).to be true
+    end
+
+    it "rejects an upload that would exceed the quota and persists nothing" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+      seed_existing_bytes(999)
+
+      sf = attach_png(build_file(name: "photo.png"))
+      expect { sf.save }.not_to change(described_class, :count)
+      expect(sf.errors[:file].join).to match(/storage limit/i)
+    end
+
+    it "allows an upload that lands exactly on the quota" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 200 + png_bytes.bytesize)
+      seed_existing_bytes(200)
+
+      sf = attach_png(build_file(name: "photo.png"))
+      expect(sf.save).to be true
+    end
+
+    it "allows an over-quota upload when the quota is disabled" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+      stub_const("STORAGE_QUOTA_ENABLED", false)
+      seed_existing_bytes(999)
+
+      sf = attach_png(build_file(name: "photo.png"))
+      expect(sf.save).to be true
+    end
+
+    it "never blocks renaming an existing file that is already over the quota" do
+      stub_const("STORAGE_QUOTA_LIMIT_BYTES", 1_000)
+      seeded = seed_existing_bytes(999)
+      seeded.file.attach(io: StringIO.new(png_bytes), filename: "photo.png", content_type: "image/png")
+
+      seeded.name = "renamed.png"
+      expect(seeded.save).to be true
+    end
+  end
+
   describe "#discard_failed_upload!" do
     it "destroys a persisted record whose upload failed" do
       sf = build_file

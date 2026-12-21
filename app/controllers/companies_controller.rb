@@ -2,7 +2,8 @@ class CompaniesController < ApplicationController
   # Serves Stimulus: companies--new (company creation page renders its form client-side),
   #   companies--show, companies--edit (Company pages under Settings group render client-side)
   # Endpoints: GET /companies/new (new) — Shell-First shell; POST /companies (create) — master-account
-  #   (User#can_create_company?) only; GET /companies/:id (show) + GET /companies/:id/edit (edit) +
+  #   (User#can_create_company?; global MAX_COMPANY_OWNERS first-company cap and
+  #   per-owner MAX_COMPANIES_PER_OWNER cap) only; GET /companies/:id (show) + GET /companies/:id/edit (edit) +
   #   PATCH /companies/:id (update) — company owner only
   before_action :authorize_company_owner!, only: %i[show edit update]
   before_action :authorize_company_creator!, only: %i[new create]
@@ -89,16 +90,25 @@ class CompaniesController < ApplicationController
   end
 
   # New Company is a master-account (owner) flow — see User#can_create_company?.
-  # The first-company branch can be closed by MAX_COMPANY_OWNERS. That is a
-  # temporary launch throttle, so it gets its own message and always lands on
-  # the localized homepage (the referrer may be this page on a resubmit).
+  # The first-company branch can be closed by MAX_COMPANY_OWNERS, and owners
+  # are capped at MAX_COMPANIES_PER_OWNER companies (:company_limit). Both
+  # get their own message and always land on the localized homepage (the
+  # referrer may be this page on a resubmit).
   def authorize_company_creator!
     reason = current_user.company_creation_block_reason
     return if reason.nil?
 
     closed = reason == :owner_limit
-    message = closed ? t("companies.creation_closed") : "You are not authorized to perform this action."
-    target = closed ? home_path_for_locale : (request.referrer || root_path)
+    at_limit = reason == :company_limit
+    message =
+      if at_limit
+        t("companies.creation_limit_reached", count: MAX_COMPANIES_PER_OWNER)
+      elsif closed
+        t("companies.creation_closed")
+      else
+        "You are not authorized to perform this action."
+      end
+    target = (closed || at_limit) ? home_path_for_locale : (request.referrer || root_path)
 
     respond_to do |format|
       format.html do

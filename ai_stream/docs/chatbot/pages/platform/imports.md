@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [platform-categories, inventory-stock-imports, catalog-products]
-last_verified: 2026-12-10
+last_verified: 2026-12-21
 ---
 
 # Imports
@@ -73,6 +73,11 @@ The import page shows:
 - Once approved, the import is locked: you cannot upload a new file. Roll it back or create
   a new import.
 - An undone import says “This import was undone. No records from it remain.”
+- The uploaded CSV counts toward the company's file storage limit of **1 GB
+  (1024 MB)** in total. An upload that would go over that limit is refused with a
+  storage-limit message and nothing is saved. Delete files in **Storage** →
+  **Folders** to free space, then upload again. Uploading a replacement file
+  frees the previous file's space first.
 
 ## If something goes wrong
 
@@ -95,6 +100,11 @@ The import has already been approved. Undo it or start a new one.
 
 **“Could not read this file.”**
 The file is not a readable CSV or is not UTF-8. Re-save it as CSV and try again.
+
+**“File would exceed the company storage limit of 1024 MB — delete some files to
+free space.”**
+The company's files already add up to the 1 GB limit. Delete some files in
+**Storage** → **Folders**, then upload the CSV again.
 
 **“Could not load imports.”**
 The list did not load. Reload the page.
