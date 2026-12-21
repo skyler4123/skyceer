@@ -18,6 +18,7 @@ class Event < ApplicationRecord
   include PropertyMappingConcern
   include DynamicSearchConcern
   include TagConcern
+  include ResourceUsageChargeable
 
   attribute :permission_resource_name, :string, default: -> { self.name }
 

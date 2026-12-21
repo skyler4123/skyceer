@@ -71,8 +71,8 @@ export default {
         {
           type: "p",
           text: {
-            en: "Credits are charged when records are created, at the flat rates in the rate table: a branch costs 1,000 credits, an employee 100, and a customer, product, or stock record 50 each. Viewing pages is free. A creation is charged only after it succeeds, the charge appears on the Usage page right away, and it is settled from your balances within a few minutes. Stored files are charged separately once a day for space above the free tier. A charge never blocks creating the record.",
-            vi: "Tín dụng được trừ khi tạo bản ghi, theo mức cố định trong bảng giá: một chi nhánh tốn 1.000 tín dụng, một nhân viên 100, và mỗi bản ghi khách hàng, sản phẩm hoặc tồn kho tốn 50. Xem trang là miễn phí. Việc tạo chỉ bị trừ sau khi thành công, khoản trừ xuất hiện ngay trên trang Mức dùng, và được khấu trừ từ số dư của bạn trong vài phút. Tệp đã lưu được tính phí riêng mỗi ngày đối với dung lượng vượt mức miễn phí. Khoản trừ không bao giờ chặn việc tạo bản ghi."
+            en: "Credits are charged when records are created, at the flat rates in the rate table: a branch costs 1,000 credits, an employee 100, and a customer, product, stock, service, facility, or event record 50 each. Viewing pages is free. A creation is charged only after it succeeds, the charge appears on the Usage page right away, and it is settled from your balances within a few minutes. Stored files are charged separately once a day for space above the free tier. A charge never blocks creating the record.",
+            vi: "Tín dụng được trừ khi tạo bản ghi, theo mức cố định trong bảng giá: một chi nhánh tốn 1.000 tín dụng, một nhân viên 100, và mỗi bản ghi khách hàng, sản phẩm, tồn kho, dịch vụ, cơ sở hoặc sự kiện tốn 50. Xem trang là miễn phí. Việc tạo chỉ bị trừ sau khi thành công, khoản trừ xuất hiện ngay trên trang Mức dùng, và được khấu trừ từ số dư của bạn trong vài phút. Tệp đã lưu được tính phí riêng mỗi ngày đối với dung lượng vượt mức miễn phí. Khoản trừ không bao giờ chặn việc tạo bản ghi."
           }
         }
       ]

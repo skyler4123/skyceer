@@ -508,7 +508,10 @@ RESOURCE_USAGE_RATES = {
   employee: 100,
   customer: 50,
   product: 50,
-  stock: 50
+  stock: 50,
+  service: 50,
+  facility: 50,
+  event: 50
 }.freeze
 
 # Resource Usage settlement: CompanyResourceUsageSettlementJob drains the

@@ -37,7 +37,7 @@ The page is web-only. It needs permission to read the company wallet.
 - **Pending Credits** — credits queued since the last update (a few minutes ago). Included in
   Used Today; the amounts settle from your balances shortly after.
 - Credits are charged when records are created (for example a branch, an employee, a
-  customer, a product, or a stock record). Viewing pages is free.
+  customer, a product, a stock, service, facility, or event record). Viewing pages is free.
 - **Resource Logs** — settled resource charges, newest first, always shown. Each settlement
   appears once with its total charge and the balance after it; open **Details** on the row to
   see the charge split by resource type. A settlement appears here every few minutes.

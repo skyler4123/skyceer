@@ -519,7 +519,7 @@ Charges Resource Usage when a priced record is created: one `credit_cache` pendi
 |----------|--------|-------------|
 | `after_commit :charge_resource_usage, on: :create` | `charge_resource_usage` | Delegates to `ResourceUsageService.charge(company:, resource_type: <model name underscored>, source: self)`; unpriced types no-op; failures rescued/logged in the service, never raise. |
 
-**Included in (5 models):** `Branch`, `Employee`, `Customer`, `Product`, `Stock` (the `RESOURCE_USAGE_RATES` keys). Adding a price + include prices a new type.
+**Included in (8 models):** `Branch`, `Employee`, `Customer`, `Product`, `Stock`, `Service`, `Facility`, `Event` (the `RESOURCE_USAGE_RATES` keys). Adding a price + include prices a new type.
 
 ---
 

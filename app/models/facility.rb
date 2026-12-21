@@ -16,6 +16,7 @@ class Facility < ApplicationRecord
   include PropertyMappingConcern
   include DynamicSearchConcern
   include TagConcern
+  include ResourceUsageChargeable
   attribute :permission_resource_name, :string, default: -> { self.name }
 
   enum :country, COUNTRY_CODES, prefix: true, default: :us
