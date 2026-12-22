@@ -7,6 +7,7 @@ export default class Registrations_NewController extends Controller {
   connect() {
     this.element.innerHTML = this.pageHTML()
     this.prefillEmail()
+    this.prefillReferral()
     this.guardPolicyAcceptance()
   }
 
@@ -24,6 +25,19 @@ export default class Registrations_NewController extends Controller {
         firstInvalid.focus()
       }
     })
+  }
+
+  // A ref link (/sign_up?ref=CODE) locks the code in: the field is
+  // read-only and the code must be submitted with the form. Removing ref
+  // from the URL and reloading frees the sign-up (plain optional field).
+  prefillReferral() {
+    const ref = new URLSearchParams(window.location.search).get("ref")
+    if (!ref) return
+    const input = this.element.querySelector("#referral-code")
+    if (!input) return
+    input.value = ref
+    input.readOnly = true
+    this.element.querySelector("#referral-code-lock-note")?.classList.remove("hidden")
   }
 
   // Homepage final CTA links here as /sign_up?email=... — carry it over.
@@ -103,6 +117,14 @@ export default class Registrations_NewController extends Controller {
                     <input
                       class="block w-full rounded-lg border border-line bg-card px-3 py-2 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary "
                       id="confirm-password" name="password_confirmation" placeholder="••••••••" type="password" />
+                  </div>
+                  <div>
+                    <label class="mb-1.5 block text-sm font-medium text-foreground text-left"
+                      for="referral-code">${translate("Referral code")} <span class="text-muted-foreground">(${translate("(optional)")})</span></label>
+                    <input
+                      class="block w-full rounded-lg border border-line bg-card px-3 py-2 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary read-only:bg-muted"
+                      id="referral-code" name="referral_code" placeholder="REF-XXXXXXXX" type="text" autocomplete="off" />
+                    <p id="referral-code-lock-note" class="mt-1.5 hidden text-xs text-muted-foreground">${translate("Applied from your invitation link — remove ref from the address bar to sign up without a referral.")}</p>
                   </div>
                   <div class="space-y-3 pt-1">
                     <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer"

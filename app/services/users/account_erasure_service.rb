@@ -182,6 +182,27 @@ module Users
         UserMfaMethod.where(user_id: @user.id).destroy_all
         CompanyTicketLog.where(actor_type: "User", actor_id: @user.id)
                         .update_all(actor_type: nil, actor_id: nil)
+        scrub_system_referral_links!
+      end
+
+      # System referral linkage is basic personal data tied to the login:
+      # the code/pool row, appointments on either side, and the allocation
+      # ledger all die with the account. Credits already allocated into
+      # company wallets stay (company money), but their wallet-log source
+      # is nullified so no dangling pointer to the erased ledger remains.
+      # Unallocated pool credits die with the referral row.
+      def scrub_system_referral_links!
+        allocation_ids = SystemReferralAllocation.joins(:system_referral)
+                                                 .where(system_referrals: { user_id: @user.id })
+                                                 .pluck(:id)
+        if allocation_ids.any?
+          CompanyWalletLog.where(source_type: "SystemReferralAllocation", source_id: allocation_ids)
+                          .update_all(source_type: nil, source_id: nil)
+        end
+
+        SystemReferralAppointment.where(referred_user_id: @user.id).destroy_all
+        SystemReferralAppointment.where(referrer_user_id: @user.id).destroy_all
+        SystemReferral.where(user_id: @user.id).destroy_all
       end
 
       # The receipt stores IDs only — never name/email — so it proves

@@ -28,6 +28,7 @@ vi:
       dashboard: "Đến bảng điều khiển"
       admin_dashboard: "Bảng điều khiển quản trị"
       new_company: "Công ty mới"
+      referral: "Giới thiệu"
     hero:
       badge: "Tính phí theo thao tác · Không phí phần mềm hàng tháng"
       title_primary: "Một tài khoản."

@@ -270,7 +270,8 @@ route, service, model, or operation console.
 
 Static ERB ships `#header-guest` (visible) + `#header-signedin` (`hidden`,
 containing Go to Dashboard (`#header-dashboard-link`), New Company
-(`#header-new-company-link`), Admin Dashboard (`#header-admin-link`,
+(`#header-new-company-link`), Referral (`#header-referral-link`, `/system_referral`,
+`hidden`), Admin Dashboard (`#header-admin-link`,
 `hidden`), and the `home--header--authentication` avatar mount). On connect,
 `home/index_controller.js#renderSignedInHeader` checks the synchronous
 `Helpers.isSignedIn()` cookie — if set, it hides guest and shows signed-in.
@@ -278,10 +279,11 @@ No waiting on the client cache (an earlier version gated on `currentUser()`
 arrival and flaked on sync timing); the avatar helper renders a placeholder
 until the cache arrives, matching every other page. `syncRoleLinks()`
 polls `currentUser()` once the cache arrives: `admin` / `super_admin`
-reveals the admin link and hides dashboard + new-company; `company_owner` —
+reveals the admin link and hides dashboard + new-company + referral; `company_owner` —
 or any account that belongs to no company yet (`currentCompanies()` empty,
 e.g. fresh signups) — reveals New Company (shipped `hidden` in the ERB, like
-the admin link); members of existing companies (`company_employee` /
+the admin link), and an actual `company_owner` additionally reveals the
+Referral link (system referral program, owner-only); members of existing companies (`company_employee` /
 `company_customer`) keep only Go to Dashboard. The endpoint enforces the
 same rule via `User#can_create_company?` (§6). An account with no accessible
 company that clicks Go to Dashboard (`/redirect/companies`) is redirected to the

@@ -113,6 +113,23 @@ RSpec.describe Users::AccountErasureService do
       expect(purge.completed_at).to be_present
     end
 
+    it "scrubs system referral rows and appointments on both sides" do
+      other_referral = create(:system_referral)
+      create(:system_referral_appointment, referred_user: user, system_referral: other_referral,
+        referrer_user: other_referral.user)
+      own_referral = create(:system_referral, user: user)
+      create(:system_referral_appointment, system_referral: own_referral, referrer_user: user)
+
+      purge = schedule_user!
+      described_class.purge(purge_user: purge)
+
+      expect(SystemReferral.where(user_id: user.id)).to be_empty
+      expect(SystemReferralAppointment.where(referred_user_id: user.id)).to be_empty
+      expect(SystemReferralAppointment.where(referrer_user_id: user.id)).to be_empty
+      # The other user's own referral row survives.
+      expect(SystemReferral.where(id: other_referral.id)).to exist
+    end
+
     it "completes idempotently when the user is already gone" do
       purge = schedule_user!
       # Simulate a prior partial cleanup: scrub credential links, unlink

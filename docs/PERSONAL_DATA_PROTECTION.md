@@ -66,7 +66,7 @@ the 2026-12-17 refactor (plan:
 dropped `username/name/first_name/last_name/avatar/phone_number/country`
 from `users` and made `User#avatar` delegate to the first linked Employee
 record, so the platform (Controller) stores no profile photo or contact data
-for its own accounts; `Employee` sensitive `monthly_salary_cents`,
+for its own accounts. The system referral program (shipped 2026-12-22) adds no `User` columns either: `SystemReferral` holds the share code + pool balance and `SystemReferralAppointment` the referrer↔referred user-id linkage — **basic** data (pseudonymous code, linkage, company promo amounts), never indexed in Meilisearch and never showing the counterpart's name/email; erasure scrubs these rows (§5); `Employee` sensitive `monthly_salary_cents`,
 `monthly_allowance_cents`, `bank_account`, `tax_id`; `Customer` sensitive
 `tax_id`, `vat_id`. The employees API payload deliberately excludes the
 employee sensitive fields (payroll reads them server-side only) — the

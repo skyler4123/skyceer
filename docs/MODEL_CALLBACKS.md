@@ -432,6 +432,14 @@ now matches a stock by `company_id + warehouse_id + product_id` only.
 
 ---
 
+### SystemReferral (`app/models/system_referral.rb`)
+
+| Callback | Line | Method | Description |
+|----------|------|--------|-------------|
+| `before_validation :generate_code, on: :create` | — | `generate_code` | Generates the immutable `REF-XXXXXXXX` referral code (from `SYSTEM_REFERRAL_CODE_PREFIX`/`_LENGTH`) when blank on create. The unique index is the race guard; `SystemReferrals::CodeService` retries collisions. |
+
+---
+
 ### User (`app/models/user.rb`)
 
 | Callback | Line | Block/Method | Description |

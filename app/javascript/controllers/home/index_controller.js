@@ -63,7 +63,7 @@ export default class Home_IndexController extends Controller {
           adminLink.classList.remove("hidden")
           adminLink.classList.add("inline-flex")
         }
-        for (const id of ["#header-dashboard-link", "#header-new-company-link"]) {
+        for (const id of ["#header-dashboard-link", "#header-new-company-link", "#header-referral-link"]) {
           const el = this.element.querySelector(id)
           if (el) {
             el.classList.add("hidden")
@@ -75,6 +75,15 @@ export default class Home_IndexController extends Controller {
         if (newCompanyLink) {
           newCompanyLink.classList.remove("hidden")
           newCompanyLink.classList.add("inline-flex")
+        }
+        // System referral is an owner-only program: reveal only for actual
+        // company owners, never for fresh no-company accounts.
+        if (role === "company_owner") {
+          const referralLink = this.element.querySelector("#header-referral-link")
+          if (referralLink) {
+            referralLink.classList.remove("hidden")
+            referralLink.classList.add("inline-flex")
+          }
         }
       }
       return true

@@ -1,5 +1,6 @@
 module SessionsController::OmniauthConcern
   extend ActiveSupport::Concern
+  include ReferralStashConcern
 
   included do
     # 1. Register the method as an official callback filter first!
@@ -14,7 +15,10 @@ module SessionsController::OmniauthConcern
   # POST/GET /auth/:provider/callback
   def create_from_omniauth
     auth_data = request.env["omniauth.auth"]
+    existed_before = User.exists?(provider: auth_data.provider, uid: auth_data.uid) ||
+                     User.exists?(email: auth_data.info.email)
     user = User.from_omniauth(auth_data)
+    consume_system_referral_stash!(user, newly_created: !existed_before) if user.persisted?
 
     if user.persisted? && user.scheduled_for_deletion?
       redirect_to sign_in_path, alert: "This account is scheduled for deletion. Check your email for the restore link to restore it."

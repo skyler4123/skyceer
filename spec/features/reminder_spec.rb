@@ -134,6 +134,69 @@ RSpec.feature "Browser reminders", type: :feature, js: true do
     )
   end
 
+  scenario "fires the system referral reminder for an owner with no granted referrals" do
+    visit company_brands_path(company)
+    expect(page).to have_selector("header", wait: 10)
+    clear_toasts
+
+    slot = Time.utc(2033, 1, 15, 0, 30).to_i * 1000 # 07:30 at UTC+7, inside the 06:00 slot
+    expect(reminder_run(slot, "system_referral_invite")).to eq(1)
+    expect(page).to have_selector(
+      ".toastify", text: "Share your referral code today", wait: 10
+    )
+    expect(reminder_run(slot, "system_referral_invite")).to eq(0)
+  end
+
+  scenario "does not fire the system referral reminder after a granted referral" do
+    referral = SystemReferrals::CodeService.ensure_for(owner)
+    appointment = create(:system_referral_appointment,
+      system_referral: referral, referrer_user: owner, granted_at: Time.current)
+
+    visit company_brands_path(company)
+    expect(page).to have_selector("header", wait: 10)
+    clear_toasts
+
+    slot = Time.utc(2033, 1, 16, 0, 30).to_i * 1000
+    reminder_run(slot, "system_referral_invite")
+    expect(page).to have_no_selector(".toastify", text: "Share your referral code today", wait: 3)
+    expect(appointment).to be_present
+  end
+
+  scenario "does not fire the system referral reminder for employee users" do
+    employee_user = create(:user)
+    create(:employee, company: company, user: employee_user)
+    sign_in(employee_user)
+
+    page.execute_script("localStorage.clear()")
+    company_data = JSON.parse(company.to_json).merge(
+      "property_mappings" => company.property_mappings.reset.map { |pm| JSON.parse(pm.to_json) },
+      "table_configs" => company.table_configs.reset.map { |tc| JSON.parse(tc.to_json) },
+      "categories" => company.categories.reset.map { |c| JSON.parse(c.to_json) },
+      "branches" => [],
+      "departments" => [],
+      "roles" => []
+    )
+    payload = {
+      user: JSON.parse(employee_user.to_json),
+      companies: [ company_data ],
+      enums: {},
+      employees: []
+    }
+    page.execute_script("localStorage.setItem('client_cache_data', arguments[0])", payload.to_json)
+    page.execute_script("localStorage.setItem('client_cache_version', 'forced')")
+    page.execute_script("localStorage.setItem('languageCode', 'en')")
+    page.execute_script("document.cookie = 'client_cache_version=forced; path=/'")
+    page.execute_script("document.cookie = 'language_code=en; path=/'")
+
+    visit root_path
+    expect(page).to have_selector("header", wait: 10)
+    clear_toasts
+
+    slot = Time.utc(2033, 1, 17, 0, 30).to_i * 1000
+    reminder_run(slot, "system_referral_invite")
+    expect(page).to have_no_selector(".toastify", text: "Share your referral code today", wait: 3)
+  end
+
   scenario "skips a broken registration instead of breaking the page" do
     visit company_brands_path(company)
     expect(page).to have_selector("header", wait: 10)

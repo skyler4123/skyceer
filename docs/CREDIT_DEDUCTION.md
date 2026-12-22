@@ -62,6 +62,7 @@ Credit consumption has two kinds, with different economics:
 | Imports run (bulk, once per run) | ❌ | ✅ via `charge_bulk` only | ❌ |
 | `CompanyUsageSyncJob` (drains storage counter) | ❌ | ❌ | ❌ |
 | Promo campaign job / top-up completion | ❌ | ❌ | ✅ |
+| System referral allocation (`SystemReferrals::AllocateService`) | ❌ | ❌ | ✅ (promo, `source:` the allocation ledger row) |
 | Order finalization job | ❌ (its creates charge pending via callback) | via callback | ❌ |
 | Seed services (direct calls) | ❌ | via callback only | ✅ (demo top-ups) |
 
@@ -465,6 +466,8 @@ Pending assertions are relative or cleared first (`claim_resource_usage!` discar
 | `spec/services/company_credit_deduction/concurrency_spec.rb` | Concurrent plan deduction clamp |
 | `spec/requests/companies/credit_deduction_spec.rb` | Dashboard request is free (balances/counter/pending untouched, no `access_cost`) |
 | `spec/features/companies/company_subscriptions/auto_balance_spec.rb` | Plan boundary E2E (read-only display) |
+| `app/services/system_referrals/allocate_service.rb` | System referral allocation: pool → company promo wallet (`add_to!`, `source:` allocation ledger row) — money IN only |
+| `app/jobs/system_referrals/daily_grant_job.rb` | Daily grant of referral pools once the referred user becomes a company owner (no wallet writes) |
 | `app/controllers/companies/usage_controller.rb` | Usage page: wallet/daily/monthly JSON + always-on Resource Logs / Storage Logs feeds |
 | `spec/features/companies/usages/show_spec.rb` | Usage-page toggle + plan-card E2E |
 | `spec/features/companies/dashboards/index_spec.rb` | Dashboard page-access-is-free scenarios + plan display |

@@ -26,6 +26,9 @@ export const auth_google_oauth2_path = () => `/auth/google_oauth2`
 export const privacy_path = () => `/privacy`
 export const terms_path = () => `/terms`
 export const privacy_center_path = () => `/privacy_center`
+export const system_referral_path = () => `/system_referral`
+export const redeem_system_referral_path = () => `/system_referral/redeem`
+export const allocate_system_referral_path = () => `/system_referral/allocate`
 export const delete_account_path = () => `/privacy_center/delete_account`
 export const restore_account_path = () => `/privacy_center/restore_account`
 
