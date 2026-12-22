@@ -448,11 +448,13 @@ export const pagination = (dataValue, classNames = "") => `
 
 /**
  * Displays a themed toast notification using Tailwind CSS classes.
- * @param {object} options 
+ * @param {object} options
  * @param {('success'|'error'|'info'|'warning'|'normal')} options.type - The status type.
  * @param {string} options.message - The text to display.
+ * @param {string} [options.linkHref] - Optional link target appended after the message. Needs linkLabel.
+ * @param {string} [options.linkLabel] - Optional link text appended after the message. Needs linkHref.
  */
-export const toast = ({ type = "normal", message = "", duration = 3000 }) => {
+export const toast = ({ type = "normal", message = "", duration = 3000, linkHref = null, linkLabel = null }) => {
   const themes = {
     success: "!bg-success !text-success-foreground border-success/70 shadow-lg",
     error:   "!bg-danger !text-danger-foreground border-danger/70 shadow-lg",
@@ -462,19 +464,35 @@ export const toast = ({ type = "normal", message = "", duration = 3000 }) => {
   }
 
   const themeClasses = themes[type] || themes.normal
+  const text = message || (type === "success" ? "Success!" : "Notice")
+
+  // Optional inline link: build a DOM node so the message and label stay
+  // text (never HTML), and Toastify's escapeMarkup default is untouched.
+  // The toast container keeps pointer-events-none below; only the anchor
+  // re-enables clicks, so the rest of the toast still passes clicks through.
+  let node
+  if (linkHref && linkLabel) {
+    node = document.createElement("span")
+    node.appendChild(document.createTextNode(`${text} `))
+    const anchor = document.createElement("a")
+    anchor.href = linkHref
+    anchor.textContent = linkLabel
+    anchor.className = "pointer-events-auto cursor-pointer font-semibold underline underline-offset-2"
+    node.appendChild(anchor)
+  }
 
   // Toasts are informational. Let clicks pass through so a visible toast never
   // blocks the page (or a spec) underneath it.
   Toastify({
-    text: message || (type === "success" ? "Success!" : "Notice"),
+    ...(node ? { node } : { text }),
     duration: duration,
     gravity: "top",
     position: "right",
     stopOnFocus: true,
-    // Inject Tailwind classes here. Note: we reset 'style' to empty 
+    // Inject Tailwind classes here. Note: we reset 'style' to empty
     // to prevent Toastify's default vanilla styles from interfering.
     className: `!rounded-lg px-4 py-3 !bg-none border font-medium pointer-events-none ${themeClasses}`,
-    // style: { background: "unset" } 
+    // style: { background: "unset" }
   }).showToast();
 }
 

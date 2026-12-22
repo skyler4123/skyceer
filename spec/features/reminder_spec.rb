@@ -144,7 +144,14 @@ RSpec.feature "Browser reminders", type: :feature, js: true do
     expect(page).to have_selector(
       ".toastify", text: "Share your referral code today", wait: 10
     )
+    expect(page).to have_selector(
+      ".toastify a[href='/system_referral']", text: "Open Referral page", wait: 10
+    )
     expect(reminder_run(slot, "system_referral_invite")).to eq(0)
+
+    click_link "Open Referral page"
+    expect(page).to have_current_path(system_referral_path)
+    expect(page).to have_no_selector(".toastify a[href='/system_referral']", wait: 3)
   end
 
   scenario "does not fire the system referral reminder after a granted referral" do
