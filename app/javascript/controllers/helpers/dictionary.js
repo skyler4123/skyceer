@@ -4036,7 +4036,6 @@ export const dictionary = () => {
     "Share this code or link. When a friend signs up with it and starts their company, you both earn promo credits.": { vi: "Chia sẻ mã hoặc liên kết này. Khi bạn bè đăng ký bằng mã và khởi tạo công ty, cả hai bạn đều nhận tín dụng khuyến mãi." },
     "Copy code": { vi: "Sao chép mã" },
     "Copy invite link": { vi: "Sao chép liên kết mời" },
-    "Join me on {system} — sign up with my link and we both get {credits} promo credits: {link}": { vi: "Hãy tham gia cùng tôi trên {system} — đăng ký bằng liên kết của tôi và cả hai chúng ta đều nhận {credits} tín dụng khuyến mãi: {link}" },
     "You joined with a referral code": { vi: "Bạn đã tham gia bằng mã giới thiệu" },
     "Granted": { vi: "Đã trao" },
     "Use a referral code": { vi: "Dùng mã giới thiệu" },

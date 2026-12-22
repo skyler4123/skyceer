@@ -30,7 +30,9 @@ receives them and how much.
 
 1. **Get your code.** Open **Referral** from the home page header. Your personal
    code and your sign-up invite link are shown at the top. Choose **Copy code**
-   or **Copy invite link** and send it to your friend.
+   or **Copy invite link** and send it to your friend. The copied link is the
+   sign-up address on its own — your friend can paste it into their browser
+   address bar and press Enter, or click it in your message, to open sign-up.
 2. **Your friend signs up.** They open your invite link, which opens the sign-up
    page with your code already filled in and locked. They create their account
    (email or Google) and then create their first company. If they remove the
