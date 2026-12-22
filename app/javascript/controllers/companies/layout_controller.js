@@ -378,10 +378,6 @@ export default class Companies_LayoutController extends Controller {
                     ${translate("Export")}
                   </button>
                 ` : ""}
-                <button
-                  class="hidden md:flex cursor-pointer items-center justify-center overflow-hidden rounded-full h-10 w-10 hover:bg-muted text-muted-foreground">
-                  <span class="material-symbols-outlined">settings</span>
-                </button>
                 ${avatar({
                   url: currentUser()?.avatar,
                   className: "size-12 cursor-pointer",
