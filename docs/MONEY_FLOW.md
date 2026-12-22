@@ -386,7 +386,7 @@ If #2 is refunded (destroyed) → SUM = 20_00 → reverts to unpaid
 
 ## 7. PaymentMethod: The Global Bridge
 
-`PaymentMethod` is a **global catalog** — it does not belong to any company. It defines **how money moves** in both domains via `payment_mode` (`qr` / `redirect` / `cash`) and `strategy` (maps to a gateway service class in `GATEWAY_STRATEGY_CLASSES`).
+`PaymentMethod` is a **global catalog** — it does not belong to any company. It defines **how money moves** in both domains via `payment_mode` (`qr` / `redirect` / `cash` / `external_qr`) and `strategy` (maps to a gateway service class in `GATEWAY_STRATEGY_CLASSES`; system strategies such as `cash` and `external_qr` have no gateway class).
 
 ### 7.1 Two Flavors
 
@@ -395,7 +395,7 @@ If #2 is refunded (destroyed) → SUM = 20_00 → reverts to unpaid
 | `CompanyPaymentMethod` | `CompanyTransaction` (credit chain / top-ups) | b2b-focused; seeded (Mock QR, Mock Redirect, Cash) |
 | `PaymentMethod` | `Transaction` (POS sales) | linked to companies/branches via `PaymentMethodAppointment` |
 
-Both share the `payment_mode` (`qr`/`redirect`/`cash`) and `strategy` enums.
+Both share the `strategy` enum (same `GATEWAY_STRATEGIES` constant); `payment_mode` is shared except `external_qr`, which exists only on `PaymentMethod` (POS tender, not a top-up option).
 
 ### 7.2 Appointments (merchant identity)
 
@@ -406,6 +406,7 @@ Both share the `payment_mode` (`qr`/`redirect`/`cash`) and `strategy` enums.
 | `payment_mode` | Pattern | What Happens |
 |----------------|---------|--------------|
 | `:cash` | No gateway | Transaction completed synchronously (POS cash / wallet auto-debit) |
+| `:external_qr` | No gateway, cashier-confirmed | Customer pays the store's printed QR outside the app; cashier completes synchronously at POS. Own tender in reporting — never counted as cash |
 | `:qr` | Offline async | Gateway returns QR string; customer scans; bank webhook completes the transaction |
 | `:redirect` | Online async | Gateway returns a hosted checkout URL; completion webhook completes the transaction |
 

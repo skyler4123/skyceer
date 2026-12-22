@@ -7,7 +7,7 @@ RSpec.describe Seed::Global::Seeder do
 
       expect(System.pluck(:code)).to include("system_global", "system_us", "system_vn")
       expect(System.where.not(company_id: nil).count).to eq(System.count)
-      expect(PaymentMethod.count).to eq(10) # 5 methods x 2 countries
+      expect(PaymentMethod.count).to eq(12) # 6 methods x 2 countries
       expect(CompanyPaymentMethod.count).to eq(6) # 4 base + 2 mock
     end
 

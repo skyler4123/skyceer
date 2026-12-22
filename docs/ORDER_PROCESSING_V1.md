@@ -119,7 +119,7 @@ pay()                              PAY
             ├── Transaction.create!(status: :pending, payment_method_id:,
             │     gateway_reference: "POS_<hex16>")
             │
-            ├── CASH mode → CompletePaymentService.call(transaction:)   (synchronous)
+            ├── CASH / EXTERNAL QR mode → CompletePaymentService.call(transaction:)   (synchronous)
             │     └── txn completed → invoice paid → order paid
             │
             └── QR mode → GATEWAY_STRATEGY_CLASSES[strategy] gateway call

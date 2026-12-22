@@ -283,6 +283,7 @@ GATEWAY_STRATEGIES = begin
     # System payments (value < 10 — no external gateway call)
     cash: 0,
     wallet_auto_debit: 1,
+    external_qr: 2,
     # External gateway strategies (value >= 10)
     stripe_gateway: 12,
     viet_qr_gateway: 13

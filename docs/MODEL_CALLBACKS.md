@@ -280,6 +280,7 @@ never through model callbacks, mirroring the no-callback rule for direct day wri
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
 | `after_update :cascade_lifecycle_to_branch_appointments, if: :saved_change_to_lifecycle_status?` | 16 | `cascade_lifecycle_to_branch_appointments` | When the company-level row's `lifecycle_status` changes, mirrors that status to all `BranchPaymentMethodAppointment` rows for the same company + payment method via `update_all(lifecycle_status:)`. Branch-level updates never recurse (no callback on the branch model). |
+| `after_update :sync_branch_appointments_on_external_qr_activation, if: :external_qr_just_activated?` | 17 | `sync_branch_appointments_on_external_qr_activation` | External QR only: when the company row becomes active, creates any missing branch appointments for the company's branches (copy-on-create from `Branch#initialize_payment_methods`), since branches existing before opt-in have no row to cascade to. |
 | `validate :payment_method_country_matches_company` | 14 | `payment_method_country_matches_company` | Requires `payment_method.country` to match `company.country`; adds `payment_method: "country (...) does not match company country (...)"` otherwise. Skipped when either side is nil. |
 
 ### BranchPaymentMethodAppointment (`app/models/branch_payment_method_appointment.rb`)

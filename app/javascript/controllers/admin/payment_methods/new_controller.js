@@ -48,6 +48,7 @@ export default class Admin_PaymentMethods_NewController extends Admin_LayoutCont
               <option value="qr">QR Code</option>
               <option value="redirect">Redirect</option>
               <option value="cash">Cash</option>
+              <option value="external_qr">External QR</option>
             </select>
           </div>
 
@@ -71,6 +72,7 @@ export default class Admin_PaymentMethods_NewController extends Admin_LayoutCont
               <option value="mock_redirect_gateway">Mock Redirect Gateway</option>
               <option value="stripe_gateway">Stripe Gateway</option>
               <option value="viet_qr_gateway">VietQR Gateway</option>
+              <option value="external_qr">External QR</option>
             </select>
           </div>
 

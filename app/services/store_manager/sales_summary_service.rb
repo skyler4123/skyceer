@@ -30,6 +30,7 @@ class StoreManager::SalesSummaryService
       tax_cents: tax_cents,
       cash_sales_cents: tender_totals.fetch("cash", 0),
       qr_sales_cents: tender_totals.fetch("qr", 0),
+      external_qr_sales_cents: tender_totals.fetch("external_qr", 0),
       other_sales_cents: tender_totals.fetch("other", 0),
       cash_received_cents: cash_received_cents,
       change_cents: change_cents,
@@ -117,6 +118,7 @@ class StoreManager::SalesSummaryService
     [
       { key: "cash", label: "Cash", amount_cents: tender_totals.fetch("cash", 0) },
       { key: "qr", label: "QR", amount_cents: tender_totals.fetch("qr", 0) },
+      { key: "external_qr", label: "External QR", amount_cents: tender_totals.fetch("external_qr", 0) },
       { key: "other", label: "Other", amount_cents: tender_totals.fetch("other", 0) }
     ].select { |line| line[:amount_cents].positive? }
   end
@@ -158,6 +160,7 @@ class StoreManager::SalesSummaryService
     case transaction.payment_method&.payment_mode
     when "cash" then "cash"
     when "qr" then "qr"
+    when "external_qr" then "external_qr"
     else "other"
     end
   end

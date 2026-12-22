@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [organization-branches, sales-orders, platform-categories]
-last_verified: 2026-12-05
+last_verified: 2026-12-22
 ---
 
 # Payment Methods
@@ -58,6 +58,10 @@ company uses to receive payments through that method.
   it is ready to receive money.
 - Banking details are optional for cash, but required before a money method can actually
   be used.
+- **External QR** needs no banking details in Skyceer: the store's printed QR code lives
+  outside the system. It starts disabled for the company; enable it here (just the status,
+  nothing to fill in), and a switch appears for each branch. The cashier confirms each
+  External QR payment by hand at POS.
 - Changing banking details affects new payments only; past payments keep their record.
 - A method that is disabled for the company cannot be turned on for a branch: the branch
   switch says “Enable at company level first”.

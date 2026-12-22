@@ -6,7 +6,7 @@ The app has two distinct concepts around payments:
 
 | Concept | Model | Scope | What It Is |
 |---------|-------|-------|------------|
-| **Payment Method** | `PaymentMethod` | **Global catalog** (no `company_id`) | Defines *how* money moves (Cash, MoMo, ZaloPay, VNPay, Credit Card, QR bank transfer, wallet auto-debit). Business type (`b2c`/`b2b`) and `payment_mode` (`qr`/`redirect`/`cash`) describe the gateway interaction. |
+| **Payment Method** | `PaymentMethod` | **Global catalog** (no `company_id`) | Defines *how* money moves (Cash, External QR, MoMo, ZaloPay, VNPay, Credit Card, QR bank transfer, wallet auto-debit). Business type (`b2c`/`b2b`) and `payment_mode` (`qr`/`redirect`/`cash`/`external_qr`) describe the gateway interaction. |
 | **Payment Method Appointment** | `PaymentMethodAppointment` | **Per-tenant** (`company_id`) | Links a global `PaymentMethod` to a tenant scope — either a **Company** (default) or a **Branch** — via the polymorphic `appoint_to`. |
 
 `PaymentMethodAppointment` is the bridge between the global catalog and a tenant's operational context. It controls which payment methods a company (or a specific branch of that company) can offer, plus the merchant credentials needed to actually collect money.
@@ -222,7 +222,7 @@ end
 | `merchant_number` / `merchant_name` / `merchant_id` | ✅ | Copied (branch can override later) |
 | `lifecycle_status` | ✅ | Set to `:active` on copy |
 
-Inactive company-level appointments are **not** copied to new branches. If the company later activates the method, the existing branches will not auto-create it — new branches inherit it; existing branches would need the appointment created explicitly (or via re-sync).
+Inactive company-level appointments are **not** copied to new branches. If the company later activates the method, the existing branches will not auto-create it — new branches inherit it; existing branches would need the appointment created explicitly (or via re-sync). **Exception:** External QR is opt-in after branches exist, so activating its company-level appointment creates the missing branch appointments (`CompanyPaymentMethodAppointment#sync_branch_appointments_on_external_qr_activation`).
 
 ### 6.1 Branch Bank-Account Strategy (Money-Flow Routing)
 
@@ -273,12 +273,13 @@ Called automatically on company creation. Only strategies the running environmen
 | Strategy | dev/test | production |
 |----------|----------|------------|
 | `cash` (system payment) | ✅ active | ✅ active |
+| `external_qr` (system payment) | ✅ inactive (opt-in) | ✅ inactive (opt-in) |
 | `mock_qr_gateway`, `mock_redirect_gateway` | ✅ active | ❌ skipped (keys absent from the enum) |
 | `stripe_gateway`, `viet_qr_gateway` | ❌ skipped (no implementation yet) | ❌ skipped |
 
 `PaymentMethod#implemented_strategy?` is true for system payments and for strategies present in both `GATEWAY_STRATEGIES` and `GATEWAY_STRATEGY_CLASSES`. That is why a production company gets **Cash only**: mock strategies are absent from `GATEWAY_STRATEGIES` there, so their rows read `strategy` as `nil` and are skipped before any predicate is called, while real gateways appear automatically once their implementation is registered.
 
-`auto_active_strategy?` keeps cash and mock strategies `active` from the start; a future real gateway starts `inactive` until the owner configures its merchant credentials.
+`auto_active_strategy?` keeps cash and mock strategies `active` from the start; a future real gateway starts `inactive` until the owner configures its merchant credentials. External QR is implemented (system payment) but deliberately **not** auto-active — companies opt in — and companies created before its catalog row existed receive their inactive appointment from the one-off `2026-12-22_backfill_external_qr_appointments` boot task.
 
 ### 7.1 Merchant Identity Seeding (init-time placeholders)
 
@@ -289,6 +290,7 @@ Called automatically on company creation. Only strategies the running environmen
 | `qr` | generated 10-digit account number | company name | `T-<hex4>` |
 | `redirect` | — | — | `MID-<hex4>` |
 | `cash` | — | — | — |
+| `external_qr` | — | — | — |
 
 Branches inherit these values through copy-on-create (`Branch#initialize_payment_methods` copies all three merchant columns). The POS pay pipeline (`OrderProcessingV1::InitiatePaymentService`) forwards them to the gateway so the mock bank can embed merchant identity in generated QR strings (`ACC:`/`NAME:`/`MCC:` segments).
 
@@ -328,7 +330,7 @@ The modal shows each appointment with a lifecycle toggle. When `company_level_ac
 3. **A branch appointment requires an active company-level appointment** for the same method — branch methods can't exist if the company hasn't enabled the method.
 4. **Company lifecycle flips propagate to branches** — enabling/disabling a method at company level mirrors to all branches of that company.
 5. **The dashboard is company-level only** — branch assignments are an implementation detail, not a dashboard concern.
-6. **Branch inheritance is a copy-on-create snapshot** — subsequent company changes don't retroactively add methods to existing branches (only lifecycle status cascades).
+6. **Branch inheritance is a copy-on-create snapshot** — subsequent company changes don't retroactively add methods to existing branches (only lifecycle status cascades), except External QR activation which creates the missing branch appointments.
 
 ---
 

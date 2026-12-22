@@ -177,12 +177,13 @@ RSpec.describe Company, type: :model do
       create(:payment_method, code: "STRIPE_US", strategy: :stripe_gateway, country: 840)
       create(:payment_method, code: "MOCK_QR_US", strategy: :mock_qr_gateway, payment_mode: :qr, country: 840)
       create(:payment_method, code: "MOCK_REDIRECT_US", strategy: :mock_redirect_gateway, country: 840)
+      create(:payment_method, code: "EXTERNAL_QR_US", strategy: :external_qr, payment_mode: :external_qr, country: 840)
       create(:payment_method, code: "CASH_VN", strategy: :cash, payment_mode: :cash, country: 704)
     end
 
     it "creates appointments only for strategies implemented in this environment" do
       expect { company.setup_payment_method_appointments }
-        .to change(CompanyPaymentMethodAppointment, :count).by(3) # cash + both mocks
+        .to change(CompanyPaymentMethodAppointment, :count).by(4) # cash + both mocks + external QR
     end
 
     it "creates appointments with lifecycle_status: :active for cash and mock strategies" do
@@ -193,6 +194,20 @@ RSpec.describe Company, type: :model do
         .pluck(:lifecycle_status)
 
       expect(statuses).to all(eq("active"))
+    end
+
+    it "creates the external QR appointment inactive with no merchant identity" do
+      company.setup_payment_method_appointments
+      external_pm = PaymentMethod.find_by(code: "EXTERNAL_QR_US")
+
+      appointment = company.company_payment_method_appointments.find_by!(payment_method: external_pm)
+
+      aggregate_failures do
+        expect(appointment.lifecycle_status).to eq("inactive")
+        expect(appointment.merchant_number).to be_nil
+        expect(appointment.merchant_name).to be_nil
+        expect(appointment.merchant_id).to be_nil
+      end
     end
 
     it "does not create appointments for gateways without an implementation" do

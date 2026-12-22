@@ -146,13 +146,15 @@ export default class Companies_Branches_PaymentMethodAppointmentsModalController
     const labels = {
       cash: { icon: "payments", classes: "bg-success/10 text-success " },
       qr: { icon: "qr_code_2", classes: "bg-primary/10 text-primary " },
-      redirect: { icon: "open_in_new", classes: "bg-primary/10 text-primary " }
+      redirect: { icon: "open_in_new", classes: "bg-primary/10 text-primary " },
+      external_qr: { icon: "qr_code_scanner", classes: "bg-primary/10 text-primary " }
     }
     const cfg = labels[mode] || labels.cash
+    const label = mode === "external_qr" ? translate("External QR") : Helpers.capitalize(mode || "cash")
     return `
       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${cfg.classes}">
         <span class="material-symbols-outlined text-[12px]">${cfg.icon}</span>
-        ${Helpers.capitalize(mode || "cash")}
+        ${label}
       </span>
     `
   }

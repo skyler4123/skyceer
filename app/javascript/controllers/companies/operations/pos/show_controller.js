@@ -747,7 +747,7 @@ export default class Companies_Operations_Pos_ShowController extends Controller 
         body: {
           order_id: this.orderId,
           payment_method_appointment_id: this.selectedMethodId,
-          cash_received_cents: this.cashReceived
+          ...(this.getSelectedMethod()?.payment_mode === "cash" ? { cash_received_cents: this.cashReceived } : {})
         }
       })
 
@@ -1702,7 +1702,7 @@ export default class Companies_Operations_Pos_ShowController extends Controller 
       `
     }
 
-    const icons = { cash: "payments", qr: "qr_code_scanner" }
+    const icons = { cash: "payments", qr: "qr_code_scanner", external_qr: "qr_code_scanner" }
     const methodButtons = this.paymentMethods.map((method) => `
       <button data-action="click->${this.identifier}#setPaymentMethod"
         data-${this.identifier}-method-id-param="${this.escape(method.id)}"
@@ -1734,6 +1734,14 @@ export default class Companies_Operations_Pos_ShowController extends Controller 
           <span class="text-[11px] font-bold text-success">${translate("Change Due")}</span>
           <span id="cashier-change-due" class="text-lg font-black ${changeDue >= 0 ? "text-success" : "text-danger"}">${money(changeDue)}</span>
         </div>
+      </div>
+    ` : ""
+
+    const isExternalQrMode = this.getSelectedMethod()?.payment_mode === "external_qr"
+    const externalQrPanel = isExternalQrMode ? `
+      <div class="bg-muted p-3 rounded-xl border border-line flex items-start gap-2">
+        <span class="material-symbols-outlined text-[20px] text-primary">qr_code_scanner</span>
+        <p class="text-[12px] text-foreground">${translate("Ask the customer to scan the printed QR code in the store. Press COMPLETE PAYMENT only after the payment is confirmed (for example, the bank speaker announcement).")}</p>
       </div>
     ` : ""
 
@@ -1770,6 +1778,7 @@ export default class Companies_Operations_Pos_ShowController extends Controller 
         <div class="grid grid-cols-3 gap-2">${methodButtons}</div>
 
         ${cashPanel}
+        ${externalQrPanel}
 
         ${this.orderId ? `
           <div class="grid grid-cols-2 gap-2">

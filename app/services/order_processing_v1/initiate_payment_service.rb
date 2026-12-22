@@ -2,10 +2,11 @@
 
 # Starts a POS payment: optionally reserves a single-use discount code,
 # reserves stock, creates the Invoice (total including tax) + pending
-# Transaction audit row, then either completes synchronously (cash) or hands
-# off to the configured gateway strategy (QR) using the branch appointment's
-# merchant identity. Any failure after the discount reservation releases both
-# the stock reservation and the discount code.
+# Transaction audit row, then either completes synchronously (cash and
+# external QR — the cashier confirms the money moved outside a gateway) or
+# hands off to the configured gateway strategy (QR) using the branch
+# appointment's merchant identity. Any failure after the discount
+# reservation releases both the stock reservation and the discount code.
 # TODO: transaction_token (Result/API) vs gateway_reference (Transaction DB column) name mismatch — unify later.
 module OrderProcessingV1
   class InitiatePaymentService
@@ -54,12 +55,14 @@ module OrderProcessingV1
               qr_string: txn.gateway_payload["qr_string"],
               discount: @discount, **totals_payload
             )
-          else
+          elsif cash_mode? || external_qr_mode?
             OrderProcessingV1::CompletePaymentService.call(transaction: txn)
             Result.new(
               status: "paid", order_id: @order.id, transaction_id: txn.id,
               discount: @discount, **totals_payload
             )
+          else
+            raise InvalidPaymentMethodError, "Unsupported POS payment mode: #{payment_mode}"
           end
         end
       rescue StandardError
@@ -207,6 +210,10 @@ module OrderProcessingV1
 
     def qr_mode?
       @appointment.payment_method.qr?
+    end
+
+    def external_qr_mode?
+      payment_mode.to_s == "external_qr"
     end
 
     def initiate_gateway(txn, invoice)

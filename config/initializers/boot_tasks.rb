@@ -40,6 +40,17 @@ Rails.application.config.after_initialize do
     Rails.logger.info("[BootTaskDemo] Hello! #{BootTask.detected_process_type} instance #{Socket.gethostname} (pid #{Process.pid}) started.")
   end
 
+  # Backfill company payment-method appointments for companies created
+  # before the External QR catalog row existed (setup is find-or-create,
+  # so this only adds the missing rows — External QR starts inactive).
+  # Remove this line once the task has completed everywhere.
+  BootTask.define("2026-12-22_backfill_external_qr_appointments", run_on: :any) do
+    system_company_ids = System.where.not(company_id: nil).pluck(:company_id)
+    Company.where.not(id: system_company_ids).find_each do |backfill_company|
+      backfill_company.setup_payment_method_appointments
+    end
+  end
+
   begin
     BootTask.run_all(runner_type: process_type)
   rescue StandardError => e

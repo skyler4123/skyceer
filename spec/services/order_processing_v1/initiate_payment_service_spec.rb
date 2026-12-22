@@ -29,6 +29,14 @@ RSpec.describe OrderProcessingV1::InitiatePaymentService do
     PaymentMethod.create!(name: "Mock QR IPS", code: "IPS_MQR", business_type: :b2c,
       payment_mode: :qr, strategy: :mock_qr_gateway)
   end
+  let(:external_pm) do
+    PaymentMethod.create!(name: "External QR IPS", code: "IPS_EXTQR", business_type: :b2c,
+      payment_mode: :external_qr, strategy: :external_qr)
+  end
+  let(:redirect_pm) do
+    PaymentMethod.create!(name: "Redirect IPS", code: "IPS_REDIR", business_type: :b2c,
+      payment_mode: :redirect, strategy: :stripe_gateway)
+  end
 
   let!(:cash_appts) do
     branch # create first: Branch#initialize_payment_methods must see no company rows yet
@@ -115,6 +123,58 @@ RSpec.describe OrderProcessingV1::InitiatePaymentService do
         expect(txn.payment_method_id).to eq(cash_pm.id)
         expect(txn.invoice.reload.payment_status).to eq("paid")
         expect(stock.reload.pending).to eq(2)
+      end
+    end
+  end
+
+  let!(:external_appts) do
+    [
+      CompanyPaymentMethodAppointment.create!(company: company, payment_method: external_pm,
+        name: "Co extqr", code: "CO_IPS_EXTQR", business_type: :in_store, lifecycle_status: :active),
+      BranchPaymentMethodAppointment.create!(company: company, branch: branch, payment_method: external_pm,
+        name: "Br extqr", code: "BR_IPS_EXTQR", business_type: :in_store, lifecycle_status: :active)
+    ]
+  end
+  let!(:redirect_appts) do
+    [
+      CompanyPaymentMethodAppointment.create!(company: company, payment_method: redirect_pm,
+        name: "Co redir", code: "CO_IPS_REDIR", business_type: :in_store, lifecycle_status: :active),
+      BranchPaymentMethodAppointment.create!(company: company, branch: branch, payment_method: redirect_pm,
+        name: "Br redir", code: "BR_IPS_REDIR", business_type: :in_store, lifecycle_status: :active)
+    ]
+  end
+
+  describe "external qr mode" do
+    it "completes synchronously as its own tender without cash amounts" do
+      result = described_class.call(order: order, appointment: external_appts.last)
+
+      aggregate_failures do
+        expect(result.status).to eq("paid")
+        expect(result.qr_string).to be_nil
+        expect(result.cash_received_cents).to be_nil
+        expect(result.change_cents).to be_nil
+        expect(order.reload.workflow_status).to eq("paid")
+
+        txn = Transaction.find(result.transaction_id)
+        expect(txn.status).to eq("completed")
+        expect(txn.payment_method_id).to eq(external_pm.id)
+        expect(txn.cash_received_cents).to be_nil
+        expect(txn.change_cents).to be_nil
+        expect(txn.invoice.reload.payment_status).to eq("paid")
+        expect(stock.reload.pending).to eq(2)
+      end
+    end
+
+    it "rejects a redirect appointment instead of completing it" do
+      expect {
+        described_class.call(order: order, appointment: redirect_appts.last)
+      }.to raise_error(OrderProcessingV1::InvalidPaymentMethodError, /Unsupported POS payment mode/)
+
+      aggregate_failures do
+        expect(Transaction.count).to eq(0)
+        expect(Invoice.count).to eq(0)
+        expect(stock.reload.pending).to eq(0)
+        expect(order.reload.workflow_status).to eq("pending")
       end
     end
   end

@@ -511,6 +511,8 @@ export const dictionary = () => {
     "Confirm Top Up": { vi: "Xác Nhận Nạp Tiền" },
     "Not available": { vi: "Không khả dụng" },
     "Scan to Pay": { vi: "Quét Mã QR Để Thanh Toán" },
+    "External QR": { vi: "QR tại quầy" },
+    "Ask the customer to scan the printed QR code in the store. Press COMPLETE PAYMENT only after the payment is confirmed (for example, the bank speaker announcement).": { vi: "Nhờ khách quét mã QR in tại cửa hàng. Chỉ nhấn HOÀN TẤT THANH TOÁN sau khi đã xác nhận thanh toán (ví dụ: loa thông báo của ngân hàng)." },
     "Scan the QR code with your banking app to complete the top-up.": { vi: "Quét mã QR bằng ứng dụng ngân hàng để hoàn tất nạp tiền." },
     "Scan the QR code with your banking app to complete the payment.": { vi: "Quét mã QR bằng ứng dụng ngân hàng để hoàn tất thanh toán." },
     "Waiting for payment confirmation...": { vi: "Đang chờ xác nhận thanh toán..." },

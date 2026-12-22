@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2238
+labels: 2239
 last_verified: 2026-12-22
 ---
 
@@ -699,6 +699,7 @@ Never invent a translation for a label that is not here.
 | Express Kiosk | Kiosk nhanh |
 | Extend +30m | Gia hạn +30 phút |
 | External ID | ID bên ngoài |
+| External QR | QR tại quầy |
 | Extra column type | Loại cột bổ sung |
 | Extra columns | Cột bổ sung |
 | Extra Columns (advanced) | Cột bổ sung (nâng cao) |

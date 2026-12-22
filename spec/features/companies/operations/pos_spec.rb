@@ -39,6 +39,10 @@ property_mapping: cat.default_property_mapping).tap { |s| s.send(:sync_available
     PaymentMethod.create!(name: "Mock QR", code: "FE_MQR", business_type: :b2c,
       payment_mode: :qr, strategy: :mock_qr_gateway)
   end
+  let(:external_pm) do
+    PaymentMethod.create!(name: "External QR", code: "FE_EXTQR", business_type: :b2c,
+      payment_mode: :external_qr, strategy: :external_qr)
+  end
   let!(:method_appts) do
     branch # create first: Branch#initialize_payment_methods must see no company rows yet
     [
@@ -56,6 +60,15 @@ property_mapping: cat.default_property_mapping).tap { |s| s.send(:sync_available
     ]
   end
 
+  # External QR starts company-disabled with no branch row — the journey
+  # enables it and expects activation to sync the pre-existing branch.
+  let!(:external_appts) do
+    [
+      CompanyPaymentMethodAppointment.create!(company: company, payment_method: external_pm,
+        name: "Co extqr", code: "FE_CO_EXTQR", business_type: :in_store, lifecycle_status: :inactive)
+    ]
+  end
+
   before do
     Customer.ms_clear_index!
     sign_in(owner)
@@ -65,6 +78,27 @@ property_mapping: cat.default_property_mapping).tap { |s| s.send(:sync_available
 
   def add_to_cart(product)
     find('[data-action*="addToCart"]', text: product.name, wait: 10).click
+  end
+
+  def seed_client_cache
+    page.execute_script("localStorage.clear()")
+
+    company_data = JSON.parse(company.to_json).merge(
+      "branches" => [],
+      "departments" => [],
+      "roles" => []
+    )
+
+    payload = {
+      user: JSON.parse(company.user.to_json),
+      companies: [ company_data ],
+      enums: {},
+      employees: []
+    }
+
+    page.execute_script("localStorage.setItem('client_cache_data', arguments[0])", payload.to_json)
+    page.execute_script("localStorage.setItem('client_cache_version', 'forced')")
+    page.execute_script("document.cookie = 'client_cache_version=forced; path=/'")
   end
 
   def assign_tax(record, rate_bp: 800, name: "Sales tax", inclusive: false)
@@ -315,6 +349,94 @@ property_mapping: cat.default_property_mapping).tap { |s| s.send(:sync_available
     expect(page).to have_button("Cash", wait: 10)
     expect(page).to have_button("Mock QR")
     expect(page).not_to have_button("Card")
+  end
+
+  scenario "external QR end-to-end: enable at company, syncs to branch, cashier confirms at POS, tender lands in Store Manager" do
+    company_appointment = external_appts.first
+    product_a.update!(price_cents: 5_000)
+
+    # 1. Dashboard shows External QR disabled, with no banking to configure.
+    seed_client_cache
+    visit company_payment_method_appointments_path(company)
+    expect(page).to have_content("External QR", wait: 10)
+    expect(page).to have_content("Inactive")
+
+    # 2. Enable at company level.
+    visit edit_company_payment_method_appointment_path(company, company_appointment)
+    expect(page).to have_content("External QR", wait: 10)
+    expect(page).not_to have_content(/Bank Account Configuration/i)
+    expect(page).not_to have_field("payment_method_appointment[merchant_number]")
+
+    page.execute_script("document.querySelector('select[name=\"payment_method_appointment[lifecycle_status]\"]').value = 'active'")
+    click_button "Save Changes"
+
+    expect(page).to have_content("Payment method updated successfully", wait: 10)
+    expect(company_appointment.reload.lifecycle_status).to eq("active")
+
+    # 3. Activation synced the pre-existing branch; the branch modal shows it.
+    branch_appointment = BranchPaymentMethodAppointment.find_by!(
+      company: company, branch: branch, payment_method: external_pm
+    )
+    expect(branch_appointment.lifecycle_status).to eq("active")
+
+    visit company_branch_path(company, branch)
+    expect(page).to have_button("Payment Methods", wait: 10)
+    click_button "Payment Methods"
+    expect(page).to have_content("External QR", wait: 10)
+
+    # 4. POS: confirm-only panel, no cash amounts, then COMPLETE PAYMENT.
+    visit pos_path
+    add_to_cart(product_a)
+    click_button "External QR"
+    click_button "ORDER"
+
+    expect(page).to have_content(/scan the printed QR code/i, wait: 10)
+    expect(page).not_to have_selector('input[data-action*="updateCashReceived"]')
+    expect(page).not_to have_content("Change Due")
+
+    click_button "COMPLETE PAYMENT"
+
+    expect(page).to have_content(/receipt/i, wait: 10)
+    expect(page).to have_content("Paid", wait: 5)
+
+    order = Order.last
+    txn = Transaction.joins(:invoice).where(invoice: { order_id: order.id }).last
+    aggregate_failures do
+      expect(order.reload.workflow_status).to eq("paid")
+      expect(txn.payment_method_id).to eq(external_pm.id)
+      expect(txn.cash_received_cents).to be_nil
+      expect(txn.change_cents).to be_nil
+    end
+
+    click_button "New Sale"
+
+    # 5. Store Manager close sheet reports External QR as its own tender.
+    operation = create(:operation, company: company, branch: branch, operation_type: :store_manager)
+    visit "/companies/#{company.id}/operations/store_manager/#{operation.id}?branch_id=#{branch.id}"
+
+    click_button "Close shift"
+    expect(page).to have_content("Sales by tender", wait: 10)
+    expect(page).to have_content("External QR")
+    expect(page).to have_content("$50.00")
+  end
+
+  scenario "external QR is absent at POS while disabled at company level" do
+    visit pos_path
+
+    expect(page).to have_button("Cash", wait: 10)
+    expect(page).not_to have_button("External QR")
+  end
+
+  scenario "external QR is absent at POS when the branch switch is off" do
+    external_appts.first.update!(lifecycle_status: :active)
+    BranchPaymentMethodAppointment.find_by!(
+      company: company, branch: branch, payment_method: external_pm
+    ).update!(lifecycle_status: :inactive)
+
+    visit pos_path
+
+    expect(page).to have_button("Cash", wait: 10)
+    expect(page).not_to have_button("External QR")
   end
 
   scenario "mock QR one-click completes via websocket and shows the receipt" do

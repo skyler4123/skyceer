@@ -34,7 +34,7 @@ export default class Companies_PaymentMethodAppointments_EditController extends 
     const pm = a.payment_method
     const companyId = window.location.pathname.split("/")[2]
 
-      const showBanking = pm.payment_mode !== 'cash'
+      const showBanking = pm.payment_mode !== 'cash' && pm.payment_mode !== 'external_qr'
 
     const fields = `
       <div class="space-y-6">
@@ -51,7 +51,7 @@ export default class Companies_PaymentMethodAppointments_EditController extends 
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Payment Mode")}</label>
-            <p class="text-sm text-foreground font-medium">${pm.payment_mode}</p>
+            <p class="text-sm text-foreground font-medium">${pm.payment_mode === 'external_qr' ? translate("External QR") : pm.payment_mode}</p>
           </div>
           <div class="space-y-1">
             <label class="text-[10px] font-bold text-muted-foreground uppercase">${translate("Business Type")}</label>

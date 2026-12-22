@@ -23,7 +23,7 @@ RSpec.describe PaymentMethod, type: :model do
     it { should define_enum_for(:lifecycle_status) }
     it { should define_enum_for(:workflow_status) }
     it { should define_enum_for(:business_type).with_values(b2c: 0, b2b: 1) }
-    it { should define_enum_for(:payment_mode).with_values(qr: 0, redirect: 1, cash: 2) }
+    it { should define_enum_for(:payment_mode).with_values(qr: 0, redirect: 1, cash: 2, external_qr: 3) }
   end
 
   describe "strategy validation" do
@@ -46,7 +46,7 @@ RSpec.describe PaymentMethod, type: :model do
   describe "strategy enum" do
     it do
       should define_enum_for(:strategy).with_values(
-        cash: 0, wallet_auto_debit: 1,
+        cash: 0, wallet_auto_debit: 1, external_qr: 2,
         mock_qr_gateway: 10, mock_redirect_gateway: 11,
         stripe_gateway: 12, viet_qr_gateway: 13
       ).with_prefix
@@ -56,6 +56,10 @@ RSpec.describe PaymentMethod, type: :model do
   describe "#implemented_strategy?" do
     it "returns true for system payments" do
       expect(build(:payment_method, strategy: :cash, payment_mode: :cash)).to be_implemented_strategy
+    end
+
+    it "returns true for the external QR system payment" do
+      expect(build(:payment_method, strategy: :external_qr, payment_mode: :external_qr)).to be_implemented_strategy
     end
 
     it "returns true for gateways registered in this environment" do
@@ -88,11 +92,22 @@ RSpec.describe PaymentMethod, type: :model do
       expect(build(:payment_method, strategy: :viet_qr_gateway, payment_mode: :qr)).not_to be_auto_active_strategy
     end
 
+    it "returns false for external QR so companies opt in" do
+      expect(build(:payment_method, strategy: :external_qr, payment_mode: :external_qr)).not_to be_auto_active_strategy
+    end
+
     it "returns false when the strategy is hidden in this environment" do
       pm = build(:payment_method, strategy: :mock_qr_gateway, payment_mode: :qr)
       allow(pm).to receive(:strategy).and_return(nil)
 
       expect(pm).not_to be_auto_active_strategy
+    end
+  end
+
+  describe "#external_qr_payment?" do
+    it "is true only for the external QR strategy" do
+      expect(build(:payment_method, strategy: :external_qr, payment_mode: :external_qr)).to be_external_qr_payment
+      expect(build(:payment_method, strategy: :cash, payment_mode: :cash)).not_to be_external_qr_payment
     end
   end
 end
