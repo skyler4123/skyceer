@@ -67,6 +67,15 @@ class User < ApplicationRecord
   has_many :child_users, class_name: "User", foreign_key: "parent_user_id", dependent: :destroy
   has_many :assigned_company_tickets, class_name: "CompanyTicket",
            foreign_key: :assigned_user_id, dependent: :nullify
+  # System referral (owner-to-owner, above tenancy): one code/pool row and
+  # the appointments on either side. Destroyed with the user so account
+  # erasure leaves no referral linkage behind; already-allocated credits
+  # stay in company wallets (see Users::AccountErasureService).
+  has_one :system_referral, dependent: :destroy
+  has_many :system_referral_appointments_as_referrer, class_name: "SystemReferralAppointment",
+           foreign_key: :referrer_user_id, dependent: :destroy, inverse_of: :referrer_user
+  has_many :system_referral_appointments_as_referred, class_name: "SystemReferralAppointment",
+           foreign_key: :referred_user_id, dependent: :destroy, inverse_of: :referred_user
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, allow_nil: true, length: { minimum: 12 }
   validate :staff_email_must_be_allowlisted

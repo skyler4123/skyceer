@@ -18,6 +18,7 @@ en:
       dashboard: "Go to Dashboard"
       admin_dashboard: "Admin Dashboard"
       new_company: "New Company"
+      referral: "Referral"
     hero:
       badge: "Action-Based Credit Pricing · No Monthly Software Fees"
       title_primary: "One Account."

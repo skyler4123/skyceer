@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2213
-last_verified: 2026-12-21
+labels: 2238
+last_verified: 2026-12-22
 ---
 
 # UI labels
@@ -111,7 +111,11 @@ Never invent a translation for a label that is not here.
 | All spaces | Tất cả không gian |
 | All Statuses | Tất cả trạng thái |
 | All Types | Tất cả loại |
+| Allocate | Phân bổ |
+| Allocate your referral credits | Phân bổ tín dụng giới thiệu của bạn |
 | Allocated | Đã giữ |
+| Allocated to companies | Đã phân bổ vào công ty |
+| Allocations | Lượt phân bổ |
 | Allow keyword search on this column | Cho phép tìm kiếm từ khóa ở cột này |
 | Allow users to sort by this column | Cho phép người dùng sắp xếp theo cột này |
 | Amount | Số Tiền |
@@ -179,6 +183,7 @@ Never invent a translation for a label that is not here.
 | Available | Khả dụng |
 | Available all day | Trống cả ngày |
 | Available credits | Tín dụng khả dụng |
+| Available in your pool: | Khả dụng trong quỹ của bạn: |
 | Available now | Hiện có |
 | Available on desktop | Có sẵn trên máy tính |
 | Average order value | Giá trị đơn hàng trung bình |
@@ -412,11 +417,13 @@ Never invent a translation for a label that is not here.
 | Contractor | Nhà thầu |
 | Contractor · IT Telecom | Nhà thầu · IT Viễn thông |
 | Copied | Đã sao chép |
-| Copied to clipboard | Đã sao chép vào clipboard |
+| Copied to clipboard | Đã sao chép vào bộ nhớ tạm |
 | Copy Code | Sao Chép Mã |
+| Copy code | Sao chép mã |
 | Copy email | Sao chép email |
 | Copy failed — select the text manually | Sao chép thất bại — hãy chọn văn bản thủ công |
 | Copy headers | Sao chép tên cột |
+| Copy invite link | Sao chép liên kết mời |
 | Copy link | Sao chép liên kết |
 | Copy link to this question | Sao chép liên kết câu hỏi này |
 | Corpus version | Phiên bản kho tài liệu |
@@ -450,6 +457,7 @@ Never invent a translation for a label that is not here.
 | Credit Balance | Số Dư Tín Dụng |
 | Credits | Tín Dụng |
 | Credits Charged | Tín Dụng Đã Trừ |
+| Credits in your pool | Tín dụng trong quỹ của bạn |
 | Credits Remaining | Tín Dụng Còn Lại |
 | Credits remaining | Tín dụng còn lại |
 | Critical | Nghiêm trọng |
@@ -701,6 +709,7 @@ Never invent a translation for a label that is not here.
 | Failed | Không đạt |
 | Failed to add resource | Không thể thêm tài nguyên |
 | Failed to advance purchase | Không thể cập nhật quy trình |
+| Failed to allocate referral credits | Không thể phân bổ tín dụng giới thiệu |
 | Failed to approve import | Không duyệt được lần nhập |
 | Failed to approve request | Không thể duyệt yêu cầu |
 | Failed to cancel auto-renewal | Không hủy được tự động gia hạn |
@@ -765,6 +774,7 @@ Never invent a translation for a label that is not here.
 | Failed to load purchases | Không thể tải phiếu mua hàng |
 | Failed to load question | Không tải được câu hỏi |
 | Failed to load questions | Không tải được danh sách câu hỏi |
+| Failed to load referral program | Không tải được chương trình giới thiệu |
 | Failed to load refund | Tải hoàn tiền thất bại |
 | Failed to load refund form data | Tải dữ liệu biểu mẫu hoàn tiền thất bại |
 | Failed to load refunds | Tải danh sách hoàn tiền thất bại |
@@ -814,6 +824,7 @@ Never invent a translation for a label that is not here.
 | Failed to update visibility | Không thể cập nhật quyền xem |
 | Failed to upload CSV | Không tải được CSV lên |
 | Failed to upload file | Không thể tải tệp lên |
+| Failed to use referral code | Không thể dùng mã giới thiệu |
 | Failed to void the order | Hủy đơn hàng thất bại |
 | False | Sai |
 | FAQ | Câu hỏi thường gặp |
@@ -885,7 +896,7 @@ Never invent a translation for a label that is not here.
 | Good evening | Chào buổi tối |
 | Good morning | Chào buổi sáng |
 | Graded | Đã chấm |
-| Granted | Đã đồng ý |
+| Granted | Đã trao |
 | Grid view | Xem dạng lưới |
 | Gross margin | Biên lợi nhuận gộp |
 | Gross Pay | Lương gộp |
@@ -1446,6 +1457,7 @@ Never invent a translation for a label that is not here.
 | Pending released | Đã giải phóng giữ kho |
 | Pending Review | Chờ chấm |
 | Pending review | Chờ chấm |
+| People invited | Người đã mời |
 | Per employee per day | Mỗi nhân viên mỗi ngày |
 | Per minute | Mỗi phút |
 | Percentage | Phần trăm |
@@ -1597,6 +1609,10 @@ Never invent a translation for a label that is not here.
 | Reference | Mã tham chiếu |
 | Reference (required) | Tham chiếu (bắt buộc) |
 | Reference answer for manual grading | Đáp án tham khảo để chấm thủ công |
+| Referral | Giới thiệu |
+| Referral code | Mã giới thiệu |
+| Referral code applied | Đã áp dụng mã giới thiệu |
+| Referral credits allocated | Đã phân bổ tín dụng giới thiệu |
 | Refresh | Làm Mới |
 | Refresh now | Làm mới ngay |
 | Refresh orders | Làm mới đơn hàng |
@@ -1669,6 +1685,7 @@ Never invent a translation for a label that is not here.
 | Review question | Xem xét câu hỏi |
 | Reviewed by | Người xem xét |
 | Reviewing | Đang xem xét |
+| Rewarded | Đã được thưởng |
 | Rework | Làm Lại |
 | RFID Live Mode | Chế độ RFID trực tiếp |
 | Ring Organizer | Gọi người tổ chức |
@@ -2032,6 +2049,7 @@ Never invent a translation for a label that is not here.
 | Total Amount | Tổng tiền |
 | Total Bookings Today | Tổng đặt phòng hôm nay |
 | Total Budget | Ngân Sách Tổng |
+| Total earned | Tổng tín dụng đã nhận |
 | Total Files | Tổng tệp |
 | Total Folders | Tổng thư mục |
 | Total Payout (Net) | Tổng chi trả (ròng) |
@@ -2118,7 +2136,9 @@ Never invent a translation for a label that is not here.
 | Urgent | Khẩn cấp |
 | Urgent tickets | Thẻ khẩn cấp |
 | Usage | Sử dụng |
+| Use a referral code | Dùng mã giới thiệu |
 | Use company default | Dùng mặc định công ty |
+| Use referral code | Dùng mã giới thiệu |
 | Used | Đã dùng |
 | Used At | Dùng Lúc |
 | Used by | Đang dùng bởi |
@@ -2218,10 +2238,15 @@ Never invent a translation for a label that is not here.
 | Yes, cancel purge | Đúng, hủy xóa |
 | Yes, purge now | Đúng, xóa ngay |
 | Yes, retry purge | Đúng, thử lại |
+| You invited | Bạn đã mời |
+| You joined with a referral code | Bạn đã tham gia bằng mã giới thiệu |
+| You were invited | Bạn được mời |
 | Your account email | Email tài khoản của bạn |
 | Your Answer | Câu trả lời của bạn |
 | Your Managers | Quản lý của bạn |
 | Your rating | Đánh giá của bạn |
+| Your referral code | Mã giới thiệu của bạn |
+| Your referrals | Giới thiệu của bạn |
 | Zero-Stock Outages | Hết hàng hoàn toàn |
 | Zone A (East Wing) | Khu A (Cánh Đông) |
 | Zone B (Quiet Hub) | Khu B (Trung tâm yên tĩnh) |

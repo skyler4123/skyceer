@@ -1,11 +1,15 @@
 class Sessions::OmniauthController < ApplicationController
+  include ReferralStashConcern
+
   skip_before_action :verify_authenticity_token
   skip_before_action :authenticate
 
   def create
     @user = User.create_with(user_params).find_or_initialize_by(omniauth_params)
+    newly_created = @user.new_record?
 
     if @user.save
+      consume_system_referral_stash!(@user, newly_created: newly_created)
       session_record = @user.sessions.create!
       cookies.signed.permanent[:session_token] = { value: session_record.id, httponly: true }
 

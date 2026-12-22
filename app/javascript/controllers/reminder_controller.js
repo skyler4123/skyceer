@@ -11,7 +11,7 @@ import { Controller } from "@hotwired/stimulus"
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
 import { companyOffsetHours } from "controllers/helpers/time_helpers"
-import { toast, translate } from "controllers/helpers/ui_helpers"
+import { fetchJson, toast, translate } from "controllers/helpers/ui_helpers"
 
 dayjs.extend(utc)
 
@@ -35,6 +35,9 @@ export default class ReminderController extends Controller {
   // ---------------------------------------------------------------------------
   static triggers = [
     { key: "workday_greeting", at: "09:00", method: "workdayGreeting", surface: "both", clock: "local" },
+    // System referral nudge: every 6 company-clock hours = max 4/day across
+    // the full day. The method itself gates on owner + no granted referral.
+    { key: "system_referral_invite", every: { hours: 6 }, method: "systemReferralInvite", surface: "web", clock: "local" },
     // { key: "access_reminder", every: { hours: 4 }, method: "accessReminder", surface: "both", clock: "local" },
     // { key: "morning_reminder", at: "09:00", method: "morningReminder", surface: "web", clock: "utc" },
   ]
@@ -199,6 +202,19 @@ export default class ReminderController extends Controller {
   // ---------------------------------------------------------------------------
   // METHODS — the functions triggers run. Add one method per reminder.
   // ---------------------------------------------------------------------------
+  async systemReferralInvite() {
+    try {
+      const state = await fetchJson(`${Helpers.system_referral_path()}.json`)
+      if ((state?.stats?.granted_count || 0) > 0) return
+      toast({
+        type: "info",
+        message: translate("Share your referral code today — you both earn promo credits when a friend starts their company.")
+      })
+    } catch (error) {
+      // Non-owners get a 403 from the referral endpoint; stay silent.
+    }
+  }
+
   workdayGreeting() {
     toast({
       type: "info",

@@ -64,6 +64,12 @@ default: &default
     class: PurgeUsers::DueSweeperJob
     queue: default
     schedule: every day at 4am
+  # System referral daily grant: credits both referral pools once the
+  # referred user has become a company owner (pending appointments only).
+  system_referral_daily_grant_job:
+    class: SystemReferrals::DailyGrantJob
+    queue: default
+    schedule: every day at 3:30am
 
 
 development:

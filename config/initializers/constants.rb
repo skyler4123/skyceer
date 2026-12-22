@@ -500,6 +500,20 @@ MAX_COMPANIES_PER_OWNER = 3
 # companies. They land in promo_credit_balance so normal deductions drain them first.
 SIGNUP_PROMO_CREDITS = 1_000_000
 
+# System referral program (platform-level, owner-to-owner — NOT company
+# referral; `/referral` is reserved for a future company-scoped program).
+# Each side's promo credits are snapshotted onto the appointment at
+# redemption, granted into the user's referral pool by the daily grant job
+# once the referred user becomes a company owner, then allocated by the
+# owner into their own company wallets. See
+# docs/superpowers/plans/2026-12-22-system-referral.md.
+SYSTEM_REFERRAL_REFERRER_CREDITS = 250_000
+SYSTEM_REFERRAL_REFERRED_CREDITS = 250_000
+SYSTEM_REFERRAL_CODE_PREFIX = "REF"
+SYSTEM_REFERRAL_CODE_LENGTH = 8
+SYSTEM_REFERRAL_STASH_COOKIE = "referral_code"
+SYSTEM_REFERRAL_STASH_EXPIRY = 1.day
+
 # Per-country credit purchase tiers: money in CENTS → credits.
 # CompanyOrder validates its money_amount_cents/credit_amount against these.
 CREDIT_RATES = {

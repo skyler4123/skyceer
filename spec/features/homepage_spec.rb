@@ -254,6 +254,13 @@ RSpec.feature "Homepage", type: :feature, js: true do
       expect(page).to have_link("Go to Dashboard")
       expect(page).to have_selector("#header-admin-link.hidden", visible: :hidden)
     end
+
+    it "shows the Referral link to owners" do
+      visit root_path
+
+      expect(page).to have_link("Referral", wait: 10)
+      expect(page).to have_selector("#header-referral-link[href='/system_referral']")
+    end
   end
 
   describe "Signed in manager employee" do
@@ -271,6 +278,14 @@ RSpec.feature "Homepage", type: :feature, js: true do
 
       expect(page).to have_link("Go to Dashboard", wait: 10)
       expect(page).to have_no_link("New Company")
+    end
+
+    it "never shows the Referral link to employee users" do
+      visit root_path
+
+      expect(page).to have_link("Go to Dashboard", wait: 10)
+      expect(page).to have_selector("#header-referral-link.hidden", visible: :hidden)
+      expect(page).to have_no_link("Referral")
     end
 
     it "bounces a direct visit and shows the alert above the header, pushing it down" do

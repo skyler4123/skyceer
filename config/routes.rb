@@ -414,6 +414,12 @@ Rails.application.routes.draw do
   get "privacy", to: "legal#privacy", as: :privacy
   get "terms", to: "legal#terms", as: :terms
   resource :privacy_center, only: %i[ show update ], controller: "privacy_centers"
+  # System referral (platform-level owner-to-owner program; `/referral` is
+  # reserved for a future company-scoped program).
+  resource :system_referral, only: %i[ show ], controller: "system_referrals" do
+    post :redeem
+    post :allocate
+  end
   get "privacy_center/delete_account", to: "privacy_centers#delete_account", as: :delete_account_privacy_center
   delete "privacy_center/delete_account", to: "privacy_centers#destroy_account"
   get "privacy_center/restore_account", to: "privacy_centers#restore_account", as: :restore_account_privacy_center

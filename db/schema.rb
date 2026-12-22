@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -9650,6 +9650,76 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
     t.index ["workflow_status"], name: "index_suppliers_on_workflow_status"
   end
 
+  create_table "system_referral_allocations", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "system_referral_id", null: false
+    t.uuid "company_id", null: false
+    t.bigint "credits", null: false
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_type"], name: "index_system_referral_allocations_on_business_type"
+    t.index ["company_id"], name: "index_system_referral_allocations_on_company_id"
+    t.index ["discarded_at"], name: "index_system_referral_allocations_on_discarded_at"
+    t.index ["lifecycle_status"], name: "index_system_referral_allocations_on_lifecycle_status"
+    t.index ["system_referral_id", "created_at"], name: "idx_on_system_referral_id_created_at_d2da1374b4"
+    t.index ["system_referral_id"], name: "index_system_referral_allocations_on_system_referral_id"
+    t.index ["workflow_status"], name: "index_system_referral_allocations_on_workflow_status"
+  end
+
+  create_table "system_referral_appointments", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "system_referral_id", null: false
+    t.uuid "referrer_user_id", null: false
+    t.uuid "referred_user_id", null: false
+    t.bigint "referrer_credits", null: false
+    t.bigint "referred_credits", null: false
+    t.datetime "granted_at"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_type"], name: "index_system_referral_appointments_on_business_type"
+    t.index ["discarded_at"], name: "index_system_referral_appointments_on_discarded_at"
+    t.index ["granted_at"], name: "index_system_referral_appointments_pending", where: "(granted_at IS NULL)"
+    t.index ["lifecycle_status"], name: "index_system_referral_appointments_on_lifecycle_status"
+    t.index ["referred_user_id"], name: "index_system_referral_appointments_on_referred_user_id", unique: true
+    t.index ["referrer_user_id"], name: "index_system_referral_appointments_on_referrer_user_id"
+    t.index ["system_referral_id"], name: "index_system_referral_appointments_on_system_referral_id"
+    t.index ["workflow_status"], name: "index_system_referral_appointments_on_workflow_status"
+  end
+
+  create_table "system_referrals", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "code", null: false
+    t.bigint "available_credits", default: 0, null: false
+    t.bigint "earned_credits", default: 0, null: false
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_type"], name: "index_system_referrals_on_business_type"
+    t.index ["code"], name: "index_system_referrals_on_code", unique: true
+    t.index ["discarded_at"], name: "index_system_referrals_on_discarded_at"
+    t.index ["lifecycle_status"], name: "index_system_referrals_on_lifecycle_status"
+    t.index ["user_id"], name: "index_system_referrals_on_user_id", unique: true
+    t.index ["workflow_status"], name: "index_system_referrals_on_workflow_status"
+  end
+
   create_table "systems", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "company_id"
     t.string "email"
@@ -11466,6 +11536,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000001) do
   add_foreign_key "suppliers", "companies"
   add_foreign_key "suppliers", "payment_terms"
   add_foreign_key "suppliers", "property_mappings"
+  add_foreign_key "system_referral_allocations", "companies"
+  add_foreign_key "system_referral_allocations", "system_referrals"
+  add_foreign_key "system_referral_appointments", "system_referrals"
+  add_foreign_key "system_referral_appointments", "users", column: "referred_user_id"
+  add_foreign_key "system_referral_appointments", "users", column: "referrer_user_id"
+  add_foreign_key "system_referrals", "users"
   add_foreign_key "systems", "companies"
   add_foreign_key "table_config_logs", "categories"
   add_foreign_key "table_config_logs", "companies"
