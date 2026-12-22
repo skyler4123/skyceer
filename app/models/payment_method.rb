@@ -7,8 +7,8 @@
 # company/branch scoping and merchant credentials live on the appointment rows,
 # not here (see docs/PAYMENT_METHODS.md).
 # How it works: has_many company/branch payment method appointments and
-# transactions (nullify). system_payment? covers cash and wallet auto-debit
-# strategies; strategy is required for external gateways. implemented_strategy?
+# transactions (nullify). system_payment? covers cash, wallet auto-debit and
+# external QR strategies; strategy is required for external gateways. implemented_strategy?
 # reports whether the running environment can process the strategy (system
 # payment or a class registered in GATEWAY_STRATEGY_CLASSES); production hides
 # the mock strategies, so their rows are skipped when company appointments seed.
@@ -45,9 +45,10 @@ class PaymentMethod < ApplicationRecord
     b2b: 1
   }
   enum :payment_mode, {
-    qr: 0,          # Frontend: Render dynamic/static QR code
-    redirect: 1,    # Frontend: Redirect window to hosted provider page
-    cash: 2         # Frontend: Display manual drawer / receipt instructions
+    qr: 0,           # Frontend: Render dynamic/static QR code
+    redirect: 1,     # Frontend: Redirect window to hosted provider page
+    cash: 2,         # Frontend: Display manual drawer / receipt instructions
+    external_qr: 3   # Frontend: Confirm-only — customer pays the store's printed QR outside the app
   }
   enum :strategy, GATEWAY_STRATEGIES, prefix: true
   # --- Associations ---
@@ -82,7 +83,11 @@ class PaymentMethod < ApplicationRecord
     strategy_cash?
   end
 
+  def external_qr_payment?
+    strategy_external_qr?
+  end
+
   def system_payment?
-    strategy_cash? || strategy_wallet_auto_debit?
+    strategy_cash? || strategy_wallet_auto_debit? || strategy_external_qr?
   end
 end

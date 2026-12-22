@@ -1,11 +1,12 @@
 # Global PaymentMethod catalog — one record per gateway strategy. Runs in every
 # environment through Seed::Global::Seeder; mock rows are excluded in production.
-# Cash is a system payment (no gateway). Other strategies resolve to a
-# gateway implementation class via GATEWAY_STRATEGY_CLASSES.
+# Cash and External QR are system payments (no gateway). Other strategies
+# resolve to a gateway implementation class via GATEWAY_STRATEGY_CLASSES.
 
 class Seed::Global::PaymentMethodService
   PAYMENT_METHODS = [
     { name: "Cash",            code: "CASH",        business_type: :b2c, strategy: :cash,              payment_mode: :cash,    lifecycle_status: :active },
+    { name: "External QR",     code: "EXTERNAL_QR", business_type: :b2c, strategy: :external_qr,       payment_mode: :external_qr, lifecycle_status: :active },
     { name: "Credit Card",     code: "STRIPE",      business_type: :b2c, strategy: :stripe_gateway,    payment_mode: :redirect },
     { name: "VietQR Transfer", code: "VIETQR",      business_type: :b2c, strategy: :viet_qr_gateway,   payment_mode: :qr }
   ].freeze

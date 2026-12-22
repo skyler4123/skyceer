@@ -283,6 +283,40 @@ RSpec.feature "Companies::PaymentMethodAppointments Management", type: :feature,
     end
   end
 
+  describe "external qr payment" do
+    let!(:pm_external) { create(:payment_method, name: "External QR", code: "EXTERNAL_QR", business_type: :b2c, payment_mode: :external_qr, strategy: :external_qr, country: 840) }
+    let!(:external_appointment) do
+      CompanyPaymentMethodAppointment.create!(
+        company: company, payment_method: pm_external,
+        name: "#{pm_external.name} for #{company.name}",
+        code: "EXT-TEST-#{SecureRandom.hex(4).upcase}",
+        business_type: :in_store,
+        lifecycle_status: :inactive
+      )
+    end
+
+    scenario "shows the external QR row with no banking configured" do
+      sign_in(admin_user)
+      seed_client_cache
+      visit company_payment_method_appointments_path(company)
+
+      expect(page).to have_content("External QR", wait: 10)
+      expect(page).not_to have_content("external_qr")
+      expect(page).to have_content("Inactive")
+    end
+
+    scenario "does not show banking fields for external qr payment mode" do
+      sign_in(admin_user)
+      seed_client_cache
+
+      visit edit_company_payment_method_appointment_path(company, external_appointment)
+
+      expect(page).to have_content("External QR", wait: 10)
+      expect(page).not_to have_content(/Bank Account Configuration/i)
+      expect(page).not_to have_field("payment_method_appointment[merchant_number]")
+    end
+  end
+
   describe "edge cases" do
     scenario "appointments are pre-created as inactive for all matching payment methods" do
       create_all_appointments

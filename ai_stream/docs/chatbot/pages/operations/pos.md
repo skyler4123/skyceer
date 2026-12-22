@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [operations, console-store-manager, sales-orders, platform-payment-methods]
-last_verified: 2026-12-05
+last_verified: 2026-12-22
 ---
 
 # POS
@@ -31,7 +31,9 @@ The POS is also available on mobile from the **Operations** tab.
 - A product area with search and a catalog limit, so the cashier types instead of scrolling.
 - A cart that says “Cart is empty” until the first item is added.
 - The **Active Customer** slot, where the customer for the sale is attached.
-- The payment area: the total, the method, the cash received, and the change.
+- The payment area: the total, the method, the cash received, and the change. With
+  **External QR** selected there is no cash amount to enter — only an instruction to confirm
+  the customer paid before completing the sale.
 - The branch name and the cashier for the session.
 
 ## Buttons and destinations
@@ -51,6 +53,10 @@ The POS is also available on mobile from the **Operations** tab.
 - **Cash received is less than the total** blocks a cash sale until the amount matches or
   exceeds the total.
 - Only payment methods enabled for the company and switched on for the branch are offered.
+- With **External QR**, the customer pays by scanning the QR code printed in the store. The
+  cashier presses **COMPLETE PAYMENT** only after the payment is confirmed outside POS (for
+  example, the bank speaker announcement). External QR sales are not cash sale amounts, so
+  they do not change the cash received or change due.
 - A completed sale writes an order and, where the flow requires it, a receipt.
 - Discount codes must be active, in date, and unused.
 - POS does not refund a paid sale; refunds use the Refunds workflow. It also does not split one

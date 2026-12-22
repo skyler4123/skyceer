@@ -72,6 +72,7 @@ export default class Admin_PaymentMethods_EditController extends Admin_LayoutCon
               <option value="qr" ${pm.payment_mode === 'qr' ? 'selected' : ''}>QR Code</option>
               <option value="redirect" ${pm.payment_mode === 'redirect' ? 'selected' : ''}>Redirect</option>
               <option value="cash" ${pm.payment_mode === 'cash' ? 'selected' : ''}>Cash</option>
+              <option value="external_qr" ${pm.payment_mode === 'external_qr' ? 'selected' : ''}>External QR</option>
             </select>
           </div>
 
@@ -94,6 +95,7 @@ export default class Admin_PaymentMethods_EditController extends Admin_LayoutCon
               <option value="mock_redirect_gateway" ${pm.strategy === 'mock_redirect_gateway' ? 'selected' : ''}>Mock Redirect Gateway</option>
               <option value="stripe_gateway" ${pm.strategy === 'stripe_gateway' ? 'selected' : ''}>Stripe Gateway</option>
               <option value="viet_qr_gateway" ${pm.strategy === 'viet_qr_gateway' ? 'selected' : ''}>VietQR Gateway</option>
+              <option value="external_qr" ${pm.strategy === 'external_qr' ? 'selected' : ''}>External QR</option>
             </select>
           </div>
 

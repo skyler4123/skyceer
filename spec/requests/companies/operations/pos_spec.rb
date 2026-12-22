@@ -77,6 +77,21 @@ RSpec.describe "Companies::Operations::Pos", type: :request do
     expect(service_row["stock_quantity"]).to be_nil
   end
 
+  it "includes an active external QR branch method in the payment methods payload" do
+    external_pm = PaymentMethod.create!(name: "External QR", code: "POS_REQ_EXTQR", business_type: :b2c,
+      payment_mode: :external_qr, strategy: :external_qr)
+    CompanyPaymentMethodAppointment.create!(company: company, payment_method: external_pm,
+      name: "Company extqr", code: "POS_REQ_CO_EXTQR", business_type: :in_store, lifecycle_status: :active)
+    BranchPaymentMethodAppointment.create!(company: company, branch: branch, payment_method: external_pm,
+      name: "Branch extqr", code: "POS_REQ_BR_EXTQR", business_type: :in_store, lifecycle_status: :active)
+
+    body = show_payload
+
+    expect(body["payment_methods"]).to include(
+      hash_including("name" => "External QR", "payment_mode" => "external_qr", "strategy" => "external_qr")
+    )
+  end
+
   it "does not leak another company's catalog" do
     other = Seed::CompanyService.new(user: create(:user, :company_owner), country: :us, business_type: :retail).tap(&:save!)
     other_branch = create(:branch, company: other)

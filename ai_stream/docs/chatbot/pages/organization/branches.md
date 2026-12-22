@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [organization-departments, organization-employees, organization-facilities, platform-payment-methods]
-last_verified: 2026-12-05
+last_verified: 2026-12-22
 ---
 
 # Branches
@@ -70,6 +70,8 @@ The branch detail page shows the code badge, **Type**, **Status**, **Category**,
 - Payment methods are switched per branch. A method that is turned off for the whole
   company cannot be turned on for a branch: the switch is disabled and says “Enable at
   company level first”.
+- When a method such as **External QR** is enabled for the company, existing branches gain
+  its switch already on; switch it off here to stop accepting it at that branch.
 - A payment switch saves immediately and reloads the page. There is no Save button in
   that dialog.
 - Branches cannot be deleted from this page.

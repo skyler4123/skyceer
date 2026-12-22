@@ -32,8 +32,37 @@ class CompanyPaymentMethodAppointment < ApplicationRecord
   validate :payment_method_country_matches_company
 
   after_update :cascade_lifecycle_to_branch_appointments, if: :saved_change_to_lifecycle_status?
+  after_update :sync_branch_appointments_on_external_qr_activation, if: :external_qr_just_activated?
 
   private
+
+  # External QR is opt-in after branches may already exist, and branch rows
+  # are only copied at branch creation — so activation (not creation) must
+  # materialize them. Scoped to External QR; other methods keep the
+  # copy-on-create behaviour.
+  def external_qr_just_activated?
+    saved_change_to_lifecycle_status? && lifecycle_status == "active" &&
+      payment_method&.payment_mode == "external_qr"
+  end
+
+  def sync_branch_appointments_on_external_qr_activation
+    company.branches.find_each do |branch|
+      BranchPaymentMethodAppointment.find_or_create_by!(
+        branch: branch,
+        payment_method: payment_method,
+        company: company
+      ) do |a|
+        a.name = "#{name} for #{branch.name}"
+        a.code = "#{code}-BR-#{SecureRandom.hex(3).upcase}"
+        a.business_type = business_type
+        a.lifecycle_status = :active
+        a.workflow_status = workflow_status
+        a.merchant_number = merchant_number
+        a.merchant_name = merchant_name
+        a.merchant_id = merchant_id
+      end
+    end
+  end
 
   def payment_method_country_matches_company
     return unless payment_method && company

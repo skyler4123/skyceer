@@ -41,7 +41,7 @@ module StoreManagerSpecHelpers
     payment_method = create(
       :payment_method,
       payment_mode: tender,
-      strategy: tender == :cash ? :cash : :mock_qr_gateway
+      strategy: { cash: :cash, external_qr: :external_qr }.fetch(tender.to_sym, :mock_qr_gateway)
     )
     Transaction.create!(
       company: company,

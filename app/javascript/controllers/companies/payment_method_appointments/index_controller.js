@@ -26,15 +26,16 @@ export default class Companies_PaymentMethodAppointments_IndexController extends
   contentHTML() {
     const rows = this.paymentMethodAppointments.length > 0
       ? this.paymentMethodAppointments.map(pma => {
-        const hasBanking = pma.payment_mode !== 'cash' && (pma.merchant_number || pma.merchant_name || pma.merchant_id)
-        const bankingLabel = pma.payment_mode === 'cash' ? '—'
+        const hasNoBanking = pma.payment_mode === 'cash' || pma.payment_mode === 'external_qr'
+        const hasBanking = !hasNoBanking && (pma.merchant_number || pma.merchant_name || pma.merchant_id)
+        const bankingLabel = hasNoBanking ? '—'
           : hasBanking ? `<span class="text-success font-medium">${translate("Configured")}</span>`
           : `<span class="text-warning font-medium">${translate("Not Set")}</span>`
         return `
         <tr class="border-b border-line last:border-0">
           <td class="py-4 px-6 text-sm font-medium text-foreground">${pma.name}</td>
           <td class="py-4 px-6 text-sm text-muted-foreground">${pma.code}</td>
-          <td class="py-4 px-6 text-sm text-muted-foreground">${pma.payment_mode}</td>
+          <td class="py-4 px-6 text-sm text-muted-foreground">${pma.payment_mode === 'external_qr' ? translate("External QR") : pma.payment_mode}</td>
           <td class="py-4 px-6 text-sm">${bankingLabel}</td>
           <td class="py-4 px-6">${Helpers.statusBadge(pma.lifecycle_status === 'active' ? 'active' : 'inactive')}</td>
           <td class="py-4 px-6 text-right">
