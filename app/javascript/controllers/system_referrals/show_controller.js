@@ -28,14 +28,6 @@ export default class SystemReferrals_ShowController extends Controller {
     return value ? Helpers.utcTime(value) : ""
   }
 
-  shareText() {
-    const state = this.state || {}
-    return translate("Join me on {system} — sign up with my link and we both get {credits} promo credits: {link}")
-      .replace("{system}", SYSTEM_NAME)
-      .replace("{credits}", Number(state.referrer_credits || 0).toLocaleString())
-      .replace("{link}", state.share_link || "")
-  }
-
   async copyText(event) {
     const text = event.currentTarget.dataset.copyText || ""
     try {
@@ -138,7 +130,7 @@ export default class SystemReferrals_ShowController extends Controller {
             <div class="mt-4 flex flex-wrap items-center gap-3">
               <span class="rounded-lg border border-line bg-muted px-4 py-2 font-mono text-lg font-bold text-foreground">${state.code || "—"}</span>
               <button type="button" class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground cursor-pointer" data-action="click->${this.identifier}#copyText" data-copy-text="${state.code || ""}">${translate("Copy code")}</button>
-              <button type="button" class="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground cursor-pointer" data-action="click->${this.identifier}#copyText" data-copy-text="${this.shareText()}">${translate("Copy invite link")}</button>
+              <button type="button" class="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground cursor-pointer" data-action="click->${this.identifier}#copyText" data-copy-text="${state.share_link || ""}">${translate("Copy invite link")}</button>
             </div>
             <p class="mt-3 break-all text-xs text-muted-foreground">${state.share_link || ""}</p>
           </div>

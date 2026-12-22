@@ -24,6 +24,20 @@ RSpec.feature "System referral page", type: :feature, js: true do
     expect(page).to have_content("Pending")
   end
 
+  scenario "copy invite link button copies only the URL" do
+    visit system_referral_path
+
+    expect(page).to have_selector("h1", text: "Referral", wait: 10)
+    code = SystemReferral.find_by(user: owner).code
+    expect(page).to have_selector("button[data-copy-text$='sign_up?ref=#{code}']", wait: 10)
+    copied = page.evaluate_script(
+      "document.querySelector(\"button[data-copy-text$='sign_up?ref=#{code}']\")?.dataset.copyText"
+    )
+    expect(copied).to end_with("/sign_up?ref=#{code}")
+    expect(copied).not_to include(" ")
+    expect(page).to have_no_content("Join me on")
+  end
+
   scenario "owner pastes a valid code and it becomes pending" do
     other = create(:system_referral)
 
