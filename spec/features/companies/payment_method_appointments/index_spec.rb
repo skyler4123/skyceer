@@ -228,6 +228,10 @@ RSpec.feature "Companies::PaymentMethodAppointments Management", type: :feature,
       visit edit_company_payment_method_appointment_path(company, appointment)
 
       expect(page).to have_content("Cash", wait: 10)
+      expect(page).to have_content("How this method works")
+      expect(page).to have_content("Nothing to fill in")
+      expect(page).to have_content("amount received")
+      expect(page).to have_content("change due")
       expect(page).not_to have_content(/Bank Account Configuration/i)
       expect(page).not_to have_field("payment_method_appointment[merchant_number]")
     end
@@ -256,6 +260,8 @@ RSpec.feature "Companies::PaymentMethodAppointments Management", type: :feature,
       visit edit_company_payment_method_appointment_path(company, qr_appointment)
 
       expect(page).to have_content("Mock QR", wait: 10)
+      expect(page).to have_content("How this method works")
+      expect(page).to have_content("payments land in this account")
       expect(page).to have_content(/Bank Account Configuration/i)
       expect(page).to have_field("payment_method_appointment[merchant_number]")
       expect(page).to have_field("payment_method_appointment[merchant_name]")
@@ -312,8 +318,41 @@ RSpec.feature "Companies::PaymentMethodAppointments Management", type: :feature,
       visit edit_company_payment_method_appointment_path(company, external_appointment)
 
       expect(page).to have_content("External QR", wait: 10)
+      expect(page).to have_content("How this method works")
+      expect(page).to have_content("printed QR code")
+      expect(page).to have_content("each branch can then switch it on")
       expect(page).not_to have_content(/Bank Account Configuration/i)
       expect(page).not_to have_field("payment_method_appointment[merchant_number]")
+    end
+  end
+
+  describe "edit page - redirect payment" do
+    let!(:redirect_appointment) do
+      CompanyPaymentMethodAppointment.create!(
+        company: company,
+        payment_method: pm_redirect,
+        name: "#{pm_redirect.name} for #{company.name}",
+        code: "REDIRECT-EDIT-TEST-#{SecureRandom.hex(4).upcase}",
+        business_type: :in_store,
+        lifecycle_status: :active,
+        merchant_number: "1234567890",
+        merchant_name: company.name,
+        merchant_id: "MID-TEST"
+      )
+    end
+
+    scenario "shows the method guide and banking fields for redirect payment mode" do
+      sign_in(admin_user)
+      seed_client_cache
+
+      visit edit_company_payment_method_appointment_path(company, redirect_appointment)
+
+      expect(page).to have_content("Mock Redirect", wait: 10)
+      expect(page).to have_content("How this method works")
+      expect(page).to have_content("hosted payment page")
+      expect(page).to have_content("the provider's page")
+      expect(page).to have_content(/Bank Account Configuration/i)
+      expect(page).to have_field("payment_method_appointment[merchant_number]")
     end
   end
 

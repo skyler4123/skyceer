@@ -27,11 +27,48 @@ export default class Companies_PaymentMethodAppointments_EditController extends 
     })
   }
 
+  modeGuide(paymentMode) {
+    const guides = {
+      cash: {
+        icon: "payments",
+        what: "The customer pays in physical cash at checkout.",
+        how: "At POS, the cashier enters the amount received and the system calculates the change due.",
+        doHere: "Nothing to fill in — there is no bank account or gateway to configure. Just set Enabled or Disabled and save."
+      },
+      external_qr: {
+        icon: "qr_code_scanner",
+        what: "The customer pays by scanning your store's own printed QR code with their banking app, outside Skyceer.",
+        how: "At POS, the customer scans the QR code printed in the store. The cashier completes the sale only after confirming the payment arrived — for example, the bank speaker announcement.",
+        doHere: "Nothing to fill in — your printed QR code lives outside Skyceer, so there are no banking details to enter here. Enable the method and save; each branch can then switch it on."
+      },
+      qr: {
+        icon: "qr_code_2",
+        what: "Skyceer shows a QR code for the payment amount at checkout.",
+        how: "At POS, the customer scans the QR code shown on screen with their banking app to pay.",
+        doHere: "Enter your bank account number, account holder name, and merchant or terminal ID. These details are embedded in the QR code so payments land in this account."
+      },
+      redirect: {
+        icon: "open_in_new",
+        what: "The customer is sent to the payment provider's hosted payment page to finish paying.",
+        how: "The customer completes the payment on the provider's page instead of paying inside Skyceer.",
+        doHere: "Enter your bank account number, account holder name, and merchant or terminal ID so the provider can route payments to you."
+      }
+    }
+
+    return guides[paymentMode] || {
+      icon: "payments",
+      what: "This is one of the ways your company can take payment at checkout.",
+      how: "Customers use this method at POS or checkout once it is enabled.",
+      doHere: "Fill in any settings shown below, set Enabled or Disabled, and save."
+    }
+  }
+
   contentHTML() {
     const a = this.appointment
     if (!a) return '<div class="p-8 text-center text-muted-foreground">Payment method not found.</div>'
 
     const pm = a.payment_method
+    const guide = this.modeGuide(pm.payment_mode)
     const companyId = window.location.pathname.split("/")[2]
 
       const showBanking = pm.payment_mode !== 'cash' && pm.payment_mode !== 'external_qr'
@@ -45,6 +82,18 @@ export default class Companies_PaymentMethodAppointments_EditController extends 
           <div>
             <h2 class="text-xl font-bold text-foreground">${pm.name}</h2>
             <p class="text-sm text-muted-foreground">${pm.code}</p>
+          </div>
+        </div>
+
+        <div class="bg-muted border border-line rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="material-symbols-outlined text-[18px] text-primary">${guide.icon}</span>
+            <h3 class="text-sm font-bold text-foreground">${translate("How this method works")}</h3>
+          </div>
+          <div class="space-y-2 text-sm">
+            <p><span class="font-semibold text-foreground">${translate("What it is")}:</span> <span class="text-muted-foreground">${translate(guide.what)}</span></p>
+            <p><span class="font-semibold text-foreground">${translate("How customers pay")}:</span> <span class="text-muted-foreground">${translate(guide.how)}</span></p>
+            <p><span class="font-semibold text-foreground">${translate("What you do here")}:</span> <span class="text-muted-foreground">${translate(guide.doHere)}</span></p>
           </div>
         </div>
 

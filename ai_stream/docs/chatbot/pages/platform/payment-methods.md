@@ -38,16 +38,18 @@ A table with **Name**, **Code**, **Mode**, **Banking**, **Status**, and **Action
   details are filled in.
 - The edit action opens the configuration page for that method.
 
-The configuration page has **Banking** details with **Mode**, **Business Type**, **Bank
-Account Number**, and **Code**, plus an explanation that the banking details are what the
-company uses to receive payments through that method.
+The configuration page opens with a **How this method works** block — **What it is**, **How
+customers pay**, and **What you do here** — written for that method: what the customer does
+at POS, and whether there is anything to fill in here. Below it are **Mode**, **Business
+Type**, the **Status** switch (Enabled/Disabled), and, for methods that need them, **Banking**
+details with **Bank Account Number**, **Account Holder Name**, and **Merchant / Terminal ID**.
 
 ## Buttons and destinations
 
 | Control | Exact label | What it does | Destination |
 |---|---|---|---|
 | Configure | edit action | Opens the method's banking settings | Opens the edit page |
-| Save | **Save Changes** | Saves the banking details | Returns with a success message |
+| Save | **Save Changes** | Saves the status and any banking details | Returns with a success message |
 | Cancel | **Cancel** | Leaves without saving | Returns to the list |
 
 ## Rules and consequences
@@ -56,8 +58,11 @@ company uses to receive payments through that method.
   company; the branch switch is on **Organization** → **Branches**.
 - **Status** controls whether a method is available at all. **Banking** tells you whether
   it is ready to receive money.
-- Banking details are optional for cash, but required before a money method can actually
-  be used.
+- For QR and redirect methods, the banking details on the configuration page are what
+  route the payment to the company — for QR they are embedded in the QR code.
+- **Cash** needs no setup here: there is no bank account or gateway to configure, so the
+  page only asks you to enable or disable the method. At POS the cashier enters the amount
+  received and the system calculates the change due.
 - **External QR** needs no banking details in Skyceer: the store's printed QR code lives
   outside the system. It starts disabled for the company; enable it here (just the status,
   nothing to fill in), and a switch appears for each branch. The cashier confirms each

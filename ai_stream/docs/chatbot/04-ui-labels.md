@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2239
+labels: 2243
 last_verified: 2026-12-22
 ---
 
@@ -938,9 +938,11 @@ Never invent a translation for a label that is not here.
 | Hours | Giờ |
 | Hours Worked | Giờ làm việc |
 | Housekeeping | Buồng phòng |
+| How customers pay | Khách thanh toán như thế nào |
 | How it works | Cách hoạt động |
 | How properties work | Cách thuộc tính hoạt động |
 | How the rate applies | Cách áp dụng thuế suất |
+| How this method works | Phương thức này hoạt động như thế nào |
 | How this payroll is calculated | Cách tính bảng lương này |
 | I accept the Privacy Policy | Tôi chấp nhận Chính sách quyền riêng tư |
 | I accept the Terms of Service | Tôi chấp nhận Điều khoản dịch vụ |
@@ -2213,9 +2215,11 @@ Never invent a translation for a label that is not here.
 | Welcome back | Chào mừng trở lại |
 | WH Available | Kho sẵn có |
 | WH: | Kho: |
+| What it is | Đây là gì |
 | What it means | Ý nghĩa |
 | What will be deleted | Những gì sẽ bị xóa |
 | What will not be deleted | Những gì sẽ không bị xóa |
+| What you do here | Bạn cần làm gì tại đây |
 | What you're importing | Bạn đang nhập gì |
 | Who it applies to | Đối tượng áp dụng |
 | Whole number | Số nguyên |
