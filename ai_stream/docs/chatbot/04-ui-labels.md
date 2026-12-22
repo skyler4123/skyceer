@@ -3,7 +3,7 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2243
+labels: 2244
 last_verified: 2026-12-22
 ---
 
@@ -1365,6 +1365,7 @@ Never invent a translation for a label that is not here.
 | Open POS | Mở POS |
 | Open purchase | Mở đơn mua |
 | Open Reception | Mở Lễ tân |
+| Open Referral page | Mở trang Giới thiệu. |
 | Open scorecard | Mở bảng điểm |
 | Open stock ledger | Mở sổ tồn kho |
 | Open Store Manager | Mở quản lý cửa hàng |

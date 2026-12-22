@@ -4066,5 +4066,6 @@ export const dictionary = () => {
     "(optional)": { vi: "không bắt buộc" },
     "Applied from your invitation link — remove ref from the address bar to sign up without a referral.": { vi: "Đã áp dụng từ liên kết mời của bạn — hãy xóa ref trên thanh địa chỉ để đăng ký không qua giới thiệu." },
     "Share your referral code today — you both earn promo credits when a friend starts their company.": { vi: "Hãy chia sẻ mã giới thiệu hôm nay — cả hai bạn đều nhận tín dụng khuyến mãi khi bạn bè khởi tạo công ty." },
+    "Open Referral page": { vi: "Mở trang Giới thiệu." },
   }
 }

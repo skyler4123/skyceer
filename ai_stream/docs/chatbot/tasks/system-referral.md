@@ -65,7 +65,8 @@ receives them and how much.
 - An owner with several companies allocates pool credits company by company;
   employees cannot allocate referral credits.
 - The Referral page is available on the web. The in-app reminder appears only
-  on the web and stops once your first invited friend has been rewarded.
+  on the web, carries an **Open Referral page** link straight to this page, and
+  stops once your first invited friend has been rewarded.
 
 ## If something goes wrong
 

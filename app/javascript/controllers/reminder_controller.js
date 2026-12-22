@@ -203,12 +203,20 @@ export default class ReminderController extends Controller {
   // METHODS — the functions triggers run. Add one method per reminder.
   // ---------------------------------------------------------------------------
   async systemReferralInvite() {
+    // Already on the referral page: the link would only reload it.
+    if (window.location.pathname === Helpers.system_referral_path()) return
+
     try {
       const state = await fetchJson(`${Helpers.system_referral_path()}.json`)
       if ((state?.stats?.granted_count || 0) > 0) return
       toast({
         type: "info",
-        message: translate("Share your referral code today — you both earn promo credits when a friend starts their company.")
+        // Longer than the 3s default so there is time to click the link;
+        // stopOnFocus pauses the timer while hovered.
+        duration: 10000,
+        message: translate("Share your referral code today — you both earn promo credits when a friend starts their company."),
+        linkHref: Helpers.system_referral_path(),
+        linkLabel: translate("Open Referral page")
       })
     } catch (error) {
       // Non-owners get a 403 from the referral endpoint; stay silent.
