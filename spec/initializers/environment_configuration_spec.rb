@@ -20,7 +20,7 @@ RSpec.describe "Environment-backed constants" do
     WEBHOOK_BANK_PAYMENT_SECRET WEBHOOK_REDIRECT_PAYMENT_SECRET
     JOB_CONCURRENCY
     REDIS_URL_PRODUCTION REDIS_URL_DEVELOPMENT REDIS_URL_TEST
-    AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL ASSUME_SSL
+    AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL
     MISSION_CONTROL_USER MISSION_CONTROL_PASSWORD
     TEST_ENV_NUMBER TEST_RUN_INSIDE_DOCKER SKIP_DB_SEED
   ].freeze
@@ -152,13 +152,13 @@ RSpec.describe "Environment-backed constants" do
       ).to eq("false")
     end
 
-    it "defaults ASSUME_SSL to true and honors an explicit false" do
+    it "hardcodes ASSUME_SSL to true regardless of ENV" do
       expect(
         constant_from_runner("print ASSUME_SSL", "ASSUME_SSL" => nil)
       ).to eq("true")
       expect(
         constant_from_runner("print ASSUME_SSL", "ASSUME_SSL" => "false")
-      ).to eq("false")
+      ).to eq("true")
     end
   end
 

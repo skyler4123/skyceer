@@ -6,11 +6,9 @@
 # loads. The middleware stack is built after user initializers, so setting
 # force_ssl here still takes effect.
 #
-# ASSUME_SSL=true (the default) assumes TLS terminates at the reverse proxy
-# (Traefik/Cloudflare) and forces HTTPS: URL scheme reconstruction, secure
-# cookies, HSTS, and the CSRF Origin check all follow. ASSUME_SSL=false is a
-# localhost-only escape hatch for exercising the production compose stack
-# over plain http://localhost pre-release — never set it on skyceer.com.
+# ASSUME_SSL is hardcoded true in constants.rb: TLS terminates at the
+# reverse proxy (Traefik/Cloudflare) and HTTPS is forced — URL scheme
+# reconstruction, secure cookies, HSTS, and the CSRF Origin check all follow.
 if Rails.env.production?
   Rails.application.config.assume_ssl = ASSUME_SSL
   Rails.application.config.force_ssl = ASSUME_SSL

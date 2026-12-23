@@ -36,7 +36,6 @@ SHELL_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY="${CENTRIFUGO_TOKEN_HMAC_SECRET_KEY:-}"
 SHELL_CENTRIFUGO_ADMIN_PASSWORD="${CENTRIFUGO_ADMIN_PASSWORD:-}"
 SHELL_CENTRIFUGO_ADMIN_SECRET="${CENTRIFUGO_ADMIN_SECRET:-}"
 SHELL_MEILISEARCH_API_KEY="${MEILISEARCH_API_KEY:-}"
-SHELL_ASSUME_SSL="${ASSUME_SSL:-}"
 
 DRY_RUN=0
 SEEN_SEPARATOR=0
@@ -82,8 +81,6 @@ See .env.example placeholders. Every missing key is listed before exit:
   CENTRIFUGO_ADMIN_SECRET             Centrifugo dashboard only
   MEILISEARCH_API_KEY                 meilisearch container
                                       (MEILI_MASTER_KEY)
-  ASSUME_SSL                          true, or false for plain-HTTP
-                                      http://localhost testing only
 
 Options:
   --dry-run  Print the compose command (all secrets redacted); run none of it.
@@ -124,7 +121,6 @@ DOTENV_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY=""
 DOTENV_CENTRIFUGO_ADMIN_PASSWORD=""
 DOTENV_CENTRIFUGO_ADMIN_SECRET=""
 DOTENV_MEILISEARCH_API_KEY=""
-DOTENV_ASSUME_SSL=""
 
 strip_quotes() {
   local value="$1"
@@ -170,9 +166,6 @@ if [[ -f "$ENV_FILE" ]]; then
       MEILISEARCH_API_KEY=*|export\ MEILISEARCH_API_KEY=*)
         DOTENV_MEILISEARCH_API_KEY="$(strip_quotes "${line#*=}")"
         ;;
-      ASSUME_SSL=*|export\ ASSUME_SSL=*)
-        DOTENV_ASSUME_SSL="$(strip_quotes "${line#*=}")"
-        ;;
     esac
   done < "$ENV_FILE"
 else
@@ -196,13 +189,12 @@ CENTRIFUGO_TOKEN_HMAC_SECRET_KEY="$(pick_env "$SHELL_CENTRIFUGO_TOKEN_HMAC_SECRE
 CENTRIFUGO_ADMIN_PASSWORD="$(pick_env "$SHELL_CENTRIFUGO_ADMIN_PASSWORD" "$DOTENV_CENTRIFUGO_ADMIN_PASSWORD")"
 CENTRIFUGO_ADMIN_SECRET="$(pick_env "$SHELL_CENTRIFUGO_ADMIN_SECRET" "$DOTENV_CENTRIFUGO_ADMIN_SECRET")"
 MEILISEARCH_API_KEY="$(pick_env "$SHELL_MEILISEARCH_API_KEY" "$DOTENV_MEILISEARCH_API_KEY")"
-ASSUME_SSL="$(pick_env "$SHELL_ASSUME_SSL" "$DOTENV_ASSUME_SSL")"
 
 # --------------------------------------------------------------------------
 # Required-ENV checker: one canonical list drives the gate and the log.
 # Every required key is logged on each run. Secret values are never
-# printed; WEB_JOB_IMAGE_NAME and ASSUME_SSL are not secret, so their
-# values are shown. Any missing key aborts before compose runs.
+# printed; WEB_JOB_IMAGE_NAME is not secret, so its value is shown.
+# Any missing key aborts before compose runs.
 # --------------------------------------------------------------------------
 REQUIRED_ENV=(
   WEB_JOB_IMAGE_NAME
@@ -214,7 +206,6 @@ REQUIRED_ENV=(
   CENTRIFUGO_ADMIN_PASSWORD
   CENTRIFUGO_ADMIN_SECRET
   MEILISEARCH_API_KEY
-  ASSUME_SSL
 )
 
 echo "Checking required ENV in .env..."
@@ -223,7 +214,7 @@ for name in "${REQUIRED_ENV[@]}"; do
   value="${!name:-}"
   if [[ -n "$value" ]]; then
     case "$name" in
-      WEB_JOB_IMAGE_NAME|ASSUME_SSL)
+      WEB_JOB_IMAGE_NAME)
         printf '  OK %s=%s\n' "$name" "$value"
         ;;
       *)
@@ -246,7 +237,7 @@ echo "Compose: $COMPOSE_FILE"
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo ""
   echo "Dry run — would run:"
-  echo "  WEB_JOB_IMAGE_NAME='$WEB_JOB_IMAGE_NAME' RAILS_MASTER_KEY='********' POSTGRES_USERNAME='********' POSTGRES_PASSWORD='********' CENTRIFUGO_API_KEY='********' CENTRIFUGO_TOKEN_HMAC_SECRET_KEY='********' CENTRIFUGO_ADMIN_PASSWORD='********' CENTRIFUGO_ADMIN_SECRET='********' MEILISEARCH_API_KEY='********' ASSUME_SSL='$ASSUME_SSL' docker compose -f docker-compose.production.yml up -d --force-recreate ${UP_ARGS[*]:-}"
+  echo "  WEB_JOB_IMAGE_NAME='$WEB_JOB_IMAGE_NAME' RAILS_MASTER_KEY='********' POSTGRES_USERNAME='********' POSTGRES_PASSWORD='********' CENTRIFUGO_API_KEY='********' CENTRIFUGO_TOKEN_HMAC_SECRET_KEY='********' CENTRIFUGO_ADMIN_PASSWORD='********' CENTRIFUGO_ADMIN_SECRET='********' MEILISEARCH_API_KEY='********' docker compose -f docker-compose.production.yml up -d --force-recreate ${UP_ARGS[*]:-}"
   echo "Dry run complete — nothing was started."
   exit 0
 fi
@@ -265,8 +256,7 @@ export WEB_JOB_IMAGE_NAME \
   CENTRIFUGO_TOKEN_HMAC_SECRET_KEY \
   CENTRIFUGO_ADMIN_PASSWORD \
   CENTRIFUGO_ADMIN_SECRET \
-  MEILISEARCH_API_KEY \
-  ASSUME_SSL
+  MEILISEARCH_API_KEY
 
 echo ""
 echo "Starting production compose stack (local dev)..."
