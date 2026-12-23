@@ -46,7 +46,6 @@ services:
       # outside development/test, so skip it on production boot.
       SKIP_DB_SEED: "true"
     volumes:
-      - .:/rails:z
       - sqlite_storage:/rails/storage
     ports:
       # - "80:80"
