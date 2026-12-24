@@ -6,9 +6,9 @@
 # on the production server; provide the same variables in the server stack
 # env there instead.
 #
-# ASSUME_SSL has no interpolation default: set it explicitly in .env —
-# `false` only for plain-HTTP http://localhost testing (see ASSUME_SSL in
-# config/initializers/constants.rb), `true` on the real server (skyceer.com).
+# ASSUME_SSL is hardcoded `true` in config/initializers/constants.rb — it
+# is not an env var and is not set via .env/stack env. Local testing of
+# this stack therefore goes through Traefik HTTPS (https://localhost).
 #
 # The web image (and the optional job service, commented out below) is built from
 # Dockerfile.production (no Chromium, which only the rspec-test stack needs).
@@ -41,13 +41,8 @@ services:
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-      # HTTPS enforcement switch (see file header). No default: set in .env.
-      ASSUME_SSL: "${ASSUME_SSL}"
       # Run the Solid Queue supervisor inside Puma (single-server deployment).
       SOLID_QUEUE_IN_PUMA: "1"
-      # db:prepare seeds a newly created database; db/seeds.rb refuses to run
-      # outside development/test, so skip it on production boot.
-      SKIP_DB_SEED: "true"
     volumes:
       - sqlite_storage:/rails/storage
     ports:

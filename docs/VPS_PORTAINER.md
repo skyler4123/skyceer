@@ -74,6 +74,66 @@ VPS_SSH_USER=root
 VPS_SSH_PRIVATE_KEY_PATH=~/.ssh/skyceer_vps
 ```
 
+## Production stack secrets: stack env must match Rails credentials
+
+When deploying the application stack (`docker-compose.production.yml`)
+through Portainer or another third-party orchestrator, there is no local
+`.env` file on the server: set every `${...}` variable the compose file
+interpolates as **stack environment variables** instead (`WEB_JOB_IMAGE_NAME`,
+`RAILS_MASTER_KEY`, `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`,
+`CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY`,
+`CENTRIFUGO_ADMIN_PASSWORD`, `CENTRIFUGO_ADMIN_SECRET`,
+`MEILISEARCH_API_KEY`). Locally, the equivalent single source
+is the repo-root `.env` read by `bin/docker_production` (local dev only).
+
+**The same secret lives in two places, and the two copies must match.**
+The infra containers receive their values from the stack env / `.env`,
+while the Rails app reads its counterparts from production credentials
+(`bin/rails credentials:edit -e production`; keys are the lowercased env
+names), falling back to the defaults in `config/initializers/constants.rb`
+and `config/database.yml`. The `web` service deliberately receives only
+`RAILS_MASTER_KEY` from the stack env — it does **not**
+receive the `POSTGRES_*`, `MEILISEARCH_API_KEY`, or `CENTRIFUGO_*` values,
+so for those, the credentials side is what Rails actually uses:
+
+| Stack env key (`.env` locally) | Infra container receives | Rails counterpart | If the two differ |
+|---|---|---|---|
+| `POSTGRES_USERNAME` | postgres: `POSTGRES_USERNAME` | credentials `postgres_username` (`config/database.yml`) | Database authentication fails at boot |
+| `POSTGRES_PASSWORD` | postgres: `POSTGRES_PASSWORD` | credentials `postgres_password` | Database authentication fails at boot |
+| `MEILISEARCH_API_KEY` | meilisearch: `MEILI_MASTER_KEY` | credentials `meilisearch_api_key` / constants default | Rails search calls are rejected (401) |
+| `CENTRIFUGO_API_KEY` | websocket: `CENTRIFUGO_HTTP_API_KEY` | credentials `centrifugo_api_key` / constants default | Centrifugo admin API authentication fails |
+| `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | websocket: `CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY` | credentials `centrifugo_token_hmac_secret_key` / constants default | Realtime token verification fails |
+| `RAILS_MASTER_KEY` | web: `RAILS_MASTER_KEY` | Decrypts `config/credentials/production.yml.enc` baked into the image | Credentials are undecryptable; boot fails |
+
+Also note: in the production credentials, `postgres_host` must be
+`postgres` (the compose service name) for the stack network. Exceptions
+that live in only one place: `CENTRIFUGO_ADMIN_PASSWORD` /
+`CENTRIFUGO_ADMIN_SECRET` are Centrifugo-dashboard-only (Rails never reads
+them), while `WEB_JOB_IMAGE_NAME` is a deployment setting, not a paired
+secret, and `ASSUME_SSL` is not an env var at all (hardcoded `true` in
+`config/initializers/constants.rb`). It is the developer's responsibility to keep both
+copies of every paired secret identical — matching the committed
+dev-default values is what makes a fresh local stack boot, and a real
+server must set strong values in *both* places.
+
+**Rotating a paired secret:**
+
+1. Update the production credentials — the source Rails reads:
+   `bin/rails credentials:edit -e production` (never write real values
+   into docs, issues, PRs, or screenshots).
+2. Run `bin/docker_push` so the re-encrypted credentials are baked into a
+   new image.
+3. Update `WEB_JOB_IMAGE_NAME` to the tag it prints, and set the *same*
+   new values in the stack env / local `.env` for the infra keys above.
+4. Redeploy the stack (Portainer redeploy, or locally
+   `bin/docker_production`).
+
+Postgres caveat: changing `POSTGRES_PASSWORD` (or `POSTGRES_USERNAME`) in
+the env alone does not rotate the credentials of an already-initialized
+`postgres_data` volume — run `ALTER USER … PASSWORD …` inside the database
+(or reset the volume, losing its data) as part of the rotation, in step
+with the env and credentials change.
+
 ## Firewall / security group
 
 Open these at the provider (the script does not — and must not guess at —

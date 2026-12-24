@@ -162,12 +162,14 @@ development:
 | `AWS_ACCESS_KEY_ID` | `AWS_ACCESS_KEY_ID` | `aws_access_key_id` | `admin` | `config/storage.yml` |
 | `AWS_SECRET_ACCESS_KEY` | `AWS_SECRET_ACCESS_KEY` | `aws_secret_access_key` | `password` | `config/storage.yml` |
 | `AWS_ENDPOINT_URL` | `AWS_ENDPOINT_URL` | `aws_endpoint` | `http://localhost:9000` | `config/storage.yml` |
-| `ASSUME_SSL` | `ASSUME_SSL` | `assume_ssl` | `true` | `config/initializers/ssl.rb` (drives `assume_ssl` + `force_ssl` together in production; `false` is a localhost-only escape hatch for the production compose stack, never for skyceer.com) |
 | `MISSION_CONTROL_USER` | `MISSION_CONTROL_USER` | `mission_control_user` | `dev` | `mission_control.rb` |
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
 | `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | `test_env_number` | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb`; always ENV-based, `IS_LOCAL` exempt |
 | `TEST_RUN_INSIDE_DOCKER` | `TEST_RUN_INSIDE_DOCKER` | `test_run_inside_docker` | `false` | `spec/selenium_helper.rb` |
 | `SKIP_DB_SEED` | `SKIP_DB_SEED` | `skip_db_seed` | `false` | `db/seeds.rb` |
+
+`ASSUME_SSL` is not env-backed: it is hardcoded `true` in `constants.rb` (a plain
+deployment constant that drives `assume_ssl` + `force_ssl` in `config/initializers/ssl.rb`).
 
 `SKIP_DB_SEED=true` skips the seed that `db:prepare` runs on a freshly created
 database. The rspec container sets it; the seed-test pipeline leaves it unset so
@@ -237,9 +239,9 @@ instead of warning at boot.
 The Postgres password lives in `database.yml` (inline exception) and is not covered — set
 `DATABASE_URL` or `POSTGRES_PASSWORD` in production.
 
-`ASSUME_SSL=false` in production also warns once at boot (`[env] ASSUME_SSL is false; …`): it
-disables HTTPS enforcement (scheme reconstruction, secure cookies, HSTS, CSRF Origin check) and is
-only valid when exercising the production compose stack over `http://localhost` locally.
+`ASSUME_SSL` is hardcoded `true` (see the note after the catalog in §3.1), so there is no
+env switch that weakens HTTPS enforcement in production; exercise the production compose
+stack locally over Traefik HTTPS (`https://localhost`) instead of plain HTTP.
 
 `IS_LOCAL=true` in production raises during initialization instead of warning: pinning every
 env-backed constant to its development default is never a valid production state.
