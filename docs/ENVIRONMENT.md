@@ -180,7 +180,7 @@ seeding is exercised.
 These files are evaluated before `config/initializers/constants.rb`, outside the initializer
 sequence, or by a gem that owns the variable. They repeat the same `ENV → credentials → default`
 rule inline; do not add new ones without a comment and a `bin/check_env` allowlist entry.
-`IS_LOCAL` reaches only the four `POSTGRES_*` values below, read inline in `database.yml`;
+`IS_LOCAL` reaches only the eight `POSTGRES_*` values below, read inline in `database.yml`;
 the other inline exceptions ignore it.
 
 | ENV | File | Rule |
@@ -189,6 +189,10 @@ the other inline exceptions ignore it.
 | `POSTGRES_PASSWORD` | `config/database.yml` | ENV → `postgres_password` → `password`, or `password` when `IS_LOCAL` |
 | `POSTGRES_HOST` | `config/database.yml` | ENV → `postgres_host` → `localhost`, or `localhost` when `IS_LOCAL` |
 | `POSTGRES_PORT` | `config/database.yml` | ENV → `postgres_port` → `5432`, or `5432` when `IS_LOCAL` |
+| `POSTGRES_QUEUE_USER` | `config/database.yml` | ENV → `postgres_queue_user` → `postgres_queue`, or `postgres_queue` when `IS_LOCAL` |
+| `POSTGRES_QUEUE_PASSWORD` | `config/database.yml` | ENV → `postgres_queue_password` → `password`, or `password` when `IS_LOCAL` |
+| `POSTGRES_QUEUE_HOST` | `config/database.yml` | ENV → `postgres_queue_host` → `localhost`, or `localhost` when `IS_LOCAL` |
+| `POSTGRES_QUEUE_PORT` | `config/database.yml` | ENV → `postgres_queue_port` → `5432`, or `5433` when `IS_LOCAL` |
 | `RAILS_MAX_THREADS` | `config/database.yml` (pool) | ENV → `5` |
 | `TEST_ENV_NUMBER` | `config/database.yml` (test DB suffix) | ENV only |
 | `RAILS_LOG_LEVEL` | `config/environments/production.rb` | ENV → `info` |

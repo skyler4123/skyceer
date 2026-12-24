@@ -117,8 +117,17 @@ postgresql: &postgresql
   host: <%= is_local ? "localhost" : (ENV["POSTGRES_HOST"].presence || Rails.application.credentials.dig(:postgres_host)) %>
   port: <%= is_local ? "5432" : (ENV["POSTGRES_PORT"].presence || Rails.application.credentials.dig(:postgres_port)) %>
 
+postgresql_queue: &postgresql_queue
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= is_local ? "postgres_queue" : (ENV["POSTGRES_QUEUE_USER"].presence || Rails.application.credentials.dig(:postgres_queue_user)) %>
+  password: <%= is_local ? "password" : (ENV["POSTGRES_QUEUE_PASSWORD"].presence || Rails.application.credentials.dig(:postgres_queue_password)) %>
+  host: <%= is_local ? "localhost" : (ENV["POSTGRES_QUEUE_HOST"].presence || Rails.application.credentials.dig(:postgres_queue_host)) %>
+  port: <%= is_local ? "5433" : (ENV["POSTGRES_QUEUE_PORT"].presence || Rails.application.credentials.dig(:postgres_queue_port)) %>
+
 queue: &queue
-  <<: *postgresql
+  <<: *postgresql_queue
   migrations_paths: db/queue_migrate
 
 cable: &cable
