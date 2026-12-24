@@ -1,11 +1,14 @@
 # docker-compose.production.yml
 
-# WEB_JOB_IMAGE_NAME= RAILS_MASTER_KEY=$(cat config/credentials/production.key) docker compose -f docker-compose.production.yml up -d --force-recreate
+# Local dev: run `bin/docker_production` — it reads every secret below from
+# the repo-root .env. All values are bare ${VAR} interpolation; there are
+# no defaults in this file. LOCAL DEVELOPMENT ONLY: do not use that script
+# on the production server; provide the same variables in the server stack
+# env there instead.
 #
-# Localhost testing over plain HTTP (pre-release only): prefix the command
-# with ASSUME_SSL=false so Rails stops forcing HTTPS (see ASSUME_SSL in
-# config/initializers/constants.rb). Unset/true is the only valid setting on
-# the real server (skyceer.com HTTPS); the interpolation default is true.
+# ASSUME_SSL has no interpolation default: set it explicitly in .env —
+# `false` only for plain-HTTP http://localhost testing (see ASSUME_SSL in
+# config/initializers/constants.rb), `true` on the real server (skyceer.com).
 #
 # The web image (and the optional job service, commented out below) is built from
 # Dockerfile.production (no Chromium, which only the rspec-test stack needs).
@@ -38,15 +41,14 @@ services:
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-      # HTTPS enforcement switch (see file header). Secure by default.
-      ASSUME_SSL: "${ASSUME_SSL:-true}"
+      # HTTPS enforcement switch (see file header). No default: set in .env.
+      ASSUME_SSL: "${ASSUME_SSL}"
       # Run the Solid Queue supervisor inside Puma (single-server deployment).
       SOLID_QUEUE_IN_PUMA: "1"
       # db:prepare seeds a newly created database; db/seeds.rb refuses to run
       # outside development/test, so skip it on production boot.
       SKIP_DB_SEED: "true"
     volumes:
-      - .:/rails:z
       - sqlite_storage:/rails/storage
     ports:
       # - "80:80"
@@ -100,8 +102,8 @@ services:
   postgres:
     image: postgres:18.3
     environment:
-      POSTGRES_USERNAME: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_USERNAME: ${POSTGRES_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -113,7 +115,7 @@ services:
     image: valkey/valkey:9.1-alpine
     # container_name: redis_central_cache
     # --appendonly yes ensures your flash sale data is saved to disk continuously
-    # command: redis-server --appendonly yes --requirepass "${REDIS_PASSWORD:-secretpassword}"
+    # command: redis-server --appendonly yes --requirepass "${REDIS_PASSWORD}"
     ports:
       - "6379:6379"
     volumes:
@@ -134,13 +136,13 @@ services:
       # created with --unshare-all; remove it once the box is recreated.
       CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: "http://localhost:3000 http://127.0.0.1:3000 http://10.88.0.2:3000 http://localhost https://localhost http://127.0.0.1 https://127.0.0.1 http://10.88.0.2 https://10.88.0.2 null"
       # Administrative Backend API Token (Matches Rails CENTRIFUGO_API_KEY)
-      CENTRIFUGO_HTTP_API_KEY: "skyceer_super_secret_api_key_2026"
+      CENTRIFUGO_HTTP_API_KEY: ${CENTRIFUGO_API_KEY}
       # Secure Verification Engine Token (Matches Rails CENTRIFUGO_TOKEN_HMAC_SECRET_KEY)
-      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: "skyceer_jwt_hmac_secret_token_key_2026"
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: ${CENTRIFUGO_TOKEN_HMAC_SECRET_KEY}
       # Enable Centrifugo Administrative Dashboard Interface
       CENTRIFUGO_ADMIN_ENABLED: "true"
-      CENTRIFUGO_ADMIN_PASSWORD: "Password@123"
-      CENTRIFUGO_ADMIN_SECRET: "Password@123"
+      CENTRIFUGO_ADMIN_PASSWORD: ${CENTRIFUGO_ADMIN_PASSWORD}
+      CENTRIFUGO_ADMIN_SECRET: ${CENTRIFUGO_ADMIN_SECRET}
       CENTRIFUGO_HEALTH_ENABLED: "true"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8000/health"]
@@ -156,7 +158,7 @@ services:
     volumes:
       - meilisearch_data:/meili_data
     environment:
-      MEILI_MASTER_KEY: "skyceer_master_key_password_2026"
+      MEILI_MASTER_KEY: ${MEILISEARCH_API_KEY}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
       interval: 10s

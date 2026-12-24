@@ -1,0 +1,273 @@
+#!/usr/bin/env bash
+# Start the production compose stack locally from the repo-root .env.
+# LOCAL DEVELOPMENT ONLY — do not use this script on the production server;
+# provide the same variables in the server stack env instead.
+#
+# Replaces the manual command line:
+#   WEB_JOB_IMAGE_NAME=... RAILS_MASTER_KEY=$(cat config/credentials/production.key) \
+#     docker compose -f docker-compose.production.yml up -d --force-recreate
+#
+# Reads every secret from the repo-root .env (git-ignored; parsed key-by-key,
+# never sourced/evaluated, secret values never printed). Shell-exported
+# values win over .env. Required keys are checked before compose runs; the
+# checker logs one line per required key and every missing name is listed
+# before the script exits 1. Update WEB_JOB_IMAGE_NAME in .env to the tag
+# bin/docker_push prints after each push.
+#
+# Usage:
+#   bin/docker_production              # compose up -d --force-recreate
+#   bin/docker_production web          # extra args go to `docker compose up`
+#   bin/docker_production --dry-run    # print the command (secrets redacted), run none of it
+#   bin/docker_production --help
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="$ROOT_DIR/.env"
+COMPOSE_FILE="$ROOT_DIR/docker-compose.production.yml"
+
+# Capture shell-exported values first; .env values only fill the gaps.
+SHELL_WEB_JOB_IMAGE_NAME="${WEB_JOB_IMAGE_NAME:-}"
+SHELL_RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-}"
+SHELL_POSTGRES_USERNAME="${POSTGRES_USERNAME:-}"
+SHELL_POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-}"
+SHELL_CENTRIFUGO_API_KEY="${CENTRIFUGO_API_KEY:-}"
+SHELL_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY="${CENTRIFUGO_TOKEN_HMAC_SECRET_KEY:-}"
+SHELL_CENTRIFUGO_ADMIN_PASSWORD="${CENTRIFUGO_ADMIN_PASSWORD:-}"
+SHELL_CENTRIFUGO_ADMIN_SECRET="${CENTRIFUGO_ADMIN_SECRET:-}"
+SHELL_MEILISEARCH_API_KEY="${MEILISEARCH_API_KEY:-}"
+SHELL_ASSUME_SSL="${ASSUME_SSL:-}"
+
+DRY_RUN=0
+SEEN_SEPARATOR=0
+UP_ARGS=()
+for arg in "$@"; do
+  if [[ "$SEEN_SEPARATOR" -eq 1 ]]; then
+    UP_ARGS+=("$arg")
+    continue
+  fi
+  case "$arg" in
+    --dry-run)
+      DRY_RUN=1
+      ;;
+    -h|--help)
+      cat <<'EOF'
+Usage: bin/docker_production [--dry-run] [--] [docker compose up args...]
+
+LOCAL DEVELOPMENT ONLY — starts docker-compose.production.yml on this
+machine from the repo-root .env, so no secret has to be typed on the
+command line. Do not use this script on the production server; provide
+the same variables in the server stack env instead.
+
+Runs (by default):
+  docker compose -f docker-compose.production.yml up -d --force-recreate
+
+Any other arguments are forwarded to `docker compose up`
+(e.g. `bin/docker_production web`). A bare `--` is stripped.
+
+Required ENV in .env (repo root, git-ignored; shell-exported values win).
+See .env.example placeholders. Every missing key is listed before exit:
+  WEB_JOB_IMAGE_NAME                  Image to run — the tag
+                                      bin/docker_push prints after each push
+  RAILS_MASTER_KEY                    Rails credentials key for production
+  POSTGRES_USERNAME                   postgres container (.env must match
+                                      the already-initialized volume)
+  POSTGRES_PASSWORD                   postgres container (.env must match
+                                      the already-initialized volume)
+  CENTRIFUGO_API_KEY                  websocket container
+                                      (CENTRIFUGO_HTTP_API_KEY)
+  CENTRIFUGO_TOKEN_HMAC_SECRET_KEY    websocket container
+                                      (CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY)
+  CENTRIFUGO_ADMIN_PASSWORD           Centrifugo dashboard only
+  CENTRIFUGO_ADMIN_SECRET             Centrifugo dashboard only
+  MEILISEARCH_API_KEY                 meilisearch container
+                                      (MEILI_MASTER_KEY)
+  ASSUME_SSL                          true, or false for plain-HTTP
+                                      http://localhost testing only
+
+Options:
+  --dry-run  Print the compose command (all secrets redacted); run none of it.
+  -h, --help Show this help.
+EOF
+      exit 0
+      ;;
+    --)
+      SEEN_SEPARATOR=1
+      ;;
+    *)
+      UP_ARGS+=("$arg")
+      ;;
+  esac
+done
+
+cd "$ROOT_DIR"
+
+if [[ ! -f "$COMPOSE_FILE" ]]; then
+  echo "Error: $COMPOSE_FILE not found in $ROOT_DIR" >&2
+  exit 1
+fi
+
+if [[ "$DRY_RUN" -eq 0 ]] && ! command -v docker >/dev/null 2>&1; then
+  echo "Error: docker is not installed or not on PATH" >&2
+  exit 1
+fi
+
+# --------------------------------------------------------------------------
+# Load .env (parse only the keys we need; the file is never sourced).
+# --------------------------------------------------------------------------
+DOTENV_WEB_JOB_IMAGE_NAME=""
+DOTENV_RAILS_MASTER_KEY=""
+DOTENV_POSTGRES_USERNAME=""
+DOTENV_POSTGRES_PASSWORD=""
+DOTENV_CENTRIFUGO_API_KEY=""
+DOTENV_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY=""
+DOTENV_CENTRIFUGO_ADMIN_PASSWORD=""
+DOTENV_CENTRIFUGO_ADMIN_SECRET=""
+DOTENV_MEILISEARCH_API_KEY=""
+DOTENV_ASSUME_SSL=""
+
+strip_quotes() {
+  local value="$1"
+  if [[ "${#value}" -ge 2 ]]; then
+    case "$value" in
+      \"*\"|\'*\') value="${value:1:-1}" ;;
+    esac
+  fi
+  printf '%s' "$value"
+}
+
+if [[ -f "$ENV_FILE" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    case "$line" in
+      ''|'#'*)
+        continue
+        ;;
+      WEB_JOB_IMAGE_NAME=*|export\ WEB_JOB_IMAGE_NAME=*)
+        DOTENV_WEB_JOB_IMAGE_NAME="$(strip_quotes "${line#*=}")"
+        ;;
+      RAILS_MASTER_KEY=*|export\ RAILS_MASTER_KEY=*)
+        DOTENV_RAILS_MASTER_KEY="$(strip_quotes "${line#*=}")"
+        ;;
+      POSTGRES_USERNAME=*|export\ POSTGRES_USERNAME=*)
+        DOTENV_POSTGRES_USERNAME="$(strip_quotes "${line#*=}")"
+        ;;
+      POSTGRES_PASSWORD=*|export\ POSTGRES_PASSWORD=*)
+        DOTENV_POSTGRES_PASSWORD="$(strip_quotes "${line#*=}")"
+        ;;
+      CENTRIFUGO_API_KEY=*|export\ CENTRIFUGO_API_KEY=*)
+        DOTENV_CENTRIFUGO_API_KEY="$(strip_quotes "${line#*=}")"
+        ;;
+      CENTRIFUGO_TOKEN_HMAC_SECRET_KEY=*|export\ CENTRIFUGO_TOKEN_HMAC_SECRET_KEY=*)
+        DOTENV_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY="$(strip_quotes "${line#*=}")"
+        ;;
+      CENTRIFUGO_ADMIN_PASSWORD=*|export\ CENTRIFUGO_ADMIN_PASSWORD=*)
+        DOTENV_CENTRIFUGO_ADMIN_PASSWORD="$(strip_quotes "${line#*=}")"
+        ;;
+      CENTRIFUGO_ADMIN_SECRET=*|export\ CENTRIFUGO_ADMIN_SECRET=*)
+        DOTENV_CENTRIFUGO_ADMIN_SECRET="$(strip_quotes "${line#*=}")"
+        ;;
+      MEILISEARCH_API_KEY=*|export\ MEILISEARCH_API_KEY=*)
+        DOTENV_MEILISEARCH_API_KEY="$(strip_quotes "${line#*=}")"
+        ;;
+      ASSUME_SSL=*|export\ ASSUME_SSL=*)
+        DOTENV_ASSUME_SSL="$(strip_quotes "${line#*=}")"
+        ;;
+    esac
+  done < "$ENV_FILE"
+else
+  echo "Warning: .env not found at $ENV_FILE — using shell ENV values only." >&2
+fi
+
+# Effective value: a non-empty shell value wins, otherwise the .env value.
+pick_env() {
+  if [[ -n "$1" ]]; then
+    printf '%s' "$1"
+  else
+    printf '%s' "$2"
+  fi
+}
+WEB_JOB_IMAGE_NAME="$(pick_env "$SHELL_WEB_JOB_IMAGE_NAME" "$DOTENV_WEB_JOB_IMAGE_NAME")"
+RAILS_MASTER_KEY="$(pick_env "$SHELL_RAILS_MASTER_KEY" "$DOTENV_RAILS_MASTER_KEY")"
+POSTGRES_USERNAME="$(pick_env "$SHELL_POSTGRES_USERNAME" "$DOTENV_POSTGRES_USERNAME")"
+POSTGRES_PASSWORD="$(pick_env "$SHELL_POSTGRES_PASSWORD" "$DOTENV_POSTGRES_PASSWORD")"
+CENTRIFUGO_API_KEY="$(pick_env "$SHELL_CENTRIFUGO_API_KEY" "$DOTENV_CENTRIFUGO_API_KEY")"
+CENTRIFUGO_TOKEN_HMAC_SECRET_KEY="$(pick_env "$SHELL_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY" "$DOTENV_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY")"
+CENTRIFUGO_ADMIN_PASSWORD="$(pick_env "$SHELL_CENTRIFUGO_ADMIN_PASSWORD" "$DOTENV_CENTRIFUGO_ADMIN_PASSWORD")"
+CENTRIFUGO_ADMIN_SECRET="$(pick_env "$SHELL_CENTRIFUGO_ADMIN_SECRET" "$DOTENV_CENTRIFUGO_ADMIN_SECRET")"
+MEILISEARCH_API_KEY="$(pick_env "$SHELL_MEILISEARCH_API_KEY" "$DOTENV_MEILISEARCH_API_KEY")"
+ASSUME_SSL="$(pick_env "$SHELL_ASSUME_SSL" "$DOTENV_ASSUME_SSL")"
+
+# --------------------------------------------------------------------------
+# Required-ENV checker: one canonical list drives the gate and the log.
+# Every required key is logged on each run. Secret values are never
+# printed; WEB_JOB_IMAGE_NAME and ASSUME_SSL are not secret, so their
+# values are shown. Any missing key aborts before compose runs.
+# --------------------------------------------------------------------------
+REQUIRED_ENV=(
+  WEB_JOB_IMAGE_NAME
+  RAILS_MASTER_KEY
+  POSTGRES_USERNAME
+  POSTGRES_PASSWORD
+  CENTRIFUGO_API_KEY
+  CENTRIFUGO_TOKEN_HMAC_SECRET_KEY
+  CENTRIFUGO_ADMIN_PASSWORD
+  CENTRIFUGO_ADMIN_SECRET
+  MEILISEARCH_API_KEY
+  ASSUME_SSL
+)
+
+echo "Checking required ENV in .env..."
+missing=()
+for name in "${REQUIRED_ENV[@]}"; do
+  value="${!name:-}"
+  if [[ -n "$value" ]]; then
+    case "$name" in
+      WEB_JOB_IMAGE_NAME|ASSUME_SSL)
+        printf '  OK %s=%s\n' "$name" "$value"
+        ;;
+      *)
+        printf '  OK %s\n' "$name"
+        ;;
+    esac
+  else
+    printf '  MISSING %s\n' "$name" >&2
+    missing+=("$name")
+  fi
+done
+if [[ "${#missing[@]}" -gt 0 ]]; then
+  echo "Error: missing required ENV in .env (listed above): ${missing[*]}" >&2
+  echo "Error: add the missing key(s) to $ENV_FILE (placeholders: .env.example). Compose was not run." >&2
+  exit 1
+fi
+
+echo "Compose: $COMPOSE_FILE"
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo ""
+  echo "Dry run — would run:"
+  echo "  WEB_JOB_IMAGE_NAME='$WEB_JOB_IMAGE_NAME' RAILS_MASTER_KEY='********' POSTGRES_USERNAME='********' POSTGRES_PASSWORD='********' CENTRIFUGO_API_KEY='********' CENTRIFUGO_TOKEN_HMAC_SECRET_KEY='********' CENTRIFUGO_ADMIN_PASSWORD='********' CENTRIFUGO_ADMIN_SECRET='********' MEILISEARCH_API_KEY='********' ASSUME_SSL='$ASSUME_SSL' docker compose -f docker-compose.production.yml up -d --force-recreate ${UP_ARGS[*]:-}"
+  echo "Dry run complete — nothing was started."
+  exit 0
+fi
+
+if ! docker image inspect "$WEB_JOB_IMAGE_NAME" >/dev/null 2>&1; then
+  echo "Error: image '$WEB_JOB_IMAGE_NAME' was not found locally." >&2
+  echo "Error: run bin/docker_push first, or set WEB_JOB_IMAGE_NAME in .env to a built/pulled tag." >&2
+  exit 1
+fi
+
+export WEB_JOB_IMAGE_NAME \
+  RAILS_MASTER_KEY \
+  POSTGRES_USERNAME \
+  POSTGRES_PASSWORD \
+  CENTRIFUGO_API_KEY \
+  CENTRIFUGO_TOKEN_HMAC_SECRET_KEY \
+  CENTRIFUGO_ADMIN_PASSWORD \
+  CENTRIFUGO_ADMIN_SECRET \
+  MEILISEARCH_API_KEY \
+  ASSUME_SSL
+
+echo ""
+echo "Starting production compose stack (local dev)..."
+docker compose -f "$COMPOSE_FILE" up -d --force-recreate "${UP_ARGS[@]}"
