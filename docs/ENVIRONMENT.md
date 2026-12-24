@@ -185,7 +185,7 @@ the other inline exceptions ignore it.
 
 | ENV | File | Rule |
 |---|---|---|
-| `POSTGRES_USERNAME` | `config/database.yml` | ENV → `postgres_username` → `postgres`, or `postgres` when `IS_LOCAL` |
+| `POSTGRES_USER` | `config/database.yml` | ENV → `postgres_user` → `postgres`, or `postgres` when `IS_LOCAL` |
 | `POSTGRES_PASSWORD` | `config/database.yml` | ENV → `postgres_password` → `password`, or `password` when `IS_LOCAL` |
 | `POSTGRES_HOST` | `config/database.yml` | ENV → `postgres_host` → `localhost`, or `localhost` when `IS_LOCAL` |
 | `POSTGRES_PORT` | `config/database.yml` | ENV → `postgres_port` → `5432`, or `5432` when `IS_LOCAL` |

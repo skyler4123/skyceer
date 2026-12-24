@@ -41,7 +41,7 @@ services:
   postgres:
     image: postgres:18.3
     environment:
-      POSTGRES_USERNAME: postgres
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
     # No volume mapping here to ensure a fresh DB state for every test run
     ports:

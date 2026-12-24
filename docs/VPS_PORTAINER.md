@@ -80,7 +80,7 @@ When deploying the application stack (`docker-compose.production.yml`)
 through Portainer or another third-party orchestrator, there is no local
 `.env` file on the server: set every `${...}` variable the compose file
 interpolates as **stack environment variables** instead (`WEB_JOB_IMAGE_NAME`,
-`RAILS_MASTER_KEY`, `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`,
+`RAILS_MASTER_KEY`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
 `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY`,
 `CENTRIFUGO_ADMIN_PASSWORD`, `CENTRIFUGO_ADMIN_SECRET`,
 `MEILISEARCH_API_KEY`). Locally, the equivalent single source
@@ -98,7 +98,7 @@ so for those, the credentials side is what Rails actually uses:
 
 | Stack env key (`.env` locally) | Infra container receives | Rails counterpart | If the two differ |
 |---|---|---|---|
-| `POSTGRES_USERNAME` | postgres: `POSTGRES_USERNAME` | credentials `postgres_username` (`config/database.yml`) | Database authentication fails at boot |
+| `POSTGRES_USER` | postgres: `POSTGRES_USER` | credentials `postgres_user` (`config/database.yml`) | Database authentication fails at boot |
 | `POSTGRES_PASSWORD` | postgres: `POSTGRES_PASSWORD` | credentials `postgres_password` | Database authentication fails at boot |
 | `MEILISEARCH_API_KEY` | meilisearch: `MEILI_MASTER_KEY` | credentials `meilisearch_api_key` / constants default | Rails search calls are rejected (401) |
 | `CENTRIFUGO_API_KEY` | websocket: `CENTRIFUGO_HTTP_API_KEY` | credentials `centrifugo_api_key` / constants default | Centrifugo admin API authentication fails |
@@ -128,7 +128,7 @@ server must set strong values in *both* places.
 4. Redeploy the stack (Portainer redeploy, or locally
    `bin/docker_production`).
 
-Postgres caveat: changing `POSTGRES_PASSWORD` (or `POSTGRES_USERNAME`) in
+Postgres caveat: changing `POSTGRES_PASSWORD` (or `POSTGRES_USER`) in
 the env alone does not rotate the credentials of an already-initialized
 `postgres_data` volume — run `ALTER USER … PASSWORD …` inside the database
 (or reset the volume, losing its data) as part of the rotation, in step

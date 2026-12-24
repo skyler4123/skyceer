@@ -112,7 +112,7 @@ postgresql: &postgresql
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  username: <%= is_local ? "postgres" : (ENV["POSTGRES_USERNAME"].presence || Rails.application.credentials.dig(:postgres_username)) %>
+  username: <%= is_local ? "postgres" : (ENV["POSTGRES_USER"].presence || Rails.application.credentials.dig(:postgres_user)) %>
   password: <%= is_local ? "password" : (ENV["POSTGRES_PASSWORD"].presence || Rails.application.credentials.dig(:postgres_password)) %>
   host: <%= is_local ? "localhost" : (ENV["POSTGRES_HOST"].presence || Rails.application.credentials.dig(:postgres_host)) %>
   port: <%= is_local ? "5432" : (ENV["POSTGRES_PORT"].presence || Rails.application.credentials.dig(:postgres_port)) %>
