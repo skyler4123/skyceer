@@ -81,6 +81,7 @@ through Portainer or another third-party orchestrator, there is no local
 `.env` file on the server: set every `${...}` variable the compose file
 interpolates as **stack environment variables** instead (`WEB_JOB_IMAGE_NAME`,
 `RAILS_MASTER_KEY`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+`POSTGRES_QUEUE_USER`, `POSTGRES_QUEUE_PASSWORD`,
 `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY`,
 `CENTRIFUGO_ADMIN_PASSWORD`, `CENTRIFUGO_ADMIN_SECRET`,
 `MEILISEARCH_API_KEY`). Locally, the equivalent single source
@@ -100,6 +101,8 @@ so for those, the credentials side is what Rails actually uses:
 |---|---|---|---|
 | `POSTGRES_USER` | postgres: `POSTGRES_USER` | credentials `postgres_user` (`config/database.yml`) | Database authentication fails at boot |
 | `POSTGRES_PASSWORD` | postgres: `POSTGRES_PASSWORD` | credentials `postgres_password` | Database authentication fails at boot |
+| `POSTGRES_QUEUE_USER` | postgres-queue: `POSTGRES_USER` | credentials `postgres_queue_user` (`config/database.yml`) | Queue database authentication fails at boot |
+| `POSTGRES_QUEUE_PASSWORD` | postgres-queue: `POSTGRES_PASSWORD` | credentials `postgres_queue_password` | Queue database authentication fails at boot |
 | `MEILISEARCH_API_KEY` | meilisearch: `MEILI_MASTER_KEY` | credentials `meilisearch_api_key` / constants default | Rails search calls are rejected (401) |
 | `CENTRIFUGO_API_KEY` | websocket: `CENTRIFUGO_HTTP_API_KEY` | credentials `centrifugo_api_key` / constants default | Centrifugo admin API authentication fails |
 | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | websocket: `CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY` | credentials `centrifugo_token_hmac_secret_key` / constants default | Realtime token verification fails |
@@ -132,7 +135,8 @@ Postgres caveat: changing `POSTGRES_PASSWORD` (or `POSTGRES_USER`) in
 the env alone does not rotate the credentials of an already-initialized
 `postgres_data` volume — run `ALTER USER … PASSWORD …` inside the database
 (or reset the volume, losing its data) as part of the rotation, in step
-with the env and credentials change.
+with the env and credentials change. The same applies to the
+`POSTGRES_QUEUE_*` pair and the `postgres_queue_data` volume.
 
 ## Firewall / security group
 

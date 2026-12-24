@@ -64,6 +64,7 @@ services:
     tty: true
     depends_on:
       - postgres
+      - postgres-queue
       - websocket
       - meilisearch
 
@@ -103,6 +104,18 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+
+  # Dedicated instance for the Solid Queue database (queue_production),
+  # isolated from the primary instance above.
+  postgres-queue:
+    image: postgres:18.3
+    environment:
+      POSTGRES_USER: ${POSTGRES_QUEUE_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_QUEUE_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_queue_data:/var/lib/postgresql
  
 
   redis:
@@ -162,6 +175,7 @@ services:
 
 volumes:
   postgres_data:
+  postgres_queue_data:
   mongo_data:
   sqlite_storage:
   redis_data:
