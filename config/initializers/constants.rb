@@ -389,16 +389,11 @@ SYSTEM_NAME_UPCASE = SYSTEM_NAME.upcase.freeze
 # the END of the super admin list: demo seeding and factories read `.first`.
 # Emails only — never passwords. See docs/AUTHENTICATION.md §9.
 SYSTEM_SUPER_ADMIN_EMAILS = [
-  "super_admin_1@system.com",
-  "super_admin_2@system.com",
-  "system_global@system.com",
-  "system_us@system.com",
-  "system_vn@system.com",
+  "super_system@system.com",
   "pkphung2001@gmail.com"
 ].freeze
 SYSTEM_ADMIN_EMAILS = [
-  "admin_1@system.com",
-  "admin_2@system.com"
+  "admin@system.com"
 ].freeze
 
 # Initial password for boot-provisioned staff accounts and demo seed users in
