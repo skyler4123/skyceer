@@ -54,8 +54,9 @@ RSpec.describe "Environment-backed constants" do
   end
 
   describe "GEMINI_API_KEY" do
-    # The one documented exception: its compiled-in default is the credential
-    # itself, so IS_LOCAL=true still finds the key while ENV stays ignored.
+    # A documented exception (shared with GOOGLE_*): its compiled-in default
+    # is the credential itself, so IS_LOCAL=true still finds the key while
+    # ENV stays ignored.
     it "uses the credential as its default when IS_LOCAL is true" do
       expect(
         constant_from_runner(
@@ -68,6 +69,25 @@ RSpec.describe "Environment-backed constants" do
     it "keeps ENV precedence when IS_LOCAL is false" do
       expect(
         constant_from_runner("print GEMINI_API_KEY", "GEMINI_API_KEY" => "env-key")
+      ).to eq("env-key")
+    end
+  end
+
+  describe "GOOGLE_CLIENT_ID" do
+    # Same credential-as-default exception as GEMINI_API_KEY: bin/dev runs
+    # IS_LOCAL=true, so the dev Google client must come from credentials.
+    it "uses the credential as its default when IS_LOCAL is true" do
+      expect(
+        constant_from_runner(
+          "print GOOGLE_CLIENT_ID",
+          "IS_LOCAL" => "true", "GOOGLE_CLIENT_ID" => "env-key"
+        )
+      ).to eq("test-google-client-id")
+    end
+
+    it "keeps ENV precedence when IS_LOCAL is false" do
+      expect(
+        constant_from_runner("print GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_ID" => "env-key")
       ).to eq("env-key")
     end
   end

@@ -9,8 +9,9 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            image_aspect_ratio: "square"
 end
 
-# Enable Test Mode for Development and Test environments
-if Rails.env.development? || Rails.env.test?
+# Test Mode only in the test environment: development and production use the
+# real Google provider (GOOGLE_CLIENT_ID/SECRET credentials).
+if Rails.env.test?
   OmniAuth.config.test_mode = true
 
   OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new({
