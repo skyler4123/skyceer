@@ -71,13 +71,17 @@ CENTRIFUGO_WS_URL = resolve_env.("CENTRIFUGO_WS_URL", "ws://localhost:8000/conne
 CENTRIFUGO_TOKEN_HMAC_SECRET_KEY = resolve_env.("CENTRIFUGO_TOKEN_HMAC_SECRET_KEY", "skyceer_jwt_hmac_secret_token_key_2026")
 
 # --- Google OAuth ---
-GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", nil)
+# Credential-as-default like GEMINI_API_KEY below: IS_LOCAL=true (bin/dev)
+# still reads this environment's credentials file (dev client locally, prod
+# client in production) while ENV stays ignored; a nil credential simply
+# means "not configured" and only fails at Google's sign-in window.
+GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", Rails.application.credentials.dig(:google_client_id))
 
-GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", nil)
+GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", Rails.application.credentials.dig(:google_client_secret))
 
 # --- AI providers (third-party) ---
 # Google Gemini API key. ENV wins, then the :gemini_api_key credential.
-# This is the one secret whose default is the credential itself: IS_LOCAL=true
+# This is one of two secrets whose default is the credential itself: IS_LOCAL=true
 # would otherwise pin the key to nil and the AI status page would report "not
 # configured" on a machine that already holds the key. ENV is still ignored in
 # local mode; only the credential is read. A nil key means "not configured":
