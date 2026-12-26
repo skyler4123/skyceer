@@ -182,7 +182,7 @@ development:
 
 | ENV | Constant | Credential key | Default | Read by |
 |---|---|---|---|---|
-| `CANONICAL_BASE_URL` | `CANONICAL_BASE_URL` | `canonical_base_url` | `https://skyceer.com` | `app/helpers/home_helper.rb`, homepage SEO |
+| `CANONICAL_BASE_URL` | `CANONICAL_BASE_URL` | — | `https://skyceer.com` | `app/helpers/home_helper.rb`, homepage SEO |
 | `MEILISEARCH_HOST` | `MEILISEARCH_HOST` | `meilisearch_host` | `http://localhost:7700` | `meilisearch.rb` |
 | `MEILISEARCH_API_KEY` | `MEILISEARCH_API_KEY` | `meilisearch_api_key` | `skyceer_master_key_password_2026` | `meilisearch.rb` |
 | `CENTRIFUGO_API_KEY` | `CENTRIFUGO_API_KEY` | `centrifugo_api_key` | `skyceer_super_secret_api_key_2026` | `websocket.rb` |
@@ -204,7 +204,7 @@ development:
 | `MOCK_API_PING_URL` | `MOCK_API_PING_URL` | `mock_api_ping_url` | `http://localhost:4000/api/v1/ping` | `spec/system/mock_api_connection_spec.rb` |
 | `WEBHOOK_BANK_PAYMENT_SECRET` | `WEBHOOK_BANK_PAYMENT_SECRET` | `webhook_bank_payment_secret` | `local_secure_dev_secret` | `Webhooks::Payments::*Controller` |
 | `WEBHOOK_REDIRECT_PAYMENT_SECRET` | `WEBHOOK_REDIRECT_PAYMENT_SECRET` | `webhook_redirect_payment_secret` | `local_secure_dev_secret` | `Webhooks::Payments::*Controller` |
-| `JOB_CONCURRENCY` | `JOB_CONCURRENCY` | `job_concurrency` | `1` | `config/queue.yml` |
+| `JOB_CONCURRENCY` | `JOB_CONCURRENCY` | — | `1` | `config/queue.yml` |
 | `REDIS_URL_PRODUCTION` | `REDIS_URL_PRODUCTION` | `redis_url_production` | `redis://127.0.0.1:6379/0` | `config/redis/shared.yml` |
 | `REDIS_URL_DEVELOPMENT` | `REDIS_URL_DEVELOPMENT` | `redis_url_development` | `redis://127.0.0.1:6379/0` | `config/redis/shared.yml` |
 | `REDIS_URL_TEST` | `REDIS_URL_TEST` | `redis_url_test` | `redis://127.0.0.1:6379/0` | `config/redis/shared.yml` |
@@ -215,9 +215,15 @@ development:
 | `MISSION_CONTROL_USER` | `MISSION_CONTROL_USER` | `mission_control_user` | `dev` | `mission_control.rb` |
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
 | `SMTP_ADDRESS` | `SMTP_ADDRESS` | `smtp_address` | `localhost` | `config/environments/development.rb` (dev mail → Mailpit service in Docker) |
-| `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | `test_env_number` | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb` (set per parallel worker) |
-| `TEST_RUN_INSIDE_DOCKER` | `TEST_RUN_INSIDE_DOCKER` | `test_run_inside_docker` | `false` | `spec/selenium_helper.rb` |
-| `SKIP_DB_SEED` | `SKIP_DB_SEED` | `skip_db_seed` | `false` | `db/seeds.rb` |
+| `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | — | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb` (set per parallel worker) |
+| `TEST_RUN_INSIDE_DOCKER` | `TEST_RUN_INSIDE_DOCKER` | — | `false` | `spec/selenium_helper.rb` |
+| `SKIP_DB_SEED` | `SKIP_DB_SEED` | — | `false` | `db/seeds.rb` |
+
+`CANONICAL_BASE_URL`, `JOB_CONCURRENCY`, `TEST_ENV_NUMBER`, `TEST_RUN_INSIDE_DOCKER`, and
+`SKIP_DB_SEED` are deliberately **not** stored in any environment's credentials file: their
+credential copies duplicated the code default in development, test, and production, so they
+were removed (2026-12-26) and `resolve_env` falls through to the default. The ENV layer
+still applies (e.g. `JOB_CONCURRENCY` in `config/deploy.yml`, the test compose flags).
 
 `ASSUME_SSL` is not env-backed: it is hardcoded `true` in `constants.rb` (a plain
 deployment constant that drives `assume_ssl` + `force_ssl` in `config/initializers/ssl.rb`).
