@@ -76,7 +76,9 @@ Consequences:
 6. **Start:** `bin/dev` (foreground; exports the dev master key so compose
    interpolation cannot pick a wrong-environment key from `.env`) or
    `docker compose up -d`. Verify: `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/`
-   → `200`/`302`. Test workflows: `docs/PARALLEL_TESTS.md` §4.
+   → `200`/`302`. On a fresh volume (or when `web` will not start), run
+   `bin/resetdb` (schema) then `bin/seed` (demo data) first — see
+   `docs/PARALLEL_TESTS.md` §4.2. Test workflows: `docs/PARALLEL_TESTS.md` §4.
 
 ## 2. Where declarations live
 

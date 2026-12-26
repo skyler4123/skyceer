@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Drop, create and migrate the development databases (primary + queue +
+# sqlite cable/cache). Schema only — run bin/seed afterwards for demo data.
+# Numbered parallel test databases (skyceer_test2…) are untouched; Rails'
+# paired dev/test drop+create also recreates the unnumbered skyceer_test
+# scratch DB. Runs in an ephemeral container, so it works while the web
+# service is stopped or broken.
+# See docs/PARALLEL_TESTS.md §4.2.
+
+set -euo pipefail
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+export RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-$(cat config/credentials/development.key)}"
+
+docker compose up -d postgres postgres-queue redis meilisearch websocket storage mailpit >/dev/null
+
+exec docker compose run --rm -T web bash -c \
+  "bundle exec rails db:drop || true; bundle exec rails db:create && bundle exec rails db:migrate"

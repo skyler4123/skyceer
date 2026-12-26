@@ -146,6 +146,8 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 
 ## Quick Commands
 - `bin/dev` - Start dev stack in Docker (`docker compose up`; exports the dev key)
+- `bin/resetdb` - Drop + create + migrate dev DBs (schema only, Docker; web service not needed)
+- `bin/seed` - Seed demo data only (Docker; run `bin/resetdb` first on a fresh volume)
 - `bin/rubocop` - Lint Ruby code
 - `bin/check_colors --strict` - Reject raw Tailwind palette classes (semantic tokens only)
 - `bin/check_env` - Reject raw ENV reads outside `config/initializers/constants.rb` (see `docs/ENVIRONMENT.md`)

@@ -142,6 +142,11 @@ docker compose down         # stop everything
 cannot pick up a wrong-environment key from `.env`. Ad-hoc dev runner
 (needs the stack up): `docker compose exec web bin/rails runner '…'`.
 
+Rescue flow when `web` will not start (e.g. broken or fresh databases):
+`bin/resetdb` (drop + create + migrate — schema only) then `bin/seed`
+(demo data only), then start dev again. Both run in ephemeral containers
+and do not need the `web` service running.
+
 Note: the dev `web` service has **no CSS watcher** (that lived in the old
 host `Procfile.dev`). After editing classes, rebuild styles with
 `docker compose exec web bin/rails tailwindcss:build`, or rebuild the
