@@ -15,10 +15,12 @@ Rails.application.configure do
   # Enable server timing.
   config.server_timing = true
 
-  # The mock API container calls back to Rails at http://host.docker.internal:3000
-  # (docs/MOCK_API.md). Rails' development allowlist covers localhost and IP
-  # hosts by default, so the Docker hostname needs an explicit entry.
+  # Containers call back into Rails at http://web:3000 (service name from
+  # credentials) or http://host.docker.internal:3000 (extra_hosts fallback
+  # in docker-compose.yml; docs/MOCK_API.md). Rails' development allowlist
+  # covers localhost and IP hosts by default, so these names need entries.
   config.hosts << "host.docker.internal"
+  config.hosts << "web"
 
   # Enable/disable Action Controller caching. By default Action Controller caching is disabled.
   # Run rails dev:cache to toggle Action Controller caching.
@@ -44,7 +46,7 @@ Rails.application.configure do
   # Capture every dev email in the local Mailpit inbox (UI: localhost:8025).
   # Development only — production/test keep their own delivery settings.
   config.action_mailer.delivery_method = :smtp
-  config.action_mailer.smtp_settings = { address: "localhost", port: 1025 }
+  config.action_mailer.smtp_settings = { address: SMTP_ADDRESS, port: 1025 }
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
