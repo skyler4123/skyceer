@@ -19,15 +19,16 @@ All the app development happens **inside a Distrobox container**:
 
 The box is only a perfect stand-in for a normal dev machine when it owns the whole
 toolchain. Install **everything** the project needs inside it — git, build tools,
-libpq, ImageMagick, the Postgres client, Chromium, Docker, Ruby, bundler, foreman,
+libpq, ImageMagick, the Postgres client, Chromium, Docker, Ruby, bundler,
 VS Code. Do not keep a host copy "just for one command".
 
 A tool that exists only on the host splits the environment: two Rubies, two database
 clients, two sets of credentials. That split is what pushes a setup onto a container
 IP instead of `localhost`, and `localhost` is the only development host this repo
-documents (`docs/ENVIRONMENT.md` §1.2). With every tool in the box, `bin/dev`,
-`bin/rails`, `bin/rubocop`, `IS_LOCAL=true bundle exec parallel_rspec`, `psql`,
-`docker compose`, and the browser all agree on the same host.
+documents (`docs/ENVIRONMENT.md` §1.2). Rails itself now runs in containers, so the
+box mainly needs Docker access: with it, `bin/dev` (dev stack), `bin/test` (Docker
+tests), `bin/rubocop`, `docker compose`, and the browser all agree on the same host.
+Host Ruby is only needed for non-booting tools (`bin/rubocop`, `bin/brakeman`).
 
 | Layer | What must be installed **in the box** | Where |
 |---|---|---|
@@ -35,7 +36,7 @@ documents (`docs/ENVIRONMENT.md` §1.2). With every tool in the box, `bin/dev`,
 | Editor | VS Code (`code` on PATH) | §2.7 |
 | Build/runtime deps | build-essential, openssl/libpq/sqlite/xml/ffi headers, ImageMagick, `postgresql-client` | §3.2 |
 | Browser tests | `chromium` + `chromium-driver` | §3.2 |
-| Ruby | rbenv 4.0.10, bundler, foreman | §3.3 |
+| Ruby | rbenv 4.0.10, bundler | §3.3 |
 | Repo | shared `$HOME`, no second clone | §3.1 |
 
 ## 1. Prerequisites (host)
@@ -207,16 +208,18 @@ exec $SHELL
 rbenv install 4.0.10
 rbenv global 4.0.10
 ruby -v   # => ruby 4.0.10
-gem install bundler foreman
+gem install bundler
 ```
 
-`foreman` is required by `bin/dev` (`Procfile.dev`: web + css + job).
+`bin/dev` is a thin wrapper over `docker compose up` — no foreman or
+`Procfile.dev` anymore (the dev stack runs in Docker; host Ruby only serves
+non-booting tools like `bin/rubocop`).
 
 ### 3.3b Box-native Ruby for non-root shells
 
 `distrobox enter --root dev` runs as root, so §3.3 installs rbenv into container-local `/root/.rbenv` — compiled against the box's glibc 2.35 / OpenSSL 3.0, and working. But Distrobox shares `$HOME`, so any **non-root** shell in the same box (a second terminal, an agent session) resolves the **host-compiled** `~/.rbenv/versions/4.0.10` instead. That binary's `openssl.so` requires `GLIBC_2.38` + `OPENSSL_3.4.0`, which Ubuntu 22.04 does not have.
 
-Symptom: `ruby -v` prints fine, but any `bundle exec` that loads openssl (e.g. `parallel_rspec`, via `parallel/serializer`) dies with:
+Symptom: `ruby -v` prints fine, but any `bundle exec` that loads openssl dies with:
 
 ```
 .../openssl.so: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found
@@ -249,7 +252,7 @@ Verify:
 
 ```bash
 ruby -ropenssl -e 'puts OpenSSL::VERSION'   # loads, no missing libs
-bundle exec parallel_rspec -n 14 spec/models/stock_spec.rb
+bin/test spec/models/stock_spec.rb
 ```
 
 ### 3.4 Bundle install
@@ -290,11 +293,11 @@ What comes up (`docker-compose.yml`):
 
 The compose file already carries `:z` volume flags — keep them (SELinux on Atomic hosts).
 
-### 3.7 Prepare DB and start Rails
+### 3.7 Build images and start the dev stack
 
 ```bash
-bin/setup                 # bundle check + bin/rails db:prepare + log/tmp clear
-bin/dev                   # web (Puma :3000) + css (tailwind watch) + job (solid queue)
+bin/setup                 # docker compose build web, then exec bin/dev
+bin/dev                   # full dev stack in Docker (web :3000 + jobs in Puma + infra)
 ```
 
 `bin/setup` ends by exec'ing `bin/dev` unless passed `--skip-server`.
@@ -342,8 +345,7 @@ If `code` is not on PATH in-box, run `distrobox-export --app code` again or use 
 ```bash
 distrobox enter --root dev
 cd ~/Documents/skyceer
-RAILS_MASTER_KEY=$(cat config/master.key) docker compose up -d
-bin/dev
+bin/dev                      # or: docker compose up -d (bin/dev exports the dev key)
 ```
 
 - Run git inside the box so SSH/GPG and line endings stay consistent.
@@ -382,8 +384,8 @@ bin/dev
 | `config/database.yml` | pg primary/queue (needs postgres :5432), sqlite cache/cable |
 | `config/redis/shared.yml` | Redis URL from the `REDIS_URL_*` constants (default `redis://127.0.0.1:6379/0`) |
 | `config/initializers/meilisearch.rb` | Consumes `MEILISEARCH_HOST` / `MEILISEARCH_API_KEY` (default `http://localhost:7700`); see `docs/ENVIRONMENT.md` |
-| `Procfile.dev` / `bin/dev` | foreman web + css + job |
-| `bin/setup` | bundle + `db:prepare` entry point |
+| `bin/dev` / `bin/test` | Docker dev-stack wrapper / Docker test runner |
+| `bin/setup` | `docker compose build` + `bin/dev` entry point |
 | `mock_api/main.go` | Mock bank API; `MOCK_PUBLIC_BASE_URL` / `MOCK_RAILS_BASE_URL` defaults (`docs/MOCK_API.md`) |
 | `COMMANDS.md` | canonical compose + credentials commands |
 | `docs/MOCK_API.md` §8 | mock-api troubleshooting |

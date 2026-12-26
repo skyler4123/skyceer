@@ -137,7 +137,7 @@ Controllers (Shell-First, `errors` plural):
   (422 `errors` plural over limit, 201 with flag off),
   `spec/services/imports/file_ingest_service_spec.rb` (import CSV rejected
   over quota).
-- Run: `bundle exec parallel_rspec -n 14 spec/models/folder_spec.rb spec/models/stored_file_spec.rb spec/requests/companies/folders_controller_spec.rb spec/requests/companies/stored_files_controller_spec.rb spec/features/companies/folders/index_spec.rb spec/features/companies/folders/show_spec.rb`
+- Run: `bin/test spec/models/folder_spec.rb spec/models/stored_file_spec.rb spec/requests/companies/folders_controller_spec.rb spec/requests/companies/stored_files_controller_spec.rb spec/features/companies/folders/index_spec.rb spec/features/companies/folders/show_spec.rb`
 
 ## 6. Storage Statistics page
 

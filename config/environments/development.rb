@@ -1,5 +1,7 @@
 require "active_support/core_ext/integer/time"
 
+# Rails defaults — do not change values in the block below.
+# App-specific overrides go in the delimited override block at the bottom of this file.
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -14,11 +16,6 @@ Rails.application.configure do
 
   # Enable server timing.
   config.server_timing = true
-
-  # The mock API container calls back to Rails at http://host.docker.internal:3000
-  # (docs/MOCK_API.md). Rails' development allowlist covers localhost and IP
-  # hosts by default, so the Docker hostname needs an explicit entry.
-  config.hosts << "host.docker.internal"
 
   # Enable/disable Action Controller caching. By default Action Controller caching is disabled.
   # Run rails dev:cache to toggle Action Controller caching.
@@ -91,7 +88,17 @@ end
 
 
 # ----------------------------------------------------------------------------------------------------
+# OVERRIDE AREA — this app's changes to the Rails defaults above.
+# Add new environment configuration HERE, inside this block.
+# Do not edit the default-config block above.
 Rails.application.configure do
+  # Containers call Rails back at http://web:3000 (credentials service
+  # name) and http://host.docker.internal:3000 (mock/ai-stream compose
+  # fallback via extra_hosts). Host authorization only allows localhost/IP
+  # by default in development, so both names are added here.
+  config.hosts << "host.docker.internal"
+  config.hosts << "web"
+
   # Change to :null_store to avoid any caching.
   config.cache_store = :solid_cache_store
 
@@ -113,5 +120,14 @@ Rails.application.configure do
     # Keep seeds, migrations, and console quiet by writing to the log file instead
     config.logger = ActiveSupport::Logger.new(Rails.root.join("log", "#{Rails.env}.log"))
   end
+
+  # Mailpit address: SMTP_ADDRESS is declared in
+  # config/initializers/constants.rb, which loads after this file, so this
+  # override is applied after initialization (same pattern as
+  # config/initializers/storage.rb).
+  config.after_initialize do
+    Rails.application.config.action_mailer.smtp_settings = { address: SMTP_ADDRESS, port: 1025 }
+  end
 end
 # ----------------------------------------------------------------------------------------------------
+# End of override area.
