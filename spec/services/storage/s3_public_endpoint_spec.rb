@@ -62,12 +62,15 @@ RSpec.describe Storage::S3PublicEndpoint do
     end
 
     it "derives the attribute from the named service configuration when initializer values are absent (pre-built singleton)" do
-      service = build_service(public_endpoint_url: nil)
+      # Distinct internal endpoint: the dormant fallback would sign with
+      # internal.test, so storage:9000 proves the public_endpoint_url was
+      # derived from the named rustfs_local configuration (test credential).
+      service = build_service(public_endpoint_url: nil, endpoint: "http://internal.test:9000")
       service.name = :rustfs_local
       service.instance_variable_set(:@public_options, nil)
       url = service.url(key, **url_args)
 
-      expect(url).to start_with("http://localhost:9000/skyceer-test/testkey/photo.png?")
+      expect(url).to start_with("http://storage:9000/skyceer-test/testkey/photo.png?")
     end
   end
 

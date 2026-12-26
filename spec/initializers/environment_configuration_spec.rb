@@ -112,13 +112,13 @@ RSpec.describe "Environment-backed constants" do
       ).to eq("https://browser.test:9000")
     end
 
-    it "defaults to localhost outside production when ENV and credential are unset" do
+    it "falls back to the test credential when ENV is unset (no coded default)" do
       expect(
         constant_from_runner(
           "print RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
           "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" => nil
         )
-      ).to eq("http://localhost:9000")
+      ).to eq("http://storage:9000")
     end
   end
 

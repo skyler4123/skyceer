@@ -66,10 +66,12 @@ Consequences:
   `config/initializers/storage_public_endpoint.rb`), because SigV4
   signatures cover the host: rewriting a signed URL's host would break
   the signature. For `rustfs_local` the attribute's value is the
-  `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` constant (`http://localhost:9000`
-  outside production, `https://skyceer.com:9000` in production,
-  overridable via ENV/credential). When a block omits the attribute
-  the override stays dormant and stock one-endpoint behavior applies —
+  `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` constant, which has no coded
+  default: each environment's credentials set it (`http://localhost:9000`
+  in development, `http://storage:9000` in test, the production secret
+  in production), overridable via ENV. When the constant is nil or a
+  block omits the attribute the override stays dormant and stock
+  one-endpoint behavior applies —
   correct for hosted S3/R2. Adding another S3-compatible provider
   means adding a `storage.yml` block with its own internal + optional
   public endpoint (plus its own constant if the value needs the
@@ -87,10 +89,10 @@ Consequences:
    copy a production key into a dev/test slot.
 3. **Storage public endpoint (optional for same-host browsing):** the
    `rustfs_local` block's `public_endpoint_url` comes from
-   `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL`, which already defaults to
-   `http://localhost:9000` outside production — so presigned attachment
-   URLs work in the host browser with no setup and no `/etc/hosts`
-   alias. When testing from a phone/another device, set
+   `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL`, which has no coded default —
+   dev credentials set it to `http://localhost:9000`, so presigned
+   attachment URLs work in the host browser with no setup and no
+   `/etc/hosts` alias. When testing from a phone/another device, set
    `rustfs_local_public_endpoint_url` in dev credentials (or the
    `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` ENV) to your LAN IP (see §1.2);
    without it, device browsers are signed for localhost — themselves —
@@ -211,7 +213,7 @@ development:
 | `RUSTFS_LOCAL_ACCESS_KEY_ID` | `RUSTFS_LOCAL_ACCESS_KEY_ID` | `rustfs_local_access_key_id` | `admin` | `config/storage.yml` (`rustfs_local` block) |
 | `RUSTFS_LOCAL_SECRET_ACCESS_KEY` | `RUSTFS_LOCAL_SECRET_ACCESS_KEY` | `rustfs_local_secret_access_key` | `password` | `config/storage.yml` (`rustfs_local` block) |
 | `RUSTFS_LOCAL_ENDPOINT_URL` | `RUSTFS_LOCAL_ENDPOINT_URL` | `rustfs_local_endpoint_url` | `http://localhost:9000` | `config/storage.yml` (server-side S3 operations; browser presigning uses the block's `public_endpoint_url`) |
-| `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` | `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` | `rustfs_local_public_endpoint_url` | `http://localhost:9000` (dev/test); `https://skyceer.com:9000` (production) | `config/storage.yml` (`rustfs_local` block's `public_endpoint_url`) |
+| `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` | `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` | `rustfs_local_public_endpoint_url` | none — credential only (dev `http://localhost:9000`; test `http://storage:9000`; production secret) | `config/storage.yml` (`rustfs_local` block's `public_endpoint_url`) |
 | `MISSION_CONTROL_USER` | `MISSION_CONTROL_USER` | `mission_control_user` | `dev` | `mission_control.rb` |
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
 | `SMTP_ADDRESS` | `SMTP_ADDRESS` | `smtp_address` | `localhost` | `config/environments/development.rb` (dev mail → Mailpit service in Docker) |
