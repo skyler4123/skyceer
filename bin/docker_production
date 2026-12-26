@@ -262,7 +262,8 @@ fi
 
 if ! docker image inspect "$WEB_JOB_IMAGE_NAME" >/dev/null 2>&1; then
   echo "Error: image '$WEB_JOB_IMAGE_NAME' was not found locally." >&2
-  echo "Error: run bin/docker_push first, or set WEB_JOB_IMAGE_NAME in .env to a built/pulled tag." >&2
+  echo "Error: You should pull this image first, then re-run bin/docker_production:" >&2
+  echo "  docker pull $WEB_JOB_IMAGE_NAME" >&2
   exit 1
 fi
 
