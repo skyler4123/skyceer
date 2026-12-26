@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Run a one-off command in an ephemeral dev `web` container (docker-compose.yml).
+#   bin/dev_web bundle exec rails db:create:queue
+#   bin/dev_web bundle exec rails db:schema:load:queue
+#   bin/dev_web bin/rails runner '...'
+# Works while the web service is stopped/broken (run --rm, not exec).
+# Non-interactive (-T): for rails console use
+# `docker compose exec web bin/rails console` with the stack up.
+# Assumes the web image is built (`docker compose build web` after
+# Gemfile.lock changes). See docs/PARALLEL_TESTS.md §4.2.
+
+set -euo pipefail
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+export RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-$(cat config/credentials/development.key)}"
+
+docker compose up -d postgres postgres-queue redis meilisearch websocket storage mailpit >/dev/null
+
+# Wait for the queue Postgres (fresh volume initdb is slow); web's depends_on
+# does not include postgres-queue, hence the explicit `up` above.
+for _ in $(seq 1 30); do
+  if docker compose exec -T postgres-queue pg_isready -U postgres_queue >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+
+if [ "$#" -eq 0 ]; then
+  echo "usage: bin/dev_web <command...>   e.g. bin/dev_web bundle exec rails db:create:queue" >&2
+  exit 1
+fi
+
+exec docker compose run --rm -T web "$@"

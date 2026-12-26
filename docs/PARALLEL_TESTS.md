@@ -143,6 +143,10 @@ docker compose down         # stop everything
 `bin/dev` exports the development master key so compose interpolation
 cannot pick up a wrong-environment key from `.env`. Ad-hoc dev runner
 (needs the stack up): `docker compose exec web bin/rails runner '…'`.
+When `web` is stopped/broken, `bin/dev_web <command…>` runs any command
+in an ephemeral dev web container instead (e.g. `bin/dev_web bundle exec
+rails db:create:queue` + `db:schema:load:queue` to rebuild a fresh queue
+database from `db/queue_schema.rb`).
 
 Rescue flow when `web` will not start (e.g. broken or fresh databases):
 `bin/resetdb` (drop + create + migrate — schema only) then `bin/seed`
