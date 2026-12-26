@@ -49,6 +49,19 @@ RSpec.describe "Environment-backed constants" do
         constant_from_runner("print MISSION_CONTROL_USER", "MISSION_CONTROL_USER" => nil)
       ).to eq("dev")
     end
+
+    it "uses the code default for keys deliberately absent from credentials" do
+      # canonical_base_url / job_concurrency were removed from every
+      # environment's credentials file (they duplicated these defaults);
+      # an unset ENV must resolve to the default, not nil. See
+      # docs/ENVIRONMENT.md §3.1.
+      expect(
+        constant_from_runner("print CANONICAL_BASE_URL", "CANONICAL_BASE_URL" => nil)
+      ).to eq("https://skyceer.com")
+      expect(
+        constant_from_runner("print JOB_CONCURRENCY", "JOB_CONCURRENCY" => nil)
+      ).to eq("1")
+    end
   end
 
   describe "GEMINI_API_KEY" do
@@ -99,13 +112,13 @@ RSpec.describe "Environment-backed constants" do
       ).to eq("https://browser.test:9000")
     end
 
-    it "defaults to localhost outside production when ENV and credential are unset" do
+    it "falls back to the test credential when ENV is unset (no coded default)" do
       expect(
         constant_from_runner(
           "print RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
           "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" => nil
         )
-      ).to eq("http://localhost:9000")
+      ).to eq("http://storage:9000")
     end
   end
 

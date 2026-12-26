@@ -145,13 +145,11 @@ RUSTFS_LOCAL_ENDPOINT_URL = resolve_env.("RUSTFS_LOCAL_ENDPOINT_URL", "http://lo
 # the block's `public_endpoint_url` in config/storage.yml (see
 # Storage::S3PublicEndpoint). Provider-scoped like the other RustFS
 # constants: a future S3 provider declares its own public endpoint the
-# same way. The production default assumes TLS termination on port 9000
-# (https://skyceer.com:9000); override via ENV/credential when the
-# production routing differs.
-RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL = resolve_env.(
-  "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
-  Rails.env.production? ? "https://skyceer.com:9000" : "http://localhost:9000"
-)
+# same way. No coded default: each environment's credentials set it
+# (dev http://localhost:9000, test http://storage:9000, production via
+# secret). When unset the constant is nil and the public-endpoint
+# override stays dormant (presigned URLs use the internal endpoint).
+RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL = resolve_env.("RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL", nil)
 
 # --- Mission Control (jobs dashboard) ---
 MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
