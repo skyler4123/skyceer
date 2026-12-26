@@ -189,7 +189,7 @@ Each scenario visits the page, finds `button[data-page-help="<key>"]`, opens the
 
 `Esc` goes through `page.driver.browser.action.send_keys(:escape).perform` — targeting `<body>` steals focus first. No `sleep` (`docs/FLAKY_TESTS.md`).
 
-Run: `IS_LOCAL=true bundle exec parallel_rspec -n 14 spec/features/companies/page_help_spec.rb`
+Run: `bin/test spec/features/companies/page_help_spec.rb`
 
 ### 8.3 Vietnamese
 
