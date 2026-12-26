@@ -1,0 +1,52 @@
+# docker-compose.test.yml
+#
+# Test runner overlay on the dev stack. The default command runs the whole
+# suite in parallel; override the command for a single-process rspec run:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml \
+#     --profile test run --rm test                                  # parallel_rspec -n 12 (default)
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml \
+#     --profile test run --rm test bundle exec rspec <file>         # single rspec run
+#
+# Or simply: bin/test [paths]  |  bin/test bundle exec rspec <file>
+#
+# This file defines only what tests add on top of docker-compose.yml: the
+# `test` service. Test credentials already carry service-name topology, and
+# queue test databases live on the main postgres instance. bin/test waits
+# for Postgres readiness itself, so no healthcheck additions are needed
+# here (adding them would make plain dev containers recreate/ping-pong
+# between `docker compose up` and test runs).
+#
+# docker-compose.rspec-test.yml is CI-only (single-process buckets) and is
+# deliberately not used locally.
+
+services:
+  test:
+    build: .
+    profiles: ["test"]
+    command: ["bundle", "exec", "parallel_rspec", "-n", "12"]
+    environment:
+      RAILS_ENV: test
+      TEST_RUN_INSIDE_DOCKER: "true"
+      SKIP_DB_SEED: "true"
+      # Run the Solid Queue supervisor inside Puma (single-server deployment).
+      SOLID_QUEUE_IN_PUMA: "1"
+    volumes:
+      - .:/rails:z
+      - sqlite_storage:/rails/storage
+    depends_on:
+      # postgres/redis have no healthcheck in the dev file; bin/test waits
+      # for pg_isready before probing/preparing databases. meilisearch and
+      # websocket already define healthchecks in docker-compose.yml.
+      postgres:
+        condition: service_started
+      redis:
+        condition: service_started
+      meilisearch:
+        condition: service_healthy
+      websocket:
+        condition: service_healthy
+      mock-api:
+        condition: service_started
+      ai-stream:
+        condition: service_started

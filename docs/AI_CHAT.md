@@ -459,7 +459,7 @@ Stdlib only, no `go.sum`. Files: `main.go` (server/CORS/validation/lock/wiring),
 |---|---|---|
 | `PORT` | `4100` | Keep 4000 for `mock_api` |
 | `ALLOWED_ORIGIN` | `http://localhost:3000` | Exact browser origin; no wildcard |
-| `RAILS_INTERNAL_URL` | `http://host.docker.internal:3000` | Container → Rails on the host |
+| `RAILS_INTERNAL_URL` | `http://host.docker.internal:3000` | Container → Rails web service (dev compose `extra_hosts` → published host port; Rails→ai-stream calls use credentials) |
 | `AI_STREAM_TOKEN_SECRET` | `local_ai_stream_token_secret_2026` | Must equal Rails; also sent as `X-Config-Auth` |
 | `AI_INTERNAL_SECRET` | `local_ai_internal_secret_2026` | Must equal Rails |
 | `CHATBOT_DOCS_DIR` | `docs/chatbot` | Corpus root, relative to the service working dir |
@@ -550,8 +550,8 @@ the logging when asked.
 ## 7. Running it in development
 
 ```bash
-docker compose up -d ai-stream        # Go streamer on localhost:4100
-IS_LOCAL=true bin/dev                 # Rails + CSS + jobs
+bin/dev                               # full dev stack in Docker (Rails + jobs + ai-stream + infra)
+docker compose up -d ai-stream        # or start just the Go streamer on localhost:4100
 ```
 
 Open a company → **AI Assistant → Chat**. Requires `GEMINI_API_KEY` (credential or
@@ -624,7 +624,7 @@ Manual smoke test:
 | Go | `ai_stream/*_test.go` — token matrix, SSE bytes, corpus parser (incl. the real corpus), catalog, selector, prompt, config cache, authorize/config calls, status/check, Gemini streaming and retry |
 
 ```bash
-IS_LOCAL=true bundle exec parallel_rspec -n 14 \
+bin/test \
   spec/features/companies/chats \
   spec/features/admin/ai_providers \
   spec/features/admin/ai_chat_messages \

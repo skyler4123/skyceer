@@ -475,7 +475,7 @@ horizontally inside their cards instead of widening the page.
 ## 6. Tests
 
 ```bash
-bundle exec parallel_rspec -n 14 \
+bin/test \
   spec/features/mobile \
   spec/requests/mobile
 ```

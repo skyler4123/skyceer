@@ -201,7 +201,7 @@ Priority: feature specs → model/service specs → request specs.
 - Requests: `spec/requests/companies/{questions,exams,exam_assignments,exam_appointments,my_exams,my_exam_appointments}_controller_spec.rb`
 - Features: `spec/features/companies/{questions,exams,my_exams,exam_appointments}`
 
-Run `bundle exec parallel_rspec -n 14 [paths]`; feature specs also follow
+Run `bin/test [paths]`; feature specs also follow
 `docs/FLAKY_TESTS.md` (never `sleep`).
 
 ## 13. Out of Scope / Follow-ups

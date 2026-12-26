@@ -103,28 +103,25 @@ sqlite3: &sqlite3
   pool: 5
   timeout: 5000
 
-# IS_LOCAL is read inline because this file is evaluated before
-# config/initializers/constants.rb. Accepts 1/t/true (any case); keep the
-# check in sync with IS_LOCAL there.
-<% is_local = %w[1 t true].include?(ENV["IS_LOCAL"].to_s.strip.downcase) %>
-
+# This file is evaluated before config/initializers/constants.rb, so the
+# Postgres values are resolved inline with the same ENV -> credentials rule.
 postgresql: &postgresql
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  username: <%= is_local ? "postgres" : (ENV["POSTGRES_USER"].presence || Rails.application.credentials.dig(:postgres_user)) %>
-  password: <%= is_local ? "password" : (ENV["POSTGRES_PASSWORD"].presence || Rails.application.credentials.dig(:postgres_password)) %>
-  host: <%= is_local ? "localhost" : (ENV["POSTGRES_HOST"].presence || Rails.application.credentials.dig(:postgres_host)) %>
-  port: <%= is_local ? "5432" : (ENV["POSTGRES_PORT"].presence || Rails.application.credentials.dig(:postgres_port)) %>
+  username: <%= ENV["POSTGRES_USER"].presence || Rails.application.credentials.dig(:postgres_user) %>
+  password: <%= ENV["POSTGRES_PASSWORD"].presence || Rails.application.credentials.dig(:postgres_password) %>
+  host: <%= ENV["POSTGRES_HOST"].presence || Rails.application.credentials.dig(:postgres_host) %>
+  port: <%= ENV["POSTGRES_PORT"].presence || Rails.application.credentials.dig(:postgres_port) %>
 
 postgresql_queue: &postgresql_queue
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  username: <%= is_local ? "postgres_queue" : (ENV["POSTGRES_QUEUE_USER"].presence || Rails.application.credentials.dig(:postgres_queue_user)) %>
-  password: <%= is_local ? "password" : (ENV["POSTGRES_QUEUE_PASSWORD"].presence || Rails.application.credentials.dig(:postgres_queue_password)) %>
-  host: <%= is_local ? "localhost" : (ENV["POSTGRES_QUEUE_HOST"].presence || Rails.application.credentials.dig(:postgres_queue_host)) %>
-  port: <%= is_local ? "5433" : (ENV["POSTGRES_QUEUE_PORT"].presence || Rails.application.credentials.dig(:postgres_queue_port)) %>
+  username: <%= ENV["POSTGRES_QUEUE_USER"].presence || Rails.application.credentials.dig(:postgres_queue_user) %>
+  password: <%= ENV["POSTGRES_QUEUE_PASSWORD"].presence || Rails.application.credentials.dig(:postgres_queue_password) %>
+  host: <%= ENV["POSTGRES_QUEUE_HOST"].presence || Rails.application.credentials.dig(:postgres_queue_host) %>
+  port: <%= ENV["POSTGRES_QUEUE_PORT"].presence || Rails.application.credentials.dig(:postgres_queue_port) %>
 
 queue: &queue
   <<: *postgresql_queue

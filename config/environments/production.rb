@@ -1,5 +1,7 @@
 require "active_support/core_ext/integer/time"
 
+# Rails defaults — do not change values in the block below.
+# App-specific overrides go in the delimited override block at the bottom of this file.
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -92,6 +94,9 @@ end
 
 
 # ----------------------------------------------------------------------------------------------------
+# OVERRIDE AREA — this app's changes to the Rails defaults above.
+# Add new environment configuration HERE, inside this block.
+# Do not edit the default-config block above.
 Rails.application.configure do
   # Change to :null_store to avoid any caching.
   config.cache_store = :solid_cache_store
@@ -104,3 +109,4 @@ Rails.application.configure do
   config.active_storage.service = :amazon
 end
 # ----------------------------------------------------------------------------------------------------
+# End of override area.
