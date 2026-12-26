@@ -121,9 +121,10 @@ Full checklist: `docs/ENVIRONMENT.md` §1.3. Short version:
 1. Docker + Compose v2 available where you run commands.
 2. Local (untracked) keys present: `config/credentials/development.key`,
    `config/credentials/test.key`.
-3. `/etc/hosts` alias on the browser's host: `127.0.0.1 storage`
-   (presigned S3 redirects use the `storage` hostname; containers resolve
-   it via Docker DNS, the host browser cannot).
+3. `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` defaults to
+   `http://localhost:9000` outside production so presigned storage URLs
+   are signed for the browser-reachable host; no `/etc/hosts` alias
+   needed (see `docs/ENVIRONMENT.md` §1.3).
 4. `docker compose build web` (and after every `Gemfile.lock` change;
    code changes themselves are served from the bind mount).
 
