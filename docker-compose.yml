@@ -14,7 +14,7 @@ name: skyceer_development
 services:
   web:
     build: .
-    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails s -b 0.0.0.0 -p 3000"
+    command: bash -c "sleep 30 && rm -f tmp/pids/server.pid && bundle exec rails assets:precompile && bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
       RAILS_ENV: development
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
