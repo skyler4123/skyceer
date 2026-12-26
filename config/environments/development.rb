@@ -17,13 +17,6 @@ Rails.application.configure do
   # Enable server timing.
   config.server_timing = true
 
-  # Containers call back into Rails at http://web:3000 (service name from
-  # credentials) or http://host.docker.internal:3000 (extra_hosts fallback
-  # in docker-compose.yml; docs/MOCK_API.md). Rails' development allowlist
-  # covers localhost and IP hosts by default, so these names need entries.
-  config.hosts << "host.docker.internal"
-  config.hosts << "web"
-
   # Enable/disable Action Controller caching. By default Action Controller caching is disabled.
   # Run rails dev:cache to toggle Action Controller caching.
   if Rails.root.join("tmp/caching-dev.txt").exist?
@@ -99,6 +92,13 @@ end
 # Add new environment configuration HERE, inside this block.
 # Do not edit the default-config block above.
 Rails.application.configure do
+  # Containers call Rails back at http://web:3000 (credentials service
+  # name) and http://host.docker.internal:3000 (mock/ai-stream compose
+  # fallback via extra_hosts). Host authorization only allows localhost/IP
+  # by default in development, so both names are added here.
+  config.hosts << "host.docker.internal"
+  config.hosts << "web"
+
   # Change to :null_store to avoid any caching.
   config.cache_store = :solid_cache_store
 
