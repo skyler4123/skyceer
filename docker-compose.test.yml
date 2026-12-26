@@ -27,10 +27,6 @@ services:
     command: ["bundle", "exec", "parallel_rspec", "-n", "12"]
     environment:
       RAILS_ENV: test
-      TEST_RUN_INSIDE_DOCKER: "true"
-      SKIP_DB_SEED: "true"
-      # Run the Solid Queue supervisor inside Puma (single-server deployment).
-      SOLID_QUEUE_IN_PUMA: "1"
     volumes:
       - .:/rails:z
       - sqlite_storage:/rails/storage

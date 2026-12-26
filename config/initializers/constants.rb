@@ -119,6 +119,12 @@ MOCK_API_PING_URL = resolve_env.("MOCK_API_PING_URL", "http://localhost:4000/api
 # --- Background jobs (config/queue.yml) ---
 JOB_CONCURRENCY = resolve_env.("JOB_CONCURRENCY", 1).to_i
 
+# Run the Solid Queue supervisor inside Puma (config/puma.rb). Hardcoded
+# true on purpose: single-server deployment, jobs always run in-process.
+# Set false only together with a standalone bin/jobs service. Plain
+# deployment constant like ASSUME_SSL — not env-backed, not in credentials.
+SOLID_QUEUE_IN_PUMA = true
+
 # --- Redis (config/redis/shared.yml) ---
 REDIS_URL_PRODUCTION = resolve_env.("REDIS_URL_PRODUCTION", "redis://127.0.0.1:6379/0")
 
@@ -166,16 +172,6 @@ SMTP_ADDRESS = resolve_env.("SMTP_ADDRESS", "localhost")
 # and the retry hooks all derive from this id (set per worker by
 # parallel_rspec).
 TEST_ENV_NUMBER = resolve_env.("TEST_ENV_NUMBER", "")
-
-TEST_RUN_INSIDE_DOCKER = ActiveModel::Type::Boolean.new.cast(
-  resolve_env.("TEST_RUN_INSIDE_DOCKER", false)
-)
-
-# true = skip the db:seed that db:prepare runs on a freshly created database
-# (the rspec container sets it; the seed-test pipeline leaves it false).
-SKIP_DB_SEED = ActiveModel::Type::Boolean.new.cast(
-  resolve_env.("SKIP_DB_SEED", false)
-)
 
 # Postgres advisory-lock key for Seed::Global::Seeder. Puma workers boot
 # together; the lock serializes the idempotent global upserts so two processes

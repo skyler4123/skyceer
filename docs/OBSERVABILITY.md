@@ -23,7 +23,7 @@
 | Local backend | `docker-compose.yml` | `openobserve` service + `openobserve_data` volume |
 | Docs | `docs/ENVIRONMENT.md`, `docs/IMMUTABLE_OS_SETUP.md` | catalog rows, bridge section, service rows |
 
-Nothing else in `app/`, `lib/`, `config/`, `spec/`, `.github/`, or `.kamal/`
+Nothing else in `app/`, `lib/`, `config/`, `spec/`, or `.github/`
 referenced Lograge or OpenTelemetry.
 
 ## 2. One-shot restore

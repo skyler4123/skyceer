@@ -23,7 +23,7 @@ RSpec.describe "Environment-backed constants" do
     RUSTFS_LOCAL_ACCESS_KEY_ID RUSTFS_LOCAL_SECRET_ACCESS_KEY RUSTFS_LOCAL_ENDPOINT_URL
     RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL
     MISSION_CONTROL_USER MISSION_CONTROL_PASSWORD SMTP_ADDRESS
-    TEST_ENV_NUMBER TEST_RUN_INSIDE_DOCKER SKIP_DB_SEED
+    TEST_ENV_NUMBER
   ].freeze
 
   # Runs the code in a fresh Rails boot so the constant is resolved by the
@@ -138,18 +138,21 @@ RSpec.describe "Environment-backed constants" do
       ).to eq("7")
     end
 
-    it "treats the string false as false" do
-      expect(
-        constant_from_runner("print TEST_RUN_INSIDE_DOCKER", "TEST_RUN_INSIDE_DOCKER" => "false")
-      ).to eq("false")
-    end
-
     it "hardcodes ASSUME_SSL to true regardless of ENV" do
       expect(
         constant_from_runner("print ASSUME_SSL", "ASSUME_SSL" => nil)
       ).to eq("true")
       expect(
         constant_from_runner("print ASSUME_SSL", "ASSUME_SSL" => "false")
+      ).to eq("true")
+    end
+
+    it "hardcodes SOLID_QUEUE_IN_PUMA to true regardless of ENV" do
+      expect(
+        constant_from_runner("print SOLID_QUEUE_IN_PUMA", "SOLID_QUEUE_IN_PUMA" => nil)
+      ).to eq("true")
+      expect(
+        constant_from_runner("print SOLID_QUEUE_IN_PUMA", "SOLID_QUEUE_IN_PUMA" => "false")
       ).to eq("true")
     end
   end
