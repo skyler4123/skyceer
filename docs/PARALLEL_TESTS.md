@@ -34,15 +34,16 @@
 | Full suite (parallel) | `bin/test` |
 | Subset / single file (parallel) | `bin/test spec/features/admin spec/features/mobile` |
 | Single file, single-process rspec | `bin/test bundle exec rspec spec/models/company_spec.rb` |
-| Rake passthrough (setup/reset) | `bin/test bundle exec rake "parallel:load_schema[12]"` |
+| Rake passthrough (setup/reset) | `bin/test bundle exec rake parallel:load_schema` |
 | Ad-hoc runner in test container | `bin/test bundle exec rails runner '…'` |
 
 `bin/test` semantics: paths (args not starting with a command) are prefixed
 with `bundle exec parallel_rspec -n 12`; args starting with
 `bundle|bin/rails|bin/rspec|rails|rake|rspec|parallel_rspec`, or after `--`,
 run verbatim in the test container. The wrapper ensures the infra services
-are up, waits for Postgres readiness, and prepares the 12 worker databases
-on first use (§3.1). Exit codes propagate.
+are up, waits for Postgres readiness, and prepares parallel worker databases
+on first use (setup is unbounded — §3.1; the worker count is chosen at run
+time). Exit codes propagate.
 
 Under the wrapper, the compose invocation is:
 
@@ -62,11 +63,14 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml \
 `queue_test2`. If either is missing it runs, once:
 
 ```bash
-bin/test bundle exec rake "parallel:create[12]" "parallel:load_schema[12]"
+bin/test bundle exec rake parallel:create parallel:load_schema
 ```
 
-This creates/loads `skyceer_test`, `skyceer_test2` … `skyceer_test14`
-(+ `queue_test*`, per-worker SQLite cable/cache). Note queue test databases
+Setup is deliberately **unbounded**: with no count argument the gem
+creates databases up to the machine's processor count (`skyceer_test`,
+`skyceer_test2` … + `queue_test*`, per-worker SQLite cable/cache). The
+run-time worker count (`-n 12` by default) only needs the first few, so
+raising it later needs no re-setup. Note queue test databases
 live on the **main** Postgres in Docker (test credentials), unlike the old
 host flow where they were on the dedicated queue instance — a host-era
 volume may have the primary DBs but not the queue ones, which is why the
@@ -79,17 +83,17 @@ When `bin/test` fails with `PendingMigrationError`,
 do a full reset — drop everything, then recreate from the current schema:
 
 ```bash
-bin/test bundle exec rake "parallel:drop[12]"
-bin/test bundle exec rake "parallel:create[12]"
-bin/test bundle exec rake "parallel:load_schema[12]"
+bin/test bundle exec rake parallel:drop
+bin/test bundle exec rake parallel:create
+bin/test bundle exec rake parallel:load_schema
 ```
 
 `load_schema` is the default (fast, deterministic from `db/schema.rb`). When
-verifying the migration itself replays cleanly, use `parallel:migrate[12]`
+verifying the migration itself replays cleanly, use `parallel:migrate`
 instead of the last line:
 
 ```bash
-bin/test bundle exec rake "parallel:migrate[12]"
+bin/test bundle exec rake parallel:migrate
 ```
 
 ### 3.3 Secondary schemas are off-limits

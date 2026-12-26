@@ -5,11 +5,13 @@
 #
 #   bin/test                          # full suite: parallel_rspec -n 12
 #   bin/test spec/models/company_spec.rb
-#   bin/test bundle exec rake "parallel:load_schema[12]"
+#   bin/test bundle exec rake parallel:load_schema
 #   bin/test bundle exec rspec spec/features/companies/company_tickets/websocket_spec.rb
 #
-# Ensures the dev-stack infra services are running and prepares the 14
-# parallel worker databases on first use. Any arguments are passed through
+# Ensures the dev-stack infra services are running and prepares parallel
+# worker databases on first use (setup is unbounded — the gem creates up to
+# the processor count; the worker count is chosen at run time, default -n 12).
+# Any arguments are passed through
 # verbatim to the test container. See docs/PARALLEL_TESTS.md.
 # (docker-compose.rspec-test.yml is CI-only and is not used locally.)
 
@@ -43,7 +45,7 @@ worker_db_present="$(
 if [ "$worker_db_present" != "2" ]; then
   echo "Preparing parallel test databases (first run)…"
   docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
-    bundle exec rake "parallel:create[12]" "parallel:load_schema[12]"
+    bundle exec rake parallel:create parallel:load_schema
 fi
 
 # Argument semantics:
