@@ -166,8 +166,8 @@ bin/rails db:seed (development/test only; raises elsewhere)
           +- Adds the company profile and assigns product/service codes
 ```
 
-`SKIP_DB_SEED=true` skips `db/seeds.rb` entirely (the rspec container sets it).
-Production global data is created by the boot check, never by `db:seed`.
+In production `db/seeds.rb` returns early, so image-entrypoint `db:prepare` never
+demo-seeds there. Production global data is created by the boot check, never by `db:seed`.
 
 All three enrich services call `Seed::CompensationService`,
 `Seed::LeaveService`, and `Seed::AnnouncementService` after employees exist.

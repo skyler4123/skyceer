@@ -4,16 +4,16 @@ services:
   web:
     build: .
     # command optimized for test environment
-    command: bash -c "sleep 5 && rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rspec"
+    # Schema only (db:create + db:migrate): the test database must start
+    # empty, never demo-seeded. Seeding is exercised by the seed-test stack.
+    command: bash -c "sleep 5 && rm -f tmp/pids/server.pid && bundle exec rails db:create && bundle exec rails db:migrate && bundle exec rspec"
     environment:
       RAILS_ENV: test
-      SKIP_DB_SEED: true
-      TEST_RUN_INSIDE_DOCKER: true
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-      # Run the Solid Queue supervisor inside Puma (single-server deployment).
-      # Caveat: `web` here runs rspec, not a server, so the supervisor only
-      # boots when a JS feature spec boots Capybara's Puma server.
-      SOLID_QUEUE_IN_PUMA: "1"
+      # Background jobs run inside Puma via the SOLID_QUEUE_IN_PUMA constant
+      # (config/initializers/constants.rb). Caveat: `web` here runs rspec, not
+      # a server, so the supervisor only boots when a JS feature spec boots
+      # Capybara's Puma server.
     volumes:
       - .:/rails
       - sqlite_storage:/rails/storage
@@ -24,11 +24,12 @@ services:
       - websocket
       - meilisearch
 
-  # Background jobs run inside `web` via SOLID_QUEUE_IN_PUMA. Uncomment this
-  # service and remove SOLID_QUEUE_IN_PUMA from `web` to split jobs out again.
+  # Background jobs run inside `web` via the SOLID_QUEUE_IN_PUMA constant
+  # (config/initializers/constants.rb). Uncomment this service and set the
+  # constant to false to split jobs out again.
   # job:
   #   build: .
-  #   command: bash -c "sleep 20 && bundle exec rails db:prepare && bin/jobs"
+  #   command: bash -c "sleep 20 && bundle exec rails db:create && bundle exec rails db:migrate && bin/jobs"
   #   environment:
   #     RAILS_ENV: test
   #     RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}

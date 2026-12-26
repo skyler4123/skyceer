@@ -8,29 +8,24 @@ require 'capybara/rails'
 require 'capybara/rspec'
 require 'selenium-webdriver'
 
-if TEST_RUN_INSIDE_DOCKER
-  # Github action resource is slow, we must disbale many things to Selenium work
-  Capybara.register_driver :selenium_chrome_docker do |app|
-    options = Selenium::WebDriver::Options.chrome(
-      args: [
-        "--headless=new",         # The updated headless engine
-        "--no-sandbox",           # Required to run as root/non-privileged in Docker
-        "--disable-dev-shm-usage", # Prevents crashes in limited Docker memory
-        "--disable-gpu",
-        "--remote-debugging-pipe", # CRITICAL: Fixes the "Chrome instance exited" error
-        "--window-size=1400,1000"
-      ],
-      binary: "/usr/bin/chromium"
-    )
+# Specs only ever run inside Docker (bin/test, CI), so the Docker-tuned
+# driver is unconditional — there is no local-Chrome fallback anymore.
+# Github action resource is slow, we must disable many things for Selenium to work
+Capybara.register_driver :selenium_chrome_docker do |app|
+  options = Selenium::WebDriver::Options.chrome(
+    args: [
+      "--headless=new",         # The updated headless engine
+      "--no-sandbox",           # Required to run as root/non-privileged in Docker
+      "--disable-dev-shm-usage", # Prevents crashes in limited Docker memory
+      "--disable-gpu",
+      "--remote-debugging-pipe", # CRITICAL: Fixes the "Chrome instance exited" error
+      "--window-size=1400,1000"
+    ],
+    binary: "/usr/bin/chromium"
+  )
 
-    Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
-  end
-
-  Capybara.javascript_driver = :selenium_chrome_docker
-  Capybara.default_max_wait_time = 15
-else
-  # Capybara.default_driver = :selenium_chrome
-  # Capybara.javascript_driver = :selenium_chrome
-  Capybara.default_driver = :selenium_chrome_headless
-  Capybara.javascript_driver = :selenium_chrome_headless
+  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
 end
+
+Capybara.javascript_driver = :selenium_chrome_docker
+Capybara.default_max_wait_time = 15

@@ -9,7 +9,7 @@ ENV["VARIABLE"].presence  >  Rails.application.credentials.dig(:variable)  >  ha
 ```
 
 1. **ENV** — checked first so any environment can be overridden from the shell, a container,
-   Kamal, or CI without re-encrypting credentials.
+   or CI without re-encrypting credentials.
 2. **Credentials** — the durable secret store (`bin/rails credentials:edit`).
 3. **Default** — keeps development and test bootable with zero setup.
 
@@ -149,13 +149,11 @@ GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", Rails.application.credential
 
 ```ruby
 JOB_CONCURRENCY = resolve_env.("JOB_CONCURRENCY", 1).to_i
-
-TEST_RUN_INSIDE_DOCKER = ActiveModel::Type::Boolean.new.cast(
-  resolve_env.("TEST_RUN_INSIDE_DOCKER", false)
-)
 ```
 
-`ActiveModel::Type::Boolean` treats `"false"`, `"0"`, `"no"`, `"off"` as false — use it for flags.
+If a boolean flag is ever added, cast it with `ActiveModel::Type::Boolean` (it treats
+`"false"`, `"0"`, `"no"`, `"off"` as false). No boolean env flags exist today:
+`SOLID_QUEUE_IN_PUMA` is a plain constant (§3.1).
 
 ### Consumers
 
@@ -218,21 +216,25 @@ development:
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
 | `SMTP_ADDRESS` | `SMTP_ADDRESS` | `smtp_address` | `localhost` | `config/environments/development.rb` (dev mail → Mailpit service in Docker) |
 | `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | — | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb` (set per parallel worker) |
-| `TEST_RUN_INSIDE_DOCKER` | `TEST_RUN_INSIDE_DOCKER` | — | `false` | `spec/selenium_helper.rb` |
-| `SKIP_DB_SEED` | `SKIP_DB_SEED` | — | `false` | `db/seeds.rb` |
 
-`CANONICAL_BASE_URL`, `JOB_CONCURRENCY`, `TEST_ENV_NUMBER`, `TEST_RUN_INSIDE_DOCKER`, and
-`SKIP_DB_SEED` are deliberately **not** stored in any environment's credentials file: their
-credential copies duplicated the code default in development, test, and production, so they
-were removed (2026-12-26) and `resolve_env` falls through to the default. The ENV layer
-still applies (e.g. `JOB_CONCURRENCY` in `config/deploy.yml`, the test compose flags).
+`CANONICAL_BASE_URL`, `JOB_CONCURRENCY`, and `TEST_ENV_NUMBER` are deliberately **not**
+stored in any environment's credentials file: their credential copies duplicated the code
+default in development, test, and production, so they were removed (2026-12-26) and
+`resolve_env` falls through to the default. The ENV layer still applies (e.g.
+`JOB_CONCURRENCY` set in the production stack env).
 
 `ASSUME_SSL` is not env-backed: it is hardcoded `true` in `constants.rb` (a plain
 deployment constant that drives `assume_ssl` + `force_ssl` in `config/initializers/ssl.rb`).
+`SOLID_QUEUE_IN_PUMA` is the same shape: hardcoded `true` beside `JOB_CONCURRENCY`, read
+by `config/puma.rb` (`plugin :solid_queue if SOLID_QUEUE_IN_PUMA`). No compose file sets
+it; set it `false` only together with a standalone `bin/jobs` service.
 
-`SKIP_DB_SEED=true` skips the seed that `db:prepare` runs on a freshly created
-database. The rspec container sets it; the seed-test pipeline leaves it unset so
-seeding is exercised.
+In production `db/seeds.rb` returns early (`Rails.env.production?`), so `db:prepare` on a
+freshly created production database (the Docker entrypoint) succeeds without demo seeding
+— production global records come from the boot check. Elsewhere seeding is explicit:
+`bin/resetdb` is schema-only, then `bin/seed` runs demo data on demand; test databases are
+schema-loaded (`parallel:load_schema`), never seeded. The seed-test pipeline still
+exercises real seeding via `db:prepare` in the test environment.
 
 ### 3.2 Inline-only (documented exceptions)
 
@@ -260,8 +262,7 @@ credentials files always carry them); do not add new ones without a comment and 
 | `RAILS_MAX_THREADS` | `config/puma.rb` | ENV → `3` |
 | `PORT` | `config/puma.rb` | ENV → `3000` |
 | `PIDFILE` | `config/puma.rb` | ENV only |
-| `SOLID_QUEUE_IN_PUMA` | `config/puma.rb` | ENV only |
-| `BUNDLE_GEMFILE` | `config/boot.rb`, `bin/kamal` | framework |
+| `BUNDLE_GEMFILE` | `config/boot.rb` | framework |
 | `RAILS_ENV` | `spec/rails_helper.rb` | spec bootstrap |
 
 Framework/gem-owned variables are configured with their standard names and are not redeclared:
@@ -273,8 +274,8 @@ Framework/gem-owned variables are configured with their standard names and are n
 - `mock_api/main.go` — Go dev server with its own port; reads `MOCK_PUBLIC_BASE_URL`
   and `MOCK_RAILS_BASE_URL` from its container environment (`docs/MOCK_API.md`).
 - `android/` — `BuildConfig.BASE_URL` comes from the Gradle property `-PskyceerBaseUrl`.
-- `docker-compose*.yml`, `Dockerfile`, `config/deploy.yml`, `.kamal/secrets`,
-  `.github/workflows/*` — these **set** ENV for containers/jobs; they are not readers.
+- `docker-compose*.yml`, `Dockerfile`, `.github/workflows/*` — these **set** ENV for
+  containers/jobs; they are not readers.
 
 ### 3.4 Removed integrations
 

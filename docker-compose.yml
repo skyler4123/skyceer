@@ -18,8 +18,6 @@ services:
     environment:
       RAILS_ENV: development
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-      # Run the Solid Queue supervisor inside Puma (single-server deployment).
-      SOLID_QUEUE_IN_PUMA: "1"
     volumes:
       - .:/rails:z
       - sqlite_storage:/rails/storage
