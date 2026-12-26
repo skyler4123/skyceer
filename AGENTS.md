@@ -4,7 +4,7 @@
 
 - **Work on the current branch, in the current working directory.** Never create a new branch or worktree, and never move the session elsewhere, unless the user explicitly asks for it.
 - **Default to native (inline) execution.** Never dispatch subagents — for implementation, review, or anything else — unless the user explicitly asks for subagent mode.
-- **Run tests with `bin/test`.** Specs run inside Docker (`parallel_rspec -n 14` by default via `docker-compose.test.yml`); never run `rspec`/`parallel_rspec` on the host. See `docs/PARALLEL_TESTS.md` — it also has the setup-before-dev checklist, dev-compose start commands, and the single-`rspec` passthrough form.
+- **Run tests with `bin/test`.** Specs run inside Docker (`parallel_rspec -n 12` by default via `docker-compose.test.yml`); never run `rspec`/`parallel_rspec` on the host. See `docs/PARALLEL_TESTS.md` — it also has the setup-before-dev checklist, dev-compose start commands, and the single-`rspec` passthrough form.
 - **Plan multi-step work before coding.** Any feature or refactor that touches more than a trivial change starts from `docs/PLAN_TEMPLATE.md`. Keep the plan self-contained and update it when decisions change. For UI-heavy work, read `docs/AGENT_PLAYBOOK.md` first.
 - These rules take precedence over any installed skill/workflow guidance (e.g. superpowers) that says otherwise.
 
@@ -67,7 +67,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 | Creating or restructuring `app/models/*.rb` | `docs/MODEL_STRUCTURE.md` — canonical section order |
 | Adding or modifying model/concern callbacks | `docs/MODEL_CALLBACKS.md` — callback reference |
 | Conflicting migrations after a merge | `docs/MERGE_MIGRATIONS.md` — merge-migration procedure |
-| Writing or running any spec | `docs/PARALLEL_TESTS.md` (runner: `bin/test` = Docker `parallel_rspec -n 14`, single-rspec passthrough for §7/debugging) + `docs/TEST_PRIORITY.md` (priority: feature > model > request); feature specs also need `docs/FLAKY_TESTS.md` (never `sleep`) |
+| Writing or running any spec | `docs/PARALLEL_TESTS.md` (runner: `bin/test` = Docker `parallel_rspec -n 12`, single-rspec passthrough for §7/debugging) + `docs/TEST_PRIORITY.md` (priority: feature > model > request); feature specs also need `docs/FLAKY_TESTS.md` (never `sleep`) |
 
 ### Money, stock, orders (absolute rules)
 
@@ -152,7 +152,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 - `bin/check_time` - Reject browser-clock / raw-ISO time display in Stimulus controllers (see `docs/TIME_DISPLAY.md`)
 - `bin/brakeman` - Security scan
 - `bin/rails` - Standard Rails commands
-- `bin/test [paths]` - Run tests in Docker (parallel, 14 workers, via `docker-compose.test.yml`). `bin/test bundle exec rspec <file>` for single-process runs. See `docs/PARALLEL_TESTS.md`.
+- `bin/test [paths]` - Run tests in Docker (parallel, 12 workers, via `docker-compose.test.yml`). `bin/test bundle exec rspec <file>` for single-process runs. See `docs/PARALLEL_TESTS.md`.
 
 ## Pre-Commit Checklist
 - **Personal data (mandatory)** — if the change touches personal data in any form (see “Personal data protection” above), the STOP-gate questions are answered in the plan/PR and `docs/PERSONAL_DATA_PROTECTION.md` was read before coding; no real PII in seeds/specs/logs, no bundled/pre-ticked consent, deletion means hard delete across DB/index/backups where required.
@@ -206,9 +206,9 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 - **Text search is Meilisearch-only (mandatory)** — Never use SQL `LIKE`/`ILIKE`/`sanitize_sql_like` to search text (names, codes, emails, descriptions, property slots). Use `Model.ms_raw_search` or a `DynamicSearch::BaseQueryService` subclass. The DB is only for exact lookups (primary key, foreign key, unique code). If a column is missing from the index, add it to `DynamicSearchConcern`/the model's search concern and reindex. See `docs/MEILISEARCH.md`.
 
 ## Testing
-- **ALWAYS** `bin/test [paths]` — `parallel_rspec -n 14` inside Docker via `docker-compose.yml` + `docker-compose.test.yml`. Never run `rspec`/`parallel_rspec` on the host (host Rails is retired; credentials use service names). Single-process verification/debug also goes through the container: `bin/test bundle exec rspec <file>`. `docker-compose.rspec-test.yml` is CI-only — never use it locally. See `docs/PARALLEL_TESTS.md` (§4 has the setup → dev-start → parallel → single-rspec workflows).
+- **ALWAYS** `bin/test [paths]` — `parallel_rspec -n 12` inside Docker via `docker-compose.yml` + `docker-compose.test.yml`. Never run `rspec`/`parallel_rspec` on the host (host Rails is retired; credentials use service names). Single-process verification/debug also goes through the container: `bin/test bundle exec rspec <file>`. `docker-compose.rspec-test.yml` is CI-only — never use it locally. See `docs/PARALLEL_TESTS.md` (§4 has the setup → dev-start → parallel → single-rspec workflows).
 - Docs keep `bundle exec rspec ...` as source of truth (runner-swappable) — that does not change what the agent runs.
-- `bin/test` prepares the 14 worker DBs automatically on first use (probes primary + queue DBs). Manual reset only on migration drift: `bin/test bundle exec rake "parallel:drop[14]"` → `"parallel:create[14]"` → `"parallel:load_schema[14]"` (or `"parallel:migrate[14]"`). See `docs/PARALLEL_TESTS.md` §3.
+- `bin/test` prepares the 12 worker DBs automatically on first use (probes primary + queue DBs). Manual reset only on migration drift: `bin/test bundle exec rake "parallel:drop[12]"` → `"parallel:create[12]"` → `"parallel:load_schema[12]"` (or `"parallel:migrate[12]"`). See `docs/PARALLEL_TESTS.md` §3.
 - **Paired success + failure cases** — Write specs as normal, but prefer paired `it` blocks per behavior where a failure branch exists: one success `it` asserting the expected data, one failure `it` asserting the failure contract (`{ success: false, errors: [...] }` / `not_to be_valid` / non-2xx + `errors` key) plus no unwanted side-effect. Canonical example: `spec/services/discounts/apply_service_spec.rb` (1 success `reserves...` + 7 `fails...` its). Skip the failure `it` only when no failure branch exists — don't invent artificial failures.
 - **Test priority (absolute)** — Feature (system) tests are the most important; model tests are second; request specs are least. A passing request spec does NOT count as proof: if a request spec passes but the corresponding feature test fails, the work is NOT done. Write/update the feature test first (or alongside), model tests second, request specs only for uncovered edge cases. Never declare complete on request/model specs alone when a feature test exists or is expected. Run verification in priority order (feature → model → request) and stop on first failure. See `docs/TEST_PRIORITY.md`.
 

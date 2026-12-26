@@ -363,7 +363,7 @@ Rules:
 - Test empty states, disabled states, reordering, persistence, and invalid input.
 - Test that clearing all rows actually saves.
 - Test that hidden panel inputs still submit.
-- Run `bin/test <paths>` (Docker `parallel_rspec -n 14`); never host `parallel_rspec`/`rspec` for verification — single-process runs also go through the container (`bin/test bundle exec rspec <file>`). See `docs/PARALLEL_TESTS.md`.
+- Run `bin/test <paths>` (Docker `parallel_rspec -n 12`); never host `parallel_rspec`/`rspec` for verification — single-process runs also go through the container (`bin/test bundle exec rspec <file>`). See `docs/PARALLEL_TESTS.md`.
 - Run `bin/rubocop`, `bin/check_colors --strict`, and `bin/brakeman`.
 - Run a translation coverage check for new `translate()` keys.
 - Manual smoke test: happy path, empty state, invalid input, reload persistence, and the live consumer page.

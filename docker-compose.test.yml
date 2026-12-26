@@ -4,7 +4,7 @@
 # suite in parallel; override the command for a single-process rspec run:
 #
 #   docker compose -f docker-compose.yml -f docker-compose.test.yml \
-#     --profile test run --rm test                                  # parallel_rspec -n 14 (default)
+#     --profile test run --rm test                                  # parallel_rspec -n 12 (default)
 #   docker compose -f docker-compose.yml -f docker-compose.test.yml \
 #     --profile test run --rm test bundle exec rspec <file>         # single rspec run
 #
@@ -24,7 +24,7 @@ services:
   test:
     build: .
     profiles: ["test"]
-    command: ["bundle", "exec", "parallel_rspec", "-n", "14"]
+    command: ["bundle", "exec", "parallel_rspec", "-n", "12"]
     environment:
       RAILS_ENV: test
       TEST_RUN_INSIDE_DOCKER: "true"

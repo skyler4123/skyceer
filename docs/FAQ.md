@@ -77,7 +77,7 @@ Rules:
 6. Run:
 
 ```bash
-bundle exec parallel_rspec -n 14 spec/features/companies/faqs/show_spec.rb
+bin/test spec/features/companies/faqs/show_spec.rb
 bin/rubocop
 bin/check_colors --strict
 bin/brakeman --no-pager

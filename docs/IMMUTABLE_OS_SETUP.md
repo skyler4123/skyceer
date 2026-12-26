@@ -252,7 +252,7 @@ Verify:
 
 ```bash
 ruby -ropenssl -e 'puts OpenSSL::VERSION'   # loads, no missing libs
-bundle exec parallel_rspec -n 14 spec/models/stock_spec.rb
+bin/test spec/models/stock_spec.rb
 ```
 
 ### 3.4 Bundle install

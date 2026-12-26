@@ -11,8 +11,11 @@
 ## 1. Rule
 
 - **ALWAYS run tests with `bin/test`** (see §2). Default is
-  `bundle exec parallel_rspec -n 14` in the test container — worker isolation
+  `bundle exec parallel_rspec -n 12` in the test container — worker isolation
   (`TEST_ENV_NUMBER`) and retries (§5) only activate under parallel.
+  12 workers is the Docker default (not the old host-era 14): the test
+  container shares the host with the whole dev stack, and 14 Chromium
+  workers inside one container starve and flake.
 - **NEVER** run `parallel_rspec` or `rspec` on the host — host Ruby/Rails no
   longer resolves the Docker service names in dev/test credentials.
 - **NEVER** use `docker-compose.rspec-test.yml` locally — it is the CI file
@@ -31,24 +34,24 @@
 | Full suite (parallel) | `bin/test` |
 | Subset / single file (parallel) | `bin/test spec/features/admin spec/features/mobile` |
 | Single file, single-process rspec | `bin/test bundle exec rspec spec/models/company_spec.rb` |
-| Rake passthrough (setup/reset) | `bin/test bundle exec rake "parallel:load_schema[14]"` |
+| Rake passthrough (setup/reset) | `bin/test bundle exec rake "parallel:load_schema[12]"` |
 | Ad-hoc runner in test container | `bin/test bundle exec rails runner '…'` |
 
 `bin/test` semantics: paths (args not starting with a command) are prefixed
-with `bundle exec parallel_rspec -n 14`; args starting with
+with `bundle exec parallel_rspec -n 12`; args starting with
 `bundle|bin/rails|bin/rspec|rails|rake|rspec|parallel_rspec`, or after `--`,
 run verbatim in the test container. The wrapper ensures the infra services
-are up, waits for Postgres readiness, and prepares the 14 worker databases
+are up, waits for Postgres readiness, and prepares the 12 worker databases
 on first use (§3.1). Exit codes propagate.
 
 Under the wrapper, the compose invocation is:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.test.yml \
-  --profile test run --rm -T test bundle exec parallel_rspec -n 14 [paths]
+  --profile test run --rm -T test bundle exec parallel_rspec -n 12 [paths]
 ```
 
-(`parallel_rspec -n 14` is also that service's default command in
+(`parallel_rspec -n 12` is also that service's default command in
 `docker-compose.test.yml`; override it for single-process runs.)
 
 ## 3. Setup & migration recovery
@@ -59,7 +62,7 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml \
 `queue_test2`. If either is missing it runs, once:
 
 ```bash
-bin/test bundle exec rake "parallel:create[14]" "parallel:load_schema[14]"
+bin/test bundle exec rake "parallel:create[12]" "parallel:load_schema[12]"
 ```
 
 This creates/loads `skyceer_test`, `skyceer_test2` … `skyceer_test14`
@@ -76,17 +79,17 @@ When `bin/test` fails with `PendingMigrationError`,
 do a full reset — drop everything, then recreate from the current schema:
 
 ```bash
-bin/test bundle exec rake "parallel:drop[14]"
-bin/test bundle exec rake "parallel:create[14]"
-bin/test bundle exec rake "parallel:load_schema[14]"
+bin/test bundle exec rake "parallel:drop[12]"
+bin/test bundle exec rake "parallel:create[12]"
+bin/test bundle exec rake "parallel:load_schema[12]"
 ```
 
 `load_schema` is the default (fast, deterministic from `db/schema.rb`). When
-verifying the migration itself replays cleanly, use `parallel:migrate[14]`
+verifying the migration itself replays cleanly, use `parallel:migrate[12]`
 instead of the last line:
 
 ```bash
-bin/test bundle exec rake "parallel:migrate[14]"
+bin/test bundle exec rake "parallel:migrate[12]"
 ```
 
 ### 3.3 Secondary schemas are off-limits
@@ -143,7 +146,7 @@ image (`docker compose build web`).
 ### 4.3 Parallel tests (default)
 
 ```bash
-bin/test                                            # full suite, 14 workers
+bin/test                                            # full suite, 12 workers
 bin/test spec/features/companies/chats              # subset
 bin/test spec/models/company_spec.rb                # single file, still parallel
 ```
@@ -161,7 +164,7 @@ was never prepared standalone, run
 `bin/test bundle exec rails db:prepare` once (test env) first; parallel
 runs prepare their suffixed DBs automatically (§3.1).
 
-## 5. Isolation mechanics (why `-n 14` is safe)
+## 5. Isolation mechanics (why `-n 12` is safe)
 
 | Layer | Mechanism | File |
 |-------|-----------|------|
@@ -189,7 +192,7 @@ runs prepare their suffixed DBs automatically (§3.1).
 ## 7. Known parallel-incompatible specs (allowlist)
 
 These files pass with single-process `rspec` but fail under
-`bundle exec parallel_rspec -n 14`. The failure under parallel is expected
+`bundle exec parallel_rspec -n 12`. The failure under parallel is expected
 and does not block. Do NOT ignore the files — still verify them — but a
 parallel-only failure is OK.
 

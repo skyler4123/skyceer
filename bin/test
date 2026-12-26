@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Run specs in Docker via the `test` service in docker-compose.test.yml
-# (overlay on the dev stack). Default: parallel_rspec -n 14. Single-spec
+# (overlay on the dev stack). Default: parallel_rspec -n 12. Single-spec
 # single-process runs pass `bundle exec rspec …` through verbatim.
 #
-#   bin/test                          # full suite: parallel_rspec -n 14
+#   bin/test                          # full suite: parallel_rspec -n 12
 #   bin/test spec/models/company_spec.rb
-#   bin/test bundle exec rake "parallel:load_schema[14]"
+#   bin/test bundle exec rake "parallel:load_schema[12]"
 #   bin/test bundle exec rspec spec/features/companies/company_tickets/websocket_spec.rb
 #
 # Ensures the dev-stack infra services are running and prepares the 14
@@ -43,17 +43,17 @@ worker_db_present="$(
 if [ "$worker_db_present" != "2" ]; then
   echo "Preparing parallel test databases (first run)…"
   docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
-    bundle exec rake "parallel:create[14]" "parallel:load_schema[14]"
+    bundle exec rake "parallel:create[12]" "parallel:load_schema[12]"
 fi
 
 # Argument semantics:
-#   (none)                     -> parallel_rspec -n 14
-#   spec paths                 -> parallel_rspec -n 14 <paths>
+#   (none)                     -> parallel_rspec -n 12
+#   spec paths                 -> parallel_rspec -n 12 <paths>
 #   bundle|bin/rails|rspec|…   -> verbatim command in the test container
 #   -- <anything>              -> verbatim command after --
 if [ "$#" -eq 0 ]; then
   exec docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
-    bundle exec parallel_rspec -n 14
+    bundle exec parallel_rspec -n 12
 fi
 
 case "$1" in
@@ -66,6 +66,6 @@ case "$1" in
     ;;
   *)
     exec docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
-      bundle exec parallel_rspec -n 14 "$@"
+      bundle exec parallel_rspec -n 12 "$@"
     ;;
 esac
