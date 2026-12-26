@@ -3,6 +3,8 @@
 # your test database is "scratch space" for the test suite and is wiped
 # and recreated between test runs. Don't rely on the data there!
 
+# Rails defaults — do not change values in the block below.
+# App-specific overrides go in the delimited override block at the bottom of this file.
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -56,6 +58,9 @@ end
 
 
 # ----------------------------------------------------------------------------------------------------
+# OVERRIDE AREA — this app's changes to the Rails defaults above.
+# Add new environment configuration HERE, inside this block.
+# Do not edit the default-config block above.
 Rails.application.configure do
   config.action_controller.allow_forgery_protection = true
   # Change to :null_store to avoid any caching.
@@ -76,3 +81,4 @@ Rails.application.configure do
   config.active_record.encryption.key_derivation_salt = "test_key_derivation_salt_abcdef1234567890"
 end
 # ----------------------------------------------------------------------------------------------------
+# End of override area.

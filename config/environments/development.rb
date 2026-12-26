@@ -1,5 +1,7 @@
 require "active_support/core_ext/integer/time"
 
+# Rails defaults — do not change values in the block below.
+# App-specific overrides go in the delimited override block at the bottom of this file.
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -46,7 +48,7 @@ Rails.application.configure do
   # Capture every dev email in the local Mailpit inbox (UI: localhost:8025).
   # Development only — production/test keep their own delivery settings.
   config.action_mailer.delivery_method = :smtp
-  config.action_mailer.smtp_settings = { address: SMTP_ADDRESS, port: 1025 }
+  config.action_mailer.smtp_settings = { address: "localhost", port: 1025 }
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
@@ -93,6 +95,9 @@ end
 
 
 # ----------------------------------------------------------------------------------------------------
+# OVERRIDE AREA — this app's changes to the Rails defaults above.
+# Add new environment configuration HERE, inside this block.
+# Do not edit the default-config block above.
 Rails.application.configure do
   # Change to :null_store to avoid any caching.
   config.cache_store = :solid_cache_store
@@ -115,5 +120,14 @@ Rails.application.configure do
     # Keep seeds, migrations, and console quiet by writing to the log file instead
     config.logger = ActiveSupport::Logger.new(Rails.root.join("log", "#{Rails.env}.log"))
   end
+
+  # Mailpit address: SMTP_ADDRESS is declared in
+  # config/initializers/constants.rb, which loads after this file, so this
+  # override is applied after initialization (same pattern as
+  # config/initializers/storage.rb).
+  config.after_initialize do
+    Rails.application.config.action_mailer.smtp_settings = { address: SMTP_ADDRESS, port: 1025 }
+  end
 end
 # ----------------------------------------------------------------------------------------------------
+# End of override area.
