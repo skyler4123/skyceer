@@ -20,7 +20,8 @@ RSpec.describe "Environment-backed constants" do
     WEBHOOK_BANK_PAYMENT_SECRET WEBHOOK_REDIRECT_PAYMENT_SECRET
     JOB_CONCURRENCY
     REDIS_URL_PRODUCTION REDIS_URL_DEVELOPMENT REDIS_URL_TEST
-    AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL
+    RUSTFS_LOCAL_ACCESS_KEY_ID RUSTFS_LOCAL_SECRET_ACCESS_KEY RUSTFS_LOCAL_ENDPOINT_URL
+    RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL
     MISSION_CONTROL_USER MISSION_CONTROL_PASSWORD SMTP_ADDRESS
     TEST_ENV_NUMBER TEST_RUN_INSIDE_DOCKER SKIP_DB_SEED
   ].freeze
@@ -85,6 +86,26 @@ RSpec.describe "Environment-backed constants" do
       expect(
         constant_from_runner("print GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_ID" => "env-key")
       ).to eq("env-key")
+    end
+  end
+
+  describe "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" do
+    it "prefers ENV over the credential and the default" do
+      expect(
+        constant_from_runner(
+          "print RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
+          "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" => "https://browser.test:9000"
+        )
+      ).to eq("https://browser.test:9000")
+    end
+
+    it "defaults to localhost outside production when ENV and credential are unset" do
+      expect(
+        constant_from_runner(
+          "print RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
+          "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" => nil
+        )
+      ).to eq("http://localhost:9000")
     end
   end
 

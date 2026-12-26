@@ -88,7 +88,7 @@ the local checkout path (`~/Documents/skyceer`).
 | Company subscription plans | `COMPANY_SUBSCRIPTION_PLANS` — per-country/term plan snapshots (`base_money_amount_cents`, `base_credit_amount`, `duration_days`, `discount_basis_points`, `enabled`); `COMPANY_SUBSCRIPTION_BONUS_BASIS_POINTS` is the +20% default |
 | Resource Usage prices | `RESOURCE_USAGE_RATES` — global flat credit cost per record creation, by resource type (not country-based); settlement cadence in `RESOURCE_USAGE_SETTLEMENT_*` |
 | Signup credit grant | `SIGNUP_PROMO_CREDITS` — promo credits granted to every new company, including system-owned companies |
-| Environment-backed config | `MEILISEARCH_HOST`, `AWS_ACCESS_KEY_ID` — see `docs/ENVIRONMENT.md` |
+| Environment-backed config | `MEILISEARCH_HOST`, `RUSTFS_LOCAL_ACCESS_KEY_ID` — see `docs/ENVIRONMENT.md` |
 
 ## What Stays Local
 

@@ -7,9 +7,9 @@
 # =============================================================================
 
 # Resolves one env-backed constant. The credential key is the ENV name
-# downcased (MEILISEARCH_HOST -> :meilisearch_host); AWS_ENDPOINT_URL passes
-# its legacy :aws_endpoint explicitly. config/database.yml repeats this rule
-# inline because it loads before this file.
+# downcased (MEILISEARCH_HOST -> :meilisearch_host).
+# config/database.yml repeats this rule inline because it loads before
+# this file.
 resolve_env = ->(env_key, default, credential_key = env_key.downcase.to_sym) do
   ENV[env_key].presence || Rails.application.credentials.dig(credential_key) || default
 end
@@ -127,14 +127,31 @@ REDIS_URL_DEVELOPMENT = resolve_env.("REDIS_URL_DEVELOPMENT", "redis://127.0.0.1
 REDIS_URL_TEST = resolve_env.("REDIS_URL_TEST", "redis://127.0.0.1:6379/0")
 
 # --- Object storage (config/storage.yml) ---
-AWS_ACCESS_KEY_ID = resolve_env.("AWS_ACCESS_KEY_ID", "admin")
+# The single S3-compatible provider is RustFS (service name rustfs_local
+# in storage.yml). Its browser-facing public endpoint is NOT a global
+# constant: each storage.yml block declares its own optional
+# `public_endpoint_url` attribute (see Storage::S3PublicEndpoint), so
+# providers can be added per service without coupling them.
+RUSTFS_LOCAL_ACCESS_KEY_ID = resolve_env.("RUSTFS_LOCAL_ACCESS_KEY_ID", "admin")
 
-AWS_SECRET_ACCESS_KEY = resolve_env.("AWS_SECRET_ACCESS_KEY", "password")
+RUSTFS_LOCAL_SECRET_ACCESS_KEY = resolve_env.("RUSTFS_LOCAL_SECRET_ACCESS_KEY", "password")
 
-# Credential key stays :aws_endpoint (legacy name) while the ENV uses the
-# standard AWS SDK name. Dev/test credentials point at the compose `storage`
-# service; the localhost default only applies outside Docker.
-AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
+# Internal endpoint for server-side S3 operations. Dev/test credentials
+# point at the compose `storage` service; the localhost default only
+# applies outside Docker.
+RUSTFS_LOCAL_ENDPOINT_URL = resolve_env.("RUSTFS_LOCAL_ENDPOINT_URL", "http://localhost:9000")
+
+# Browser-facing endpoint for rustfs_local presigned URLs, referenced by
+# the block's `public_endpoint_url` in config/storage.yml (see
+# Storage::S3PublicEndpoint). Provider-scoped like the other RustFS
+# constants: a future S3 provider declares its own public endpoint the
+# same way. The production default assumes TLS termination on port 9000
+# (https://skyceer.com:9000); override via ENV/credential when the
+# production routing differs.
+RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL = resolve_env.(
+  "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
+  Rails.env.production? ? "https://skyceer.com:9000" : "http://localhost:9000"
+)
 
 # --- Mission Control (jobs dashboard) ---
 MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
@@ -176,7 +193,7 @@ if Rails.env.production?
     "CENTRIFUGO_TOKEN_HMAC_SECRET_KEY" => :centrifugo_token_hmac_secret_key,
     "WEBHOOK_BANK_PAYMENT_SECRET" => :webhook_bank_payment_secret,
     "WEBHOOK_REDIRECT_PAYMENT_SECRET" => :webhook_redirect_payment_secret,
-    "AWS_SECRET_ACCESS_KEY" => :aws_secret_access_key,
+    "RUSTFS_LOCAL_SECRET_ACCESS_KEY" => :rustfs_local_secret_access_key,
     "MISSION_CONTROL_PASSWORD" => :mission_control_password
   }.each do |env_key, credential_key|
     next if ENV[env_key].present? || Rails.application.credentials.dig(credential_key).present?

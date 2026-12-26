@@ -24,8 +24,11 @@ lives in each environment's credentials file, which is Docker-shaped in
 dev/test: `postgres`, `postgres-queue`, `redis`, `meilisearch`, `websocket`,
 `storage`, `mock-api`, `ai-stream`, `web`. Compose files add only
 deployment-shape env (e.g. `RAILS_ENV`, `SMTP_ADDRESS` via the
-`smtp_address` credential). Browser-facing values stay on `localhost`
-(published ports): `centrifugo_ws_url`, `ai_stream_url`.
+`smtp_address` credential). Browser-facing credential values stay on
+`localhost` (published ports): `centrifugo_ws_url`, `ai_stream_url`.
+Presigned storage URLs instead use the per-service
+`public_endpoint_url` attribute in `config/storage.yml` (§1.2), not a
+credential.
 
 Consequences:
 
@@ -51,9 +54,27 @@ Consequences:
   credentials (mock webhooks, ai-stream `RAILS_INTERNAL_URL`); the
   `host.docker.internal:3000` fallback (compose `extra_hosts`) reaches the
   published host port and is still allowlisted in `development.rb`.
-- **Presigned S3 redirects:** attachment URLs redirect the browser to
-  presigned URLs whose host is the endpoint (`storage`). Containers
-  resolve it via Docker DNS; the host browser needs the §1.3 alias.
+- **Presigned S3 URLs:** server-side operations (upload/download/delete)
+  use the internal `endpoint` declared by the service in
+  `config/storage.yml` (dev/test credentials point
+  `RUSTFS_LOCAL_ENDPOINT_URL` at the `storage` service, resolved by
+  Docker DNS). Presigned URLs handed to the browser — blob redirects,
+  variant URLs, direct-upload URLs — are signed with that service's
+  optional `public_endpoint_url` attribute by the
+  `Storage::S3PublicEndpoint` prepend
+  (`app/services/storage/s3_public_endpoint.rb`, wired in
+  `config/initializers/storage_public_endpoint.rb`), because SigV4
+  signatures cover the host: rewriting a signed URL's host would break
+  the signature. For `rustfs_local` the attribute's value is the
+  `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` constant (`http://localhost:9000`
+  outside production, `https://skyceer.com:9000` in production,
+  overridable via ENV/credential). When a block omits the attribute
+  the override stays dormant and stock one-endpoint behavior applies —
+  correct for hosted S3/R2. Adding another S3-compatible provider
+  means adding a `storage.yml` block with its own internal + optional
+  public endpoint (plus its own constant if the value needs the
+  ENV/credential override path). No `/etc/hosts` alias is needed
+  anymore.
 
 ### 1.3 Setup before starting the dev compose (first time)
 
@@ -64,10 +85,16 @@ Consequences:
    `config/credentials/development.key` and
    `config/credentials/test.key`. If missing, ask the team lead — never
    copy a production key into a dev/test slot.
-3. **`/etc/hosts` alias on the browser's host:** add `127.0.0.1 storage`
-   (Windows: `C:\Windows\System32\drivers\etc\hosts`). Without it,
-   presigned attachment URLs fail in the browser (§1.2) while everything
-   else works — this is the classic "images broken, app fine" symptom.
+3. **Storage public endpoint (optional for same-host browsing):** the
+   `rustfs_local` block's `public_endpoint_url` comes from
+   `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL`, which already defaults to
+   `http://localhost:9000` outside production — so presigned attachment
+   URLs work in the host browser with no setup and no `/etc/hosts`
+   alias. When testing from a phone/another device, set
+   `rustfs_local_public_endpoint_url` in dev credentials (or the
+   `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` ENV) to your LAN IP (see §1.2);
+   without it, device browsers are signed for localhost — themselves —
+   and images fail.
 4. **Ports free:** 3000, 4000, 4100, 5432, 5433, 6379, 7700, 8000, 9000,
    9001, 8025.
 5. **Build images:** `docker compose build web` (the test service builds
@@ -98,12 +125,6 @@ passes the ENV name and the hardcoded default once.
   Grep either way and you land on the same concept.
 - **Credential key is derived.** `MEILISEARCH_HOST` → `:meilisearch_host` (the ENV
   name downcased). The encrypted file already uses this shape, so no mapping table exists.
-- **One exception:** `AWS_ENDPOINT_URL` passes the legacy credential key explicitly:
-
-```ruby
-AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
-```
-
 - **Two secrets default to their credential:** `GEMINI_API_KEY` and
   `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` pass the credential as the default,
   so an unset ENV falls back to the credential instead of pinning the key to
@@ -187,9 +208,10 @@ development:
 | `REDIS_URL_PRODUCTION` | `REDIS_URL_PRODUCTION` | `redis_url_production` | `redis://127.0.0.1:6379/0` | `config/redis/shared.yml` |
 | `REDIS_URL_DEVELOPMENT` | `REDIS_URL_DEVELOPMENT` | `redis_url_development` | `redis://127.0.0.1:6379/0` | `config/redis/shared.yml` |
 | `REDIS_URL_TEST` | `REDIS_URL_TEST` | `redis_url_test` | `redis://127.0.0.1:6379/0` | `config/redis/shared.yml` |
-| `AWS_ACCESS_KEY_ID` | `AWS_ACCESS_KEY_ID` | `aws_access_key_id` | `admin` | `config/storage.yml` |
-| `AWS_SECRET_ACCESS_KEY` | `AWS_SECRET_ACCESS_KEY` | `aws_secret_access_key` | `password` | `config/storage.yml` |
-| `AWS_ENDPOINT_URL` | `AWS_ENDPOINT_URL` | `aws_endpoint` | `http://localhost:9000` | `config/storage.yml` |
+| `RUSTFS_LOCAL_ACCESS_KEY_ID` | `RUSTFS_LOCAL_ACCESS_KEY_ID` | `rustfs_local_access_key_id` | `admin` | `config/storage.yml` (`rustfs_local` block) |
+| `RUSTFS_LOCAL_SECRET_ACCESS_KEY` | `RUSTFS_LOCAL_SECRET_ACCESS_KEY` | `rustfs_local_secret_access_key` | `password` | `config/storage.yml` (`rustfs_local` block) |
+| `RUSTFS_LOCAL_ENDPOINT_URL` | `RUSTFS_LOCAL_ENDPOINT_URL` | `rustfs_local_endpoint_url` | `http://localhost:9000` | `config/storage.yml` (server-side S3 operations; browser presigning uses the block's `public_endpoint_url`) |
+| `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` | `RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL` | `rustfs_local_public_endpoint_url` | `http://localhost:9000` (dev/test); `https://skyceer.com:9000` (production) | `config/storage.yml` (`rustfs_local` block's `public_endpoint_url`) |
 | `MISSION_CONTROL_USER` | `MISSION_CONTROL_USER` | `mission_control_user` | `dev` | `mission_control.rb` |
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
 | `SMTP_ADDRESS` | `SMTP_ADDRESS` | `smtp_address` | `localhost` | `config/environments/development.rb` (dev mail → Mailpit service in Docker) |
@@ -261,7 +283,7 @@ unset. It checks ENV and credentials only:
 ```
 
 Secrets covered: `MEILISEARCH_API_KEY`, `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY`,
-`WEBHOOK_BANK_PAYMENT_SECRET`, `WEBHOOK_REDIRECT_PAYMENT_SECRET`, `AWS_SECRET_ACCESS_KEY`,
+`WEBHOOK_BANK_PAYMENT_SECRET`, `WEBHOOK_REDIRECT_PAYMENT_SECRET`, `RUSTFS_LOCAL_SECRET_ACCESS_KEY`,
 `MISSION_CONTROL_PASSWORD`.
 
 `GEMINI_API_KEY` and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are
@@ -335,6 +357,8 @@ docker compose exec web bin/rails runner 'puts ActiveStorage::Blob.service.class
 | `app/services/payments/mock_redirect_gateway.rb` | Consumes mock redirect URLs |
 | `app/services/ai/gemini_service.rb` | Consumes Gemini key + base URL |
 | `config/storage.yml` | S3/RustFS from constants |
+| `app/services/storage/s3_public_endpoint.rb` | Prepend: signs presigned URLs with the public endpoint; server ops stay internal |
+| `config/initializers/storage_public_endpoint.rb` | Prepends `S3PublicEndpoint` to `S3Service` |
 | `config/redis/shared.yml` | Redis URLs from constants |
 | `config/queue.yml` | Solid Queue concurrency from the constant |
 | `config/database.yml` | Inline Postgres ENV precedence |

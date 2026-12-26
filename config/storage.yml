@@ -6,11 +6,13 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
-# Use bin/rails credentials:edit to set the AWS secrets (as aws:access_key_id|secret_access_key)
-# amazon:
+# Use bin/rails credentials:edit to set the RustFS secrets (as
+# rustfs_local_access_key_id|rustfs_local_secret_access_key|rustfs_local_endpoint_url),
+# or override the rustfs_local block below:
+# rustfs_local:
 #   service: S3
-#   access_key_id: <%= Rails.application.credentials.dig(:aws, :access_key_id) %>
-#   secret_access_key: <%= Rails.application.credentials.dig(:aws, :secret_access_key) %>
+#   access_key_id: <%= Rails.application.credentials.dig(:rustfs_local_access_key_id) %>
+#   secret_access_key: <%= Rails.application.credentials.dig(:rustfs_local_secret_access_key) %>
 #   region: us-east-1
 #   bucket: your_own_bucket-<%= Rails.env %>
 
@@ -31,19 +33,22 @@ local:
 # mirror:
 #   service: Mirror
 #   primary: local
-#   mirrors: [ amazon, google, microsoft ]
+#   mirrors: [ rustfs_local, google, microsoft ]
 
-amazon:
+rustfs_local:
   service: S3
-  access_key_id: <%= AWS_ACCESS_KEY_ID %>
-  secret_access_key: <%= AWS_SECRET_ACCESS_KEY %>
+  access_key_id: <%= RUSTFS_LOCAL_ACCESS_KEY_ID %>
+  secret_access_key: <%= RUSTFS_LOCAL_SECRET_ACCESS_KEY %>
   region: us-east-1
   bucket: skyceer-<%= Rails.env %>
-  # Internal endpoint for Rails to connect to Storage.
-  # Set AWS_ENDPOINT_URL (or credentials aws_endpoint) if your MinIO/RustFS
-  # port differs. Development is always localhost:9000, including inside a
-  # Distrobox box (it shares the host network — docs/IMMUTABLE_OS_SETUP.md §2.2).
-  endpoint: <%= AWS_ENDPOINT_URL %>
+  # Internal endpoint for Rails to connect to RustFS (Docker service name
+  # in dev/test credentials). Optional public_endpoint_url: when present,
+  # presigned URLs for browsers are signed with it instead (see the
+  # S3PublicEndpoint prepend in
+  # app/services/storage/s3_public_endpoint.rb); when a block omits it
+  # the stock S3 behavior applies (one endpoint both sides).
+  endpoint: <%= RUSTFS_LOCAL_ENDPOINT_URL %>
+  public_endpoint_url: <%= RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL %>
   force_path_style: true
   # R2 (and other strict S3-compatible stores) reject a PutObject that carries
   # both ActiveStorage's Content-MD5 and the AWS SDK's default CRC32 checksum
