@@ -99,7 +99,7 @@ RSpec.feature "Companies::Operations::StoreManager", type: :feature, js: true do
 
       click_button "Close shift"
       expect(page).to have_content("Sales by tender", wait: 5)
-      click_button "Close"
+      within("[data-store-manager-close-sheet]") { click_button "Close" }
       expect(page).to have_no_content("Sales by tender", wait: 5)
     end
   end
@@ -368,7 +368,7 @@ RSpec.feature "Companies::Operations::StoreManager", type: :feature, js: true do
       click_button "View close report"
       expect(page).to have_field("store-manager-counted-cash", with: "50", disabled: true)
       expect(page).to have_no_button("Save and close")
-      click_button "Close"
+      within("[data-store-manager-close-sheet]") { click_button "Close" }
 
       page.execute_script("const el = document.getElementById('store-manager-date'); el.value = '2026-11-19'; el.dispatchEvent(new Event('change', { bubbles: true }))")
       expect(page).to have_content("Read-only", wait: 10)
@@ -386,7 +386,7 @@ RSpec.feature "Companies::Operations::StoreManager", type: :feature, js: true do
 
       page.execute_script("document.querySelector('[data-store-manager-refresh]').click()")
       expect(page).to have_field("store-manager-counted-cash", with: "123")
-      click_button "Close"
+      within("[data-store-manager-close-sheet]") { click_button "Close" }
 
       page.execute_script("window.fetchJson = () => Promise.reject(new Error('network down'))")
       page.execute_script("document.querySelector('[data-store-manager-refresh]').click()")
@@ -403,7 +403,10 @@ RSpec.feature "Companies::Operations::StoreManager", type: :feature, js: true do
       metrics = console_layout_metrics
       expect(metrics["main_width"]).to be_within(1).of(metrics["viewport_width"])
       expect(metrics["header_width"]).to be_within(1).of(metrics["viewport_width"])
-      expect(metrics["scroll_width"]).to be <= metrics["viewport_width"]
+      # +1 for the same integer rounding of scrollWidth the width checks above
+      # allow with be_within(1): a subpixel-wide descendant rounds the integer
+      # scrollWidth 1px past clientWidth intermittently under parallel load.
+      expect(metrics["scroll_width"]).to be <= metrics["viewport_width"] + 1
     end
   end
 end

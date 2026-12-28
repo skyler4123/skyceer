@@ -1365,7 +1365,11 @@ export default class Companies_Operations_StoreManager_ShowController extends Co
   }
 
   scrollToShelf() {
-    this.element.querySelector('[data-operation-block="shelf"]')?.scrollIntoView({ behavior: "smooth", block: "start" })
+    // Instant, not smooth: the next click (e.g. Close shift) must not race a
+    // page that is still moving — under parallel-test load the animation
+    // stretches and Selenium's click lands on the wrong element
+    // (docs/FLAKY_TESTS.md §12, same fix as reception).
+    this.element.querySelector('[data-operation-block="shelf"]')?.scrollIntoView({ block: "start" })
   }
 
   overlayOpen() {
