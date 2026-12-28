@@ -66,6 +66,7 @@ services:
       - postgres-queue
       - websocket
       - meilisearch
+      - storage
 
   # Traefik reverse proxy — the front door for the web app.
   # http://<host> and https://<host> both reach web:3000.
@@ -172,6 +173,37 @@ services:
       timeout: 5s
       retries: 3
 
+  # RustFS Service — S3-compatible object storage (the `rustfs` block in
+  # config/storage.yml; production sets config.active_storage.service =
+  # :rustfs). Same pinned image as development. Host ports are 9002/9003
+  # (not development's 9000/9001) so this stack does not clash with
+  # Portainer's host :9000 when both run on the same VPS; container ports
+  # are unchanged, so Rails reaches it internally as http://storage:9000.
+  # Browser presigned URLs use the rustfs_public_endpoint_url credential,
+  # which must point at this host's :9002.
+  storage:
+    image: rustfs/rustfs:1.0.7
+    ports:
+      # RustFS S3 API port
+      - "9002:9000"
+      # RustFS Console/UI port
+      - "9003:9001"
+    environment:
+      # Root credentials — must match the Rails-side RUSTFS_ACCESS_KEY_ID /
+      # RUSTFS_SECRET_ACCESS_KEY (production credentials
+      # rustfs_access_key_id / rustfs_secret_access_key). They only apply
+      # when the rustfs_data volume is first initialized.
+      RUSTFS_ROOT_USER: ${RUSTFS_ACCESS_KEY_ID}
+      RUSTFS_ROOT_PASSWORD: ${RUSTFS_SECRET_ACCESS_KEY}
+    volumes:
+      # Data persistence
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
 volumes:
   postgres_data:
   postgres_queue_data:
@@ -180,3 +212,4 @@ volumes:
   redis_data:
   websocket_data:
   meilisearch_data:
+  rustfs_data:
