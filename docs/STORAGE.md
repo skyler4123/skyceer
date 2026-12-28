@@ -66,13 +66,13 @@ Controllers (Shell-First, `errors` plural):
   `dependent: :purge_later`.
 - Policies `Companies::FoldersPolicy`, `Companies::StoredFilesPolicy`
   (`record.can?`); owner bypasses via `all/all`.
-- Object storage is the `amazon` S3 service in `config/storage.yml`
-  (RustFS locally, Cloudflare R2 in production). It sets
+- Object storage is the `rustfs` S3 service in `config/storage.yml`
+  (RustFS in development and production). It sets
   `request_checksum_calculation: when_required`: the AWS SDK's default
   (`when_supported`) adds a CRC32 checksum on top of ActiveStorage's
-  `Content-MD5`, and R2 rejects that combination with
-  `Aws::S3::Errors::InvalidRequest` ("You can only specify one non-default
-  checksum at a time") while RustFS accepted it. The upload then fails
+  `Content-MD5`, and strict S3-compatible stores (e.g. R2) reject that
+  combination with `Aws::S3::Errors::InvalidRequest` ("You can only specify
+  one non-default checksum at a time") while RustFS accepted it. The upload then fails
   *after* the DB rows commit, leaving a listed file whose object does not
   exist (download 404s). Do not remove that key. Any storage failure during
   `StoredFilesController#create` discards the just-committed `StoredFile`
@@ -221,7 +221,7 @@ Read-only company-wide overview of storage usage at
   still charged by the scan above — the quota never deducts. Not counted
   (same meter as billing/statistics): `:thumb`/`:preview` variant bytes
   and every non-`StoredFile` attachment (avatars, product images, …), so
-  actual R2 bucket bytes exceed the metered `SUM(file_size)`. Two
+  actual bucket bytes exceed the metered `SUM(file_size)`. Two
   concurrent uploads can race past the cap by at most one file (accepted;
   the folder UI uploads sequentially). Raise the cap by editing
   `STORAGE_QUOTA_LIMIT_BYTES` and redeploying.

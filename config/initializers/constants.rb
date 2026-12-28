@@ -133,21 +133,21 @@ REDIS_URL_DEVELOPMENT = resolve_env.("REDIS_URL_DEVELOPMENT", "redis://127.0.0.1
 REDIS_URL_TEST = resolve_env.("REDIS_URL_TEST", "redis://127.0.0.1:6379/0")
 
 # --- Object storage (config/storage.yml) ---
-# The single S3-compatible provider is RustFS (service name rustfs_local
+# The single S3-compatible provider is RustFS (service name rustfs
 # in storage.yml). Its browser-facing public endpoint is NOT a global
 # constant: each storage.yml block declares its own optional
 # `public_endpoint_url` attribute (see Storage::S3PublicEndpoint), so
 # providers can be added per service without coupling them.
-RUSTFS_LOCAL_ACCESS_KEY_ID = resolve_env.("RUSTFS_LOCAL_ACCESS_KEY_ID", "admin")
+RUSTFS_ACCESS_KEY_ID = resolve_env.("RUSTFS_ACCESS_KEY_ID", "admin")
 
-RUSTFS_LOCAL_SECRET_ACCESS_KEY = resolve_env.("RUSTFS_LOCAL_SECRET_ACCESS_KEY", "password")
+RUSTFS_SECRET_ACCESS_KEY = resolve_env.("RUSTFS_SECRET_ACCESS_KEY", "password")
 
 # Internal endpoint for server-side S3 operations. Dev/test credentials
 # point at the compose `storage` service; the localhost default only
 # applies outside Docker.
-RUSTFS_LOCAL_ENDPOINT_URL = resolve_env.("RUSTFS_LOCAL_ENDPOINT_URL", "http://localhost:9000")
+RUSTFS_ENDPOINT_URL = resolve_env.("RUSTFS_ENDPOINT_URL", "http://localhost:9000")
 
-# Browser-facing endpoint for rustfs_local presigned URLs, referenced by
+# Browser-facing endpoint for rustfs presigned URLs, referenced by
 # the block's `public_endpoint_url` in config/storage.yml (see
 # Storage::S3PublicEndpoint). Provider-scoped like the other RustFS
 # constants: a future S3 provider declares its own public endpoint the
@@ -155,7 +155,7 @@ RUSTFS_LOCAL_ENDPOINT_URL = resolve_env.("RUSTFS_LOCAL_ENDPOINT_URL", "http://lo
 # (dev http://localhost:9000, test http://storage:9000, production via
 # secret). When unset the constant is nil and the public-endpoint
 # override stays dormant (presigned URLs use the internal endpoint).
-RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL = resolve_env.("RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL", nil)
+RUSTFS_PUBLIC_ENDPOINT_URL = resolve_env.("RUSTFS_PUBLIC_ENDPOINT_URL", nil)
 
 # --- Mission Control (jobs dashboard) ---
 MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
@@ -187,7 +187,7 @@ if Rails.env.production?
     "CENTRIFUGO_TOKEN_HMAC_SECRET_KEY" => :centrifugo_token_hmac_secret_key,
     "WEBHOOK_BANK_PAYMENT_SECRET" => :webhook_bank_payment_secret,
     "WEBHOOK_REDIRECT_PAYMENT_SECRET" => :webhook_redirect_payment_secret,
-    "RUSTFS_LOCAL_SECRET_ACCESS_KEY" => :rustfs_local_secret_access_key,
+    "RUSTFS_SECRET_ACCESS_KEY" => :rustfs_secret_access_key,
     "MISSION_CONTROL_PASSWORD" => :mission_control_password
   }.each do |env_key, credential_key|
     next if ENV[env_key].present? || Rails.application.credentials.dig(credential_key).present?

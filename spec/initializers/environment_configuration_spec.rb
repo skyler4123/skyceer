@@ -20,8 +20,8 @@ RSpec.describe "Environment-backed constants" do
     WEBHOOK_BANK_PAYMENT_SECRET WEBHOOK_REDIRECT_PAYMENT_SECRET
     JOB_CONCURRENCY
     REDIS_URL_PRODUCTION REDIS_URL_DEVELOPMENT REDIS_URL_TEST
-    RUSTFS_LOCAL_ACCESS_KEY_ID RUSTFS_LOCAL_SECRET_ACCESS_KEY RUSTFS_LOCAL_ENDPOINT_URL
-    RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL
+    RUSTFS_ACCESS_KEY_ID RUSTFS_SECRET_ACCESS_KEY RUSTFS_ENDPOINT_URL
+    RUSTFS_PUBLIC_ENDPOINT_URL
     MISSION_CONTROL_USER MISSION_CONTROL_PASSWORD SMTP_ADDRESS
     TEST_ENV_NUMBER
   ].freeze
@@ -102,12 +102,12 @@ RSpec.describe "Environment-backed constants" do
     end
   end
 
-  describe "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" do
+  describe "RUSTFS_PUBLIC_ENDPOINT_URL" do
     it "prefers ENV over the credential and the default" do
       expect(
         constant_from_runner(
-          "print RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
-          "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" => "https://browser.test:9000"
+          "print RUSTFS_PUBLIC_ENDPOINT_URL",
+          "RUSTFS_PUBLIC_ENDPOINT_URL" => "https://browser.test:9000"
         )
       ).to eq("https://browser.test:9000")
     end
@@ -115,8 +115,8 @@ RSpec.describe "Environment-backed constants" do
     it "falls back to the test credential when ENV is unset (no coded default)" do
       expect(
         constant_from_runner(
-          "print RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL",
-          "RUSTFS_LOCAL_PUBLIC_ENDPOINT_URL" => nil
+          "print RUSTFS_PUBLIC_ENDPOINT_URL",
+          "RUSTFS_PUBLIC_ENDPOINT_URL" => nil
         )
       ).to eq("http://storage:9000")
     end

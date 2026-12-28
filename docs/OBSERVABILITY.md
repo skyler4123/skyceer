@@ -77,7 +77,7 @@ Versions at removal time (matching them is not required; resolve fresh):
 
 ### 3.2 Constants
 
-In `config/initializers/constants.rb`, after `RUSTFS_LOCAL_ENDPOINT_URL` and before
+In `config/initializers/constants.rb`, after `RUSTFS_ENDPOINT_URL` and before
 `# --- Mission Control (jobs dashboard) ---`:
 
 ```ruby
