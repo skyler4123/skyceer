@@ -151,7 +151,7 @@ its `define` line from the registry. Orphaned rows are harmless history.
 ## Inspecting state
 
 ```bash
-IS_LOCAL=true bundle exec rails runner \
+docker compose exec web bin/rails runner \
   "BootTask.order(:name, :environment).pluck(:name, :environment, :runner_type, :status, :attempts, :instance_id, :started_at, :finished_at, :last_error).each { |row| p row }"
 ```
 

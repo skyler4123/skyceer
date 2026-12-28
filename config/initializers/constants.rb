@@ -1,27 +1,16 @@
 # =============================================================================
 # Environment-backed configuration
 #
-# IS_LOCAL=true  -> every env-backed constant below uses its hardcoded default.
-# IS_LOCAL=false -> ENV > Rails.application.credentials > hardcoded default.
+# ENV > Rails.application.credentials > hardcoded default — the one rule in
+# every environment (dev containers, test containers, production, CI).
 # Every other file uses the constant, never ENV. See docs/ENVIRONMENT.md.
 # =============================================================================
 
-# Bootstrap switch for the loader itself, so it is deliberately ENV-only: a
-# value in shared credentials must never be able to pin production to defaults.
-# Accepts 1/t/true (any case); everything else is false. config/database.yml
-# repeats this check inline because it loads before this file.
-IS_LOCAL = %w[1 t true].include?(ENV["IS_LOCAL"].to_s.strip.downcase)
-
-if Rails.env.production? && IS_LOCAL
-  raise "IS_LOCAL must not be true in production: it pins every env-backed constant to its development default."
-end
-
 # Resolves one env-backed constant. The credential key is the ENV name
 # downcased (MEILISEARCH_HOST -> :meilisearch_host); AWS_ENDPOINT_URL passes
-# its legacy :aws_endpoint explicitly.
+# its legacy :aws_endpoint explicitly. config/database.yml repeats this rule
+# inline because it loads before this file.
 resolve_env = ->(env_key, default, credential_key = env_key.downcase.to_sym) do
-  next default if IS_LOCAL
-
   ENV[env_key].presence || Rails.application.credentials.dig(credential_key) || default
 end
 
@@ -71,20 +60,20 @@ CENTRIFUGO_WS_URL = resolve_env.("CENTRIFUGO_WS_URL", "ws://localhost:8000/conne
 CENTRIFUGO_TOKEN_HMAC_SECRET_KEY = resolve_env.("CENTRIFUGO_TOKEN_HMAC_SECRET_KEY", "skyceer_jwt_hmac_secret_token_key_2026")
 
 # --- Google OAuth ---
-# Credential-as-default like GEMINI_API_KEY below: IS_LOCAL=true (bin/dev)
-# still reads this environment's credentials file (dev client locally, prod
-# client in production) while ENV stays ignored; a nil credential simply
-# means "not configured" and only fails at Google's sign-in window.
+# Credential-as-default like GEMINI_API_KEY below: each environment's
+# credentials file holds only that environment's OAuth client (dev client
+# locally, prod client in production); a nil credential simply means
+# "not configured" and only fails at Google's sign-in window.
 GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", Rails.application.credentials.dig(:google_client_id))
 
 GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", Rails.application.credentials.dig(:google_client_secret))
 
 # --- AI providers (third-party) ---
 # Google Gemini API key. ENV wins, then the :gemini_api_key credential.
-# This is one of two secrets whose default is the credential itself: IS_LOCAL=true
-# would otherwise pin the key to nil and the AI status page would report "not
-# configured" on a machine that already holds the key. ENV is still ignored in
-# local mode; only the credential is read. A nil key means "not configured":
+# This is one of two secrets whose default is the credential itself, so an
+# unset ENV falls back to the credential instead of pinning the key to nil
+# and reporting "not configured" on a machine that already holds the key.
+# A nil key means "not configured":
 # the chat page reports it, it never crashes the boot. Rails hands this key to
 # the Go streamer on the internal runtime-config call; it never calls Gemini.
 # See docs/AI_PROVIDERS.md and docs/ENVIRONMENT.md.
@@ -143,8 +132,8 @@ AWS_ACCESS_KEY_ID = resolve_env.("AWS_ACCESS_KEY_ID", "admin")
 AWS_SECRET_ACCESS_KEY = resolve_env.("AWS_SECRET_ACCESS_KEY", "password")
 
 # Credential key stays :aws_endpoint (legacy name) while the ENV uses the
-# standard AWS SDK name. Dev always talks to MinIO/RustFS on localhost: the
-# Distrobox box shares the host network (docs/IMMUTABLE_OS_SETUP.md §2.2).
+# standard AWS SDK name. Dev/test credentials point at the compose `storage`
+# service; the localhost default only applies outside Docker.
 AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
 
 # --- Mission Control (jobs dashboard) ---
@@ -152,11 +141,16 @@ MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
 
 MISSION_CONTROL_PASSWORD = resolve_env.("MISSION_CONTROL_PASSWORD", "secret")
 
+# --- Dev mail (config/environments/development.rb) ---
+# Mailpit service name in Docker (dev credentials set smtp_address=mailpit);
+# the localhost default only applies outside Docker.
+SMTP_ADDRESS = resolve_env.("SMTP_ADDRESS", "localhost")
+
 # --- Test harness / runtime flags ---
-# Parallel worker isolation must survive IS_LOCAL: the Redis DB, the Meilisearch
-# index suffix, and the retry hooks all derive from this id. Local mode skips
-# credentials for it, never the worker id.
-TEST_ENV_NUMBER = IS_LOCAL ? ENV["TEST_ENV_NUMBER"].to_s : resolve_env.("TEST_ENV_NUMBER", "")
+# Parallel worker isolation: the Redis DB, the Meilisearch index suffix,
+# and the retry hooks all derive from this id (set per worker by
+# parallel_rspec).
+TEST_ENV_NUMBER = resolve_env.("TEST_ENV_NUMBER", "")
 
 TEST_RUN_INSIDE_DOCKER = ActiveModel::Type::Boolean.new.cast(
   resolve_env.("TEST_RUN_INSIDE_DOCKER", false)

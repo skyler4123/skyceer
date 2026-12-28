@@ -16,7 +16,7 @@ Two complementary ways to see the email the app sends, without a real mailbox:
 
 ```bash
 docker compose up -d mailpit   # fake SMTP on 127.0.0.1:1025, UI on 127.0.0.1:8025
-bin/dev                        # development mail goes to localhost:1025
+bin/dev                        # development mail goes to the mailpit service (smtp_address credential)
 ```
 
 Mailpit holds mail **in memory only** — restarting the container (or the UI's
@@ -35,7 +35,8 @@ mail never leaves your machine.
 | `account_deletion_reminder` | Sent by the purge sweeper 7 days before a scheduled purge (hard to trigger by hand) | `/rails/mailers/user_mailer/account_deletion_reminder` |
 
 Mail is sent with `deliver_later`, so after triggering a flow give the
-`job` process from `bin/dev` a second, then refresh Mailpit.
+Solid Queue supervisor inside the web container (`bin/dev`) a second, then
+refresh Mailpit.
 
 ## Previews use fake data only
 

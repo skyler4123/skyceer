@@ -325,7 +325,7 @@ bin/rails runner 'p defined?(OpenTelemetry); p defined?(Lograge)'   # "constant"
 bin/rails runner 'p Rails.application.middleware.map(&:name).grep(/Opentelemetry/)'
 # => ["OpentelemetryTenantMiddleware"]
 bin/check_env
-bundle exec parallel_rspec -n 14 spec/initializers/environment_configuration_spec.rb
+bin/test spec/initializers/environment_configuration_spec.rb
 ```
 
 End-to-end:

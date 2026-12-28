@@ -1,17 +1,14 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
+# Start the development stack (docker-compose.yml). The dev compose web
+# service interpolates RAILS_MASTER_KEY; export the development key here so
+# it wins over any value in .env (shell env beats .env in interpolation).
+# bin/test does not need this: the test container reads the bind-mounted
+# test key file directly.
 
-if ! gem list foreman -i --silent; then
-  echo "Installing foreman..."
-  gem install foreman
-fi
+set -euo pipefail
 
-# Default to port 3000 if not specified
-export PORT="${PORT:-3000}"
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Let the debug gem allow remote connections,
-# but avoid loading until `debugger` is called
-export RUBY_DEBUG_OPEN="true"
-export RUBY_DEBUG_LAZY="true"
-export IS_LOCAL="true"
+export RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-$(cat config/credentials/development.key)}"
 
-exec foreman start -f Procfile.dev "$@"
+exec docker compose up "$@"

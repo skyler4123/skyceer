@@ -180,8 +180,8 @@ services:
     ports:
       - "4100:4100"
     environment:
-      # Dev defaults match the constants.rb defaults (IS_LOCAL=true pins Rails
-      # to them). Production must set all four explicitly.
+      # Dev values match the constants.rb defaults. Production must set all
+      # four explicitly.
       ALLOWED_ORIGIN: "http://localhost:3000"
       RAILS_INTERNAL_URL: "http://host.docker.internal:3000"
       AI_STREAM_TOKEN_SECRET: "local_ai_stream_token_secret_2026"

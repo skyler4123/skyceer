@@ -39,8 +39,8 @@ Declared once in `config/initializers/constants.rb`:
 
 A nil key is a valid **not configured** state. It never crashes boot; the chat
 page and the admin card report it. Gemini is the one secret whose default is the
-credential itself, so `IS_LOCAL=true` still finds the key (ENV stays ignored in
-local mode). See `docs/ENVIRONMENT.md`.
+credential itself, so an unset ENV still finds the key via credentials.
+See `docs/ENVIRONMENT.md`.
 
 **Rotation:** the key is not editable in the UI and is not stored in the database.
 A new key is a deploy (ENV or credential). The streamer picks it up on boot, on
@@ -140,7 +140,7 @@ Specs:
 Run:
 
 ```bash
-IS_LOCAL=true bundle exec parallel_rspec -n 14 \
+bin/test \
   spec/requests/admin/ai_providers_controller_spec.rb \
   spec/requests/internal/ai \
   spec/features/admin/ai_providers \
