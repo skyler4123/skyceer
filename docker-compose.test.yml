@@ -8,12 +8,13 @@
 #   docker compose -f docker-compose.yml -f docker-compose.test.yml \
 #     --profile test run --rm test bundle exec rspec <file>         # single rspec run
 #
-# Or simply: bin/test [paths]  |  bin/test bundle exec rspec <file>
+# Or simply: bin/parallel_rspec [paths]  |  bin/rspec <file>  |  bin/parallel_reset
 #
 # This file defines only what tests add on top of docker-compose.yml: the
 # `test` service. Test credentials already carry service-name topology, and
-# queue test databases live on the main postgres instance. bin/test waits
-# for Postgres readiness itself, so no healthcheck additions are needed
+# queue test databases live on the main postgres instance. The bin/parallel_rspec,
+# bin/rspec and bin/parallel_reset wrappers wait
+# for Postgres readiness themselves, so no healthcheck additions are needed
 # here (adding them would make plain dev containers recreate/ping-pong
 # between `docker compose up` and test runs).
 #
@@ -31,7 +32,7 @@ services:
       - .:/rails:z
       - sqlite_storage:/rails/storage
     depends_on:
-      # postgres/redis have no healthcheck in the dev file; bin/test waits
+      # postgres/redis have no healthcheck in the dev file; the wrappers wait
       # for pg_isready before probing/preparing databases. meilisearch and
       # websocket already define healthchecks in docker-compose.yml.
       postgres:

@@ -140,7 +140,7 @@ Specs:
 Run:
 
 ```bash
-bin/test \
+bin/parallel_rspec \
   spec/requests/admin/ai_providers_controller_spec.rb \
   spec/requests/internal/ai \
   spec/features/admin/ai_providers \

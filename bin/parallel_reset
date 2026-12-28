@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Reset all test databases (parallel workers + unnumbered): drop, create,
+# load schema, migrate. Use when parallel runs fail with
+# PendingMigrationError, "relation does not exist", or a schema mismatch
+# right after a new migration. See docs/PARALLEL_TESTS.md §3.2.
+#
+#   bin/parallel_reset
+#
+# Ensures the dev-stack infra services are running and waits for Postgres.
+# Runs in an ephemeral container, so it works while the web service is
+# stopped or broken. Idempotent — safe to run repeatedly.
+
+set -euo pipefail
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [ "$#" -ne 0 ]; then
+  echo "usage: bin/parallel_reset   (takes no arguments)" >&2
+  exit 1
+fi
+
+COMPOSE_FILES=(-f docker-compose.yml -f docker-compose.test.yml)
+
+docker compose up -d postgres redis meilisearch websocket mock-api ai-stream storage mailpit >/dev/null
+
+# Wait until Postgres accepts connections before dropping/creating DBs.
+for _ in $(seq 1 30); do
+  if docker compose exec -T postgres pg_isready -U postgres >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+
+exec docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test bash -c \
+  "bundle exec rake parallel:drop || true; bundle exec rake parallel:create parallel:load_schema parallel:migrate"

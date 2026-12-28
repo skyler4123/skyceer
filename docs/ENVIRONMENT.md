@@ -36,8 +36,9 @@ Consequences:
   `bin/rails server/console/runner` is retired — service names do not
   resolve on the host. Host tools that never boot Rails (`bin/rubocop`,
   `bin/brakeman`, `bin/check_*`) still run on the host.
-- Run tests only via `bin/test` (parallel by default; see
-  `docs/PARALLEL_TESTS.md`) — never `parallel_rspec`/`rspec` on the host.
+- Run tests only via `bin/parallel_rspec` (parallel by default;
+  single-process via `bin/rspec`; see `docs/PARALLEL_TESTS.md`) —
+  never `parallel_rspec`/`rspec` on the host.
 - `TEST_ENV_NUMBER` is an ordinary declaration: `parallel_rspec` sets it
   per worker so Redis DBs, Meilisearch indexes, and retry state stay
   isolated.
@@ -331,13 +332,13 @@ after initialization, so it resolves the constants. `config/database.yml` is del
    `bin/check_env` allowlist with a comment.
 4. If it is a secret with a dev default, add it to the production warning hash.
 5. Add it to the catalog table above.
-6. Run `bin/check_env`, `bin/rubocop`, and `bin/test spec/initializers/environment_configuration_spec.rb`.
+6. Run `bin/check_env`, `bin/rubocop`, and `bin/parallel_rspec spec/initializers/environment_configuration_spec.rb`.
 
 ## 7. Verification
 
 ```bash
 bin/check_env
-bin/test spec/initializers/environment_configuration_spec.rb
+bin/parallel_rspec spec/initializers/environment_configuration_spec.rb
 ```
 
 The spec boots Rails in a subprocess and proves ENV precedence, credential fallback,
@@ -374,4 +375,4 @@ docker compose exec web bin/rails runner 'puts ActiveStorage::Blob.service.class
 | `bin/check_env` | Guard: raw ENV reads outside the allowlist fail |
 | `spec/initializers/environment_configuration_spec.rb` | Precedence + catalog proof |
 | `bin/dev` | Starts the dev compose stack (exports the dev master key) |
-| `bin/test` + `docker-compose.test.yml` | Test runner overlay (parallel default, single rspec passthrough) |
+| `bin/parallel_rspec` / `bin/rspec` / `bin/parallel_reset` + `docker-compose.test.yml` | Test runner overlay (parallel default, single-process rspec, DB reset) |

@@ -26,7 +26,7 @@ A tool that exists only on the host splits the environment: two Rubies, two data
 clients, two sets of credentials. That split is what pushes a setup onto a container
 IP instead of `localhost`, and `localhost` is the only development host this repo
 documents (`docs/ENVIRONMENT.md` §1.2). Rails itself now runs in containers, so the
-box mainly needs Docker access: with it, `bin/dev` (dev stack), `bin/test` (Docker
+box mainly needs Docker access: with it, `bin/dev` (dev stack), `bin/parallel_rspec` (Docker
 tests), `bin/rubocop`, `docker compose`, and the browser all agree on the same host.
 Host Ruby is only needed for non-booting tools (`bin/rubocop`, `bin/brakeman`).
 
@@ -252,7 +252,7 @@ Verify:
 
 ```bash
 ruby -ropenssl -e 'puts OpenSSL::VERSION'   # loads, no missing libs
-bin/test spec/models/stock_spec.rb
+bin/parallel_rspec spec/models/stock_spec.rb
 ```
 
 ### 3.4 Bundle install
@@ -384,7 +384,7 @@ bin/dev                      # or: docker compose up -d (bin/dev exports the dev
 | `config/database.yml` | pg primary/queue (needs postgres :5432), sqlite cache/cable |
 | `config/redis/shared.yml` | Redis URL from the `REDIS_URL_*` constants (default `redis://127.0.0.1:6379/0`) |
 | `config/initializers/meilisearch.rb` | Consumes `MEILISEARCH_HOST` / `MEILISEARCH_API_KEY` (default `http://localhost:7700`); see `docs/ENVIRONMENT.md` |
-| `bin/dev` / `bin/test` | Docker dev-stack wrapper / Docker test runner |
+| `bin/dev` / `bin/parallel_rspec` (+ `bin/rspec`, `bin/parallel_reset`) | Docker dev-stack wrapper / Docker test runners |
 | `bin/setup` | `docker compose build` + `bin/dev` entry point |
 | `mock_api/main.go` | Mock bank API; `MOCK_PUBLIC_BASE_URL` / `MOCK_RAILS_BASE_URL` defaults (`docs/MOCK_API.md`) |
 | `COMMANDS.md` | canonical compose + credentials commands |

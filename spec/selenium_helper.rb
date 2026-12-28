@@ -8,7 +8,7 @@ require 'capybara/rails'
 require 'capybara/rspec'
 require 'selenium-webdriver'
 
-# Specs only ever run inside Docker (bin/test, CI), so the Docker-tuned
+# Specs only ever run inside Docker (bin/parallel_rspec / bin/rspec, CI), so the Docker-tuned
 # driver is unconditional — there is no local-Chrome fallback anymore.
 # Github action resource is slow, we must disable many things for Selenium to work
 Capybara.register_driver :selenium_chrome_docker do |app|

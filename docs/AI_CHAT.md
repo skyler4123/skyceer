@@ -624,7 +624,7 @@ Manual smoke test:
 | Go | `ai_stream/*_test.go` — token matrix, SSE bytes, corpus parser (incl. the real corpus), catalog, selector, prompt, config cache, authorize/config calls, status/check, Gemini streaming and retry |
 
 ```bash
-bin/test \
+bin/parallel_rspec \
   spec/features/companies/chats \
   spec/features/admin/ai_providers \
   spec/features/admin/ai_chat_messages \

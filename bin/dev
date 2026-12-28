@@ -2,7 +2,7 @@
 # Start the development stack (docker-compose.yml). The dev compose web
 # service interpolates RAILS_MASTER_KEY; export the development key here so
 # it wins over any value in .env (shell env beats .env in interpolation).
-# bin/test does not need this: the test container reads the bind-mounted
+# The test wrappers (bin/parallel_rspec etc.) do not need this: the test container reads the bind-mounted
 # test key file directly.
 
 set -euo pipefail

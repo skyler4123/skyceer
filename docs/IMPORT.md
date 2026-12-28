@@ -319,7 +319,7 @@ Unique index `[import_id, record_type, record_id]`.
 Run:
 
 ```
-bin/test spec/features/companies/imports spec/models/import* \
+bin/parallel_rspec spec/features/companies/imports spec/models/import* \
   spec/services/imports spec/jobs/imports spec/policies/companies/imports_policy_spec.rb \
   spec/requests/companies/imports_controller_spec.rb
 ```
