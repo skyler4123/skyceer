@@ -1400,7 +1400,7 @@ Run these after changing the Android shell or the mobile Rails pages.
 ### 17.1 Rails
 
 ```bash
-bin/test \
+bin/parallel_rspec \
   spec/features/mobile \
   spec/requests/mobile \
   spec/helpers/mobile_helper_spec.rb

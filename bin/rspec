@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Run specs single-process inside Docker via the `test` service in
+# docker-compose.test.yml (overlay on the dev stack). For one-off
+# debugging of a single file and the §7 parallel-incompatible allowlist
+# in docs/PARALLEL_TESTS.md — the full suite runs via bin/parallel_rspec.
+#
+#   bin/rspec spec/models/company_spec.rb
+#   bin/rspec spec/features/companies/company_tickets/websocket_spec.rb
+#
+# Ensures the dev-stack infra services are running, waits for Postgres,
+# and prepares the unnumbered test databases (skyceer_test + queue_test)
+# on first use. See docs/PARALLEL_TESTS.md.
+# (docker-compose.rspec-test.yml is CI-only and is not used locally.)
+#
+# Inside the test container there is no docker CLI, and parallel_tests
+# invokes this file as the rspec binstub for its workers — act as the
+# plain binstub there; only on the host does this script wrap docker.
+
+set -euo pipefail
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if ! command -v docker >/dev/null 2>&1; then
+  exec bundle exec rspec "$@"
+fi
+
+if [ "$#" -eq 0 ]; then
+  echo "usage: bin/rspec <spec paths...>   e.g. bin/rspec spec/models/company_spec.rb" >&2
+  echo "       (full suite: bin/parallel_rspec)" >&2
+  exit 1
+fi
+
+COMPOSE_FILES=(-f docker-compose.yml -f docker-compose.test.yml)
+
+docker compose up -d postgres redis meilisearch websocket mock-api ai-stream storage mailpit >/dev/null
+
+# Wait until Postgres accepts connections before probing/creating DBs.
+for _ in $(seq 1 30); do
+  if docker compose exec -T postgres pg_isready -U postgres >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+
+# Single-process rspec runs against the unnumbered test databases. Both
+# the primary and the queue DB must exist on the main Postgres (test
+# credentials point the queue database there).
+worker_db_present="$(
+  docker compose exec -T postgres psql -U postgres -tAc \
+    "SELECT (SELECT count(*) FROM pg_database WHERE datname = 'skyceer_test') \
+          + (SELECT count(*) FROM pg_database WHERE datname = 'queue_test')" 2>/dev/null \
+    | tr -d '[:space:]'
+)"
+
+if [ "$worker_db_present" != "2" ]; then
+  echo "Preparing test databases (first run)…"
+  docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
+    bundle exec rails db:prepare
+fi
+
+exec docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
+  bundle exec rspec "$@"

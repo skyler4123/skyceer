@@ -77,7 +77,7 @@ Rules:
 6. Run:
 
 ```bash
-bin/test spec/features/companies/faqs/show_spec.rb
+bin/parallel_rspec spec/features/companies/faqs/show_spec.rb
 bin/rubocop
 bin/check_colors --strict
 bin/brakeman --no-pager

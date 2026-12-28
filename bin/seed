@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Seed demo data only (db:seed -> Seed::DemoService: reset-first,
+# development/test only). Assumes the schema exists — run bin/resetdb
+# first on a fresh volume. Runs in an ephemeral container, so it works
+# while the web service is stopped or broken. See docs/PARALLEL_TESTS.md §4.2.
+
+set -euo pipefail
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+export RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-$(cat config/credentials/development.key)}"
+
+docker compose up -d postgres postgres-queue redis meilisearch websocket storage mailpit >/dev/null
+
+exec docker compose run --rm -T web bundle exec rails db:seed

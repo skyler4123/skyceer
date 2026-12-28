@@ -23,7 +23,7 @@
 | Local backend | `docker-compose.yml` | `openobserve` service + `openobserve_data` volume |
 | Docs | `docs/ENVIRONMENT.md`, `docs/IMMUTABLE_OS_SETUP.md` | catalog rows, bridge section, service rows |
 
-Nothing else in `app/`, `lib/`, `config/`, `spec/`, `.github/`, or `.kamal/`
+Nothing else in `app/`, `lib/`, `config/`, `spec/`, or `.github/`
 referenced Lograge or OpenTelemetry.
 
 ## 2. One-shot restore
@@ -77,7 +77,7 @@ Versions at removal time (matching them is not required; resolve fresh):
 
 ### 3.2 Constants
 
-In `config/initializers/constants.rb`, after `AWS_ENDPOINT_URL` and before
+In `config/initializers/constants.rb`, after `RUSTFS_ENDPOINT_URL` and before
 `# --- Mission Control (jobs dashboard) ---`:
 
 ```ruby
@@ -325,7 +325,7 @@ bin/rails runner 'p defined?(OpenTelemetry); p defined?(Lograge)'   # "constant"
 bin/rails runner 'p Rails.application.middleware.map(&:name).grep(/Opentelemetry/)'
 # => ["OpentelemetryTenantMiddleware"]
 bin/check_env
-bin/test spec/initializers/environment_configuration_spec.rb
+bin/parallel_rspec spec/initializers/environment_configuration_spec.rb
 ```
 
 End-to-end:

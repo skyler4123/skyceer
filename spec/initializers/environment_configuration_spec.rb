@@ -20,9 +20,10 @@ RSpec.describe "Environment-backed constants" do
     WEBHOOK_BANK_PAYMENT_SECRET WEBHOOK_REDIRECT_PAYMENT_SECRET
     JOB_CONCURRENCY
     REDIS_URL_PRODUCTION REDIS_URL_DEVELOPMENT REDIS_URL_TEST
-    AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_ENDPOINT_URL
+    RUSTFS_ACCESS_KEY_ID RUSTFS_SECRET_ACCESS_KEY RUSTFS_ENDPOINT_URL
+    RUSTFS_PUBLIC_ENDPOINT_URL
     MISSION_CONTROL_USER MISSION_CONTROL_PASSWORD SMTP_ADDRESS
-    TEST_ENV_NUMBER TEST_RUN_INSIDE_DOCKER SKIP_DB_SEED
+    TEST_ENV_NUMBER
   ].freeze
 
   # Runs the code in a fresh Rails boot so the constant is resolved by the
@@ -47,6 +48,19 @@ RSpec.describe "Environment-backed constants" do
       expect(
         constant_from_runner("print MISSION_CONTROL_USER", "MISSION_CONTROL_USER" => nil)
       ).to eq("dev")
+    end
+
+    it "uses the code default for keys deliberately absent from credentials" do
+      # canonical_base_url / job_concurrency were removed from every
+      # environment's credentials file (they duplicated these defaults);
+      # an unset ENV must resolve to the default, not nil. See
+      # docs/ENVIRONMENT.md §3.1.
+      expect(
+        constant_from_runner("print CANONICAL_BASE_URL", "CANONICAL_BASE_URL" => nil)
+      ).to eq("https://skyceer.com")
+      expect(
+        constant_from_runner("print JOB_CONCURRENCY", "JOB_CONCURRENCY" => nil)
+      ).to eq("1")
     end
   end
 
@@ -88,6 +102,26 @@ RSpec.describe "Environment-backed constants" do
     end
   end
 
+  describe "RUSTFS_PUBLIC_ENDPOINT_URL" do
+    it "prefers ENV over the credential and the default" do
+      expect(
+        constant_from_runner(
+          "print RUSTFS_PUBLIC_ENDPOINT_URL",
+          "RUSTFS_PUBLIC_ENDPOINT_URL" => "https://browser.test:9000"
+        )
+      ).to eq("https://browser.test:9000")
+    end
+
+    it "falls back to the test credential when ENV is unset (no coded default)" do
+      expect(
+        constant_from_runner(
+          "print RUSTFS_PUBLIC_ENDPOINT_URL",
+          "RUSTFS_PUBLIC_ENDPOINT_URL" => nil
+        )
+      ).to eq("http://storage:9000")
+    end
+  end
+
   describe "typed values" do
     it "coerces integer constants" do
       expect(
@@ -104,18 +138,21 @@ RSpec.describe "Environment-backed constants" do
       ).to eq("7")
     end
 
-    it "treats the string false as false" do
-      expect(
-        constant_from_runner("print TEST_RUN_INSIDE_DOCKER", "TEST_RUN_INSIDE_DOCKER" => "false")
-      ).to eq("false")
-    end
-
     it "hardcodes ASSUME_SSL to true regardless of ENV" do
       expect(
         constant_from_runner("print ASSUME_SSL", "ASSUME_SSL" => nil)
       ).to eq("true")
       expect(
         constant_from_runner("print ASSUME_SSL", "ASSUME_SSL" => "false")
+      ).to eq("true")
+    end
+
+    it "hardcodes SOLID_QUEUE_IN_PUMA to true regardless of ENV" do
+      expect(
+        constant_from_runner("print SOLID_QUEUE_IN_PUMA", "SOLID_QUEUE_IN_PUMA" => nil)
+      ).to eq("true")
+      expect(
+        constant_from_runner("print SOLID_QUEUE_IN_PUMA", "SOLID_QUEUE_IN_PUMA" => "false")
       ).to eq("true")
     end
   end

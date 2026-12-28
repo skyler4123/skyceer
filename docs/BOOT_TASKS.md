@@ -112,9 +112,10 @@ Rules:
   (`BOOT_TASK_RUNNERS = { web: 0, job: 1, any: 2 }`). Unknown, `nil`, or
   array values are rejected at definition time. Note: a `:job` task can
   never run where no standalone job process boots — production currently
-  runs Solid Queue inside Puma (`SOLID_QUEUE_IN_PUMA=true`, Kamal job role
-  commented out in `config/deploy.yml`), so enable a job role before
-  relying on `:job` there; until then the row simply stays `pending`.
+  runs Solid Queue inside Puma (the `SOLID_QUEUE_IN_PUMA` constant in
+  `config/initializers/constants.rb` is `true` and no standalone job
+  service runs), so enable a job role before relying on `:job` there;
+  until then the row simply stays `pending`.
   Editing `run_on:` for an existing name updates the row only while it is
   still `pending`.
 - **Name = identity.** Use a dated slug (`YYYY-MM-DD_short_description`).

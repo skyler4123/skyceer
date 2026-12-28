@@ -142,9 +142,9 @@ Include a JSON/Ruby example when the shape is non-obvious.
 ## 10. Verification
 
 ```bash
-bin/test <feature spec paths>
-bin/test <model spec paths>
-bin/test <request spec paths>
+bin/parallel_rspec <feature spec paths>
+bin/parallel_rspec <model spec paths>
+bin/parallel_rspec <request spec paths>
 bin/rubocop
 bin/check_colors --strict
 bin/brakeman --no-pager

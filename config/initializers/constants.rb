@@ -7,9 +7,9 @@
 # =============================================================================
 
 # Resolves one env-backed constant. The credential key is the ENV name
-# downcased (MEILISEARCH_HOST -> :meilisearch_host); AWS_ENDPOINT_URL passes
-# its legacy :aws_endpoint explicitly. config/database.yml repeats this rule
-# inline because it loads before this file.
+# downcased (MEILISEARCH_HOST -> :meilisearch_host).
+# config/database.yml repeats this rule inline because it loads before
+# this file.
 resolve_env = ->(env_key, default, credential_key = env_key.downcase.to_sym) do
   ENV[env_key].presence || Rails.application.credentials.dig(credential_key) || default
 end
@@ -119,6 +119,12 @@ MOCK_API_PING_URL = resolve_env.("MOCK_API_PING_URL", "http://localhost:4000/api
 # --- Background jobs (config/queue.yml) ---
 JOB_CONCURRENCY = resolve_env.("JOB_CONCURRENCY", 1).to_i
 
+# Run the Solid Queue supervisor inside Puma (config/puma.rb). Hardcoded
+# true on purpose: single-server deployment, jobs always run in-process.
+# Set false only together with a standalone bin/jobs service. Plain
+# deployment constant like ASSUME_SSL — not env-backed, not in credentials.
+SOLID_QUEUE_IN_PUMA = true
+
 # --- Redis (config/redis/shared.yml) ---
 REDIS_URL_PRODUCTION = resolve_env.("REDIS_URL_PRODUCTION", "redis://127.0.0.1:6379/0")
 
@@ -127,14 +133,29 @@ REDIS_URL_DEVELOPMENT = resolve_env.("REDIS_URL_DEVELOPMENT", "redis://127.0.0.1
 REDIS_URL_TEST = resolve_env.("REDIS_URL_TEST", "redis://127.0.0.1:6379/0")
 
 # --- Object storage (config/storage.yml) ---
-AWS_ACCESS_KEY_ID = resolve_env.("AWS_ACCESS_KEY_ID", "admin")
+# The single S3-compatible provider is RustFS (service name rustfs
+# in storage.yml). Its browser-facing public endpoint is NOT a global
+# constant: each storage.yml block declares its own optional
+# `public_endpoint_url` attribute (see Storage::S3PublicEndpoint), so
+# providers can be added per service without coupling them.
+RUSTFS_ACCESS_KEY_ID = resolve_env.("RUSTFS_ACCESS_KEY_ID", "admin")
 
-AWS_SECRET_ACCESS_KEY = resolve_env.("AWS_SECRET_ACCESS_KEY", "password")
+RUSTFS_SECRET_ACCESS_KEY = resolve_env.("RUSTFS_SECRET_ACCESS_KEY", "password")
 
-# Credential key stays :aws_endpoint (legacy name) while the ENV uses the
-# standard AWS SDK name. Dev/test credentials point at the compose `storage`
-# service; the localhost default only applies outside Docker.
-AWS_ENDPOINT_URL = resolve_env.("AWS_ENDPOINT_URL", "http://localhost:9000", :aws_endpoint)
+# Internal endpoint for server-side S3 operations. Dev/test credentials
+# point at the compose `storage` service; the localhost default only
+# applies outside Docker.
+RUSTFS_ENDPOINT_URL = resolve_env.("RUSTFS_ENDPOINT_URL", "http://localhost:9000")
+
+# Browser-facing endpoint for rustfs presigned URLs, referenced by
+# the block's `public_endpoint_url` in config/storage.yml (see
+# Storage::S3PublicEndpoint). Provider-scoped like the other RustFS
+# constants: a future S3 provider declares its own public endpoint the
+# same way. No coded default: each environment's credentials set it
+# (dev http://localhost:9000, test http://storage:9000, production via
+# secret). When unset the constant is nil and the public-endpoint
+# override stays dormant (presigned URLs use the internal endpoint).
+RUSTFS_PUBLIC_ENDPOINT_URL = resolve_env.("RUSTFS_PUBLIC_ENDPOINT_URL", nil)
 
 # --- Mission Control (jobs dashboard) ---
 MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
@@ -152,16 +173,6 @@ SMTP_ADDRESS = resolve_env.("SMTP_ADDRESS", "localhost")
 # parallel_rspec).
 TEST_ENV_NUMBER = resolve_env.("TEST_ENV_NUMBER", "")
 
-TEST_RUN_INSIDE_DOCKER = ActiveModel::Type::Boolean.new.cast(
-  resolve_env.("TEST_RUN_INSIDE_DOCKER", false)
-)
-
-# true = skip the db:seed that db:prepare runs on a freshly created database
-# (the rspec container sets it; the seed-test pipeline leaves it false).
-SKIP_DB_SEED = ActiveModel::Type::Boolean.new.cast(
-  resolve_env.("SKIP_DB_SEED", false)
-)
-
 # Postgres advisory-lock key for Seed::Global::Seeder. Puma workers boot
 # together; the lock serializes the idempotent global upserts so two processes
 # cannot race on the unique System/PaymentMethod codes.
@@ -176,7 +187,7 @@ if Rails.env.production?
     "CENTRIFUGO_TOKEN_HMAC_SECRET_KEY" => :centrifugo_token_hmac_secret_key,
     "WEBHOOK_BANK_PAYMENT_SECRET" => :webhook_bank_payment_secret,
     "WEBHOOK_REDIRECT_PAYMENT_SECRET" => :webhook_redirect_payment_secret,
-    "AWS_SECRET_ACCESS_KEY" => :aws_secret_access_key,
+    "RUSTFS_SECRET_ACCESS_KEY" => :rustfs_secret_access_key,
     "MISSION_CONTROL_PASSWORD" => :mission_control_password
   }.each do |env_key, credential_key|
     next if ENV[env_key].present? || Rails.application.credentials.dig(credential_key).present?

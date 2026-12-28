@@ -951,11 +951,11 @@ end
 ### 9.7 Verification commands
 
 ```bash
-bin/test spec/features/companies/operations/housekeeping_spec.rb
-bin/test spec/features/mobile/housekeeping_spec.rb
-bin/test spec/models/operation_spec.rb spec/services/seed/operation_service_spec.rb
-bin/test spec/requests/companies/operations/housekeeping_spec.rb
-bin/test spec/requests/mobile/housekeeping_controller_spec.rb
+bin/parallel_rspec spec/features/companies/operations/housekeeping_spec.rb
+bin/parallel_rspec spec/features/mobile/housekeeping_spec.rb
+bin/parallel_rspec spec/models/operation_spec.rb spec/services/seed/operation_service_spec.rb
+bin/parallel_rspec spec/requests/companies/operations/housekeeping_spec.rb
+bin/parallel_rspec spec/requests/mobile/housekeeping_controller_spec.rb
 ```
 
 Then:

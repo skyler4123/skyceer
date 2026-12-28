@@ -79,7 +79,7 @@ mock_api
 The target is the `webhook_url` Rails sends (`MOCK_QR_WEBHOOK_URL` /
 `MOCK_REDIRECT_WEBHOOK_URL`, code default `http://host.docker.internal:3000/...`).
 Dev/test credentials set both to `http://web:3000/...` (the Rails compose
-service name), which is what runs with `bin/dev`/`bin/test`. It must not be
+service name), which is what runs with `bin/dev`/`bin/parallel_rspec`. It must not be
 `localhost`: inside this container that is the mock server itself.
 Rails' development host allowlist includes `host.docker.internal` and `web`
 (`config/environments/development.rb`); any other container hostname needs the

@@ -1,16 +1,18 @@
 # Parallel Test Execution
 
 > **Status**: Active. Tests run **inside Docker only**, via the `test`
-> service in `docker-compose.test.yml` (overlay on the dev stack). The
-> wrapper `bin/test` is the single entry point. `bundle exec rspec ...`
-> remains the spec identity in other docs; this doc covers how the agent
-> actually runs specs locally. CI is separate: GitHub Actions runs
-> single-process `bundle exec rspec` via `docker-compose.rspec-test.yml`
-> (bucketed) — that file is CI-only, never used locally.
+> service in `docker-compose.test.yml` (overlay on the dev stack). Three
+> wrappers front that service: `bin/parallel_rspec` (default, parallel),
+> `bin/rspec` (single-process), and `bin/parallel_reset` (test DB reset).
+> `bundle exec rspec ...` remains the spec identity in other docs; this
+> doc covers how the agent actually runs specs locally. CI is separate:
+> GitHub Actions runs single-process `bundle exec rspec` via
+> `docker-compose.rspec-test.yml` (bucketed) — that file is CI-only,
+> never used locally.
 
 ## 1. Rule
 
-- **ALWAYS run tests with `bin/test`** (see §2). Default is
+- **ALWAYS run tests with `bin/parallel_rspec`** (see §2). Default is
   `bundle exec parallel_rspec -n 12` in the test container — worker isolation
   (`TEST_ENV_NUMBER`) and retries (§5) only activate under parallel.
   12 workers is the Docker default (not the old host-era 14): the test
@@ -18,12 +20,14 @@
   workers inside one container starve and flake.
 - **NEVER** run `parallel_rspec` or `rspec` on the host — host Ruby/Rails no
   longer resolves the Docker service names in dev/test credentials.
+  (Inside the test container, `bin/rspec` detects the missing docker CLI
+  and acts as the plain rspec binstub — the `parallel_tests` gem invokes
+  it that way for its workers. Do not "simplify" that fallback away.)
 - **NEVER** use `docker-compose.rspec-test.yml` locally — it is the CI file
   (single-process, fresh throwaway services). Local runs use
-  `docker-compose.yml` + `docker-compose.test.yml` via `bin/test`.
-- Single-process `rspec` is used **only** through the container passthrough
-  (`bin/test bundle exec rspec <file>`) for: debugging one spec, and the §7
-  allowlist.
+  `docker-compose.yml` + `docker-compose.test.yml` via the wrappers.
+- Single-process `rspec` is used **only** via `bin/rspec` for: debugging
+  one spec, and the §7 allowlist.
 - **NEVER** re-run parallel setup except for the §3 cases, and **NEVER**
   re-run parallel to "double-check" a §7 allowlist failure.
 
@@ -31,20 +35,22 @@
 
 | Scope | Command |
 |---|---|
-| Full suite (parallel) | `bin/test` |
-| Subset / single file (parallel) | `bin/test spec/features/admin spec/features/mobile` |
-| Single file, single-process rspec | `bin/test bundle exec rspec spec/models/company_spec.rb` |
-| Rake passthrough (setup/reset) | `bin/test bundle exec rake "parallel:load_schema[12]"` |
-| Ad-hoc runner in test container | `bin/test bundle exec rails runner '…'` |
+| Full suite (parallel) | `bin/parallel_rspec` |
+| Subset / single file (parallel) | `bin/parallel_rspec spec/features/admin spec/features/mobile` |
+| Worker-count override | `bin/parallel_rspec -n 4 spec/models/company_spec.rb` |
+| Single file, single-process rspec | `bin/rspec spec/models/company_spec.rb` |
+| Reset test databases | `bin/parallel_reset` |
+| Ad-hoc runner in test container | `docker compose -f docker-compose.yml -f docker-compose.test.yml --profile test run --rm -T test bundle exec rails runner '…'` |
 
-`bin/test` semantics: paths (args not starting with a command) are prefixed
-with `bundle exec parallel_rspec -n 12`; args starting with
-`bundle|bin/rails|bin/rspec|rails|rake|rspec|parallel_rspec`, or after `--`,
-run verbatim in the test container. The wrapper ensures the infra services
-are up, waits for Postgres readiness, and prepares the 12 worker databases
-on first use (§3.1). Exit codes propagate.
+Each wrapper ensures the infra services are up, waits for Postgres
+readiness, and propagates exit codes. `bin/parallel_rspec` prepares the
+parallel worker databases on first use (§3.1); `bin/rspec` likewise
+prepares the unnumbered test databases. `bin/parallel_rspec` prefixes
+`-n 12` unless the caller already passed `-n`. `bin/rspec` requires at
+least one path (bare `bin/rspec` is a usage error — the full suite is
+`bin/parallel_rspec`); `bin/parallel_reset` takes no arguments.
 
-Under the wrapper, the compose invocation is:
+Under the wrappers, the compose invocation is:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.test.yml \
@@ -52,21 +58,27 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml \
 ```
 
 (`parallel_rspec -n 12` is also that service's default command in
-`docker-compose.test.yml`; override it for single-process runs.)
+`docker-compose.test.yml`; the wrappers override it per run.)
 
 ## 3. Setup & migration recovery
 
 ### 3.1 First-time setup (automatic)
 
-`bin/test` probes the dev Postgres for both `skyceer_test2` and
+`bin/parallel_rspec` probes the dev Postgres for both `skyceer_test2` and
 `queue_test2`. If either is missing it runs, once:
 
 ```bash
-bin/test bundle exec rake "parallel:create[12]" "parallel:load_schema[12]"
+bundle exec rake parallel:create parallel:load_schema
 ```
 
-This creates/loads `skyceer_test`, `skyceer_test2` … `skyceer_test14`
-(+ `queue_test*`, per-worker SQLite cable/cache). Note queue test databases
+`bin/rspec` probes the unnumbered `skyceer_test` and `queue_test` the
+same way and runs `bundle exec rails db:prepare` if either is missing.
+
+Setup is deliberately **unbounded**: with no count argument the gem
+creates databases up to the machine's processor count (`skyceer_test`,
+`skyceer_test2` … + `queue_test*`, per-worker SQLite cable/cache). The
+run-time worker count (`-n 12` by default) only needs the first few, so
+raising it later needs no re-setup. Note queue test databases
 live on the **main** Postgres in Docker (test credentials), unlike the old
 host flow where they were on the dedicated queue instance — a host-era
 volume may have the primary DBs but not the queue ones, which is why the
@@ -74,23 +86,21 @@ probe checks both.
 
 ### 3.2 Migration recovery (parallel_rspec fails on migration)
 
-When `bin/test` fails with `PendingMigrationError`,
+When a run fails with `PendingMigrationError`,
 `relation does not exist`, or a schema mismatch right after a new migration,
 do a full reset — drop everything, then recreate from the current schema:
 
 ```bash
-bin/test bundle exec rake "parallel:drop[12]"
-bin/test bundle exec rake "parallel:create[12]"
-bin/test bundle exec rake "parallel:load_schema[12]"
+bin/parallel_reset
 ```
 
-`load_schema` is the default (fast, deterministic from `db/schema.rb`). When
-verifying the migration itself replays cleanly, use `parallel:migrate[12]`
-instead of the last line:
-
-```bash
-bin/test bundle exec rake "parallel:migrate[12]"
-```
+That runs `parallel:drop` (tolerated if the DBs don't exist yet),
+`parallel:create`, `parallel:load_schema`, then `parallel:migrate` in
+one container invocation. `load_schema` is the fast, deterministic path
+(from `db/schema.rb`); the trailing `migrate` is a cheap no-op check
+when the schema is current. When verifying the migration itself replays
+cleanly from scratch, replace `load_schema` with `migrate` via the raw
+compose one-liner in §2 (drop → create → migrate, no schema load).
 
 ### 3.3 Secondary schemas are off-limits
 
@@ -117,9 +127,11 @@ Full checklist: `docs/ENVIRONMENT.md` §1.3. Short version:
 1. Docker + Compose v2 available where you run commands.
 2. Local (untracked) keys present: `config/credentials/development.key`,
    `config/credentials/test.key`.
-3. `/etc/hosts` alias on the browser's host: `127.0.0.1 storage`
-   (presigned S3 redirects use the `storage` hostname; containers resolve
-   it via Docker DNS, the host browser cannot).
+3. `RUSTFS_PUBLIC_ENDPOINT_URL` has no coded default; test
+   credentials set it to `http://storage:9000` (dev credentials:
+   `http://localhost:9000`) so presigned storage URLs are signed for
+   the browser-reachable host; no `/etc/hosts` alias needed (see
+   `docs/ENVIRONMENT.md` §1.3).
 4. `docker compose build web` (and after every `Gemfile.lock` change;
    code changes themselves are served from the bind mount).
 
@@ -137,6 +149,15 @@ docker compose down         # stop everything
 `bin/dev` exports the development master key so compose interpolation
 cannot pick up a wrong-environment key from `.env`. Ad-hoc dev runner
 (needs the stack up): `docker compose exec web bin/rails runner '…'`.
+When `web` is stopped/broken, `bin/dev_web <command…>` runs any command
+in an ephemeral dev web container instead (e.g. `bin/dev_web bundle exec
+rails db:create:queue` + `db:schema:load:queue` to rebuild a fresh queue
+database from `db/queue_schema.rb`).
+
+Rescue flow when `web` will not start (e.g. broken or fresh databases):
+`bin/resetdb` (drop + create + migrate — schema only) then `bin/seed`
+(demo data only), then start dev again. Both run in ephemeral containers
+and do not need the `web` service running.
 
 Note: the dev `web` service has **no CSS watcher** (that lived in the old
 host `Procfile.dev`). After editing classes, rebuild styles with
@@ -146,23 +167,23 @@ image (`docker compose build web`).
 ### 4.3 Parallel tests (default)
 
 ```bash
-bin/test                                            # full suite, 12 workers
-bin/test spec/features/companies/chats              # subset
-bin/test spec/models/company_spec.rb                # single file, still parallel
+bin/parallel_rspec                                            # full suite, 12 workers
+bin/parallel_rspec spec/features/companies/chats              # subset
+bin/parallel_rspec spec/models/company_spec.rb                # single file, still parallel
 ```
 
 ### 4.4 Single test via rspec (single-process, in Docker)
 
 ```bash
-bin/test bundle exec rspec spec/models/company_spec.rb
-bin/test bundle exec rspec spec/features/companies/company_tickets/websocket_spec.rb   # §7 allowlist
+bin/rspec spec/models/company_spec.rb
+bin/rspec spec/features/companies/company_tickets/websocket_spec.rb   # §7 allowlist
 ```
 
 Use for one-off debugging (full output, no worker splitting) and §7 files.
-It runs against `skyceer_test` (no `TEST_ENV_NUMBER` suffix) — if that DB
-was never prepared standalone, run
-`bin/test bundle exec rails db:prepare` once (test env) first; parallel
-runs prepare their suffixed DBs automatically (§3.1).
+It runs against `skyceer_test` (no `TEST_ENV_NUMBER` suffix); `bin/rspec`
+prepares `skyceer_test` + `queue_test` automatically on first use (§3.1),
+and the `parallel:*` tasks (including `bin/parallel_reset`) also cover
+the unnumbered databases.
 
 ## 5. Isolation mechanics (why `-n 12` is safe)
 
@@ -179,15 +200,15 @@ runs prepare their suffixed DBs automatically (§3.1).
 
 | Symptom | Cause / Fix |
 |---------|-------------|
-| `database "queue_test" does not exist` | Queue worker DBs not prepared on the main Postgres → `bin/test` auto-prepares when its probe (primary + queue) fails; or run §3.2 reset |
+| `database "queue_test" does not exist` | Queue worker DBs not prepared on the main Postgres → `bin/parallel_rspec` auto-prepares when its probe (primary + queue) fails; or run §3.2 reset |
 | `relation does not exist` on worker N | Worker DB not migrated → §3.2 reset |
 | `PendingMigrationError` / schema mismatch after a new migration | Worker DBs drifted → full reset per §3.2 |
 | Migration error mentions `queue/cable/cache_schema.rb` | Expected: owner read-only by design; primary schema already dumped → ignore (§3.3) |
-| `PG::ConnectionBad` / `could not translate host name` inside test container | A service-name value is wrong or the infra is down → `docker compose ps`; `bin/test` ensures infra on every run. Never fall back to host runs |
+| `PG::ConnectionBad` / `could not translate host name` inside test container | A service-name value is wrong or the infra is down → `docker compose ps`; the wrappers ensure infra on every run. Never fall back to host runs |
 | `AEAD authentication tag verification failed` (credentials decrypt) | Wrong-env master key interpolated (e.g. `.env` key in dev `web`) → start dev via `bin/dev` (exports the dev key); test container needs no env key (bind-mounted `test.key`) |
-| Flaky feature passes alone, fails in suite | Retries only run under parallel — repro must also use `bin/test <path>` (parallel). Exception: §7 allowlist — repro with `bin/test bundle exec rspec <file>` |
-| Stale Meilisearch hits across workers | Index suffix missing → workers must run under parallel (`bin/test`, not single rspec) |
-| §7 allowlist file fails under parallel | Known parallel-incompatible — do NOT treat as regression, do NOT re-run parallel. Verify once with `bin/test bundle exec rspec <file>`; if green, move on |
+| Flaky feature passes alone, fails in suite | Retries only run under parallel — repro must also use `bin/parallel_rspec <path>` (parallel). Exception: §7 allowlist — repro with `bin/rspec <file>` |
+| Stale Meilisearch hits across workers | Index suffix missing → workers must run under parallel (`bin/parallel_rspec`, not single rspec) |
+| §7 allowlist file fails under parallel | Known parallel-incompatible — do NOT treat as regression, do NOT re-run parallel. Verify once with `bin/rspec <file>`; if green, move on |
 
 ## 7. Known parallel-incompatible specs (allowlist)
 
@@ -198,11 +219,11 @@ parallel-only failure is OK.
 
 | File | Verify with |
 |------|-------------|
-| `spec/features/companies/company_tickets/websocket_spec.rb` | `bin/test bundle exec rspec spec/features/companies/company_tickets/websocket_spec.rb` |
+| `spec/features/companies/company_tickets/websocket_spec.rb` | `bin/rspec spec/features/companies/company_tickets/websocket_spec.rb` |
 
 Rules for allowlist files:
 
-- **ALWAYS** verify with single-process `bin/test bundle exec rspec <file>`.
+- **ALWAYS** verify with single-process `bin/rspec <file>`.
   If green, treat as pass even when the same file fails under parallel.
 - **NEVER** re-run `parallel_rspec` on these files to "double-check" —
   one parallel failure is enough signal; repeated parallel runs waste time

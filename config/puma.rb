@@ -34,7 +34,9 @@ port ENV.fetch("PORT", 3000)
 plugin :tmp_restart
 
 # Run the Solid Queue supervisor inside of Puma for single-server deployments
-plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
+# (SOLID_QUEUE_IN_PUMA constant in config/initializers/constants.rb; Puma
+# config loads after Rails initializers in every supported boot path).
+plugin :solid_queue if SOLID_QUEUE_IN_PUMA
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.

@@ -203,5 +203,5 @@ self-view, CSV export, and arbitrary formula/SQL authoring.
 - Request: `spec/requests/companies/kpi_configs_controller_spec.rb`,
   `performance_controller_spec.rb`, `orders_employee_spec.rb`
 
-Run `bin/test` in feature → model → request order
+Run `bin/parallel_rspec` in feature → model → request order
 (`docs/TEST_PRIORITY.md`).

@@ -7,7 +7,7 @@ default: &default
     - queues: "*"
       threads: 3
       processes: <%= JOB_CONCURRENCY %>
-      polling_interval: 0.1
+      polling_interval: 1
 
 development:
   <<: *default

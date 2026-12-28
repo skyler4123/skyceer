@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Run specs in parallel inside Docker via the `test` service in
+# docker-compose.test.yml (overlay on the dev stack).
+#
+#   bin/parallel_rspec                          # full suite: parallel_rspec -n 12
+#   bin/parallel_rspec spec/models/company_spec.rb
+#   bin/parallel_rspec -n 4 spec/models/company_spec.rb   # worker count override
+#
+# Ensures the dev-stack infra services are running, waits for Postgres,
+# and prepares parallel worker databases on first use (setup is unbounded
+# — the gem creates up to the processor count; the worker count is chosen
+# at run time, default -n 12). See docs/PARALLEL_TESTS.md.
+# (docker-compose.rspec-test.yml is CI-only and is not used locally.)
+
+set -euo pipefail
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+COMPOSE_FILES=(-f docker-compose.yml -f docker-compose.test.yml)
+
+docker compose up -d postgres redis meilisearch websocket mock-api ai-stream storage mailpit >/dev/null
+
+# Wait until Postgres accepts connections before probing/creating DBs.
+for _ in $(seq 1 30); do
+  if docker compose exec -T postgres pg_isready -U postgres >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+
+# Both the primary worker DB and the queue worker DB must exist on the main
+# Postgres (test credentials point the queue database there). Host-era
+# volumes may have only the primary ones (queue used to live on the
+# postgres-queue instance via the host port).
+worker_db_present="$(
+  docker compose exec -T postgres psql -U postgres -tAc \
+    "SELECT (SELECT count(*) FROM pg_database WHERE datname = 'skyceer_test2') \
+          + (SELECT count(*) FROM pg_database WHERE datname = 'queue_test2')" 2>/dev/null \
+    | tr -d '[:space:]'
+)"
+
+if [ "$worker_db_present" != "2" ]; then
+  echo "Preparing parallel test databases (first run)…"
+  docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
+    bundle exec rake parallel:create parallel:load_schema
+fi
+
+# Honor a caller-supplied worker count; otherwise default to -n 12.
+has_n=0
+for arg in "$@"; do
+  case "$arg" in
+    -n|-n[0-9]*) has_n=1 ;;
+  esac
+done
+
+if [ "$has_n" -eq 1 ]; then
+  exec docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
+    bundle exec parallel_rspec "$@"
+fi
+
+exec docker compose "${COMPOSE_FILES[@]}" --profile test run --rm -T test \
+  bundle exec parallel_rspec -n 12 "$@"
