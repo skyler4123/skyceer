@@ -1,31 +1,59 @@
 # docker-compose.production.yml
-
-# Local dev: run `bin/docker_production` — it reads every secret below from
-# the repo-root .env. All values are bare ${VAR} interpolation; there are
-# no defaults in this file. LOCAL DEVELOPMENT ONLY: do not use that script
-# on the production server; provide the same variables in the server stack
-# env there instead.
+#
+# PRIMARY TARGET: a Portainer stack on Docker Swarm (single-node VPS,
+# 1 CPU / 2 GB RAM). Paste this whole file as a new stack in Portainer
+# (choose the stack name once, e.g. `skyceer` — volume names derive from
+# it, so never rename the stack after the first deploy) and set every
+# ${VAR} below in the stack's environment tab. All values are bare
+# interpolation with no defaults in this file. The same file must not be
+# split: there is deliberately no override file and no explicit
+# `networks:` block — Swarm/Portainer attaches every service to the
+# stack's default overlay network, whose service DNS (`postgres`,
+# `meilisearch`, ...) the app already relies on. See
+# docs/VPS_PORTAINER.md for the deploy steps and the paired-secret rules
+# (stack env here must match the production Rails credentials).
+#
+# Local `bin/docker_production` (`docker compose up` from the repo-root
+# .env) still starts the service set for a smoke test, but Traefik below
+# uses the Swarm provider, which discovers Swarm *services* — it does
+# not route to plain Compose containers, so the old
+# https://localhost front-door test no longer works locally. Likewise
+# `depends_on` is ignored by Swarm; the web command waits for both
+# Postgres instances itself before migrating.
 #
 # ASSUME_SSL is hardcoded `true` in config/initializers/constants.rb — it
-# is not an env var and is not set via .env/stack env. Local testing of
-# this stack therefore goes through Traefik HTTPS (https://localhost).
+# is not an env var and is not set via .env/stack env.
 #
-# The web image (and the optional job service, commented out below) is built from
-# Dockerfile.production (no Chromium, which only the rspec-test stack needs).
-# Keep the shared &rails-build block below as the single place that names the
-# Dockerfile.
+# The web image is built from Dockerfile.production (no Chromium, which
+# only the rspec-test stack needs). Keep the shared &rails-build block
+# below as the single place that names the Dockerfile. `build:` is
+# ignored by `docker stack deploy`/Portainer anyway; the deployed image
+# is ${WEB_JOB_IMAGE_NAME} (an immutable per-commit tag, see
+# bin/docker_push), which is also what makes service rollback meaningful.
 #
 # Background jobs run inside Puma via Solid Queue (SOLID_QUEUE_IN_PUMA=true
 # in config/initializers/constants.rb), so this stack is web + infrastructure
-# only. To run jobs in their own container again, add a `job` service and set
-# the constant to false.
+# only and every service runs exactly 1 replica (named volumes are
+# node-local; web additionally owns the sqlite volume and the Puma pid).
+# Updates are stop-first so a deploy on the 2 GB VPS never runs two
+# copies of a service at once.
+#
+# Resource limits are sized for the whole VPS (OS + Docker + the
+# Portainer stack + this stack in 2 GB RAM / 1 CPU): `limits` are hard
+# caps, `reservations` sum to ~960 MB so the Swarm scheduler cannot
+# leave tasks Pending. See the budget table in docs/VPS_PORTAINER.md.
 #
 # Traefik front door: http://<host> and https://<host> both reach web:3000.
 # HTTPS uses Traefik's built-in self-signed certificate unless real certs are mounted.
 # Dashboard: http://<host>:8080/dashboard/ — unauthenticated; restrict it at the
 # firewall or add basicauth before exposing this stack publicly.
-
-name: skyceer_production
+# All published ports are intentionally unchanged from the pre-Swarm
+# stack, with one exception: redis publishes no port at all and is
+# reachable only inside the stack network (see the redis service).
+# Tightening the remaining ports is a separate, later step.
+# Note: no top-level `name:` — the docker stack loader rejects it
+# ("Additional property name is not allowed"); the stack name is chosen
+# at deploy time (Portainer UI / `docker stack deploy ... <name>`).
 
 x-rails-build: &rails-build
   context: .
@@ -35,38 +63,75 @@ services:
   web:
     # build: *rails-build
     image: ${WEB_JOB_IMAGE_NAME}
+    # Swarm ignores depends_on, so wait (bounded, ~60s per database)
+    # until both Postgres instances accept connections before touching
+    # the databases; if the wait times out, db:create fails, the
+    # container exits, and the restart policy retries the boot.
     # db:prepare creates every configured database (primary, queue, cache,
     # cable) and loads its schema when empty; db:create + db:migrate alone would
     # leave the queue database without Solid Queue tables once `job` is off.
-    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails db:create && bundle exec rails db:migrate && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
+    command: bash -c "for i in {1..30}; do pg_isready -h postgres -q && break; sleep 2; done; for i in {1..30}; do pg_isready -h postgres-queue -q && break; sleep 2; done; rm -f tmp/pids/server.pid && bundle exec rails db:create && bundle exec rails db:migrate && bin/thrust bundle exec rails s -b 0.0.0.0 -p 3000"
     environment:
       RAILS_ENV: production
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      # Explicit single-process Puma on the 1 CPU VPS (this is also the
+      # code default): one worker, 3 threads, Solid Queue in-process.
+      # RAILS_MAX_THREADS also sizes the ActiveRecord pools, keeping
+      # total Postgres connections inside the tuned max_connections.
+      WEB_CONCURRENCY: "1"
+      RAILS_MAX_THREADS: "3"
     volumes:
       - sqlite_storage:/rails/storage
     ports:
-      # - "80:80"
-      # - "443:443"
       - "3000:3000"
-    labels:
-      # Traefik: http://<host>:80 and https://<host>:443 -> this container:3000
-      - "traefik.enable=true"
-      - "traefik.http.routers.skyceer-http.rule=PathPrefix(`/`)"
-      - "traefik.http.routers.skyceer-http.entrypoints=web"
-      - "traefik.http.routers.skyceer-http.service=skyceer"
-      - "traefik.http.routers.skyceer-https.rule=PathPrefix(`/`)"
-      - "traefik.http.routers.skyceer-https.entrypoints=websecure"
-      - "traefik.http.routers.skyceer-https.service=skyceer"
-      - "traefik.http.routers.skyceer-https.tls=true"
-      - "traefik.http.services.skyceer.loadbalancer.server.port=3000"
     stdin_open: true
     tty: true
+    # Local Compose ordering only; ignored under Swarm (see command).
     depends_on:
       - postgres
       - postgres-queue
       - websocket
       - meilisearch
       - storage
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.60", memory: 512M }
+        reservations: { cpus: "0.10", memory: 256M }
+      # Traefik's Swarm provider reads *service* labels, so the router
+      # labels live here (not on the container). Single default stack
+      # network, so no traefik.swarm.network label is needed; if that
+      # stops holding, pin it to `<stack>_default`.
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.skyceer-http.rule=PathPrefix(`/`)"
+        - "traefik.http.routers.skyceer-http.entrypoints=web"
+        - "traefik.http.routers.skyceer-http.service=skyceer"
+        - "traefik.http.routers.skyceer-https.rule=PathPrefix(`/`)"
+        - "traefik.http.routers.skyceer-https.entrypoints=websecure"
+        - "traefik.http.routers.skyceer-https.service=skyceer"
+        - "traefik.http.routers.skyceer-https.tls=true"
+        - "traefik.http.services.skyceer.loadbalancer.server.port=3000"
 
   # Traefik reverse proxy — the front door for the web app.
   # http://<host> and https://<host> both reach web:3000.
@@ -75,14 +140,18 @@ services:
   traefik:
     image: traefik:v3.8
     command:
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
+      # Swarm provider: discovers Swarm services (web's deploy.labels)
+      # through the Docker API instead of containers. Requires the
+      # manager node's socket, hence the placement constraint below
+      # (always satisfiable on this single-node VPS).
+      - "--providers.swarm=true"
+      - "--providers.swarm.exposedbydefault=false"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
       - "--api.dashboard=true"
       # Unauthenticated dashboard + raw API on :8080 — restrict or protect it in production.
       - "--api.insecure=true"
-      # Enable access logs (outputs to stdout; view via `docker compose logs traefik`)
+      # Enable access logs (outputs to stdout; view via `docker service logs`)
       # - "--accesslog=true"
       # Enable Prometheus metrics (exposed at :8080/metrics when --api.insecure=true is active)
       # - "--metrics.prometheus=true"
@@ -91,12 +160,51 @@ services:
       - "443:443"
       - "8080:8080"
     volumes:
-      # Read-only Docker API access so Traefik can discover the web container.
+      # Read-only Docker API access so Traefik can discover the web service.
       - /var/run/docker.sock:/var/run/docker.sock:ro
-
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.10", memory: 96M }
+        reservations: { cpus: "0.02", memory: 48M }
 
   postgres:
     image: postgres:18.3
+    # Tuned for 2 GB shared with 7 other services: stock defaults
+    # (shared_buffers 128 MB, uncapped connections) are sized for a
+    # dedicated database host.
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=64MB"
+      - "-c"
+      - "effective_cache_size=256MB"
+      - "-c"
+      - "work_mem=4MB"
+      - "-c"
+      - "maintenance_work_mem=32MB"
+      - "-c"
+      - "max_connections=30"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -104,11 +212,55 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.25", memory: 256M }
+        reservations: { cpus: "0.05", memory: 128M }
 
   # Dedicated instance for the Solid Queue database (queue_production),
-  # isolated from the primary instance above.
+  # isolated from the primary instance above. Sized smaller: same
+  # tuning, tighter buffers.
   postgres-queue:
     image: postgres:18.3
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=48MB"
+      - "-c"
+      - "effective_cache_size=192MB"
+      - "-c"
+      - "work_mem=4MB"
+      - "-c"
+      - "maintenance_work_mem=32MB"
+      - "-c"
+      - "max_connections=20"
     environment:
       POSTGRES_USER: ${POSTGRES_QUEUE_USER}
       POSTGRES_PASSWORD: ${POSTGRES_QUEUE_PASSWORD}
@@ -116,18 +268,87 @@ services:
       - "5433:5432"
     volumes:
       - postgres_queue_data:/var/lib/postgresql
- 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.15", memory: 192M }
+        reservations: { cpus: "0.03", memory: 96M }
 
   redis:
-    # image: redis:7.2-alpine
     image: valkey/valkey:9.1-alpine
-    # container_name: redis_central_cache
-    # --appendonly yes ensures your flash sale data is saved to disk continuously
-    # command: redis-server --appendonly yes --requirepass "${REDIS_PASSWORD}"
-    ports:
-      - "6379:6379"
+    # Hard memory ceiling with eviction DISABLED: this instance holds
+    # data-bearing Kredis counters (stock availability, credit usage)
+    # that must never be evicted (see docs/CACHE.md). noeviction makes
+    # an exhausted instance fail writes loudly instead of silently
+    # losing counters; if that ever happens, raise --maxmemory and the
+    # deploy memory limit together.
+    # Deliberately no published port: only stack-internal clients
+    # (Rails/Kredis via redis://redis:6379 on the stack network) may
+    # reach Valkey. Debug it with `docker exec <redis task> valkey-cli`.
+    command:
+      - "valkey-server"
+      - "--maxmemory"
+      - "96mb"
+      - "--maxmemory-policy"
+      - "noeviction"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.10", memory: 128M }
+        reservations: { cpus: "0.02", memory: 64M }
 
   # Centrifugo Real-time Core WebSocket Engine
   websocket:
@@ -157,6 +378,31 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.10", memory: 128M }
+        reservations: { cpus: "0.02", memory: 48M }
 
   # Meilisearch Service
   meilisearch:
@@ -167,18 +413,49 @@ services:
       - meilisearch_data:/meili_data
     environment:
       MEILI_MASTER_KEY: ${MEILISEARCH_API_KEY}
+      # Stock default allows indexing to use 2/3 of *host* RAM, which
+      # on this VPS would starve every other service; cap indexing at
+      # 128 MiB (search keeps using the deploy memory limit below).
+      MEILI_MAX_INDEXING_MEMORY: "134217728"
+      MEILI_NO_ANALYTICS: "true"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
       interval: 10s
       timeout: 5s
       retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.30", memory: 384M }
+        reservations: { cpus: "0.05", memory: 192M }
 
   # RustFS Service — S3-compatible object storage (the `rustfs` block in
   # config/storage.yml; production sets config.active_storage.service =
   # :rustfs). Same pinned image as development. Host ports are 9002/9003
   # (not development's 9000/9001) so this stack does not clash with
   # Portainer's host :9000 when both run on the same VPS; container ports
-  # are unchanged, so Rails reaches it internally as http://storage:9000.
+  # are unchanged, so Rails reaches it internally as http://storage:9000
+  # (service DNS on the stack's default network).
   # Browser presigned URLs use the rustfs_public_endpoint_url credential,
   # which must point at this host's :9002.
   storage:
@@ -203,11 +480,35 @@ services:
       interval: 30s
       timeout: 20s
       retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: stop-first
+        monitor: 20s
+      rollback_config:
+        parallelism: 1
+        failure_action: pause
+        order: stop-first
+      placement:
+        constraints: ["node.role == manager"]
+      resources:
+        limits: { cpus: "0.20", memory: 256M }
+        reservations: { cpus: "0.03", memory: 128M }
 
 volumes:
   postgres_data:
   postgres_queue_data:
-  mongo_data:
   sqlite_storage:
   redis_data:
   websocket_data:
