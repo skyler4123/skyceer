@@ -7,10 +7,12 @@
 # =============================================================================
 
 # Resolves one env-backed constant. The credential key is the ENV name
-# downcased (MEILISEARCH_HOST -> :meilisearch_host).
+# downcased (MEILISEARCH_HOST -> :meilisearch_host). Omit `default` for a
+# credential-only value: it resolves to nil when neither ENV nor the
+# credential is set ("not configured").
 # config/database.yml repeats this rule inline because it loads before
 # this file.
-resolve_env = ->(env_key, default, credential_key = env_key.downcase.to_sym) do
+resolve_env = ->(env_key, default = nil, credential_key = env_key.downcase.to_sym) do
   ENV[env_key].presence || Rails.application.credentials.dig(credential_key) || default
 end
 
@@ -60,24 +62,21 @@ CENTRIFUGO_WS_URL = resolve_env.("CENTRIFUGO_WS_URL", "ws://localhost:8000/conne
 CENTRIFUGO_TOKEN_HMAC_SECRET_KEY = resolve_env.("CENTRIFUGO_TOKEN_HMAC_SECRET_KEY", "skyceer_jwt_hmac_secret_token_key_2026")
 
 # --- Google OAuth ---
-# Credential-as-default like GEMINI_API_KEY below: each environment's
-# credentials file holds only that environment's OAuth client (dev client
-# locally, prod client in production); a nil credential simply means
-# "not configured" and only fails at Google's sign-in window.
-GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", Rails.application.credentials.dig(:google_client_id))
+# No coded default: each environment's credentials file holds only that
+# environment's OAuth client (dev client locally, prod client in
+# production); a nil credential simply means "not configured" and only
+# fails at Google's sign-in window.
+GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID")
 
-GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET", Rails.application.credentials.dig(:google_client_secret))
+GOOGLE_CLIENT_SECRET = resolve_env.("GOOGLE_CLIENT_SECRET")
 
 # --- AI providers (third-party) ---
-# Google Gemini API key. ENV wins, then the :gemini_api_key credential.
-# This is one of two secrets whose default is the credential itself, so an
-# unset ENV falls back to the credential instead of pinning the key to nil
-# and reporting "not configured" on a machine that already holds the key.
-# A nil key means "not configured":
-# the chat page reports it, it never crashes the boot. Rails hands this key to
-# the Go streamer on the internal runtime-config call; it never calls Gemini.
+# Google Gemini API key. No coded default: ENV wins, then the
+# :gemini_api_key credential; nil means "not configured" — the chat page
+# reports it, it never crashes the boot. Rails hands this key to the Go
+# streamer on the internal runtime-config call; it never calls Gemini.
 # See docs/AI_PROVIDERS.md and docs/ENVIRONMENT.md.
-GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.dig(:gemini_api_key))
+GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY")
 
 GEMINI_API_BASE_URL = resolve_env.("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
 
@@ -155,7 +154,7 @@ RUSTFS_ENDPOINT_URL = resolve_env.("RUSTFS_ENDPOINT_URL", "http://localhost:9000
 # (dev http://localhost:9000, test http://storage:9000, production via
 # secret). When unset the constant is nil and the public-endpoint
 # override stays dormant (presigned URLs use the internal endpoint).
-RUSTFS_PUBLIC_ENDPOINT_URL = resolve_env.("RUSTFS_PUBLIC_ENDPOINT_URL", nil)
+RUSTFS_PUBLIC_ENDPOINT_URL = resolve_env.("RUSTFS_PUBLIC_ENDPOINT_URL")
 
 # --- Mission Control (jobs dashboard) ---
 MISSION_CONTROL_USER = resolve_env.("MISSION_CONTROL_USER", "dev")
@@ -177,25 +176,6 @@ TEST_ENV_NUMBER = resolve_env.("TEST_ENV_NUMBER", "")
 # together; the lock serializes the idempotent global upserts so two processes
 # cannot race on the unique System/PaymentMethod codes.
 SEED_GLOBAL_LOCK_KEY = 9_071_110_001
-
-# A secret silently falling back to its compiled-in development default in
-# production is a misconfiguration. Warn once at boot, keep serving.
-if Rails.env.production?
-  {
-    "MEILISEARCH_API_KEY" => :meilisearch_api_key,
-    "CENTRIFUGO_API_KEY" => :centrifugo_api_key,
-    "CENTRIFUGO_TOKEN_HMAC_SECRET_KEY" => :centrifugo_token_hmac_secret_key,
-    "WEBHOOK_BANK_PAYMENT_SECRET" => :webhook_bank_payment_secret,
-    "WEBHOOK_REDIRECT_PAYMENT_SECRET" => :webhook_redirect_payment_secret,
-    "RUSTFS_SECRET_ACCESS_KEY" => :rustfs_secret_access_key,
-    "MISSION_CONTROL_PASSWORD" => :mission_control_password
-  }.each do |env_key, credential_key|
-    next if ENV[env_key].present? || Rails.application.credentials.dig(credential_key).present?
-
-    Rails.logger.warn("[env] #{env_key} is unset; using its compiled-in development default.")
-  end
-
-end
 
 # Dynamic property string slots are unbounded varchar in PostgreSQL. The app
 # applies the conventional varchar(255) maximum in the model layer.

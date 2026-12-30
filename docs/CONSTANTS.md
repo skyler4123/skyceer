@@ -30,7 +30,7 @@ There is no local-mode override: the rule above applies identically in every env
 `TEST_ENV_NUMBER` is set per parallel worker via ENV so workers stay isolated.
 
 They are declared once in `config/initializers/constants.rb` (constant name = ENV name) and every
-other file uses the constant. The full catalog, pre-boot exceptions, and the production warning
+other file uses the constant. The full catalog and pre-boot exceptions
 live in `docs/ENVIRONMENT.md`. Env-backed constants always live in
 `config/initializers/constants.rb`; the file-private exception described above **does not apply** to them.
 
