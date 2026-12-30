@@ -5,6 +5,8 @@ require "rails_helper"
 RSpec.describe "Companies::Chats", type: :request do
   let(:company) { create(:company) }
   let(:owner_user) { company.user }
+  let(:owner_employee) { company.employees.find_by!(user: owner_user) }
+  let(:json_headers) { { "Accept" => "application/json" } }
 
   around do |example|
     original = ActionController::Base.allow_forgery_protection
@@ -45,95 +47,14 @@ RSpec.describe "Companies::Chats", type: :request do
     end
   end
 
-  describe "POST /companies/:id/chat/messages" do
-    let(:conversation_id) { SecureRandom.uuid }
-    let(:json_headers) { { "Accept" => "application/json" } }
-    let(:params) do
-      { message: { content: "How do I add a branch?", conversation_id: conversation_id } }
-    end
+  describe "POST /companies/:id/chat/messages (removed)" do
+    before { get sign_in_for_test_path(email: owner_user.email) }
 
-    context "when authenticated as an employee" do
-      before { get sign_in_for_test_path(email: owner_user.email) }
+    it "is no longer routed" do
+      post "/companies/#{company.id}/chat/messages",
+           params: { message: { content: "How do I add a branch?" } }, headers: json_headers
 
-      it "stores the question for the current company and employee" do
-        expect { post company_chat_message_path(company), params: params, headers: json_headers }
-          .to change(AiChatMessage, :count).by(1)
-
-        expect(response).to have_http_status(:created)
-        expect(response.parsed_body["message"]).to eq("Question saved.")
-
-        message = AiChatMessage.last
-        expect(message.company).to eq(company)
-        expect(message.employee).to eq(company.employees.find_by(user: owner_user))
-        expect(message.content).to eq("How do I add a branch?")
-        expect(message.role).to eq("user")
-        expect(message.conversation_id).to eq(conversation_id)
-        expect(message.metadata["model"]).to eq(Ai::Chat::Config::MODEL)
-        expect(message.content_fingerprint).to be_present
-      end
-
-      it "stores the cookie language and falls back to the default" do
-        cookies[:language_code] = "vi"
-        post company_chat_message_path(company), params: params, headers: json_headers
-        expect(AiChatMessage.last.language).to eq("vi")
-
-        cookies[:language_code] = "fr"
-        post company_chat_message_path(company), params: params, headers: json_headers
-        expect(AiChatMessage.last.language).to eq("en")
-      end
-
-      it "replaces a missing or malformed conversation id with a UUID" do
-        post company_chat_message_path(company),
-          params: { message: { content: "Where is the invoice page?", conversation_id: "not-a-uuid" } },
-          headers: json_headers
-
-        message = AiChatMessage.last
-        expect(message.conversation_id).to be_present
-        expect(message.conversation_id).to match(/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i)
-      end
-
-      it "returns 422 with errors and stores nothing for blank content" do
-        expect do
-          post company_chat_message_path(company),
-            params: { message: { content: "   ", conversation_id: conversation_id } },
-            headers: json_headers
-        end.not_to change(AiChatMessage, :count)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["errors"]).to include("Content can't be blank")
-      end
-
-      it "returns 422 for a malformed message payload" do
-        expect do
-          post company_chat_message_path(company), params: { message: "not-a-hash" }, headers: json_headers
-        end.not_to change(AiChatMessage, :count)
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body["errors"]).to be_present
-      end
-    end
-
-    context "when signed in as platform staff with an employee record" do
-      let(:staff) { create(:user, :admin) }
-      let!(:staff_employee) { create(:employee, company: company, user: staff) }
-
-      before { get sign_in_for_test_path(email: staff.email) }
-
-      it "stores nothing and returns 204" do
-        expect { post company_chat_message_path(company), params: params, headers: json_headers }
-          .not_to change(AiChatMessage, :count)
-
-        expect(response).to have_http_status(:no_content)
-      end
-    end
-
-    context "when not signed in" do
-      it "redirects away and stores nothing" do
-        expect { post company_chat_message_path(company), params: params, headers: json_headers }
-          .not_to change(AiChatMessage, :count)
-
-        expect(response).to have_http_status(:redirect)
-      end
+      expect(response).to have_http_status(:not_found)
     end
   end
 
@@ -141,25 +62,105 @@ RSpec.describe "Companies::Chats", type: :request do
     context "when authenticated as an employee" do
       before { get sign_in_for_test_path(email: owner_user.email) }
 
-      it "returns only the stream URL, token, and expiry" do
-        post company_chat_token_path(company), headers: { "Accept" => "application/json" }
+      it "returns the stream URL, token, expiry, and a new conversation id" do
+        expect { post company_chat_token_path(company), headers: json_headers }
+          .to change(AiChatConversation, :count).by(1)
 
         expect(response).to have_http_status(:ok)
-        expect(response.parsed_body.keys).to contain_exactly("stream_url", "token", "expires_at")
+        expect(response.parsed_body.keys)
+          .to contain_exactly("stream_url", "token", "expires_at", "conversation_id")
         expect(response.headers["Cache-Control"]).to include("no-store")
+
+        conversation = AiChatConversation.last
+        expect(response.parsed_body["conversation_id"]).to eq(conversation.id)
+        expect(conversation.company).to eq(company)
+        expect(conversation.employee).to eq(owner_employee)
+        expect(conversation.metadata["model"]).to eq(Ai::Chat::Config::MODEL)
       end
 
       it "issues a token that verifies for this employee and company" do
-        post company_chat_token_path(company), headers: { "Accept" => "application/json" }
+        post company_chat_token_path(company), headers: json_headers
 
         claims = Ai::Chat::Token.verify(response.parsed_body["token"])
-        employee = company.employees.find_by(user: owner_user)
 
         expect(claims).to include(
-          "emp" => employee.id,
-          "cid" => company.id
+          "emp" => owner_employee.id,
+          "cid" => company.id,
+          "conv" => response.parsed_body["conversation_id"],
+          "lang" => "en"
         )
         expect(claims).not_to have_key("sub")
+      end
+
+      it "stores the cookie language on the conversation and token" do
+        cookies[:language_code] = "vi"
+        post company_chat_token_path(company), headers: json_headers
+
+        claims = Ai::Chat::Token.verify(response.parsed_body["token"])
+        expect(claims["lang"]).to eq("vi")
+        expect(AiChatConversation.last.language).to eq("vi")
+      end
+
+      it "falls back to the default language for an unpublished cookie" do
+        cookies[:language_code] = "fr"
+        post company_chat_token_path(company), headers: json_headers
+
+        claims = Ai::Chat::Token.verify(response.parsed_body["token"])
+        expect(claims["lang"]).to eq("en")
+        expect(AiChatConversation.last.language).to eq("en")
+      end
+
+      it "reuses a conversation the employee owns" do
+        conversation = AiChatConversation.create!(company: company, employee: owner_employee)
+
+        expect do
+          post company_chat_token_path(company),
+               params: { conversation_id: conversation.id }, headers: json_headers
+        end.not_to change(AiChatConversation, :count)
+
+        expect(response.parsed_body["conversation_id"]).to eq(conversation.id)
+      end
+
+      it "creates a fresh conversation for a foreign conversation id" do
+        other_company = create(:company)
+        foreign = AiChatConversation.create!(company: other_company)
+
+        expect do
+          post company_chat_token_path(company),
+               params: { conversation_id: foreign.id }, headers: json_headers
+        end.to change(AiChatConversation, :count).by(1)
+
+        expect(response.parsed_body["conversation_id"]).not_to eq(foreign.id)
+        expect(AiChatConversation.last.company).to eq(company)
+      end
+
+      it "creates a fresh conversation for a garbage conversation id" do
+        expect do
+          post company_chat_token_path(company),
+               params: { conversation_id: "not-a-uuid" }, headers: json_headers
+        end.to change(AiChatConversation, :count).by(1)
+
+        expect(response.parsed_body["conversation_id"]).to be_present
+      end
+    end
+
+    context "when signed in as platform staff with an employee record" do
+      let(:staff) { create(:user, :admin) }
+
+      before do
+        create(:employee, company: company, user: staff)
+        get sign_in_for_test_path(email: staff.email)
+      end
+
+      it "creates no conversation and issues a token without conv" do
+        expect { post company_chat_token_path(company), headers: json_headers }
+          .not_to change(AiChatConversation, :count)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["conversation_id"]).to be_nil
+
+        claims = Ai::Chat::Token.verify(response.parsed_body["token"])
+        expect(claims).not_to have_key("conv")
       end
     end
 
@@ -172,15 +173,14 @@ RSpec.describe "Companies::Chats", type: :request do
       end
 
       it "blocks the token" do
-        post company_chat_token_path(company), headers: { "Accept" => "application/json" }
+        expect { post company_chat_token_path(company), headers: json_headers }
+          .not_to change(AiChatConversation, :count)
 
         expect(response).to have_http_status(:forbidden)
       end
     end
 
     context "when the per-employee limits are reached" do
-      let(:json_headers) { { "Accept" => "application/json" } }
-      let(:owner_employee) { company.employees.find_by!(user: owner_user) }
       let(:minute_key) { "rate-limit:companies/chats:questions_minute:#{owner_employee.id}" }
       let(:day_key) do
         "rate-limit:companies/chats:questions_day:employee:#{owner_employee.id}:#{LocalTime.today(company)}"
@@ -194,7 +194,7 @@ RSpec.describe "Companies::Chats", type: :request do
       end
 
       def post_token
-        post company_chat_token_path(company), headers: { "Accept" => "application/json" }
+        post company_chat_token_path(company), headers: json_headers
       end
 
       it "allows five questions in a minute and blocks the sixth" do
@@ -203,7 +203,7 @@ RSpec.describe "Companies::Chats", type: :request do
           expect(response).to have_http_status(:ok)
         end
 
-        post_token
+        expect { post_token }.not_to change(AiChatConversation, :count)
 
         expect(response).to have_http_status(:too_many_requests)
         expect(response.parsed_body["errors"]).to eq([ Ai::Chat::Config.minute_limit_message ])
@@ -213,7 +213,7 @@ RSpec.describe "Companies::Chats", type: :request do
       it "blocks the question after the daily limit" do
         Rails.global_cache.increment(day_key, Ai::Chat::Config::QUESTIONS_PER_DAY, expires_in: 1.day)
 
-        post_token
+        expect { post_token }.not_to change(AiChatConversation, :count)
 
         expect(response).to have_http_status(:too_many_requests)
         expect(response.parsed_body["errors"]).to eq([ Ai::Chat::Config.daily_limit_message ])
@@ -274,7 +274,7 @@ RSpec.describe "Companies::Chats", type: :request do
         post_token
         expect(response).to have_http_status(:too_many_requests)
 
-        post company_chat_token_path(other_company), headers: { "Accept" => "application/json" }
+        post company_chat_token_path(other_company), headers: json_headers
         expect(response).to have_http_status(:ok)
       end
 

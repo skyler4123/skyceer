@@ -1,19 +1,24 @@
 # frozen_string_literal: true
 
-# AI Assistant > Chat: the page shell, the short-lived stream token, and the
-# internal question log capture.
+# AI Assistant > Chat: the page shell and the short-lived stream token.
+# Token minting also resolves the AiChatConversation for this page access:
+# the browser keeps only the returned id in memory and sends it back on
+# later mints in the same sitting; Rails re-validates ownership on every
+# mint and creates a fresh conversation whenever the supplied id does not
+# belong to the current employee in the current company. User questions
+# themselves are reported by the Go streamer (internal ingest) and stored
+# by a background job — never from the browser. See docs/AI_CHAT.md.
 #
 # Serves Stimulus: Companies_Chats_ShowController
 # Endpoints:
 #   GET  /companies/:company_id/chat          -> HTML shell
-#   POST /companies/:company_id/chat/token    -> { stream_url, token, expires_at }
-#   POST /companies/:company_id/chat/messages -> { message, id } (question log)
+#   POST /companies/:company_id/chat/token    -> { stream_url, token, expires_at, conversation_id }
 #
 # The provider key, model, and config never appear in this response. The Go
 # streamer authorizes the token against this page's employee/company and pulls
-# the provider config on a separate internal call. Questions are stored for
-# platform staff only (Admin::AiChatMessagesController); companies cannot read the
-# log. See docs/AI_CHAT.md.
+# the provider config on a separate internal call. Questions are visible to
+# platform staff only (Admin::AiChatConversationsController); companies cannot
+# read them.
 class Companies::ChatsController < Companies::ApplicationController
   # Per-employee usage protection (chat belongs to the company, and one
   # login can hold separate Employee records in several companies). One
@@ -51,53 +56,27 @@ class Companies::ChatsController < Companies::ApplicationController
   def token
     now = Time.current
     response.headers["Cache-Control"] = "no-store"
+    conversation = resolve_conversation
 
     render json: {
       stream_url: AI_STREAM_URL,
       token: ::Ai::Chat::Token.issue(
         employee: current_employee,
         company: current_company,
-        now: now
+        now: now,
+        conversation_id: conversation&.id,
+        language: capture_language
       ),
-      expires_at: (now + ::Ai::Chat::Config::TOKEN_TTL.seconds).utc.iso8601
+      expires_at: (now + ::Ai::Chat::Config::TOKEN_TTL.seconds).utc.iso8601,
+      conversation_id: conversation&.id
     }
-  end
-
-  # Best-effort capture from the chat page. A failure here is invisible to the
-  # employee and must never block the answer stream.
-  def record_message
-    return head :no_content if current_user.platform_staff?
-
-    attrs = capture_params
-    # Interim (pre-conversation-mint rework): materialize the browser UUID as
-    # a real conversation row so the FK holds. Replaced when #token mints
-    # conversations directly.
-    conversation = AiChatConversation.find_or_create_by!(id: conversation_uuid(attrs[:conversation_id])) do |row|
-      row.company = current_company
-      row.employee = current_employee
-      row.language = capture_language
-      row.metadata = { "model" => ::Ai::Chat::Config::MODEL }
-    end
-    message = current_company.ai_chat_messages.new(
-      employee: current_employee,
-      content: attrs[:content],
-      conversation_id: conversation.id,
-      language: capture_language,
-      role: :user,
-      metadata: { "model" => ::Ai::Chat::Config::MODEL }
-    )
-
-    if message.save
-      render json: { message: "Question saved.", id: message.id }, status: :created
-    else
-      render json: { errors: message.errors.full_messages }, status: :unprocessable_content
-    end
   end
 
   private
 
   # Rendered by both limits instead of the token payload. The chat frontend
-  # already surfaces `errors` from a failed token request.
+  # already surfaces `errors` from a failed token request. Because the limit
+  # filters run before the action, a blocked request creates no conversation.
   def render_chat_limit(kind)
     response.headers["Cache-Control"] = "no-store"
     message = kind == :minute ? ::Ai::Chat::Config.minute_limit_message : ::Ai::Chat::Config.daily_limit_message
@@ -105,20 +84,22 @@ class Companies::ChatsController < Companies::ApplicationController
     render json: { errors: [ message ] }, status: :too_many_requests
   end
 
-  # Nested params are Parameters; anything else (a string, array, absent) is a
-  # malformed payload and falls through to the model's 422 instead of raising.
-  def capture_params
-    message = params[:message]
-    return ActionController::Parameters.new unless message.respond_to?(:permit)
+  # The browser-supplied id is only a pointer: it is reused solely when it
+  # names a conversation owned by the current employee in this company.
+  # Anything else (absent, foreign, pruned, garbage) mints a fresh row.
+  # Platform staff never get a conversation (their questions are not stored).
+  def resolve_conversation
+    return nil if current_user.platform_staff?
 
-    message.permit(:content, :conversation_id)
-  end
+    supplied = params[:conversation_id].to_s
+    owned = current_company.ai_chat_conversations.find_by(id: supplied, employee_id: current_employee&.id) if supplied.present?
+    return owned if owned
 
-  def conversation_uuid(value)
-    candidate = value.to_s
-    return candidate if candidate.match?(/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i)
-
-    SecureRandom.uuid
+    current_company.ai_chat_conversations.create!(
+      employee: current_employee,
+      language: capture_language,
+      metadata: { "model" => ::Ai::Chat::Config::MODEL }
+    )
   end
 
   def capture_language
