@@ -313,6 +313,75 @@ func TestCORSAllowsPreflight(t *testing.T) {
 	}
 }
 
+func ingestStreamApp(t *testing.T, ingestStatus int, captured map[string]string) *app {
+	t.Helper()
+
+	gemini := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = io.WriteString(w, "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hello\"}]}}]}\n\n")
+	}))
+	t.Cleanup(gemini.Close)
+
+	rails := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/internal/ai/chat_authorize":
+			_, _ = w.Write([]byte(`{"employee_id":"employee-1","company_id":"company-1","conversation_id":"conversation-1"}`))
+		case "/internal/ai/runtime_config":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(runtimeConfigJSON(gemini.URL, "key-1")))
+		case "/internal/ai/chat_messages":
+			var body struct {
+				Content string `json:"content"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			captured["content"] = body.Content
+			captured["internal"] = r.Header.Get("X-Internal-Auth")
+			captured["authorization"] = r.Header.Get("Authorization")
+			w.WriteHeader(ingestStatus)
+			_, _ = w.Write([]byte(`{}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(rails.Close)
+
+	return newApp(testConfigWithRails(rails.URL))
+}
+
+func TestStreamReportsLastUserMessageToRails(t *testing.T) {
+	captured := map[string]string{}
+	application := ingestStreamApp(t, http.StatusAccepted, captured)
+
+	recorder := streamRequest(t, application, `{"messages":[{"role":"user","content":"One"},{"role":"assistant","content":"Two"},{"role":"user","content":"Three"}]}`)
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+	if captured["content"] != "Three" {
+		t.Fatalf("ingested content = %q, want last user message", captured["content"])
+	}
+	if captured["internal"] != "internal" {
+		t.Fatalf("internal secret = %q", captured["internal"])
+	}
+	if !strings.HasPrefix(captured["authorization"], "Bearer ") {
+		t.Fatalf("authorization = %q", captured["authorization"])
+	}
+}
+
+func TestStreamStillAnswersWhenIngestFails(t *testing.T) {
+	captured := map[string]string{}
+	application := ingestStreamApp(t, http.StatusInternalServerError, captured)
+
+	recorder := streamRequest(t, application, `{"messages":[{"role":"user","content":"Hi"}]}`)
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", recorder.Code, recorder.Body.String())
+	}
+	if !strings.Contains(recorder.Body.String(), `"done":true`) {
+		t.Fatalf("body = %s, want completed stream despite ingest failure", recorder.Body.String())
+	}
+}
+
 func TestHandleStreamRejectsMissingToken(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/chat/stream", strings.NewReader(`{"messages":[]}`))
