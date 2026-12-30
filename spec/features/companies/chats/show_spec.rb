@@ -76,8 +76,9 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     )
   end
 
-  scenario "mints one conversation for the sitting" do
+  scenario "mints one conversation and stores the user question reported by the streamer" do
     open_chat
+
     submit_message("How do I create a branch?")
 
     page.document.synchronize(Capybara.default_max_wait_time) do
@@ -86,11 +87,38 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
       raise Capybara::ExpectationNotMet, "streamed answer not rendered" unless found
     end
 
+    # The seam enqueues on the real Solid Queue adapter from the Puma
+    # thread; perform_enqueued_jobs cannot flush that across threads, so
+    # execute the enqueued job payload here (solid_queue_spec precedent).
+    SolidQueue::Job.where(queue_name: "ai_chat_messages").find_each do |job|
+      ActiveJob::Base.execute(job.arguments)
+    end
+
     expect(AiChatConversation.count).to eq(1)
     conversation = AiChatConversation.last
     expect(conversation.company).to eq(company)
     expect(conversation.employee).to eq(company.employees.find_by(user: owner))
     expect(conversation.language).to eq("en")
+
+    expect(conversation.messages.count).to eq(1)
+    message = conversation.messages.first
+    expect(message.company).to eq(company)
+    expect(message.employee).to eq(company.employees.find_by(user: owner))
+    expect(message.language).to eq("en")
+    expect(message.content).to eq("How do I create a branch?")
+    expect(message.role).to eq("user")
+  end
+
+  scenario "still streams the answer when reporting the question fails" do
+    allow(Ai::Chat::RecordUserMessage).to receive(:call).and_raise(StandardError, "ingest down")
+    open_chat
+    submit_message("Hello")
+
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      messages = page.evaluate_script("document.querySelector('deep-chat').getMessages()")
+      found = messages.any? { |message| message["text"].to_s.include?("Hello from the test stream.") }
+      raise Capybara::ExpectationNotMet, "streamed answer not rendered" unless found
+    end
   end
 
   scenario "reuses the same conversation for a second message in the same sitting" do
