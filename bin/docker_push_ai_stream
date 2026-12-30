@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Build the ai-stream image and push it to Docker Hub.
+#
+# ai-stream changes rarely and is orthogonal to the Rails web image, so it
+# has its own push script instead of a second job in bin/docker_push. The
+# image is built from ai_stream/Dockerfile — the same file the development
+# compose service builds — and pushed to the same Docker Hub account:
+#   <DOCKER_USERNAME>/skyceer-ai-stream:<tag>
+#
+# The tag is the last commit that touched ai_stream/, so it stays stable
+# across unrelated Rails commits and always identifies the binary + chatbot
+# corpus baked into the image. A dirty ai_stream/ tree refuses the real push
+# (the tag would lie about the contents); commit first, then re-run.
+#
+# Reads DOCKER_USERNAME and DOCKER_ACCESS_TOKEN from the repo-root .env
+# (git-ignored; never printed). On success it prints the
+# AI_STREAM_IMAGE_NAME=... line to copy into .env and (later) the production
+# Portainer stack env, next to WEB_JOB_IMAGE_NAME.
+#
+# Usage:
+#   bin/docker_push_ai_stream           # login, build, push
+#   bin/docker_push_ai_stream --dry-run # print the commands, run none of them
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="$ROOT_DIR/.env"
+REPOSITORY_NAME="skyceer-ai-stream"
+DOCKERFILE_NAME="ai_stream/Dockerfile"
+BUILD_CONTEXT_NAME="ai_stream"
+
+DRY_RUN=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run)
+      DRY_RUN=1
+      ;;
+    -h|--help)
+      echo "Usage: bin/docker_push_ai_stream [--dry-run]"
+      echo "Logs in to Docker Hub using DOCKER_USERNAME/DOCKER_ACCESS_TOKEN from .env,"
+      echo "builds $DOCKERFILE_NAME (context: $BUILD_CONTEXT_NAME), and pushes"
+      echo "<user>/$REPOSITORY_NAME:<last commit touching ai_stream/>."
+      echo "Prints AI_STREAM_IMAGE_NAME=<user>/$REPOSITORY_NAME:<tag> for .env / stack env."
+      exit 0
+      ;;
+    *)
+      echo "Error: unknown argument '$arg' (try --dry-run or --help)" >&2
+      exit 1
+      ;;
+  esac
+done
+
+echo "Hi, I will fetch DOCKER_USERNAME and DOCKER_ACCESS_TOKEN from .env, make sure they exist there now."
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "Error: .env not found at $ENV_FILE" >&2
+  exit 1
+fi
+
+if [[ "$DRY_RUN" -eq 0 ]] && ! command -v docker >/dev/null 2>&1; then
+  echo "Error: docker is not installed or not on PATH" >&2
+  exit 1
+fi
+
+# Parse only the two keys we need. The file is never sourced/evaluated.
+DOCKER_USERNAME=""
+DOCKER_ACCESS_TOKEN=""
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line="${line%$'\r'}"
+  case "$line" in
+    ''|'#'*)
+      continue
+      ;;
+    DOCKER_USERNAME=*|export\ DOCKER_USERNAME=*)
+      value="${line#*=}"
+      DOCKER_USERNAME="$value"
+      ;;
+    DOCKER_ACCESS_TOKEN=*|export\ DOCKER_ACCESS_TOKEN=*)
+      value="${line#*=}"
+      DOCKER_ACCESS_TOKEN="$value"
+      ;;
+  esac
+done < "$ENV_FILE"
+
+# Strip matching surrounding single/double quotes from parsed values.
+strip_quotes() {
+  local value="$1"
+  if [[ "${#value}" -ge 2 ]]; then
+    case "$value" in
+      \"*\"|\'*\') value="${value:1:-1}" ;;
+    esac
+  fi
+  printf '%s' "$value"
+}
+DOCKER_USERNAME="$(strip_quotes "$DOCKER_USERNAME")"
+DOCKER_ACCESS_TOKEN="$(strip_quotes "$DOCKER_ACCESS_TOKEN")"
+
+if [[ -z "$DOCKER_USERNAME" ]]; then
+  echo "Error: DOCKER_USERNAME is missing or empty in .env" >&2
+  exit 1
+fi
+if [[ -z "$DOCKER_ACCESS_TOKEN" ]]; then
+  echo "Error: DOCKER_ACCESS_TOKEN is missing or empty in .env" >&2
+  exit 1
+fi
+
+echo "Found DOCKER_USERNAME=$DOCKER_USERNAME in .env (DOCKER_ACCESS_TOKEN is set, hidden)"
+
+cd "$ROOT_DIR"
+
+if [[ ! -f "$DOCKERFILE_NAME" ]]; then
+  echo "Error: $DOCKERFILE_NAME not found in $ROOT_DIR" >&2
+  exit 1
+fi
+
+if ! command -v git >/dev/null 2>&1; then
+  echo "Error: git is not installed or not on PATH" >&2
+  exit 1
+fi
+
+# Tag = last commit touching ai_stream/ (fallback: HEAD, e.g. before the
+# first ai_stream commit exists in this clone).
+GIT_TAG="$(git log -1 --format=%H -- ai_stream)"
+if [[ -z "$GIT_TAG" ]]; then
+  GIT_TAG="$(git rev-parse HEAD)"
+fi
+
+# Uncommitted ai_stream/ changes are not in the tag's commit, so pushing
+# them under that tag would mislabel the image. Refuse a real push; the
+# dry run only warns so the commands can be previewed before committing.
+DIRTY_AI_STREAM="$(git status --porcelain -- ai_stream)"
+if [[ -n "$DIRTY_AI_STREAM" && "$DRY_RUN" -eq 0 ]]; then
+  echo "Error: ai_stream/ has uncommitted changes; the tag $GIT_TAG would not match the image contents." >&2
+  echo "Commit or stash ai_stream/ first, then re-run bin/docker_push_ai_stream." >&2
+  exit 1
+fi
+
+IMAGE="$DOCKER_USERNAME/$REPOSITORY_NAME:$GIT_TAG"
+
+echo ""
+echo "Image:      $IMAGE"
+echo "Dockerfile: $DOCKERFILE_NAME"
+echo "Tag commit: $GIT_TAG (last commit touching ai_stream/)"
+if [[ -n "$DIRTY_AI_STREAM" ]]; then
+  echo "Warning: ai_stream/ has uncommitted changes — a real push would refuse until they are committed." >&2
+fi
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  echo ""
+  echo "Dry run — would run:"
+  echo "  printf '%s' '********' | docker login --username '$DOCKER_USERNAME' --password-stdin"
+  echo "  docker build -f $DOCKERFILE_NAME -t '$IMAGE' $BUILD_CONTEXT_NAME"
+  echo "  docker push '$IMAGE'"
+  echo "Dry run complete — nothing was logged in, built, or pushed."
+  exit 0
+fi
+
+echo ""
+echo "Logging in to Docker Hub as $DOCKER_USERNAME..."
+if ! printf '%s' "$DOCKER_ACCESS_TOKEN" | docker login --username "$DOCKER_USERNAME" --password-stdin; then
+  echo "Error: docker login failed. Stopping — will not build or push." >&2
+  exit 1
+fi
+echo "Login succeeded."
+
+echo ""
+echo "Building $IMAGE from $DOCKERFILE_NAME..."
+docker build -f "$DOCKERFILE_NAME" -t "$IMAGE" "$BUILD_CONTEXT_NAME"
+
+echo ""
+echo "Pushing $IMAGE..."
+docker push "$IMAGE"
+
+echo ""
+echo "Done — image pushed successfully."
+echo "Image:      $IMAGE"
+echo "Tag commit: $GIT_TAG"
+echo "Pull it with: docker pull $IMAGE"
+echo ""
+echo "Set this in .env (and later the production Portainer stack env):"
+echo "AI_STREAM_IMAGE_NAME=$IMAGE"

@@ -578,17 +578,16 @@ status, repeated labels, English and Vietnamese, dates spread over six weeks), s
 with `bin/dev`; to sync immediately after a standalone seed, run
 `bin/rails "meilisearch:reindex[AiChatMessage]"`.
 
-After changing Go code, restart the service (it runs `go run .`):
+After changing Go code, rebuild the service (dev builds `ai_stream/Dockerfile` — the same image `bin/docker_push_ai_stream` pushes):
 
 ```bash
-docker compose restart ai-stream
+docker compose up -d --build ai-stream
 ```
 
-Go tests (no Go on the host):
+Go tests (no Go on the host): the image build runs `go vet` + `go test` in its build stage, so a successful build proves them:
 
 ```bash
-docker compose run --rm --no-deps ai-stream go test ./...
-docker compose run --rm --no-deps ai-stream go vet ./...
+docker compose build ai-stream
 ```
 
 Manual smoke test:
@@ -636,11 +635,10 @@ bin/parallel_rspec \
   spec/requests/internal/ai
 ```
 
-Go tests (no Go on the host):
+Go tests (no Go on the host) run inside the image build (`go vet` + `go test` gate in `ai_stream/Dockerfile`):
 
 ```bash
-docker compose run --rm --no-deps ai-stream go test ./...
-docker compose run --rm --no-deps ai-stream go vet ./...
+docker compose build ai-stream
 ```
 
 ## 9. Product documentation grounding
