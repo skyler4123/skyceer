@@ -363,6 +363,7 @@ Rails.application.routes.draw do
   namespace :internal do
     namespace :ai do
       post "chat_authorize", to: "chat_authorizations#show"
+      post "chat_messages", to: "chat_messages#create"
       get "runtime_config", to: "runtime_configs#show"
     end
   end
