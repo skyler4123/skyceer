@@ -59,8 +59,8 @@ export const admin_system_admins_path = () => `/admin/system_admins`
 export const resend_invitation_admin_system_admin_path = (id) => `/admin/system_admins/${id}/resend_invitation`
 export const admin_ai_providers_path = () => `/admin/ai_providers`
 export const check_admin_ai_provider_path = (key) => `/admin/ai_providers/${key}/check`
-export const admin_ai_chat_messages_path = () => `/admin/ai_chat_messages`
-export const admin_ai_chat_message_path = (id) => `/admin/ai_chat_messages/${id}`
+export const admin_ai_chat_conversations_path = () => `/admin/ai_chat_conversations`
+export const admin_ai_chat_conversation_path = (id) => `/admin/ai_chat_conversations/${id}`
 // Company support tickets pool (docs/superpowers/plans/2026-11-26-company-ticket-visibility.md)
 export const admin_company_tickets_path = () => `/admin/company_tickets`
 export const admin_company_ticket_path = (id) => `/admin/company_tickets/${id}`

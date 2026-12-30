@@ -37,7 +37,7 @@ Rails.application.routes.draw do
     get "dashboard", to: "dashboards#index", as: :dashboard
     resources :companies
     resources :payment_methods
-    resources :ai_chat_messages, only: %i[index update]
+    resources :ai_chat_conversations, only: %i[index show update]
     resources :ai_providers, only: %i[index] do
       member do
         post :check

@@ -115,15 +115,19 @@ RSpec.describe Admin::DashboardService do
       expect(waiting[:urgent_tickets]).to eq(CompanyTicket.open_tickets.where(priority: :urgent).count)
     end
 
-    it "counts unreviewed AI questions and zero-credit companies" do
+    it "counts unreviewed AI conversations and zero-credit companies" do
       company = create(:company)
-      AiChatMessage.create!(company: company, content: "How?", conversation: AiChatConversation.create!(company: company))
-      AiChatMessage.create!(company: company, content: "Reviewed?", conversation: AiChatConversation.create!(company: company), triage_status: :reviewing)
+      unreviewed = AiChatConversation.create!(company: company)
+      AiChatMessage.create!(company: company, content: "How?", conversation: unreviewed)
+      reviewing = AiChatConversation.create!(company: company, triage_status: :reviewing)
+      AiChatMessage.create!(company: company, content: "Reviewed?", conversation: reviewing)
+      AiChatConversation.create!(company: company) # empty: not counted
 
       wallet = company.company_wallet
       wallet.update_columns(main_credit_balance: 0, promo_credit_balance: 0, subscription_credit_balance: 0)
 
-      expect(dashboard[:waiting][:unreviewed_ai_questions]).to eq(AiChatMessage.where(triage_status: :unreviewed).count)
+      expect(dashboard[:waiting][:unreviewed_ai_conversations])
+        .to eq(AiChatConversation.with_messages.triage_status_unreviewed.count)
       expect(dashboard[:waiting][:companies_zero_credits]).to be >= 1
     end
   end

@@ -1,41 +1,41 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Admin triage modal for one AI question. The index controller opens this with
-// window.currentAiChatMessage (the serialized row) and
-// window.aiChatLabelSuggestions (existing labels) set.
-// Depends on BE: Admin::AiChatMessagesController#update
-// Endpoints: PATCH /admin/ai_chat_messages/:id
+// Admin triage modal for one AI conversation. The index/show controllers
+// open this with window.currentAiChatConversation (the serialized row)
+// and window.aiChatLabelSuggestions (existing labels) set.
+// Depends on BE: Admin::AiChatConversationsController#update
+// Endpoints: PATCH /admin/ai_chat_conversations/:id
 // Docs: docs/AI_CHAT.md
-export default class Admin_AiChatMessages_TriageModalController extends Controller {
+export default class Admin_AiChatConversations_TriageModalController extends Controller {
   static targets = ["labels", "labelInput"]
 
-  /** @type {any|null} */ message = null
+  /** @type {any|null} */ conversation = null
   /** @type {string[]} */ labels = []
 
   connect() {
-    this.message = window.currentAiChatMessage || null
-    if (!this.message) {
+    this.conversation = window.currentAiChatConversation || null
+    if (!this.conversation) {
       closeModal()
       return
     }
 
-    this.labels = Array.isArray(this.message.labels) ? [ ...this.message.labels ] : []
+    this.labels = Array.isArray(this.conversation.labels) ? [ ...this.conversation.labels ] : []
     this.element.innerHTML = this.modalHTML()
   }
 
   modalHTML() {
     return form({
-      action: Helpers.admin_ai_chat_message_path(this.message.id),
+      action: Helpers.admin_ai_chat_conversation_path(this.conversation.id),
       method: "PATCH",
       attributes: `class="max-h-[90vh] w-[720px] max-w-[95vw] overflow-y-auto rounded-2xl bg-card p-6 shadow-2xl" data-action="submit->${this.identifier}#handleSubmit"`,
       html: `
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
-            <h2 class="text-lg font-bold text-foreground">${translate("Review question")}</h2>
+            <h2 class="text-lg font-bold text-foreground">${translate("Review conversation")}</h2>
             <p class="mt-1 text-xs text-muted-foreground">
-              ${translate("Asked by")} ${escapeHtml(this.message.employee_name || "—")} ·
-              ${escapeHtml(this.message.company_name || "—")} ·
-              ${Helpers.utcTime(this.message.created_at)}
+              ${translate("Asked by")} ${escapeHtml(this.conversation.employee_name || "—")} ·
+              ${escapeHtml(this.conversation.company_name || "—")} ·
+              ${Helpers.utcTime(this.conversation.created_at)}
             </p>
           </div>
           <button type="button" data-action="click->modal#close"
@@ -45,14 +45,15 @@ export default class Admin_AiChatMessages_TriageModalController extends Controll
         </div>
 
         <div class="mt-4 rounded-lg border border-line bg-muted p-3">
-          <p class="whitespace-pre-line text-sm text-foreground">${escapeHtml(this.message.content)}</p>
+          <p class="text-xs font-medium uppercase text-muted-foreground">${translate("First question")}</p>
+          <p class="mt-1 whitespace-pre-line text-sm text-foreground">${escapeHtml(this.conversation.first_question || "—")}</p>
         </div>
 
         <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div class="flex flex-col gap-1">
             <label for="triage_status" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Status")}</label>
-            <select id="triage_status" name="ai_chat_message[triage_status]" class="input-primary">
-              ${selectOptionsHTML(this.statusOptions(), this.message.triage_status)}
+            <select id="triage_status" name="ai_chat_conversation[triage_status]" class="input-primary">
+              ${selectOptionsHTML(this.statusOptions(), this.conversation.triage_status)}
             </select>
           </div>
 
@@ -76,12 +77,12 @@ export default class Admin_AiChatMessages_TriageModalController extends Controll
 
         <div class="mt-4 flex flex-col gap-1">
           <label for="notes" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Notes")}</label>
-          <textarea id="notes" name="ai_chat_message[notes]" rows="3"
-            placeholder="${translate("Notes are internal.")}" class="input-primary">${escapeHtml(this.message.notes || "")}</textarea>
+          <textarea id="notes" name="ai_chat_conversation[notes]" rows="3"
+            placeholder="${translate("Notes are internal.")}" class="input-primary">${escapeHtml(this.conversation.notes || "")}</textarea>
         </div>
 
-        ${this.message.reviewed_at
-          ? `<p class="mt-3 text-xs text-muted-foreground">${translate("Reviewed by")} ${escapeHtml(this.message.reviewed_by?.name || "—")} · ${Helpers.utcTime(this.message.reviewed_at)}</p>`
+        ${this.conversation.reviewed_at
+          ? `<p class="mt-3 text-xs text-muted-foreground">${translate("Reviewed by")} ${escapeHtml(this.conversation.reviewed_by?.name || "—")} · ${Helpers.utcTime(this.conversation.reviewed_at)}</p>`
           : ""}
 
         <div class="mt-6 flex justify-end gap-3">
@@ -105,7 +106,7 @@ export default class Admin_AiChatMessages_TriageModalController extends Controll
   labelsHTML() {
     // The empty sentinel makes "remove the last label" submit an empty list;
     // without it FormData omits the key and the server keeps the old labels.
-    const sentinel = `<input type="hidden" name="ai_chat_message[labels][]" value="" />`
+    const sentinel = `<input type="hidden" name="ai_chat_conversation[labels][]" value="" />`
 
     if (this.labels.length === 0) {
       return `${sentinel}<span class="text-sm text-muted-foreground">${translate("No labels yet.")}</span>`
@@ -113,7 +114,7 @@ export default class Admin_AiChatMessages_TriageModalController extends Controll
 
     return sentinel + this.labels.map((label) => `
       <span class="inline-flex items-center gap-1 rounded-full border border-line bg-muted px-2.5 py-1 text-xs text-foreground">
-        <input type="hidden" name="ai_chat_message[labels][]" value="${escapeHtml(label)}" />
+        <input type="hidden" name="ai_chat_conversation[labels][]" value="${escapeHtml(label)}" />
         ${escapeHtml(label)}
         <button type="button" data-action="click->${this.identifier}#removeLabel"
           data-${this.identifier}-label-param="${escapeHtml(label)}"
@@ -184,14 +185,14 @@ export default class Admin_AiChatMessages_TriageModalController extends Controll
     event.preventDefault()
 
     try {
-      const response = await fetchJson(Helpers.admin_ai_chat_message_path(this.message.id), {
+      const response = await fetchJson(Helpers.admin_ai_chat_conversation_path(this.conversation.id), {
         method: "PATCH",
         body: new FormData(event.target)
       })
 
       reloadThenToast({ type: "success", message: response.message })
     } catch (error) {
-      toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to save question.") })
+      toast({ type: "error", message: error.errors?.join(", ") || translate("Failed to save conversation.") })
     }
   }
 }
