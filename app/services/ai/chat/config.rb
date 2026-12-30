@@ -19,7 +19,7 @@ module Ai
       # move the chat model.
       MODEL = "gemini-3.5-flash-lite"
       BASE_URL = GEMINI_API_BASE_URL
-      TOKEN_TTL = 90
+      TOKEN_TTL = 300
       MAX_OUTPUT_TOKENS = 2_048
       TEMPERATURE = 0.6
 

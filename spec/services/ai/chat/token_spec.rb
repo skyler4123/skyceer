@@ -20,8 +20,34 @@ RSpec.describe Ai::Chat::Token do
         "cid" => company.id
       )
       expect(claims).not_to have_key("sub")
+      expect(claims).not_to have_key("conv")
+      expect(claims).not_to have_key("lang")
       expect(claims["exp"]).to eq((now + Ai::Chat::Config::TOKEN_TTL).to_i)
       expect(claims["jti"]).to be_present
+    end
+
+    it "carries conversation and language claims when given" do
+      conversation_id = SecureRandom.uuid
+      token = described_class.issue(
+        employee: employee, company: company, now: now,
+        conversation_id: conversation_id, language: "vi"
+      )
+      claims = described_class.verify(token, now: now)
+
+      expect(claims).to include("conv" => conversation_id, "lang" => "vi")
+    end
+
+    it "still verifies a legacy token without conv/lang claims" do
+      legacy_issue = +""
+      claims = {
+        "aud" => "ai-chat", "emp" => employee.id, "cid" => company.id,
+        "iat" => now.to_i, "exp" => now.to_i + 60, "jti" => SecureRandom.uuid
+      }
+      payload = Base64.urlsafe_encode64(JSON.generate(claims), padding: false)
+      signature = OpenSSL::HMAC.hexdigest("SHA256", AI_STREAM_TOKEN_SECRET, payload)
+      legacy_issue << "v2.#{payload}.#{signature}"
+
+      expect(described_class.verify(legacy_issue, now: now)).to include("emp" => employee.id)
     end
   end
 
