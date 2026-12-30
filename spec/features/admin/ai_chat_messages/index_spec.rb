@@ -13,14 +13,14 @@ RSpec.feature "Admin::AiChatMessages", type: :feature, js: true do
       company: company_a,
       employee: company_a.employees.first,
       content: "How do I add an employee?",
-      conversation_id: SecureRandom.uuid
+      conversation: AiChatConversation.create!(company: company_a, employee: company_a.employees.first)
     )
   end
   let!(:question_b) do
     AiChatMessage.create!(
       company: company_b,
       content: "Where is the invoice page?",
-      conversation_id: SecureRandom.uuid,
+      conversation: AiChatConversation.create!(company: company_b),
       triage_status: :reviewing,
       labels: [ "docs-gap" ]
     )
@@ -102,7 +102,7 @@ RSpec.feature "Admin::AiChatMessages", type: :feature, js: true do
     AiChatMessage.create!(
       company: company_a,
       content: "<script>alert('xss')</script>",
-      conversation_id: SecureRandom.uuid
+      conversation: AiChatConversation.create!(company: company_a)
     )
 
     visit admin_ai_chat_messages_path

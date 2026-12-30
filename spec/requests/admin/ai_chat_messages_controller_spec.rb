@@ -22,7 +22,7 @@ RSpec.describe "Admin::AiChatMessages", type: :request do
       company: company,
       employee: company.employees.first,
       content: content,
-      conversation_id: SecureRandom.uuid,
+      conversation: AiChatConversation.create!(company: company, employee: company.employees.first),
       **attrs
     )
   end

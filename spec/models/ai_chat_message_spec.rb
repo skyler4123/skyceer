@@ -5,12 +5,13 @@ require "rails_helper"
 RSpec.describe AiChatMessage, type: :model do
   let(:company) { create(:company) }
   let(:employee) { company.employees.first }
+  let(:conversation) { AiChatConversation.create!(company: company, employee: employee) }
   let(:attrs) do
     {
       company: company,
       employee: employee,
       content: "How do I add a branch?",
-      conversation_id: SecureRandom.uuid
+      conversation: conversation
     }
   end
 

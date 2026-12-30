@@ -117,8 +117,8 @@ RSpec.describe Admin::DashboardService do
 
     it "counts unreviewed AI questions and zero-credit companies" do
       company = create(:company)
-      AiChatMessage.create!(company: company, content: "How?", conversation_id: SecureRandom.uuid)
-      AiChatMessage.create!(company: company, content: "Reviewed?", conversation_id: SecureRandom.uuid, triage_status: :reviewing)
+      AiChatMessage.create!(company: company, content: "How?", conversation: AiChatConversation.create!(company: company))
+      AiChatMessage.create!(company: company, content: "Reviewed?", conversation: AiChatConversation.create!(company: company), triage_status: :reviewing)
 
       wallet = company.company_wallet
       wallet.update_columns(main_credit_balance: 0, promo_credit_balance: 0, subscription_credit_balance: 0)

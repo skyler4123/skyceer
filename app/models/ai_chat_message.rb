@@ -40,6 +40,7 @@ class AiChatMessage < ApplicationRecord
 
   # --- Associations ---
   belongs_to :company
+  belongs_to :conversation, class_name: "AiChatConversation"
   belongs_to :employee, optional: true
   belongs_to :reviewed_by, class_name: "Employee", optional: true
 

@@ -69,10 +69,19 @@ class Companies::ChatsController < Companies::ApplicationController
     return head :no_content if current_user.platform_staff?
 
     attrs = capture_params
+    # Interim (pre-conversation-mint rework): materialize the browser UUID as
+    # a real conversation row so the FK holds. Replaced when #token mints
+    # conversations directly.
+    conversation = AiChatConversation.find_or_create_by!(id: conversation_uuid(attrs[:conversation_id])) do |row|
+      row.company = current_company
+      row.employee = current_employee
+      row.language = capture_language
+      row.metadata = { "model" => ::Ai::Chat::Config::MODEL }
+    end
     message = current_company.ai_chat_messages.new(
       employee: current_employee,
       content: attrs[:content],
-      conversation_id: conversation_uuid(attrs[:conversation_id]),
+      conversation_id: conversation.id,
       language: capture_language,
       role: :user,
       metadata: { "model" => ::Ai::Chat::Config::MODEL }

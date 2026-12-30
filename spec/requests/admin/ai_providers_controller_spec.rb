@@ -92,10 +92,11 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
 
       it "merges Rails config with the streamer status and local usage" do
         stub_const("GEMINI_API_KEY", api_key)
+        provider_company = create(:company)
         AiChatMessage.create!(
-          company: create(:company),
+          company: provider_company,
           content: "How do I add a branch?",
-          conversation_id: SecureRandom.uuid
+          conversation: AiChatConversation.create!(company: provider_company)
         )
         stub_status
 

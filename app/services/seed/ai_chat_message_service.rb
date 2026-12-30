@@ -60,17 +60,23 @@ class Seed::AiChatMessageService
     employees = company.employees.where.not(business_type: :owner).to_a
     employees = company.employees.to_a if employees.empty?
     conversation_ids = 4.times.map { SecureRandom.uuid }
+    conversations_by_uuid = {}
 
     ROWS_PER_COMPANY.times.map do |i|
       status = TRIAGE_STATUSES[i % TRIAGE_STATUSES.length]
       reviewed = status != :unreviewed
       created_at = (i * 5 + 1).days.ago
+      row_employee = employees.any? ? employees[i % employees.length] : nil
+      conversation = conversations_by_uuid[conversation_ids[i / 3]] ||= AiChatConversation.create!(
+        company: company, employee: row_employee, language: language,
+        metadata: { "model" => ::Ai::Chat::Config::MODEL }, created_at: created_at - 2.days
+      )
 
       AiChatMessage.create!(
         company: company,
-        employee: employees.any? ? employees[i % employees.length] : nil,
+        employee: row_employee,
         content: questions[i % questions.length],
-        conversation_id: conversation_ids[i / 3],
+        conversation: conversation,
         language: language,
         role: :user,
         triage_status: status,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -288,6 +288,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
     t.index ["fingerprint"], name: "index_addresses_on_fingerprint", unique: true
   end
 
+  create_table "ai_chat_conversations", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
+    t.uuid "company_id", null: false
+    t.uuid "employee_id"
+    t.uuid "reviewed_by_id"
+    t.string "company_name"
+    t.string "employee_name"
+    t.string "language", default: "en", null: false
+    t.integer "triage_status", default: 0, null: false
+    t.jsonb "labels", default: [], null: false
+    t.text "notes"
+    t.datetime "reviewed_at"
+    t.integer "message_count", default: 0, null: false
+    t.datetime "last_message_at"
+    t.integer "lifecycle_status"
+    t.integer "workflow_status"
+    t.integer "business_type"
+    t.datetime "expiration_date"
+    t.jsonb "metadata", default: {}
+    t.datetime "discarded_at"
+    t.string "permission_resource_name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "created_at"], name: "index_ai_chat_conversations_on_company_id_and_created_at"
+    t.index ["company_id"], name: "index_ai_chat_conversations_on_company_id"
+    t.index ["discarded_at"], name: "index_ai_chat_conversations_on_discarded_at"
+    t.index ["employee_id", "created_at"], name: "index_ai_chat_conversations_on_employee_id_and_created_at"
+    t.index ["employee_id"], name: "index_ai_chat_conversations_on_employee_id"
+    t.index ["labels"], name: "index_ai_chat_conversations_on_labels", using: :gin
+    t.index ["last_message_at"], name: "index_ai_chat_conversations_on_last_message_at"
+    t.index ["reviewed_by_id"], name: "index_ai_chat_conversations_on_reviewed_by_id"
+    t.index ["triage_status", "created_at"], name: "index_ai_chat_conversations_on_triage_status_and_created_at"
+  end
+
   create_table "ai_chat_messages", id: :uuid, default: -> { "uuidv7()" }, force: :cascade do |t|
     t.uuid "company_id", null: false
     t.uuid "employee_id"
@@ -312,10 +345,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source_token_jti"
     t.index ["company_id", "created_at"], name: "index_ai_chat_messages_on_company_id_and_created_at"
     t.index ["company_id"], name: "index_ai_chat_messages_on_company_id"
     t.index ["content_fingerprint"], name: "index_ai_chat_messages_on_content_fingerprint"
     t.index ["conversation_id", "created_at"], name: "index_ai_chat_messages_on_conversation_id_and_created_at"
+    t.index ["conversation_id", "source_token_jti"], name: "idx_ai_chat_messages_on_conversation_and_jti", unique: true, where: "(source_token_jti IS NOT NULL)"
     t.index ["created_at"], name: "index_ai_chat_messages_on_created_at"
     t.index ["discarded_at"], name: "index_ai_chat_messages_on_discarded_at"
     t.index ["employee_id", "created_at"], name: "index_ai_chat_messages_on_employee_id_and_created_at"
@@ -10659,6 +10694,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_000003) do
   add_foreign_key "address_user_appointments", "addresses"
   add_foreign_key "address_user_appointments", "companies"
   add_foreign_key "address_user_appointments", "users"
+  add_foreign_key "ai_chat_conversations", "companies"
+  add_foreign_key "ai_chat_conversations", "employees", column: "reviewed_by_id", on_delete: :nullify
+  add_foreign_key "ai_chat_conversations", "employees", on_delete: :nullify
+  add_foreign_key "ai_chat_messages", "ai_chat_conversations", column: "conversation_id"
   add_foreign_key "ai_chat_messages", "companies"
   add_foreign_key "ai_chat_messages", "employees", column: "reviewed_by_id", on_delete: :nullify
   add_foreign_key "ai_chat_messages", "employees", on_delete: :nullify
