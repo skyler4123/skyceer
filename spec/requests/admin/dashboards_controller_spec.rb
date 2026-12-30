@@ -33,7 +33,7 @@ RSpec.describe "Admin::Dashboards", type: :request do
         )
         expect(body["waiting"]).to include(
           "open_tickets", "unassigned_tickets", "urgent_tickets",
-          "unreviewed_ai_questions", "companies_zero_credits"
+          "unreviewed_ai_conversations", "companies_zero_credits"
         )
       end
 
