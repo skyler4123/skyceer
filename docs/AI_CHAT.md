@@ -901,6 +901,8 @@ corpus is the only source, and its guard scripts are what keep answers true.
 `/admin/ai_chat_conversations` is the internal triage surface. `Admin::ApplicationController`
 already redirects non-`platform_staff?` users to root; there is no company-facing
 surface for the log. (The old `/admin/ai_chat_messages` route is gone.)
+Pre-release note: legacy question rows were not migrated; databases are
+dropped and reseeded (no backfills while unreleased — see AGENTS.md §Database).
 
 - Sidebar: **AI Conversations** after **AI Providers** (`forum`).
 - Index stats: total conversations (with >=1 stored message), unreviewed,

@@ -27,6 +27,7 @@ Result: the table's full definition lives in **one place**, not scattered across
 | Rule | Detail |
 |---|---|
 | **Allowed** | Pre-release only — while every environment (local dev, CI, staging) can be rebuilt from scratch (`db:schema:load` / the per-database reset in §3 Step 6). |
+| **No backfills while pre-release** | The app is not released yet, so do not create data migrations/backfills at all — reset + reseed instead (see AGENTS.md §Database). The "Not for" row below only means the merge procedure excludes them; it does not sanction standalone backfill migrations. Editing/folding unreleased migration files in place is the expected path. |
 | **Forbidden** | After first production release — any DB that already ran the deleted migration would have a stale row in `schema_migrations` and drift from `schema.rb`. Past that point, use normal additive migrations only. |
 | **Safe targets** | `add_column`, `add_index`, `change_column`, `remove_column` (when reverting a mistaken add) that belong to a table created in the same development cycle. |
 | **Not for** | Data migrations, backfills, `app/models` logic dependencies, or any migration already applied on a DB you cannot reset. |

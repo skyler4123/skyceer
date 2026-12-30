@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# Triage moved to ai_chat_conversations (see CreateAiChatConversations,
-# which backfilled copies). The message row keeps only the question itself.
+# Triage now lives on ai_chat_conversations. The message row keeps only
+# the question itself.
+# Pre-release: no backfill; databases are dropped and reseeded.
 class DropAiChatMessageTriageColumns < ActiveRecord::Migration[8.0]
   def up
     remove_column :ai_chat_messages, :triage_status

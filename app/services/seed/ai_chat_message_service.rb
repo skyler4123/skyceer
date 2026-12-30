@@ -6,7 +6,7 @@
 # Creates five conversations per company holding user questions in the live
 # shape: one role: :user message per question under an AiChatConversation,
 # with triage (status/labels/notes/reviewer) on the conversation taken from
-# the group's last row — the same rule the backfill migration used. Model
+# the group's last row. Model
 # callbacks fill name snapshots and compute content_fingerprint.
 #
 # Rotation is deterministic by row index (docs/INIT_AND_ENRICH.md): statuses,
