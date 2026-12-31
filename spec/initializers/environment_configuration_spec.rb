@@ -65,8 +65,8 @@ RSpec.describe "Environment-backed constants" do
   end
 
   describe "GEMINI_API_KEY" do
-    # A documented exception (shared with GOOGLE_*): its compiled-in default
-    # is the credential itself, so an unset ENV falls back to the credential.
+    # Credential-only (shared with GOOGLE_*): no coded default, so an
+    # unset ENV falls back to the credential (nil when absent).
     it "falls back to the credential when ENV is unset" do
       expect(
         constant_from_runner(
@@ -84,8 +84,8 @@ RSpec.describe "Environment-backed constants" do
   end
 
   describe "GOOGLE_CLIENT_ID" do
-    # Same credential-as-default exception as GEMINI_API_KEY: the compiled-in
-    # default is the credential, so an unset ENV falls back to it.
+    # Same credential-only shape as GEMINI_API_KEY: no coded default, so an
+    # unset ENV falls back to the credential.
     it "falls back to the credential when ENV is unset" do
       expect(
         constant_from_runner(

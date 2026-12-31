@@ -99,13 +99,6 @@ OTEL_EXPORTER_OTLP_HEADERS = ENV["OTEL_EXPORTER_OTLP_HEADERS"].presence ||
   "Authorization=Basic YWRtaW5AZXhhbXBsZS5jb206UGFzc3dvcmRAMTIz,organization=default"
 ```
 
-Also add the secret to the production warning hash in the same file:
-
-```ruby
-"MISSION_CONTROL_PASSWORD" => :mission_control_password,
-"OTEL_EXPORTER_OTLP_HEADERS" => :otel_exporter_otlp_headers
-```
-
 Environment precedence stays `ENV > credentials > default`; the credential keys
 are `:otel_service_name`, `:otel_exporter_otlp_traces_endpoint`,
 `:otel_exporter_otlp_logs_endpoint`, and `:otel_exporter_otlp_headers`. They may

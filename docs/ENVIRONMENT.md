@@ -122,29 +122,30 @@ MEILISEARCH_HOST = resolve_env.("MEILISEARCH_HOST", "http://localhost:7700")
 ```
 
 `resolve_env` is the single implementation of the two-mode rule. Each declaration
-passes the ENV name and the hardcoded default once.
+passes the ENV name and, unless credential-only, the hardcoded default once.
 
 - **Constant name = ENV name.** `MEILISEARCH_HOST` ↔ `ENV["MEILISEARCH_HOST"]`.
   Grep either way and you land on the same concept.
 - **Credential key is derived.** `MEILISEARCH_HOST` → `:meilisearch_host` (the ENV
   name downcased). The encrypted file already uses this shape, so no mapping table exists.
-- **Two secrets default to their credential:** `GEMINI_API_KEY` and
-  `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` pass the credential as the default,
-  so an unset ENV falls back to the credential instead of pinning the key to
-  `nil` (the AI status page would otherwise report "not configured" on a
-  machine that already has it). Development does not use the OmniAuth mock
-  (see `omniauth.rb`), so Google sign-in depends on this fallback:
+- **Credential-only values omit the default:** `GEMINI_API_KEY`,
+  `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, and `RUSTFS_PUBLIC_ENDPOINT_URL`
+  pass no default, so `resolve_env` falls through to `nil` when neither ENV nor
+  the credential is set ("not configured") — the AI status page reports a
+  missing Gemini key instead of silently using a compiled-in secret, and Google
+  sign-in simply fails at Google's window (development does not use the OmniAuth
+  mock; see `omniauth.rb`):
 
 ```ruby
-GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY", Rails.application.credentials.dig(:gemini_api_key))
-GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID", Rails.application.credentials.dig(:google_client_id))
+GEMINI_API_KEY = resolve_env.("GEMINI_API_KEY")
+GOOGLE_CLIENT_ID = resolve_env.("GOOGLE_CLIENT_ID")
 ```
 
-  ENV still wins over the credential, and a missing credential stays `nil`
-  ("not configured"). Do not copy this shape to other secrets without the same
-  reasoning: for Google it is safe because each environment's credentials file
-  holds only that environment's OAuth client (dev client locally, prod client in
-  production), so the dev environment never exposes the production secret.
+  ENV still wins over the credential. Do not copy this shape to other secrets
+  without the same reasoning: for Google it is safe because each environment's
+  credentials file holds only that environment's OAuth client (dev client
+  locally, prod client in production), so the dev environment never exposes the
+  production secret.
 
 - Typed values coerce at declaration:
 
@@ -190,9 +191,9 @@ development:
 | `CENTRIFUGO_ENDPOINT` | `CENTRIFUGO_ENDPOINT` | `centrifugo_endpoint` | `http://localhost:8000/api` | `websocket.rb` |
 | `CENTRIFUGO_WS_URL` | `CENTRIFUGO_WS_URL` | `centrifugo_ws_url` | `ws://localhost:8000/connection/websocket` | `application/admin/mobile` layouts |
 | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY` | `centrifugo_token_hmac_secret_key` | `skyceer_jwt_hmac_secret_token_key_2026` | `websocket.rb` |
-| `GOOGLE_CLIENT_ID` | `GOOGLE_CLIENT_ID` | `google_client_id` | credential `google_client_id` (nil when absent) | `omniauth.rb` |
-| `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | credential `google_client_secret` (nil when absent) | `omniauth.rb` |
-| `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | credential `gemini_api_key` (nil when absent) | `Ai::Chat::Config`, Go `ai_stream` |
+| `GOOGLE_CLIENT_ID` | `GOOGLE_CLIENT_ID` | `google_client_id` | none — credential only (nil when absent) | `omniauth.rb` |
+| `GOOGLE_CLIENT_SECRET` | `GOOGLE_CLIENT_SECRET` | `google_client_secret` | none — credential only (nil when absent) | `omniauth.rb` |
+| `GEMINI_API_KEY` | `GEMINI_API_KEY` | `gemini_api_key` | none — credential only (nil when absent) | `Ai::Chat::Config`, Go `ai_stream` |
 | `AI_STREAM_URL` | `AI_STREAM_URL` | `ai_stream_url` | `http://localhost:4100/api/v1/chat/stream` | `Companies::ChatsController`, `docs/AI_CHAT.md` |
 | `AI_STREAM_INTERNAL_URL` | `AI_STREAM_INTERNAL_URL` | `ai_stream_internal_url` | `http://localhost:4100` | `Ai::StreamerClient`, `docs/AI_CHAT.md` |
 | `AI_STREAM_TOKEN_SECRET` | `AI_STREAM_TOKEN_SECRET` | `ai_stream_token_secret` | `local_ai_stream_token_secret_2026` | `Ai::Chat::Token`, `Internal::Ai::RuntimeConfigsController`, Go `ai_stream` |
@@ -283,33 +284,7 @@ Framework/gem-owned variables are configured with their standard names and are n
 Lograge and OpenTelemetry are not installed. `docs/OBSERVABILITY.md` holds the
 verbatim restore recipe (gems, initializer, middleware, constants, compose service).
 
-## 4. Production warning
-
-`constants.rb` warns once at boot in production when a secret with a compiled-in dev default is
-unset. It checks ENV and credentials only:
-
-```text
-[env] MEILISEARCH_API_KEY is unset; using its compiled-in development default.
-```
-
-Secrets covered: `MEILISEARCH_API_KEY`, `CENTRIFUGO_API_KEY`, `CENTRIFUGO_TOKEN_HMAC_SECRET_KEY`,
-`WEBHOOK_BANK_PAYMENT_SECRET`, `WEBHOOK_REDIRECT_PAYMENT_SECRET`, `RUSTFS_SECRET_ACCESS_KEY`,
-`MISSION_CONTROL_PASSWORD`.
-
-`GEMINI_API_KEY` and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are
-deliberately absent: their defaults are their credentials, which may
-themselves be missing, so an unset key is a valid "not configured" state. The
-chat page and the admin AI Providers card report the Gemini key, and Google
-sign-in fails at Google's window, instead of warning at boot.
-
-The Postgres password lives in `database.yml` (inline exception) and is not covered — set
-`DATABASE_URL` or `POSTGRES_PASSWORD` in production.
-
-`ASSUME_SSL` is hardcoded `true` (see the note after the catalog in §3.1), so there is no
-env switch that weakens HTTPS enforcement in production; exercise the production compose
-stack locally over Traefik HTTPS (`https://localhost`) instead of plain HTTP.
-
-## 5. Load order
+## 4. Load order
 
 `config/initializers/*.rb` load alphabetically. `constants.rb` loads after `assets.rb` and
 `cache.rb`; those two must not read env constants. All other initializers (`meilisearch.rb`,
@@ -318,7 +293,7 @@ stack locally over Traefik HTTPS (`https://localhost`) instead of plain HTTP.
 Lazily parsed YAML (`config/storage.yml`, `config/redis/shared.yml`, `config/queue.yml`) is read
 after initialization, so it resolves the constants. `config/database.yml` is deliberately inline.
 
-## 6. Adding a new environment variable
+## 5. Adding a new environment variable
 
 1. Declare it in the `Environment-backed configuration` section of
    `config/initializers/constants.rb`:
@@ -330,11 +305,10 @@ after initialization, so it resolves the constants. `config/database.yml` is del
 2. Use the constant everywhere. No `ENV` reads in app code.
 3. If it can only be read from an early/lazy file, add it to the inline table in §3.2 and to the
    `bin/check_env` allowlist with a comment.
-4. If it is a secret with a dev default, add it to the production warning hash.
-5. Add it to the catalog table above.
-6. Run `bin/check_env`, `bin/rubocop`, and `bin/parallel_rspec spec/initializers/environment_configuration_spec.rb`.
+4. Add it to the catalog table above.
+5. Run `bin/check_env`, `bin/rubocop`, and `bin/parallel_rspec spec/initializers/environment_configuration_spec.rb`.
 
-## 7. Verification
+## 6. Verification
 
 ```bash
 bin/check_env
@@ -354,7 +328,7 @@ docker compose exec web bin/rails runner 'p Rails.application.config_for("redis/
 docker compose exec web bin/rails runner 'puts ActiveStorage::Blob.service.class'   # S3 from storage.yml
 ```
 
-## 8. File reference
+## 7. File reference
 
 | File | Role |
 |---|---|
