@@ -47,6 +47,12 @@ evals:
     expect: "A role is a named access profile, a policy is one capability, and a permission is the link switching that policy on for the role."
     must_not: ["http", "a permission is assigned to one employee only"]
 
+  - id: explain-confused-access
+    category: product
+    question: Permission, Role, Policy and Employee confuse me. Explain the difference simply and how they connect.
+    expect: "A **role** is a named access profile, a **policy** is one capability, and a **permission** switches a policy on for the role; an employee receives a role when created."
+    must_not: ["http", "open **System** → **Help Center**"]
+
   - id: why-cant-i-see-permissions
     category: product
     question: Why can't I see the Permissions page?

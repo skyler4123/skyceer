@@ -172,12 +172,109 @@ func (g *streamGuard) release(employeeID string) {
 	delete(g.active, employeeID)
 }
 
+// selectionMemory remembers, per conversation, the catalog ids selected for
+// the previous turn. It lives only in this process's memory (like the stream
+// lock and the config cache): nothing is persisted, a restart forgets it,
+// and only doc ids are stored — never message content.
+type selectionMemory struct {
+	mu    sync.Mutex
+	byKey map[string][]string
+}
+
+func newSelectionMemory() *selectionMemory {
+	return &selectionMemory{byKey: map[string][]string{}}
+}
+
+func (m *selectionMemory) remember(key string, ids []string) {
+	if key == "" || len(ids) == 0 {
+		return
+	}
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.byKey[key] = append([]string(nil), ids...)
+}
+
+func (m *selectionMemory) recall(key string) []string {
+	if key == "" {
+		return nil
+	}
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	return append([]string(nil), m.byKey[key]...)
+}
+
+func selectedIDs(entries []CatalogEntry) []string {
+	ids := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		ids = append(ids, entry.ID)
+	}
+
+	return ids
+}
+
+func isDeflectionID(id string) bool {
+	return id == "system-help-center" || id == "system-faq"
+}
+
+// isDeflectionSelection reports whether a selection consists only of the
+// support pages — the signature of a follow-up routed by the assistant's own
+// previous deflection instead of the user's topic.
+func isDeflectionSelection(entries []CatalogEntry) bool {
+	if len(entries) == 0 {
+		return false
+	}
+
+	for _, entry := range entries {
+		if !isDeflectionID(entry.ID) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func nonDeflectionIDs(entries []CatalogEntry) []string {
+	ids := []string{}
+	for _, entry := range entries {
+		if !isDeflectionID(entry.ID) {
+			ids = append(ids, entry.ID)
+		}
+	}
+
+	return ids
+}
+
+func hasAssistantTurn(messages []Message) bool {
+	for _, message := range messages {
+		if message.Role == "assistant" {
+			return true
+		}
+	}
+
+	return false
+}
+
+// selectionKey scopes carry-forward memory to one chat session. The verified
+// conversation id is the namespace; staff/legacy tokens without one fall
+// back to the employee.
+func selectionKey(principal *Principal) string {
+	if principal.ConversationID != "" {
+		return "conv:" + principal.ConversationID
+	}
+
+	return "emp:" + principal.EmployeeID
+}
+
 type app struct {
 	config       appConfig
 	controlPlane *ControlPlane
 	configCache  *ConfigCache
 	knowledge    *knowledge
 	streams      *streamGuard
+	selections   *selectionMemory
 	startedAt    time.Time
 
 	usageMu   sync.Mutex
@@ -193,6 +290,7 @@ func newApp(config appConfig) *app {
 		configCache:  NewConfigCache(plane, config.configTTL),
 		knowledge:    newKnowledge(config.docsDir, config.reloadCorpus),
 		streams:      newStreamGuard(),
+		selections:   newSelectionMemory(),
 		startedAt:    time.Now(),
 	}
 }
@@ -302,7 +400,7 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	prompt := a.answerPrompt(ctx, messages, config)
+	prompt := a.answerPrompt(ctx, principal, messages, config)
 
 	setSSEHeaders(w)
 	controller := http.NewResponseController(w)
@@ -332,8 +430,10 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 
 // answerPrompt builds the documentation prompt. The selector runs only for a
 // real question; a follow-up with no corpus falls back to the identity prompt
-// rather than failing the stream.
-func (a *app) answerPrompt(ctx context.Context, messages []Message, config SessionConfig) string {
+// rather than failing the stream. A selector-flagged follow-up whose fresh
+// selection is empty or Help-Center-only carries the previous turn's
+// selection forward (see carryForward).
+func (a *app) answerPrompt(ctx context.Context, principal *Principal, messages []Message, config SessionConfig) string {
 	corpus, catalog := a.knowledge.snapshot()
 	if corpus == nil {
 		return IdentityPrompt()
@@ -348,10 +448,42 @@ func (a *app) answerPrompt(ctx context.Context, messages []Message, config Sessi
 			BaseURL: config.BaseURL,
 			Timeout: selectorTimeout,
 		}
-		entries = catalog.ExpandCompanions(catalog.Fetch(selector.Select(ctx, messages, catalog)))
+		selection := selector.Select(ctx, messages, catalog)
+		selected := catalog.ExpandCompanions(catalog.Fetch(selection.IDs))
+		entries = a.carryForward(selectionKey(principal), messages, selection, selected, catalog)
 	}
 
 	return BuildPrompt(corpus, entries, question)
+}
+
+// carryForward remembers every substantive selection and, for a
+// selector-flagged follow-up in an established conversation, substitutes the
+// previous turn's ids when the fresh selection is empty or deflection-only.
+// Empty/deflection-only selections are never remembered, so the memory
+// cannot poison a later turn; a selector failure (flag absent) degrades to
+// the plain selection, exactly as before.
+func (a *app) carryForward(key string, messages []Message, selection Selection, selected []CatalogEntry, catalog *Catalog) []CatalogEntry {
+	recalled := a.selections.recall(key)
+
+	if len(selected) > 0 && !isDeflectionSelection(selected) {
+		a.selections.remember(key, selectedIDs(selected))
+	}
+
+	if !selection.FollowUp || !hasAssistantTurn(messages) || len(recalled) == 0 {
+		return selected
+	}
+	if len(selected) > 0 && !isDeflectionSelection(selected) {
+		return selected
+	}
+
+	merged := append(append([]string(nil), recalled...), nonDeflectionIDs(selected)...)
+	entries := catalog.ExpandCompanions(catalog.Fetch(merged))
+	if len(entries) == 0 {
+		return selected
+	}
+
+	log.Printf("[chatbot] carry-forward ids=%s", strings.Join(selectedIDs(entries), ","))
+	return entries
 }
 
 // streamAnswer streams once, and on a provider 401/403 with nothing emitted it

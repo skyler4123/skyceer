@@ -180,6 +180,33 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     expect(AiChatConversation.count).to eq(1)
   end
 
+  scenario "records both questions of a follow-up exchange in the same conversation" do
+    open_chat
+    submit_message("How do permissions work?")
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      messages = page.evaluate_script("document.querySelector('deep-chat').getMessages()")
+      found = messages.any? { |message| message["text"].to_s.include?("Hello from the test stream.") }
+      raise Capybara::ExpectationNotMet, "first answer not rendered" unless found
+    end
+
+    submit_message("can you tell me more about it")
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      messages = page.evaluate_script("document.querySelector('deep-chat').getMessages()")
+      answers = messages.count { |message| message["text"].to_s.include?("Hello from the test stream.") }
+      raise Capybara::ExpectationNotMet, "follow-up answer not rendered" unless answers == 2
+    end
+
+    SolidQueue::Job.where(queue_name: "ai_chat_messages").find_each do |job|
+      ActiveJob::Base.execute(job.arguments)
+    end
+
+    expect(AiChatConversation.count).to eq(1)
+    conversation = AiChatConversation.last
+    expect(conversation.ai_chat_messages.order(:id).pluck(:content)).to eq(
+      [ "How do permissions work?", "can you tell me more about it" ]
+    )
+  end
+
   scenario "surfaces a stream error without leaving the page" do
     stub_const("AI_STREAM_URL", "/test/ai_stream_error")
     open_chat

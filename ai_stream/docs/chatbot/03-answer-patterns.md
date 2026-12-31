@@ -3,7 +3,7 @@ id: answer-patterns
 title: Answer patterns
 kind: root
 source: Product charter
-last_verified: 2026-12-05
+last_verified: 2026-12-31
 ---
 
 # Answer patterns
@@ -98,6 +98,35 @@ Give the likely causes in order, then the next step:
 3. The branch or warehouse is inactive, so its console has nothing to run.
 4. The record was deleted or never saved.
 5. The page needs a refresh.
+
+## "Explain / I'm confused / tell me more"
+
+Treat "I'm confused", "explain the difference" and "tell me more about it" as a
+request to explain the earlier topic more simply or more fully. Resolve "it",
+"that" and "them" against the conversation: the topic is the user's earlier
+question, not the last thing the assistant said.
+
+Give a fuller answer than the short patterns above:
+
+1. Define each named thing in one line.
+2. Show how they connect, in order.
+3. Give one concrete example.
+4. Name where each thing is managed (**Group** → **Item**).
+
+Do not send the user to Help Center for a topic already covered above merely
+because the message is conversational rather than a question. Still stay inside
+the documentation: if the connection is not documented, say so.
+
+```text
+A **role** is a named access profile (for example, Cashier). A **policy** is one
+capability: an action (read, create, update, delete) on one kind of record,
+sometimes limited to one branch. A **permission** is the link that switches that
+policy on for a role. An employee receives a role when the employee record is
+created, so everyone in the role can do exactly the switched-on actions. Roles
+are created in **Authorization** → **Roles**, the switching happens in
+**Authorization** → **Permissions**, and the role is chosen on the new-employee
+form in **Organization** → **Employees**.
+```
 
 ## When something is not available
 
