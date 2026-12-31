@@ -562,3 +562,8 @@ The same rule applies to `errorToast`'s `scrollIntoView` — a validation error 
 - Never delay `focus()` with `setTimeout` after showing content; focus in the same task.
 - When a click "does nothing" intermittently, suspect page movement between coordinate computation and dispatch before adding waits.
 - Verify with a loop: `for i in $(seq 1 25); do bundle exec rspec <path>:<line>; done` — a 1-in-8 race hides in single full-suite runs.
+
+**Store Manager instances** (`spec/features/companies/operations/store_manager_spec.rb:64`, failed only under `parallel_rspec`):
+
+1. Captured failure (the proven cause): `click_button "Close"` (line 102) intermittently resolved to the underlying "Close shift" button instead of the sheet's X button, raising `ElementClickInterceptedError: ... is not clickable at point (1290, 180). Other element would receive the click: <div class="fixed inset-0 ..." data-store-manager-close-sheet>`. Resolution depends on icon-font/visibility timing, which 12-worker load perturbs — isolated runs passed 20/20. Fix: scope the click to the sheet — `within("[data-store-manager-close-sheet]") { click_button "Close" }` (all three occurrences in the file).
+2. Hardening: `scrollToShelf()` in `app/javascript/controllers/companies/operations/store_manager/show_controller.js` used `scrollIntoView({ behavior: "smooth" })` for "Show low stock", immediately followed by clicking the adjacent "Close shift" — the same §12 shape, though not the captured failure above. Fixed the same way as reception: instant `scrollIntoView({ block: "start" })`.
