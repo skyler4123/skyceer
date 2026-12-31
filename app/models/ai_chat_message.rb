@@ -12,7 +12,7 @@
 # token jti. Company/employee names are snapshotted so the row survives
 # staff deletion. content_fingerprint is a normalized hash for future
 # "most asked" grouping. Triage lives on the conversation, not here.
-# Main associations: belongs_to :company; belongs_to :conversation;
+# Main associations: belongs_to :company; belongs_to :ai_chat_conversation;
 # belongs_to :employee (optional).
 class AiChatMessage < ApplicationRecord
   # --- Constants ---
@@ -29,12 +29,12 @@ class AiChatMessage < ApplicationRecord
 
   # --- Associations ---
   belongs_to :company
-  belongs_to :conversation, class_name: "AiChatConversation"
+  belongs_to :ai_chat_conversation
   belongs_to :employee, optional: true
 
   # --- Validations ---
   validates :content, presence: true, length: { maximum: MAX_CONTENT_LENGTH }
-  validates :conversation_id, presence: true
+  validates :ai_chat_conversation_id, presence: true
   validates :language, inclusion: { in: PUBLISHED_LOCALES.map(&:to_s) }, on: :create
 
   # --- Callbacks ---

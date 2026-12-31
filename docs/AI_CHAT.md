@@ -922,7 +922,8 @@ dropped and reseeded (no backfills while unreleased — see AGENTS.md §Database
   (free-form, normalized, max 12, suggestions from existing labels), and
   notes. PATCH stamps `reviewed_by` / `reviewed_at`; Save is explicit and
   Cancel closes without saving.
-- `AiChatConversation.label_counts` powers the top labels and filter
+- `AiChatConversation.label_counts` (tallied in Ruby from the conversations'
+  `labels` arrays — no database-specific SQL) powers the top labels and filter
   options; `AiChatMessage.content_fingerprint` is stored for future
   duplicate/"most asked" analysis. Dashboard "Waiting on you" counts
   unreviewed conversations that have >=1 message.

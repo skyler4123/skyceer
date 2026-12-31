@@ -1,60 +1,83 @@
 # config/recurring.yml
+#
+# Convention: every entry must have a "# Purpose:" comment directly above it
+# saying what the job does and why it runs on that schedule. Add the comment
+# in the same change that adds a new job (see AGENTS.md, Pre-Commit Checklist).
 
 default: &default
   # demo_job:
   #   class: DemoJob
   #   queue: demo_job
   #   schedule: every 1 minutes
+  # Purpose: Delete finished Solid Queue jobs in batches so the jobs table
+  # does not grow unbounded.
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
+  # Purpose: Snapshot each branch's total employee count when the current
+  # UTC hour matches the branch timezone offset (Statistic history rows).
   statistic_job:
     class: StatisticJob
     queue: statistic_job
     schedule: every 1 hours
+  # Purpose: Drain the Kredis credit-usage delta counter into the daily and
+  # monthly usage tables, then reset it. It counts usage only; it never
+  # deducts credits.
   company_usage_sync_job:
     class: CompanyUsageSyncJob
     queue: default
     schedule: every 1 hours
-  # Resource Usage settlement — drains credit_cache pending counters into
+  # Purpose: Drain credit_cache Resource Usage pending counters into company
   # wallets. Schedule mirrors RESOURCE_USAGE_SETTLEMENT_INTERVAL_SECONDS (300).
   company_resource_usage_settlement_job:
     class: CompanyResourceUsageSettlementJob
     queue: default
     schedule: every 5 minutes
-  # Daily storage scan (slot 0). If STORAGE_SCANS_PER_DAY is raised above 1,
-  # add slot entries (args: [1], midday) and change the constant to match.
+  # Purpose: Daily storage scan (slot 0): count stored bytes per company and
+  # deduct credits for usage above the free tier. If STORAGE_SCANS_PER_DAY
+  # is raised above 1, add slot entries (args: [1], midday) and change the
+  # constant to match.
   counter_usage_job:
     class: CounterUsageJob
     queue: default
     args: [ 0 ]
     schedule: every day at 3am
+  # Purpose: Delete notifications older than the 90-day retention window.
   notifications_prune_job:
     class: Notifications::PruneJob
     queue: default
     schedule: every day at 3am
+  # Purpose: Delete AI chat conversations older than a day that never
+  # received a message (token minted, stream never reported a question).
   ai_chat_conversation_prune_empty_job:
     class: AiChatConversations::PruneEmptyJob
     queue: default
     schedule: every day at 3:15am
+  # Purpose: Launch scheduled promo campaigns when due, and reset campaigns
+  # stuck in processing for over 15 minutes back to scheduled.
   promo_campaign_due_sweeper:
     class: PromoCampaigns::DueSweeperJob
     queue: default
     schedule: every 5 minutes
+  # Purpose: Expire in-progress exam attempts whose deadline has passed.
   exams_expire_attempts_job:
     class: Exams::ExpireAttemptsJob
     queue: default
     schedule: every 5 minutes
+  # Purpose: Activate due scheduled subscription plans and expire ended
+  # active plans, one transition per affected company.
   company_subscription_auto_balance:
     class: CompanySubscriptions::AutoBalanceJob
     queue: default
     schedule: every 5 minutes
+  # Purpose: Claim due account-deletion (purge) rows for the purge worker
+  # and send the 7-days-left reminder exactly once.
   purge_users_due_sweeper:
     class: PurgeUsers::DueSweeperJob
     queue: default
     schedule: every day at 4am
-  # System referral daily grant: credits both referral pools once the
-  # referred user has become a company owner (pending appointments only).
+  # Purpose: System referral daily grant: credits both referral pools once
+  # the referred user has become a company owner (pending appointments only).
   system_referral_daily_grant_job:
     class: SystemReferrals::DailyGrantJob
     queue: default
@@ -63,6 +86,8 @@ default: &default
 
 development:
   <<: *default
+  # Purpose: Development only — simulate a realistic employee check-in every
+  # second so seeded attendance shifts stay live without reseeding.
   attendance_check_in_simulator:
     class: Attendance::CheckInSimulatorJob
     queue: default

@@ -96,7 +96,7 @@ RSpec.describe "Admin::AiProviders", :webmock, type: :request do
         AiChatMessage.create!(
           company: provider_company,
           content: "How do I add a branch?",
-          conversation: AiChatConversation.create!(company: provider_company)
+          ai_chat_conversation: AiChatConversation.create!(company: provider_company)
         )
         stub_status
 

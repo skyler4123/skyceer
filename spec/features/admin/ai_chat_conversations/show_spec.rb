@@ -12,7 +12,7 @@ RSpec.feature "Admin::AiChatConversations Show", type: :feature, js: true do
       company: company, employee: company.employees.first, message_count: contents.size, **attrs
     )
     contents.each do |content|
-      AiChatMessage.create!(company: company, employee: company.employees.first, content: content, conversation: conversation)
+      AiChatMessage.create!(company: company, employee: company.employees.first, content: content, ai_chat_conversation: conversation)
     end
     conversation
   end

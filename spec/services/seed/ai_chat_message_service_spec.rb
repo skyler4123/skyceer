@@ -73,7 +73,7 @@ RSpec.describe Seed::AiChatMessageService do
     it "groups rows into conversations" do
       described_class.create_samples!(companies: [ us_company ], reviewers: [ reviewer ])
 
-      sizes = us_company.ai_chat_conversations.map { |conversation| conversation.messages.count }
+      sizes = us_company.ai_chat_conversations.map { |conversation| conversation.ai_chat_messages.count }
       expect(sizes.sort).to eq([ 2, 2, 2, 2, 2 ])
       expect(us_company.ai_chat_conversations.count).to eq(5)
     end

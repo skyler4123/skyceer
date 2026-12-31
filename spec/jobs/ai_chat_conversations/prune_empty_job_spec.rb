@@ -9,7 +9,7 @@ RSpec.describe AiChatConversations::PruneEmptyJob, type: :job do
     stale_empty = AiChatConversation.create!(company: company, created_at: 2.days.ago)
     fresh_empty = AiChatConversation.create!(company: company, created_at: 1.hour.ago)
     stale_with_message = AiChatConversation.create!(company: company, created_at: 2.days.ago)
-    AiChatMessage.create!(company: company, content: "Old question", conversation: stale_with_message)
+    AiChatMessage.create!(company: company, content: "Old question", ai_chat_conversation: stale_with_message)
 
     expect { described_class.perform_now }
       .to change(AiChatConversation, :count).by(-1)

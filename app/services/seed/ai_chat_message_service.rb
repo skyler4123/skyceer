@@ -95,7 +95,7 @@ class Seed::AiChatMessageService
           company: company,
           employee: row_employee.call(i),
           content: questions[i % questions.length],
-          conversation: conversation,
+          ai_chat_conversation: conversation,
           language: language,
           role: :user,
           metadata: { "model" => ::Ai::Chat::Config::MODEL },

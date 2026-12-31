@@ -40,7 +40,7 @@ module Ai
           job = AiChatMessages::RecordJob
             .set(queue: :ai_chat_messages, priority: Config::MESSAGE_RECORD_PRIORITY)
             .perform_later(
-              conversation_id: conversation.id,
+              ai_chat_conversation_id: conversation.id,
               company_id: claims["cid"],
               employee_id: claims["emp"],
               content: text,

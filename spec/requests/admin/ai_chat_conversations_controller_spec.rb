@@ -20,7 +20,7 @@ RSpec.describe "Admin::AiChatConversations", type: :request do
   def create_conversation(company:, contents: [ "How do I add a branch?" ], **attrs)
     conversation = AiChatConversation.create!(company: company, employee: company.employees.first, **attrs)
     contents.each do |content|
-      AiChatMessage.create!(company: company, employee: company.employees.first, content: content, conversation: conversation)
+      AiChatMessage.create!(company: company, employee: company.employees.first, content: content, ai_chat_conversation: conversation)
     end
     conversation
   end
@@ -141,7 +141,7 @@ RSpec.describe "Admin::AiChatConversations", type: :request do
     it "returns the conversation with its user messages in order" do
       second = AiChatMessage.create!(
         company: company, employee: company.employees.first,
-        content: "And how do I invite staff?", conversation: conversation
+        content: "And how do I invite staff?", ai_chat_conversation: conversation
       )
 
       get admin_ai_chat_conversation_path(conversation), headers: json_headers
@@ -154,7 +154,7 @@ RSpec.describe "Admin::AiChatConversations", type: :request do
         "message_count" => 2
       )
       expect(body["messages"].map { |message| message["id"] })
-        .to eq(conversation.messages.order(:created_at).map(&:id))
+        .to eq(conversation.ai_chat_messages.order(:created_at).map(&:id))
       expect(body["messages"].map { |message| message["content"] })
         .to eq([ "How do I add a branch?", "And how do I invite staff?" ])
       expect(body["messages"].last["id"]).to eq(second.id)

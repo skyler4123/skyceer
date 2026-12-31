@@ -11,32 +11,32 @@ module AiChatMessages
 
     retry_on ActiveRecord::Deadlocked
 
-    def perform(conversation_id:, company_id:, employee_id:, content:, language:, model:, token_jti:, received_at:)
-      conversation = AiChatConversation.find_by(id: conversation_id)
-      return discard("missing conversation", conversation_id: conversation_id) if conversation.nil?
+    def perform(ai_chat_conversation_id:, company_id:, employee_id:, content:, language:, model:, token_jti:, received_at:)
+      conversation = AiChatConversation.find_by(id: ai_chat_conversation_id)
+      return discard("missing conversation", ai_chat_conversation_id: ai_chat_conversation_id) if conversation.nil?
 
       unless conversation.company_id == company_id && conversation.employee_id == employee_id
-        return discard("company/employee mismatch", conversation_id: conversation_id)
+        return discard("company/employee mismatch", ai_chat_conversation_id: ai_chat_conversation_id)
       end
 
       record(conversation, company_id, employee_id, content, language, model, token_jti, received_at)
     rescue ActiveRecord::RecordNotUnique
       # A concurrent duplicate won the unique-index race; the row exists.
-      Rails.logger.info("[AiChatMessages::RecordJob] duplicate jti ignored conversation=#{conversation_id}")
+      Rails.logger.info("[AiChatMessages::RecordJob] duplicate jti ignored conversation=#{ai_chat_conversation_id}")
       nil
     end
 
     private
 
-    def discard(reason, conversation_id:)
-      Rails.logger.info("[AiChatMessages::RecordJob] discarded (#{reason}) conversation=#{conversation_id}")
+    def discard(reason, ai_chat_conversation_id:)
+      Rails.logger.info("[AiChatMessages::RecordJob] discarded (#{reason}) conversation=#{ai_chat_conversation_id}")
       nil
     end
 
     def record(conversation, company_id, employee_id, content, language, model, token_jti, received_at)
       AiChatMessage.transaction do
         conversation.lock!
-        message = AiChatMessage.find_or_initialize_by(conversation_id: conversation.id, source_token_jti: token_jti)
+        message = AiChatMessage.find_or_initialize_by(ai_chat_conversation_id: conversation.id, source_token_jti: token_jti)
         return message unless message.new_record?
 
         message.company_id = company_id

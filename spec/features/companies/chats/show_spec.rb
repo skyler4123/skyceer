@@ -142,8 +142,8 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     expect(conversation.employee).to eq(company.employees.find_by(user: owner))
     expect(conversation.language).to eq("en")
 
-    expect(conversation.messages.count).to eq(1)
-    message = conversation.messages.first
+    expect(conversation.ai_chat_messages.count).to eq(1)
+    message = conversation.ai_chat_messages.first
     expect(message.company).to eq(company)
     expect(message.employee).to eq(company.employees.find_by(user: owner))
     expect(message.language).to eq("en")

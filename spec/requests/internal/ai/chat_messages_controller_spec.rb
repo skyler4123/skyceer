@@ -57,7 +57,7 @@ RSpec.describe "Internal::Ai::ChatMessages", type: :request do
 
     message = AiChatMessage.last
     expect(message.company).to eq(company)
-    expect(message.conversation).to eq(conversation)
+    expect(message.ai_chat_conversation).to eq(conversation)
     expect(message.role).to eq("user")
   end
 
