@@ -57,6 +57,48 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     expect(page).to have_selector("deep-chat", wait: 15)
   end
 
+  scenario "stretches the message box across the card with a bounded, bottom-anchored composer" do
+    open_chat
+
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      metrics = page.evaluate_script(<<~JS)
+        (() => {
+          const chat = document.querySelector('deep-chat');
+          const root = chat.shadowRoot;
+          const area = root.querySelector('#input');
+          const box = root.querySelector('#text-input-container');
+          const chatRect = chat.getBoundingClientRect();
+          const areaRect = area.getBoundingClientRect();
+          const boxRect = box.getBoundingClientRect();
+          const areaStyle = getComputedStyle(area);
+          const icon = root.querySelector('#submit-icon') || root.querySelector('.input-button svg') || root.querySelector('.input-button');
+          const iconRect = icon?.getBoundingClientRect();
+          return {
+            ratio: boxRect.width / chatRect.width,
+            bottomGap: chatRect.bottom - areaRect.bottom,
+            leftGutter: boxRect.left - chatRect.left,
+            rightGutter: chatRect.right - boxRect.right,
+            iconRightGap: iconRect ? boxRect.right - iconRect.right : null,
+            iconTopGap: iconRect ? iconRect.top - boxRect.top : null,
+            iconBottomGap: iconRect ? boxRect.bottom - iconRect.bottom : null,
+            borderTopWidth: areaStyle.borderTopWidth,
+            paddingLeft: areaStyle.paddingLeft,
+            boxHeight: boxRect.height,
+            focusBorder: chat.textInput?.styles?.focus?.border
+          };
+        })()
+      JS
+      raise Capybara::ExpectationNotMet, "composer not full-bleed/bounded: #{metrics.inspect}" unless
+        metrics["ratio"] > 0.9 && metrics["bottomGap"].abs <= 2 &&
+        metrics["leftGutter"] >= 14 && metrics["rightGutter"] >= 14 &&
+        !metrics["iconRightGap"].nil? && metrics["iconRightGap"] >= 2 &&
+        !metrics["iconTopGap"].nil? && metrics["iconTopGap"] >= 0 &&
+        !metrics["iconBottomGap"].nil? && metrics["iconBottomGap"] >= 0 &&
+        metrics["borderTopWidth"] == "1px" && metrics["paddingLeft"] == "16px" &&
+        metrics["boxHeight"] >= 44 && metrics["focusBorder"] == "1px solid var(--color-primary)"
+    end
+  end
+
   scenario "streams an assistant answer into the chat" do
     open_chat
     submit_message("Hello")

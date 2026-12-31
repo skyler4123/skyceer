@@ -27,9 +27,9 @@ export default class Admin_AiChatConversations_TriageModalController extends Con
     return form({
       action: Helpers.admin_ai_chat_conversation_path(this.conversation.id),
       method: "PATCH",
-      attributes: `class="max-h-[90vh] w-[720px] max-w-[95vw] overflow-y-auto rounded-2xl bg-card p-6 shadow-2xl" data-action="submit->${this.identifier}#handleSubmit"`,
+      attributes: `class="max-h-[90vh] w-[720px] max-w-[95vw] overflow-y-auto rounded-2xl border border-line bg-card p-6 text-left shadow-2xl" data-action="submit->${this.identifier}#handleSubmit"`,
       html: `
-        <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start justify-between gap-4 border-b border-line pb-4">
           <div class="min-w-0">
             <h2 class="text-lg font-bold text-foreground">${translate("Review conversation")}</h2>
             <p class="mt-1 text-xs text-muted-foreground">
@@ -45,49 +45,49 @@ export default class Admin_AiChatConversations_TriageModalController extends Con
         </div>
 
         <div class="mt-4 rounded-lg border border-line bg-muted p-3">
-          <p class="text-xs font-medium uppercase text-muted-foreground">${translate("First question")}</p>
+          <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">${translate("First question")}</p>
           <p class="mt-1 whitespace-pre-line text-sm text-foreground">${escapeHtml(this.conversation.first_question || "—")}</p>
         </div>
 
         <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div class="flex flex-col gap-1">
-            <label for="triage_status" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Status")}</label>
-            <select id="triage_status" name="ai_chat_conversation[triage_status]" class="input-primary">
+          <div class="flex flex-col gap-1 rounded-xl border border-line bg-background/40 p-4">
+            <label for="triage_status" class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">${translate("Status")}</label>
+            <select id="triage_status" name="ai_chat_conversation[triage_status]" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary">
               ${selectOptionsHTML(this.statusOptions(), this.conversation.triage_status)}
             </select>
           </div>
 
-          <div class="flex flex-col gap-1">
-            <span class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Labels")}</span>
-            <div data-${this.identifier}-target="labels" class="flex flex-wrap gap-1.5">
+          <div class="flex flex-col gap-1 rounded-xl border border-line bg-background/40 p-4">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">${translate("Labels")}</span>
+            <div data-${this.identifier}-target="labels" class="flex min-h-[2.5rem] flex-wrap items-start gap-1.5 rounded-lg border border-line bg-card p-2">
               ${this.labelsHTML()}
             </div>
-            <div class="mt-2 flex items-end gap-2">
+            <div class="mt-3 flex items-end gap-2">
               <div class="flex flex-1 flex-col gap-1">
-                <label for="new_label" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Add label")}</label>
+                <label for="new_label" class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">${translate("Add label")}</label>
                 <input id="new_label" data-${this.identifier}-target="labelInput"
                   data-action="keydown.enter->${this.identifier}#addLabel"
-                  type="text" maxlength="40" placeholder="${translate("Add label")}" class="input-primary" />
+                  type="text" maxlength="40" placeholder="${translate("Add label")}" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary" />
               </div>
-              <button type="button" data-action="click->${this.identifier}#addLabel" class="btn-secondary">${translate("Add")}</button>
+              <button type="button" data-action="click->${this.identifier}#addLabel" class="inline-flex shrink-0 cursor-pointer items-center rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">${translate("Add")}</button>
             </div>
             ${this.suggestionsHTML()}
           </div>
         </div>
 
-        <div class="mt-4 flex flex-col gap-1">
-          <label for="notes" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Notes")}</label>
+        <div class="mt-4 flex flex-col gap-1 rounded-xl border border-line bg-background/40 p-4">
+          <label for="notes" class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">${translate("Notes")}</label>
           <textarea id="notes" name="ai_chat_conversation[notes]" rows="3"
-            placeholder="${translate("Notes are internal.")}" class="input-primary">${escapeHtml(this.conversation.notes || "")}</textarea>
+            placeholder="${translate("Notes are internal.")}" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary">${escapeHtml(this.conversation.notes || "")}</textarea>
         </div>
 
         ${this.conversation.reviewed_at
           ? `<p class="mt-3 text-xs text-muted-foreground">${translate("Reviewed by")} ${escapeHtml(this.conversation.reviewed_by?.name || "—")} · ${Helpers.utcTime(this.conversation.reviewed_at)}</p>`
           : ""}
 
-        <div class="mt-6 flex justify-end gap-3">
-          <button type="button" data-action="click->modal#close" class="btn-secondary">${translate("Cancel")}</button>
-          <button type="submit" class="btn-primary">${translate("Save")}</button>
+        <div class="mt-6 flex justify-end gap-3 border-t border-line pt-4">
+          <button type="button" data-action="click->modal#close" class="inline-flex cursor-pointer items-center rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">${translate("Cancel")}</button>
+          <button type="submit" class="cursor-pointer rounded-lg bg-primary px-6 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90">${translate("Save")}</button>
         </div>
       `
     })
@@ -131,12 +131,12 @@ export default class Admin_AiChatConversations_TriageModalController extends Con
     if (suggestions.length === 0) return ""
 
     return `
-      <div class="mt-2 flex flex-wrap items-center gap-1.5">
-        <span class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Suggested labels")}</span>
+      <div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">${translate("Suggested labels")}</span>
         ${suggestions.map((label) => `
           <button type="button" data-action="click->${this.identifier}#addSuggestion"
             data-${this.identifier}-label-param="${escapeHtml(label)}"
-            class="cursor-pointer rounded-full border border-line bg-card px-2.5 py-1 text-xs text-muted-foreground hover:border-primary hover:text-primary">
+            class="cursor-pointer rounded-full border border-line bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:bg-muted hover:text-primary">
             ${escapeHtml(label)}
           </button>
         `).join("")}

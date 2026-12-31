@@ -43,7 +43,7 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
           <div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-line bg-card p-8 text-center">
             <span class="material-symbols-outlined text-3xl text-danger">error</span>
             <p class="text-sm text-muted-foreground">${translate("Chat is unavailable right now. Reload the page to try again.")}</p>
-            <button type="button" class="btn-secondary" data-action="click->companies--chats--show#retry">
+            <button type="button" class="inline-flex cursor-pointer items-center rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted" data-action="click->companies--chats--show#retry">
               ${translate("Reload")}
             </button>
           </div>
@@ -95,13 +95,37 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
         text: translate("Hi! I'm the AI assistant. Ask me anything about using the app. I can't see your company data.")
       }
       chat.textInput = {
-        placeholder: { text: translate("Type your message...") },
+        placeholder: {
+          text: translate("Type your message..."),
+          style: { color: "var(--color-muted-foreground)" }
+        },
         styles: {
-          text: { color: "var(--color-foreground)" },
+          // Longhand top/bottom/left only: deep-chat adds its own inline-end
+          // padding class so typed text clears the send button.
+          text: {
+            color: "var(--color-foreground)",
+            fontSize: "1rem",
+            lineHeight: "1.5",
+            paddingTop: "0.75rem",
+            paddingBottom: "0.75rem",
+            paddingLeft: "1rem"
+          },
+          // Deep-chat defaults the container to width:80% centered in a
+          // justify-center input area; span the padded composer section.
+          // border-box matters here: shadow DOM gets no Tailwind preflight,
+          // so width:100% + border would overflow by the border width.
           container: {
+            boxSizing: "border-box",
+            width: "100%",
+            marginTop: "0",
+            marginBottom: "0",
             backgroundColor: "var(--color-muted)",
             border: "1px solid var(--color-line)",
             borderRadius: "0.75rem"
+          },
+          focus: {
+            border: "1px solid var(--color-primary)",
+            boxShadow: "0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent)"
           }
         }
       }
@@ -109,7 +133,19 @@ export default class Companies_Chats_ShowController extends Companies_LayoutCont
         backgroundColor: "var(--color-card)",
         borderRadius: "0.75rem"
       }
-      chat.inputAreaStyle = { backgroundColor: "var(--color-card)" }
+      // #input is width:100% in deep-chat's CSS; without border-box its
+      // padding adds outside that width and the composer overflows the
+      // card's right edge, clipping the send icon.
+      chat.inputAreaStyle = {
+        boxSizing: "border-box",
+        backgroundColor: "var(--color-card)",
+        borderTop: "1px solid var(--color-line)",
+        padding: "0.75rem 1rem"
+      }
+      // Deep-chat's #chat-view grid sets only columns, so bottom-anchoring
+      // of the composer depends on implicit track stretching. Pin the rows
+      // explicitly (docs-sanctioned auxiliaryStyle override).
+      chat.auxiliaryStyle = "#chat-view{grid-template-rows:minmax(0,1fr) auto}#messages{min-height:0}"
       chat.messageStyles = {
         default: {
           user: { bubble: { backgroundColor: "var(--color-primary)", color: "var(--color-primary-foreground)" } },

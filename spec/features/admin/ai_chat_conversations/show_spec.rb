@@ -55,6 +55,36 @@ RSpec.feature "Admin::AiChatConversations Show", type: :feature, js: true do
     expect(page).to have_content("No messages stored yet.", wait: 10)
   end
 
+  scenario "reviews a conversation from the show page and persists status, label, and notes" do
+    conversation = build_conversation([ "How do I add an employee?" ])
+
+    visit admin_ai_chat_conversation_path(conversation)
+    expect(page).to have_content("How do I add an employee?", wait: 10)
+
+    click_button "Review"
+    expect(page).to have_content("Review conversation", wait: 10)
+
+    within(".swal2-popup") do
+      select "Resolved", from: "Status"
+      fill_in "Add label", with: "docs-gap"
+      click_button "Add"
+      fill_in "Notes", with: "Answered in FAQ"
+      click_button "Save"
+    end
+
+    expect(page).to have_content("Conversation updated.", wait: 10)
+    expect(page).to have_content("Resolved")
+    expect(page).to have_content("docs-gap")
+    expect(page).to have_content("Answered in FAQ")
+
+    click_button "Review"
+    within(".swal2-popup") do
+      expect(page).to have_field("Notes", with: "Answered in FAQ")
+      expect(page).to have_select("Status", selected: "Resolved")
+      expect(page).to have_field("Add label")
+    end
+  end
+
   scenario "links back to the conversations index" do
     conversation = build_conversation([ "How do I add an employee?" ])
 

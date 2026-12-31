@@ -229,8 +229,8 @@ Use `FormData` against the submitted form and read bracket-notation names direct
 ```javascript
 // Inside a Modal or Page Template
 const fields = `
-  <input name="employee[name]" value="${e.name}" class="input-primary" />
-  <input name="employee[role]" value="${e.role}" class="input-primary" />
+  <input name="employee[name]" value="${e.name}" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary" />
+  <input name="employee[role]" value="${e.role}" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary" />
   <button type="submit">Save Changes</button>
 `;
 

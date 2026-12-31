@@ -116,40 +116,40 @@ export default class Admin_AiChatConversations_IndexController extends Admin_Lay
         <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div class="flex flex-col gap-1">
             <label for="company_id" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Filter by company")}</label>
-            <select id="company_id" name="company_id" class="input-primary">
+            <select id="company_id" name="company_id" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary">
               ${this.optionsHTML(companyOptions, urlParams.get("company_id"), translate("All"))}
             </select>
           </div>
           <div class="flex flex-col gap-1">
             <label for="triage_status" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Filter by status")}</label>
-            <select id="triage_status" name="triage_status" class="input-primary">
+            <select id="triage_status" name="triage_status" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary">
               ${this.optionsHTML(statusOptions, urlParams.get("triage_status"), translate("All"))}
             </select>
           </div>
           <div class="flex flex-col gap-1">
             <label for="label" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Filter by label")}</label>
-            <select id="label" name="label" class="input-primary">
+            <select id="label" name="label" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary">
               ${this.optionsHTML(labelOptions, urlParams.get("label"), translate("All"))}
             </select>
           </div>
           <div class="flex flex-col gap-1">
             <label for="language" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("Filter by language")}</label>
-            <select id="language" name="language" class="input-primary">
+            <select id="language" name="language" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary">
               ${this.optionsHTML(languageOptions, urlParams.get("language"), translate("All"))}
             </select>
           </div>
           <div class="flex flex-col gap-1">
             <label for="from" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("From")}</label>
-            <input id="from" name="from" type="date" value="${escapeHtml(urlParams.get("from") || "")}" class="input-primary" />
+            <input id="from" name="from" type="date" value="${escapeHtml(urlParams.get("from") || "")}" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary" />
           </div>
           <div class="flex flex-col gap-1">
             <label for="to" class="text-[10px] font-bold uppercase text-muted-foreground">${translate("To")}</label>
-            <input id="to" name="to" type="date" value="${escapeHtml(urlParams.get("to") || "")}" class="input-primary" />
+            <input id="to" name="to" type="date" value="${escapeHtml(urlParams.get("to") || "")}" class="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary" />
           </div>
         </div>
         <div class="mt-3 flex items-center gap-2">
-          <button type="submit" class="btn-primary">${translate("Filter")}</button>
-          <a href="${pathname()}" class="btn-secondary">${translate("Clear")}</a>
+          <button type="submit" class="cursor-pointer rounded-lg bg-primary px-6 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90">${translate("Filter")}</button>
+          <a href="${pathname()}" class="inline-flex cursor-pointer items-center rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">${translate("Clear")}</a>
         </div>
       </form>
     `
