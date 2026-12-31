@@ -8,6 +8,12 @@ class CreateCompanyOrders < ActiveRecord::Migration[8.0]
       t.bigint :money_amount_cents, null: false
       t.bigint :credit_amount, null: false
       t.integer :currency, null: false
+      t.integer :kind, null: false, default: 0
+      t.integer :plan_code
+      t.integer :duration_days
+      t.integer :discount_basis_points
+      t.bigint :base_money_amount_cents
+      t.bigint :base_credit_amount
 
       t.string :external_id, index: true
       t.integer :lifecycle_status

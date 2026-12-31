@@ -7,19 +7,17 @@ class CreateAiChatMessages < ActiveRecord::Migration[8.0]
     create_table :ai_chat_messages, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.references :company, null: false, foreign_key: true, type: :uuid
       t.references :employee, null: true, foreign_key: { on_delete: :nullify }, type: :uuid
-      t.references :reviewed_by, null: true, foreign_key: { to_table: :employees, on_delete: :nullify }, type: :uuid
 
       t.string :company_name
       t.string :employee_name
-      t.uuid :conversation_id, null: false
+      # Foreign key to ai_chat_conversations (created 20261230000001, which
+      # adds the FK once its table exists).
+      t.uuid :ai_chat_conversation_id, null: false
       t.text :content, null: false
       t.string :content_fingerprint, null: false
       t.string :language, null: false, default: "en"
       t.integer :role, null: false, default: 0
-      t.integer :triage_status, null: false, default: 0
-      t.jsonb :labels, null: false, default: []
-      t.text :notes
-      t.datetime :reviewed_at
+      t.string :source_token_jti
 
       # --- System Fields ---
       t.integer :lifecycle_status
@@ -35,10 +33,12 @@ class CreateAiChatMessages < ActiveRecord::Migration[8.0]
 
     add_index :ai_chat_messages, [ :company_id, :created_at ]
     add_index :ai_chat_messages, [ :employee_id, :created_at ]
-    add_index :ai_chat_messages, [ :triage_status, :created_at ]
-    add_index :ai_chat_messages, [ :conversation_id, :created_at ]
+    add_index :ai_chat_messages, [ :ai_chat_conversation_id, :created_at ],
+              name: "idx_ai_chat_messages_on_ai_chat_conversation_and_created_at"
+    add_index :ai_chat_messages, [ :ai_chat_conversation_id, :source_token_jti ],
+              unique: true, where: "source_token_jti IS NOT NULL",
+              name: "idx_ai_chat_messages_on_ai_chat_conversation_and_jti"
     add_index :ai_chat_messages, :created_at
     add_index :ai_chat_messages, :content_fingerprint
-    add_index :ai_chat_messages, :labels, using: :gin
   end
 end

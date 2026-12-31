@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Real conversation rows for AI Assistant > Chat. Triage lives here and is
-# dropped from ai_chat_messages by the follow-up migration.
+# Real conversation rows for AI Assistant > Chat. Triage lives here;
+# ai_chat_messages keeps only the question itself.
 # Pre-release: no backfill; databases are dropped and reseeded.
 class CreateAiChatConversations < ActiveRecord::Migration[8.0]
   def up
@@ -38,17 +38,13 @@ class CreateAiChatConversations < ActiveRecord::Migration[8.0]
     add_index :ai_chat_conversations, :last_message_at
     add_index :ai_chat_conversations, :labels, using: :gin
 
-    add_column :ai_chat_messages, :source_token_jti, :string
-    add_index :ai_chat_messages, [ :conversation_id, :source_token_jti ],
-              unique: true, where: "source_token_jti IS NOT NULL", name: "idx_ai_chat_messages_on_conversation_and_jti"
-
-    add_foreign_key :ai_chat_messages, :ai_chat_conversations, column: :conversation_id
+    # ai_chat_conversation_id is declared in create_ai_chat_messages; the FK
+    # can only be added here, once this table exists.
+    add_foreign_key :ai_chat_messages, :ai_chat_conversations, column: :ai_chat_conversation_id
   end
 
   def down
-    remove_foreign_key :ai_chat_messages, :ai_chat_conversations, column: :conversation_id
-    remove_index :ai_chat_messages, name: "idx_ai_chat_messages_on_conversation_and_jti"
-    remove_column :ai_chat_messages, :source_token_jti
+    remove_foreign_key :ai_chat_messages, :ai_chat_conversations, column: :ai_chat_conversation_id
     drop_table :ai_chat_conversations
   end
 end
