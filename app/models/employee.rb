@@ -137,6 +137,7 @@ class Employee < ApplicationRecord
   # nullify: the question log keeps the row and employee_name snapshot after
   # ex-employee cleanup.
   has_many :ai_chat_messages, dependent: :nullify
+  has_many :ai_chat_conversations, dependent: :nullify
   has_many :employee_manager_appointments, foreign_key: :employee_id, dependent: :destroy, inverse_of: :employee
   has_many :manager_appointments, class_name: "EmployeeManagerAppointment", foreign_key: :manager_employee_id, dependent: :destroy, inverse_of: :manager_employee
   has_many :course_enrollments, dependent: :destroy

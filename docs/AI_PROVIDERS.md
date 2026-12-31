@@ -146,8 +146,8 @@ bin/parallel_rspec \
   spec/features/admin/ai_providers \
   spec/services/ai/chat
 
-docker compose run --rm --no-deps ai-stream go test ./...
-docker compose run --rm --no-deps ai-stream go vet ./...
+# Go vet + tests gate the ai-stream image build (ai_stream/Dockerfile):
+docker compose build ai-stream
 ```
 
 ## 7. Operational notes

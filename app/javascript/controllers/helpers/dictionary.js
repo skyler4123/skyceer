@@ -2055,7 +2055,7 @@ export const dictionary = () => {
     "Waiting on you": { vi: "Đang chờ bạn xử lý" },
     "unassigned": { vi: "chưa phân công" },
     "urgent": { vi: "khẩn cấp" },
-    "Unreviewed AI questions": { vi: "Câu hỏi AI chưa duyệt" },
+    "Unreviewed AI conversations": { vi: "Hội thoại AI chưa duyệt" },
     "Companies with no credits": { vi: "Công ty hết tín dụng" },
     "Could not load dashboard.": { vi: "Không thể tải bảng điều khiển." },
     // === AI Providers (Admin) ===
@@ -2109,12 +2109,12 @@ export const dictionary = () => {
     "Could not load AI providers.": { vi: "Không thể tải nhà cung cấp AI." },
     "Could not check the provider.": { vi: "Không thể kiểm tra nhà cung cấp." },
     "No AI providers available.": { vi: "Không có nhà cung cấp AI." },
-    // === AI Questions (Admin) ===
-    "AI Questions": { vi: "Câu Hỏi AI" },
-    "Questions employees ask the AI assistant. Platform staff use this log to improve the product. Companies cannot see it.": {
-      vi: "Các câu hỏi nhân viên gửi cho trợ lý AI. Nhân viên nền tảng dùng nhật ký này để cải thiện sản phẩm. Công ty không thể xem."
+    // === AI Conversations (Admin) ===
+    "AI Conversations": { vi: "Hội Thoại AI" },
+    "Conversations employees have with the AI assistant. Platform staff use these conversations to improve the product. Companies cannot see them. Answers are not stored.": {
+      vi: "Các hội thoại nhân viên trao đổi với trợ lý AI. Nhân viên nền tảng dùng các hội thoại này để cải thiện sản phẩm. Công ty không thể xem. Câu trả lời không được lưu."
     },
-    "Total questions": { vi: "Tổng số câu hỏi" },
+    "Total conversations": { vi: "Tổng số hội thoại" },
     "Unreviewed": { vi: "Chưa xem xét" },
     "Last 7 days": { vi: "7 ngày qua" },
     "Top labels": { vi: "Nhãn phổ biến" },
@@ -2131,22 +2131,27 @@ export const dictionary = () => {
     "Reviewing": { vi: "Đang xem xét" },
     "Planned": { vi: "Đã lên kế hoạch" },
     "Dismissed": { vi: "Đã bỏ qua" },
-    "Review question": { vi: "Xem xét câu hỏi" },
+    "Review conversation": { vi: "Xem xét hội thoại" },
     "Asked by": { vi: "Người hỏi" },
     "Add label": { vi: "Thêm nhãn" },
     "Add": { vi: "Thêm" },
     "Suggested labels": { vi: "Nhãn gợi ý" },
     "Notes are internal.": { vi: "Ghi chú chỉ dành cho nội bộ." },
     "Reviewed by": { vi: "Người xem xét" },
-    "No AI questions yet.": { vi: "Chưa có câu hỏi AI nào." },
+    "No AI conversations yet.": { vi: "Chưa có hội thoại AI nào." },
     "Questions asked in AI Assistant → Chat will appear here.": {
       vi: "Các câu hỏi gửi trong Trợ lý AI → Trò chuyện sẽ xuất hiện ở đây."
     },
-    "No questions match these filters.": { vi: "Không có câu hỏi nào khớp với bộ lọc." },
-    "Could not load AI questions.": { vi: "Không thể tải câu hỏi AI." },
+    "No conversations match these filters.": { vi: "Không có hội thoại nào khớp với bộ lọc." },
+    "Could not load AI conversations.": { vi: "Không thể tải hội thoại AI." },
     "Up to 12 labels.": { vi: "Tối đa 12 nhãn." },
-    "Failed to save question.": { vi: "Không thể lưu câu hỏi." },
+    "Failed to save conversation.": { vi: "Không thể lưu hội thoại." },
     "No labels yet.": { vi: "Chưa có nhãn." },
+    "Messages": { vi: "Tin nhắn" },
+    "Started": { vi: "Bắt đầu" },
+    "First question": { vi: "Câu hỏi đầu tiên" },
+    "No messages stored yet.": { vi: "Chưa có tin nhắn nào được lưu." },
+    "Back to AI Conversations": { vi: "Quay lại Hội Thoại AI" },
     "Favourites": { vi: "Yêu Thích" },
     "Click the star on any item to pin it here": { vi: "Nhấp vào ngôi sao trên bất kỳ mục nào để ghim nó tại đây" },
     "Click to favourite": { vi: "Nhấp để yêu thích" },

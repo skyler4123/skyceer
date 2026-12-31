@@ -221,7 +221,7 @@ These are deliberate defaults, not accidents:
 - **Up/down over drag-and-drop.** Simpler, accessible, testable, and enough for column ordering.
 - **Native form submit plus client validation over rewriting to JSON.** Keep the existing redirect/flash flow unless the page already works another way.
 - **Metadata over new database columns.** If the existing shape can carry the configuration, use it.
-- **Lazy normalization over destructive migrations.** Correct on next save; add a backfill only when immediate consistency is required.
+- **Lazy normalization over destructive migrations.** Correct on next save; add a backfill only when immediate consistency is required. While the app is unreleased, never add a backfill — reset/reseed or lazy-normalize instead (see AGENTS.md §Database).
 - **Model-level canonicalization over controller-only rules.** If several writers exist, enforce the invariant at the model layer.
 - **One shared helper over three local copies.** Type labels, names, and summaries must not drift.
 - **Explicit actions over clever automation.** A select should not silently add or submit.
@@ -328,7 +328,7 @@ These are deliberate defaults, not accidents:
 ### 7.4 No destructive migrations for UX work
 
 - Prefer lazy normalization on next save.
-- Add an optional backfill task only when immediate consistency is required.
+- Add an optional backfill task only when immediate consistency is required — and never while the app is unreleased: reset/reseed or lazy-normalize instead (see AGENTS.md §Database).
 - Never silently delete data to make a UI cleaner.
 - If existing data must change, say so in the plan and make the migration reversible or idempotent.
 

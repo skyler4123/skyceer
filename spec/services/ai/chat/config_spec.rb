@@ -36,6 +36,10 @@ RSpec.describe Ai::Chat::Config do
     expect(described_class).not_to be_configured
   end
 
+  it "bounds the chat token to five minutes" do
+    expect(described_class::TOKEN_TTL).to eq(300)
+  end
+
   describe "usage limits" do
     it "caps questions per minute and per company-local day" do
       expect(described_class::REQUESTS_PER_MINUTE).to eq(5)

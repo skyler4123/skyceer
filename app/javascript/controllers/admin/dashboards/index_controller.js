@@ -189,9 +189,9 @@ export default class Admin_Dashboards_IndexController extends Admin_LayoutContro
             <p class="mt-1 text-2xl font-bold text-foreground">${Number(w.open_tickets ?? 0).toLocaleString()}</p>
             <p class="mt-1 text-xs text-muted-foreground">${Number(w.unassigned_tickets ?? 0).toLocaleString()} ${translate("unassigned")} · ${Number(w.urgent_tickets ?? 0).toLocaleString()} ${translate("urgent")}</p>
           </a>
-          <a href="${Helpers.admin_ai_chat_messages_path()}" class="block rounded-lg border border-line bg-background p-4 hover:bg-muted/50">
-            <p class="text-xs font-bold uppercase text-muted-foreground">${translate("Unreviewed AI questions")}</p>
-            <p class="mt-1 text-2xl font-bold text-foreground">${Number(w.unreviewed_ai_questions ?? 0).toLocaleString()}</p>
+          <a href="${Helpers.admin_ai_chat_conversations_path()}" class="block rounded-lg border border-line bg-background p-4 hover:bg-muted/50">
+            <p class="text-xs font-bold uppercase text-muted-foreground">${translate("Unreviewed AI conversations")}</p>
+            <p class="mt-1 text-2xl font-bold text-foreground">${Number(w.unreviewed_ai_conversations ?? 0).toLocaleString()}</p>
           </a>
           <a href="${Helpers.admin_company_credits_path()}" class="block rounded-lg border border-line bg-background p-4 hover:bg-muted/50">
             <p class="text-xs font-bold uppercase text-muted-foreground">${translate("Companies with no credits")}</p>

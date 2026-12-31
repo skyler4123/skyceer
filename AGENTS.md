@@ -204,6 +204,7 @@ This file and `README.md` are always in context. Everything in `docs/` is on-dem
 
 ## Database
 - Check `db/schema.rb` first for columns/indexes
+- **Pre-release — never backfill data (mandatory while unreleased).** The app has not been released yet, so there is no production data to preserve. Do NOT add data migrations, backfill tasks, or one-off data-transform code to populate/transform existing rows. Use schema-only migrations and reset + reseed instead (`bin/resetdb` + `bin/seed` for dev, `bin/parallel_reset` for tests); editing or folding unreleased migrations is fine because every DB is resettable. Migrations that drop/replace stored data carry the header `# Pre-release: no backfill; databases are dropped and reseeded.` (precedent: `20261217000001_remove_personal_columns_from_users`). Prefer lazy normalization on next save or seed changes for config-shaped data. Revisit/remove this rule at first production release.
 - Use `includes`/`eager_load`/`preload` to prevent N+1
 - **Text search is Meilisearch-only (mandatory)** — Never use SQL `LIKE`/`ILIKE`/`sanitize_sql_like` to search text (names, codes, emails, descriptions, property slots). Use `Model.ms_raw_search` or a `DynamicSearch::BaseQueryService` subclass. The DB is only for exact lookups (primary key, foreign key, unique code). If a column is missing from the index, add it to `DynamicSearchConcern`/the model's search concern and reindex. See `docs/MEILISEARCH.md`.
 

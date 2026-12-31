@@ -4,9 +4,11 @@
 #
 # There is no browser session here: the caller proves it is the streamer with
 # X-Internal-Auth (AI_INTERNAL_SECRET) and proves the employee with a
-# short-lived chat token. This call carries no conversation and no prompt — it
-# only confirms the employee still belongs to the company, the company is not
-# suspended, and a provider key exists. The provider key itself travels on the
+# short-lived chat token. This call carries no prompt and no message text —
+# it only confirms the employee still belongs to the company, the company is
+# not suspended, a provider key exists, and (when the token carries a conv
+# claim) that the conversation belongs to this employee/company. The provider
+# key itself travels on the
 # separate runtime-config call. See docs/AI_CHAT.md.
 module Internal
   module Ai
@@ -25,6 +27,9 @@ module Internal
 
         return render_unauthorized if company.nil? || employee.nil?
 
+        conversation = authorized_conversation(company, employee)
+        return render_unauthorized if conversation == :mismatch
+
         response.headers["Cache-Control"] = "no-store"
 
         if company.suspended?
@@ -36,10 +41,27 @@ module Internal
           return render json: { errors: [ "AI is not configured." ] }, status: :service_unavailable
         end
 
-        render json: { employee_id: employee.id, company_id: company.id }
+        render json: {
+          employee_id: employee.id,
+          company_id: company.id,
+          conversation_id: conversation&.id
+        }
       end
 
       private
+
+      # Tokens without a conv claim (platform staff, pre-conversation
+      # rollout) authorize with conversation = nil. A present conv claim
+      # must name a conversation this employee owns in this company.
+      def authorized_conversation(company, employee)
+        conv_id = @claims["conv"]
+        return nil if conv_id.blank?
+
+        conversation = AiChatConversation.find_by(
+          id: conv_id, company_id: company.id, employee_id: employee.id
+        )
+        conversation || :mismatch
+      end
 
       def verify_internal_secret
         provided = request.headers["X-Internal-Auth"].to_s

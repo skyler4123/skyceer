@@ -167,14 +167,17 @@ services:
       - "127.0.0.1:8025:8025"
 
   # Stateless SSE data plane for the AI Assistant > Chat page. Rails owns the
-  # provider key; this service trades a short-lived token for it on
-  # /internal/ai/chat_config. See docs/AI_CHAT.md.
+  # provider key; this service trades a short-lived token for it on the
+  # internal endpoints. Built from ai_stream/Dockerfile — the same image
+  # bin/docker_push_ai_stream pushes for production. Only the chatbot corpus
+  # is mounted, so a doc edit reloads live (CHATBOT_RELOAD below); a Go code
+  # edit needs a rebuild (`docker compose up -d --build ai-stream`). See
+  # docs/AI_CHAT.md.
   ai-stream:
-    image: golang:1.22-alpine
-    working_dir: /go/src/app
+    build:
+      context: ./ai_stream
     volumes:
-      - ./ai_stream:/go/src/app:z
-    command: go run .
+      - ./ai_stream/docs/chatbot:/app/docs/chatbot:z
     ports:
       - "4100:4100"
     environment:

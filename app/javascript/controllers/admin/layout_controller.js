@@ -70,10 +70,10 @@ export default class Admin_LayoutController extends Controller {
               <span class="material-symbols-outlined text-[20px]">smart_toy</span>
               ${translate("AI Providers")}
             </a>
-            <a href="/admin/ai_chat_messages"
-              class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/ai_chat_messages')}">
-              <span class="material-symbols-outlined text-[20px]">question_answer</span>
-              ${translate("AI Questions")}
+            <a href="/admin/ai_chat_conversations"
+              class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/ai_chat_conversations')}">
+              <span class="material-symbols-outlined text-[20px]">forum</span>
+              ${translate("AI Conversations")}
             </a>
             <a href="/admin/company_tickets"
               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${isActive('/admin/company_tickets')}">

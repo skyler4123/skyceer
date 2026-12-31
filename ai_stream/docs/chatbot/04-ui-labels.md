@@ -3,8 +3,8 @@ id: ui-labels
 title: UI labels
 kind: root
 source: translate() dictionary
-labels: 2244
-last_verified: 2026-12-22
+labels: 2248
+last_verified: 2026-12-30
 ---
 
 # UI labels
@@ -88,8 +88,8 @@ Never invent a translation for a label that is not here.
 | Advanced | Nâng cao |
 | Afternoon (12:00 - 21:00) | Chiều (12:00 - 21:00) |
 | AI Assistant | Trợ lý AI |
+| AI Conversations | Hội Thoại AI |
 | AI Providers | Nhà Cung Cấp AI |
-| AI Questions | Câu Hỏi AI |
 | Align | Căn chỉnh |
 | All | Tất cả |
 | All Branches | Tất cả chi nhánh |
@@ -192,6 +192,7 @@ Never invent a translation for a label that is not here.
 | Awaiting Picking | Chờ lấy hàng |
 | Award points | Chấm điểm |
 | Back | Quay lại |
+| Back to AI Conversations | Quay lại Hội Thoại AI |
 | Back to analytics | Quay lại phân tích |
 | Back to Billing | Quay Lại Thanh Toán |
 | Back to Branches | Quay lại Chi nhánh |
@@ -847,6 +848,7 @@ Never invent a translation for a label that is not here.
 | Filter Type | Loại bộ lọc |
 | Filter type | Loại bộ lọc |
 | Find | Tìm |
+| First question | Câu hỏi đầu tiên |
 | First response | Phản hồi đầu |
 | Fitness | Thể hình |
 | Fix the CSV headers before uploading | Sửa tên cột CSV trước khi tải lên |
@@ -1119,6 +1121,7 @@ Never invent a translation for a label that is not here.
 | Meeting Rooms | Phòng họp |
 | Members | Thành viên |
 | Merchant / Terminal ID | Mã người bán / Mã terminal |
+| Messages | Tin nhắn |
 | Metric | Chỉ số |
 | Metrics | Chỉ số |
 | Micro-Pods & Booths | Pod nhỏ & Buồng riêng |
@@ -1686,7 +1689,7 @@ Never invent a translation for a label that is not here.
 | Revenue vs tracked cost | Doanh thu so với giá vốn được theo dõi |
 | Review | Xem xét |
 | Review & import | Xem lại & nhập |
-| Review question | Xem xét câu hỏi |
+| Review conversation | Xem xét hội thoại |
 | Reviewed by | Người xem xét |
 | Reviewing | Đang xem xét |
 | Rewarded | Đã được thưởng |
@@ -1893,6 +1896,7 @@ Never invent a translation for a label that is not here.
 | Start here: download the starter file | Bắt đầu tại đây: tải tệp mẫu |
 | Start Time | Giờ bắt đầu |
 | Start time | Giờ bắt đầu |
+| Started | Bắt đầu |
 | Starter CSV downloaded | Đã tải tệp CSV mẫu |
 | Starts | Bắt đầu |
 | Starts at | Bắt đầu lúc |
@@ -2053,12 +2057,12 @@ Never invent a translation for a label that is not here.
 | Total Amount | Tổng tiền |
 | Total Bookings Today | Tổng đặt phòng hôm nay |
 | Total Budget | Ngân Sách Tổng |
+| Total conversations | Tổng số hội thoại |
 | Total earned | Tổng tín dụng đã nhận |
 | Total Files | Tổng tệp |
 | Total Folders | Tổng thư mục |
 | Total Payout (Net) | Tổng chi trả (ròng) |
 | Total Price | Tổng giá trị |
-| Total questions | Tổng số câu hỏi |
 | Total SKUs Active | Tổng SKU hoạt động |
 | Total Spent | Tổng chi tiêu |
 | Total Used | Tổng dung lượng |
@@ -2114,7 +2118,7 @@ Never invent a translation for a label that is not here.
 | Unpaid | Chưa thanh toán |
 | Unreachable | Không Thể Kết Nối |
 | Unreviewed | Chưa xem xét |
-| Unreviewed AI questions | Câu hỏi AI chưa duyệt |
+| Unreviewed AI conversations | Hội thoại AI chưa duyệt |
 | Untitled Document | Tài liệu chưa đặt tên |
 | Untitled notification | Thông báo không tên |
 | Untitled operation | Hoạt động chưa đặt tên |

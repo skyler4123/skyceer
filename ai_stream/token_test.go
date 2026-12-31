@@ -51,6 +51,22 @@ func TestVerifyTokenAcceptsValidToken(t *testing.T) {
 	}
 }
 
+func TestVerifyTokenParsesConversationAndLanguageClaims(t *testing.T) {
+	now := time.Now()
+	claims := validClaims(now)
+	claims.ConversationID = "conversation-1"
+	claims.Language = "vi"
+	token := makeToken(t, "secret", claims)
+
+	parsed, err := verifyToken(token, "secret", now)
+	if err != nil {
+		t.Fatalf("expected valid token, got %v", err)
+	}
+	if parsed.ConversationID != "conversation-1" || parsed.Language != "vi" {
+		t.Fatalf("unexpected conv/lang claims: %+v", parsed)
+	}
+}
+
 func TestVerifyTokenRejectsBadSignature(t *testing.T) {
 	now := time.Now()
 	token := makeToken(t, "other-secret", validClaims(now))

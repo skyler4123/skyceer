@@ -37,7 +37,7 @@ Rails.application.routes.draw do
     get "dashboard", to: "dashboards#index", as: :dashboard
     resources :companies
     resources :payment_methods
-    resources :ai_chat_messages, only: %i[index update]
+    resources :ai_chat_conversations, only: %i[index show update]
     resources :ai_providers, only: %i[index] do
       member do
         post :check
@@ -348,7 +348,6 @@ Rails.application.routes.draw do
       # token for the Go SSE streamer; see docs/AI_CHAT.md.
       resource :chat, only: :show, controller: :chats
       post "chat/token", to: "chats#token", as: :chat_token
-      post "chat/messages", to: "chats#record_message", as: :chat_message
 
       post "order_processing/v1/checkout", to: "order_processing/v1#checkout"
       post "order_processing/v1/pay", to: "order_processing/v1#pay"
@@ -364,6 +363,7 @@ Rails.application.routes.draw do
   namespace :internal do
     namespace :ai do
       post "chat_authorize", to: "chat_authorizations#show"
+      post "chat_messages", to: "chat_messages#create"
       get "runtime_config", to: "runtime_configs#show"
     end
   end

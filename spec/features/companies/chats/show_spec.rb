@@ -76,33 +76,42 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
     )
   end
 
-  scenario "records the submitted question for the app" do
+  scenario "mints one conversation and stores the user question reported by the streamer" do
     open_chat
+
     submit_message("How do I create a branch?")
 
     page.document.synchronize(Capybara.default_max_wait_time) do
-      unless AiChatMessage.exists?(content: "How do I create a branch?")
-        raise Capybara::ExpectationNotMet, "question not recorded"
-      end
+      messages = page.evaluate_script("document.querySelector('deep-chat').getMessages()")
+      found = messages.any? { |message| message["text"].to_s.include?("Hello from the test stream.") }
+      raise Capybara::ExpectationNotMet, "streamed answer not rendered" unless found
     end
 
-    message = AiChatMessage.find_by(content: "How do I create a branch?")
+    # The seam enqueues on the real Solid Queue adapter from the Puma
+    # thread; perform_enqueued_jobs cannot flush that across threads, so
+    # execute the enqueued job payload here (solid_queue_spec precedent).
+    SolidQueue::Job.where(queue_name: "ai_chat_messages").find_each do |job|
+      ActiveJob::Base.execute(job.arguments)
+    end
+
+    expect(AiChatConversation.count).to eq(1)
+    conversation = AiChatConversation.last
+    expect(conversation.company).to eq(company)
+    expect(conversation.employee).to eq(company.employees.find_by(user: owner))
+    expect(conversation.language).to eq("en")
+
+    expect(conversation.messages.count).to eq(1)
+    message = conversation.messages.first
     expect(message.company).to eq(company)
     expect(message.employee).to eq(company.employees.find_by(user: owner))
     expect(message.language).to eq("en")
-    expect(message.conversation_id).to be_present
+    expect(message.content).to eq("How do I create a branch?")
+    expect(message.role).to eq("user")
   end
 
-  scenario "still streams the answer when question capture fails" do
+  scenario "still streams the answer when reporting the question fails" do
+    allow(Ai::Chat::RecordUserMessage).to receive(:call).and_raise(StandardError, "ingest down")
     open_chat
-    page.execute_script(<<~JS)
-      const originalFetchJson = window.fetchJson
-      window.fetchJson = (url, options) => {
-        const target = typeof url === "string" ? url : (url && url.url) || ""
-        if (target.includes("/chat/messages")) return Promise.reject(new Error("capture down"))
-        return originalFetchJson(url, options)
-      }
-    JS
     submit_message("Hello")
 
     page.document.synchronize(Capybara.default_max_wait_time) do
@@ -110,6 +119,23 @@ RSpec.feature "Companies::Chats Show", type: :feature, js: true do
       found = messages.any? { |message| message["text"].to_s.include?("Hello from the test stream.") }
       raise Capybara::ExpectationNotMet, "streamed answer not rendered" unless found
     end
+  end
+
+  scenario "reuses the same conversation for a second message in the same sitting" do
+    open_chat
+    submit_message("First question")
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      messages = page.evaluate_script("document.querySelector('deep-chat').getMessages()")
+      found = messages.any? { |message| message["text"].to_s.include?("Hello from the test stream.") }
+      raise Capybara::ExpectationNotMet, "first answer not rendered" unless found
+    end
+
+    submit_message("Second question")
+    page.document.synchronize(Capybara.default_max_wait_time) do
+      raise Capybara::ExpectationNotMet, "second conversation created" unless AiChatConversation.count == 1
+    end
+
+    expect(AiChatConversation.count).to eq(1)
   end
 
   scenario "surfaces a stream error without leaving the page" do

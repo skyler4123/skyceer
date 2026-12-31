@@ -59,8 +59,8 @@ export const admin_system_admins_path = () => `/admin/system_admins`
 export const resend_invitation_admin_system_admin_path = (id) => `/admin/system_admins/${id}/resend_invitation`
 export const admin_ai_providers_path = () => `/admin/ai_providers`
 export const check_admin_ai_provider_path = (key) => `/admin/ai_providers/${key}/check`
-export const admin_ai_chat_messages_path = () => `/admin/ai_chat_messages`
-export const admin_ai_chat_message_path = (id) => `/admin/ai_chat_messages/${id}`
+export const admin_ai_chat_conversations_path = () => `/admin/ai_chat_conversations`
+export const admin_ai_chat_conversation_path = (id) => `/admin/ai_chat_conversations/${id}`
 // Company support tickets pool (docs/superpowers/plans/2026-11-26-company-ticket-visibility.md)
 export const admin_company_tickets_path = () => `/admin/company_tickets`
 export const admin_company_ticket_path = (id) => `/admin/company_tickets/${id}`
@@ -437,7 +437,6 @@ export const company_usage_path = (companyId) => `/companies/${companyId}/usage`
 export const company_faq_path = (companyId) => `/companies/${companyId}/faq`
 export const company_chat_path = (companyId) => `/companies/${companyId}/chat`
 export const company_chat_token_path = (companyId) => `/companies/${companyId}/chat/token`
-export const company_chat_message_path = (companyId) => `/companies/${companyId}/chat/messages`
 export const new_company_top_up_path = (companyId) => `/companies/${companyId}/top_ups/new`
 export const mock_qr_gateway_company_top_ups_path = (companyId) => `/companies/${companyId}/top_ups/mock_qr_gateway`
 export const mock_redirect_gateway_company_top_ups_path = (companyId) => `/companies/${companyId}/top_ups/mock_redirect_gateway`

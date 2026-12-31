@@ -9,7 +9,7 @@ audience: [employee]
 permissions: permission-based
 depth: quick
 related: [system-faq, system-help-center, coming-soon-chat-help-desk]
-last_verified: 2026-12-11
+last_verified: 2026-12-30
 ---
 
 # Chat
@@ -42,7 +42,8 @@ information such as bank details or identity numbers.
 
 Your messages appear on one side and the assistant's answers on the other. Answers stream in
 word by word and can contain headings, lists, and code blocks. The conversation lives only in
-this page: reloading or leaving the page clears it.
+this page: reloading or leaving the page clears it. Each visit starts a new conversation, so
+questions from different visits are grouped separately when platform staff review them.
 
 ## Buttons and destinations
 

@@ -26,14 +26,22 @@ Callbacks defined directly in the model file (not inherited from a concern).
 
 ---
 
+### AiChatConversation (`app/models/ai_chat_conversation.rb`)
+
+| Callback | Line | Method | Description |
+|----------|------|--------|-------------|
+| `before_validation :snapshot_names` | 46 | `snapshot_names` | Fills `company_name` / `employee_name` once when blank, so the conversation keeps readable attribution after staff/company deletion. Never overwrites an existing snapshot. |
+| `before_validation :normalize_labels` | 47 | `normalize_labels` | Trims, downcases, drops blanks, dedupes, caps each label at 40 characters, and keeps at most 12 labels. (Moved here from AiChatMessage when triage moved to the conversation.) |
+
+---
+
 ### AiChatMessage (`app/models/ai_chat_message.rb`)
 
 | Callback | Line | Method | Description |
 |----------|------|--------|-------------|
-| `before_validation :trim_content` | 52 | `trim_content` | Strips leading/trailing whitespace from `content`; blank content then fails the presence validation. |
-| `before_validation :snapshot_names` | 53 | `snapshot_names` | Fills `company_name` / `employee_name` once when blank, so the internal question log keeps readable attribution after staff/company deletion. Never overwrites an existing snapshot. |
-| `before_validation :normalize_labels` | 54 | `normalize_labels` | Trims, downcases, drops blanks, dedupes, caps each label at 40 characters, and keeps at most 12 labels. |
-| `before_validation :compute_content_fingerprint` | 55 | `compute_content_fingerprint` | Writes the SHA256 of the normalized (case/punctuation-insensitive) question so duplicate analysis can group the same question later. |
+| `before_validation :trim_content` | 41 | `trim_content` | Strips leading/trailing whitespace from `content`; blank content then fails the presence validation. |
+| `before_validation :snapshot_names` | 42 | `snapshot_names` | Fills `company_name` / `employee_name` once when blank, so the internal question log keeps readable attribution after staff/company deletion. Never overwrites an existing snapshot. |
+| `before_validation :compute_content_fingerprint` | 43 | `compute_content_fingerprint` | Writes the SHA256 of the normalized (case/punctuation-insensitive) question so duplicate analysis can group the same question later. |
 
 ---
 

@@ -287,6 +287,13 @@ func (a *app) handleStream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if question, ok := lastUserMessage(messages); ok {
+		if err := a.controlPlane.RecordMessage(ctx, bearerToken(r), question); err != nil {
+			status, _ := providerStatus(err)
+			log.Printf("ai stream record message failed employee=%s company=%s status=%d", principal.EmployeeID, principal.CompanyID, status)
+		}
+	}
+
 	config, err := a.configCache.Get(ctx)
 	if err != nil {
 		status, message := providerStatus(err)
@@ -404,6 +411,18 @@ func (a *app) lastReportedUsage() *Usage {
 
 	usage := a.lastUsage
 	return &usage
+}
+
+// lastUserMessage returns the newest user question in the validated
+// history — the only message Rails stores. Assistant turns are never
+// reported.
+func lastUserMessage(messages []Message) (string, bool) {
+	for i := len(messages) - 1; i >= 0; i-- {
+		if messages[i].Role == "user" {
+			return messages[i].Content, true
+		}
+	}
+	return "", false
 }
 
 func (a *app) validMessages(input []Message) ([]Message, error) {

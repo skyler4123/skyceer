@@ -85,6 +85,8 @@ class Admin::AiProvidersController < Admin::ApplicationController
   end
 
   # Local usage we own. Provider quota is not exposed by the Gemini API.
+  # Question counts come from stored user messages (reported by the Go
+  # streamer, persisted by the record job), so they lag by one job run.
   def usage_summary
     now = Time.current
 

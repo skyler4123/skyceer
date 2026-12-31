@@ -19,7 +19,7 @@ module Ai
       # move the chat model.
       MODEL = "gemini-3.5-flash-lite"
       BASE_URL = GEMINI_API_BASE_URL
-      TOKEN_TTL = 90
+      TOKEN_TTL = 300
       MAX_OUTPUT_TOKENS = 2_048
       TEMPERATURE = 0.6
 
@@ -29,6 +29,11 @@ module Ai
       # for everyone. Change these numbers, not the controller.
       REQUESTS_PER_MINUTE = 5
       QUESTIONS_PER_DAY = 50
+      # Solid Queue claims executions in priority ASC order (default 0), so
+      # a large positive value makes the audit-record job run last. Verified
+      # against solid_queue 1.7.2 (Execution.ordered, adapter reads
+      # active_job.priority) in the record-job spec.
+      MESSAGE_RECORD_PRIORITY = 100
 
       class << self
         # The provider payload the Go streamer caches. It is the only response

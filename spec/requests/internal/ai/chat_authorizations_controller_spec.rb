@@ -27,8 +27,34 @@ RSpec.describe "Internal::Ai::ChatAuthorizations", type: :request do
     expect(response.headers["Cache-Control"]).to include("no-store")
     expect(response.parsed_body).to eq(
       "employee_id" => employee.id,
-      "company_id" => company.id
+      "company_id" => company.id,
+      "conversation_id" => nil
     )
+  end
+
+  it "returns the conversation for a token carrying an owned conv claim" do
+    conversation = AiChatConversation.create!(company: company, employee: employee)
+    conv_token = Ai::Chat::Token.issue(
+      employee: employee, company: company, conversation_id: conversation.id
+    )
+
+    post_authorize(override: { "Authorization" => "Bearer #{conv_token}" })
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body["conversation_id"]).to eq(conversation.id)
+  end
+
+  it "rejects a token carrying a foreign conv claim" do
+    other_company = create(:company)
+    foreign = AiChatConversation.create!(company: other_company)
+    foreign_token = Ai::Chat::Token.issue(
+      employee: employee, company: company, conversation_id: foreign.id
+    )
+
+    post_authorize(override: { "Authorization" => "Bearer #{foreign_token}" })
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(response.parsed_body["errors"]).to eq([ "Unauthorized." ])
   end
 
   it "carries no conversation and no provider key" do

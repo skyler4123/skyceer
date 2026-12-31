@@ -1,15 +1,19 @@
-# Demo AI question log rows for the admin AI Questions page.
+# frozen_string_literal: true
+
+# Demo AI conversation rows for the admin AI Conversations page.
 #
 # Called by Seed::DemoService after companies are enriched, so employees exist.
-# Rows match the capture endpoint's shape (Companies::ChatsController#record_message):
-# one role: :user row per question, company/employee attribution, a UUID
-# conversation id, and metadata.model. The model callbacks fill name snapshots,
-# normalize labels, and compute content_fingerprint.
+# Creates five conversations per company holding user questions in the live
+# shape: one role: :user message per question under an AiChatConversation,
+# with triage (status/labels/notes/reviewer) on the conversation taken from
+# the group's last row. Model
+# callbacks fill name snapshots and compute content_fingerprint.
 #
 # Rotation is deterministic by row index (docs/INIT_AND_ENRICH.md): statuses,
 # labels, dates, reviewers, conversations, and question text never use sample/rand.
 class Seed::AiChatMessageService
   ROWS_PER_COMPANY = 10
+  CONVERSATION_SIZE = 2
 
   QUESTIONS = {
     "en" => [
@@ -59,29 +63,46 @@ class Seed::AiChatMessageService
     questions = QUESTIONS.fetch(language)
     employees = company.employees.where.not(business_type: :owner).to_a
     employees = company.employees.to_a if employees.empty?
-    conversation_ids = 4.times.map { SecureRandom.uuid }
+    row_employee = ->(i) { employees.any? ? employees[i % employees.length] : nil }
+    row_created_at = ->(i) { (i * 5 + 1).days.ago }
 
-    ROWS_PER_COMPANY.times.map do |i|
-      status = TRIAGE_STATUSES[i % TRIAGE_STATUSES.length]
-      reviewed = status != :unreviewed
-      created_at = (i * 5 + 1).days.ago
+    groups = (0...ROWS_PER_COMPANY).group_by { |i| i / CONVERSATION_SIZE }.values
 
-      AiChatMessage.create!(
+    groups.flat_map do |indices|
+      first_i = indices.first
+      last_i = indices.last
+      last_status = TRIAGE_STATUSES[last_i % TRIAGE_STATUSES.length]
+      reviewed = last_status != :unreviewed
+
+      conversation = AiChatConversation.create!(
         company: company,
-        employee: employees.any? ? employees[i % employees.length] : nil,
-        content: questions[i % questions.length],
-        conversation_id: conversation_ids[i / 3],
+        employee: row_employee.call(first_i),
         language: language,
-        role: :user,
-        triage_status: status,
-        labels: LABEL_SETS[i % LABEL_SETS.length],
-        notes: NOTES[status],
-        reviewed_by: reviewed ? reviewer_employee(reviewers[(company_index + i) % reviewers.length]) : nil,
-        reviewed_at: reviewed ? created_at + 1.hour : nil,
         metadata: { "model" => ::Ai::Chat::Config::MODEL },
-        created_at: created_at,
-        updated_at: created_at
+        triage_status: last_status,
+        labels: indices.flat_map { |i| LABEL_SETS[i % LABEL_SETS.length] },
+        notes: NOTES[last_status],
+        reviewed_by: reviewed ? reviewer_employee(reviewers[(company_index + last_i) % reviewers.length]) : nil,
+        reviewed_at: reviewed ? row_created_at.call(last_i) + 1.hour : nil,
+        message_count: indices.size,
+        last_message_at: row_created_at.call(last_i),
+        created_at: row_created_at.call(first_i) - 2.days,
+        updated_at: row_created_at.call(last_i)
       )
+
+      indices.map do |i|
+        AiChatMessage.create!(
+          company: company,
+          employee: row_employee.call(i),
+          content: questions[i % questions.length],
+          conversation: conversation,
+          language: language,
+          role: :user,
+          metadata: { "model" => ::Ai::Chat::Config::MODEL },
+          created_at: row_created_at.call(i),
+          updated_at: row_created_at.call(i)
+        )
+      end
     end
   end
   # Reviewers arrive as staff Users (demo service); rows store their

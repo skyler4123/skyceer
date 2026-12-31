@@ -22,8 +22,10 @@ const (
 // to the company, so the token carries no login user subject.
 type Claims struct {
 	Audience   string `json:"aud"`
-	EmployeeID string `json:"emp"`
-	CompanyID  string `json:"cid"`
+	EmployeeID     string `json:"emp"`
+	CompanyID      string `json:"cid"`
+	ConversationID string `json:"conv"`
+	Language       string `json:"lang"`
 	IssuedAt   int64  `json:"iat"`
 	ExpiresAt  int64  `json:"exp"`
 	JTI        string `json:"jti"`

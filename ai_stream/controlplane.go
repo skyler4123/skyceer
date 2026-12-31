@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -25,8 +26,9 @@ type SessionSetup struct {
 
 // Principal is the verified employee/company Rails returned for a token.
 type Principal struct {
-	EmployeeID string `json:"employee_id"`
-	CompanyID  string `json:"company_id"`
+	EmployeeID     string `json:"employee_id"`
+	CompanyID      string `json:"company_id"`
+	ConversationID string `json:"conversation_id"`
 }
 
 type apiError struct {
@@ -58,8 +60,9 @@ func NewControlPlane(baseURL, internalSecret, configSecret string) *ControlPlane
 }
 
 // Authorize trades the verified browser token for the current employee/company
-// state. It carries no conversation: Rails only confirms the employee still
-// belongs to the company, the company is not suspended, and AI is configured.
+// state. It carries no message text: Rails only confirms the employee still
+// belongs to the company, the company is not suspended, AI is configured, and
+// the token's conversation (if any) is theirs.
 func (c *ControlPlane) Authorize(ctx context.Context, token string) (*Principal, error) {
 	request, err := http.NewRequestWithContext(
 		ctx,
@@ -89,6 +92,46 @@ func (c *ControlPlane) Authorize(ctx context.Context, token string) (*Principal,
 	}
 
 	return &principal, nil
+}
+
+// RecordMessage reports the newest user question to Rails for audit
+// storage (a background job persists it). The streamer keeps no copy:
+// this is the only outbound call for the message, and callers treat
+// failure as non-fatal (the answer still streams). Tenant and
+// conversation identity come from the verified token claims on the
+// Rails side; the body carries content only.
+func (c *ControlPlane) RecordMessage(ctx context.Context, token string, content string) error {
+	payload, err := json.Marshal(struct {
+		Content string `json:"content"`
+	}{Content: content})
+	if err != nil {
+		return &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
+	}
+
+	request, err := http.NewRequestWithContext(
+		ctx,
+		http.MethodPost,
+		c.baseURL+"/internal/ai/chat_messages",
+		bytes.NewReader(payload),
+	)
+	if err != nil {
+		return &controlPlaneError{status: http.StatusBadGateway, message: "The AI assistant is unavailable."}
+	}
+
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("Accept", "application/json")
+	request.Header.Set("X-Internal-Auth", c.internalSecret)
+	request.Header.Set("Authorization", "Bearer "+token)
+
+	body, statusCode, err := c.do(request)
+	if err != nil {
+		return err
+	}
+	if statusCode == http.StatusAccepted || statusCode == http.StatusNoContent {
+		return nil
+	}
+
+	return c.errorFrom(statusCode, body)
 }
 
 // RuntimeConfig pulls the provider key, model, and limits Rails owns. The

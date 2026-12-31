@@ -9,10 +9,13 @@ require "openssl"
 #
 # Claims identify the Employee in their Company only (emp + cid) — chat
 # belongs to the company, so the login User is never in the token.
+# Optional conv (AiChatConversation id) and lang claims bind the token to
+# the conversation Rails minted for this page access and the capture
+# language; they are omitted for platform staff (nothing is stored).
 #
 # The browser never sees the provider key or the model: the Go service trades
 # this token for the internal config after verifying the signature. The token
-# is valid for AI_CHAT token TTL (90s) and is requested per message.
+# is valid for AI_CHAT token TTL (Config::TOKEN_TTL) and is requested per message.
 module Ai
   module Chat
     class Token
@@ -21,7 +24,7 @@ module Ai
       REQUIRED_CLAIMS = %w[emp cid jti].freeze
 
       class << self
-        def issue(employee:, company:, now: Time.current, audience: AUDIENCE)
+        def issue(employee:, company:, now: Time.current, audience: AUDIENCE, conversation_id: nil, language: nil)
           issued_at = now.to_i
           claims = {
             "aud" => audience,
@@ -31,6 +34,8 @@ module Ai
             "exp" => issued_at + Config::TOKEN_TTL,
             "jti" => SecureRandom.uuid
           }
+          claims["conv"] = conversation_id.to_s if conversation_id.present?
+          claims["lang"] = language.to_s if language.present?
 
           payload = Base64.urlsafe_encode64(JSON.generate(claims), padding: false)
           "#{VERSION}.#{payload}.#{signature_for(payload)}"
