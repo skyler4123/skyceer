@@ -392,3 +392,150 @@ func TestHandleStreamRejectsMissingToken(t *testing.T) {
 		t.Fatalf("status = %d", recorder.Code)
 	}
 }
+
+const testHelpCenterDoc = `---
+id: system-help-center
+title: Help Center
+kind: sidebar
+group: System
+sidebar_item: Help Center
+mobile: web-only
+last_verified: '2026-12-09'
+---
+
+# Help Center
+
+Contact support here.
+`
+
+// twoTurnPrompts streams a first question (selector picks hr-shifts) and a
+// vague follow-up whose selector stub picks only the Help Center. It returns
+// the answer system prompt and stacked content count captured per turn.
+func twoTurnPrompts(t *testing.T, followUp bool) (prompts []string, contents []int) {
+	t.Helper()
+
+	selectorCalls := 0
+	gemini := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, ":generateContent"):
+			selectorCalls++
+			w.Header().Set("Content-Type", "application/json")
+			if selectorCalls == 1 {
+				_, _ = w.Write([]byte(geminiTextResponse(`{"ids":["hr-shifts"],"follow_up":false}`)))
+			} else {
+				flag := "false"
+				if followUp {
+					flag = "true"
+				}
+				_, _ = w.Write([]byte(geminiTextResponse(`{"ids":["system-help-center"],"follow_up":` + flag + `}`)))
+			}
+		case strings.HasSuffix(r.URL.Path, ":streamGenerateContent"):
+			var captured geminiRequest
+			_ = json.NewDecoder(r.Body).Decode(&captured)
+			prompt := ""
+			if captured.SystemInstruction != nil {
+				prompt = captured.SystemInstruction.Parts[0].Text
+			}
+			prompts = append(prompts, prompt)
+			contents = append(contents, len(captured.Contents))
+			w.Header().Set("Content-Type", "text/event-stream")
+			_, _ = io.WriteString(w, "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hello\"}]}}]}\n\n")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer gemini.Close()
+
+	rails := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/internal/ai/chat_authorize":
+			_, _ = w.Write([]byte(`{"employee_id":"employee-1","company_id":"company-1","conversation_id":"conversation-1"}`))
+		case "/internal/ai/runtime_config":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(runtimeConfigJSON(gemini.URL, "key-1")))
+		case "/internal/ai/chat_messages":
+			w.WriteHeader(http.StatusAccepted)
+			_, _ = w.Write([]byte(`{}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer rails.Close()
+
+	config := testConfigWithRails(rails.URL)
+	config.maxMessages = 10
+	config.maxChars = 10_000
+	files := testCorpusFiles()
+	files["pages/system/help-center.md"] = testHelpCenterDoc
+	config.docsDir = writeCorpus(t, files)
+	application := newApp(config)
+
+	first := streamRequest(t, application, `{"messages":[{"role":"user","content":"How do shifts work?"}]}`)
+	if first.Code != http.StatusOK {
+		t.Fatalf("first status = %d, body = %s", first.Code, first.Body.String())
+	}
+
+	second := streamRequest(t, application, `{"messages":[{"role":"user","content":"How do shifts work?"},{"role":"assistant","content":"Shifts are planned in HR."},{"role":"user","content":"can you tell me more about it"}]}`)
+	if second.Code != http.StatusOK {
+		t.Fatalf("second status = %d, body = %s", second.Code, second.Body.String())
+	}
+
+	if len(prompts) != 2 {
+		t.Fatalf("captured turns = %d, want 2", len(prompts))
+	}
+
+	return prompts, contents
+}
+
+func TestStreamCarriesForwardSelectionOnFollowUpDeflection(t *testing.T) {
+	prompts, contents := twoTurnPrompts(t, true)
+
+	if contents[1] != 3 {
+		t.Fatalf("second answer contents = %d, want the full stacked history (3)", contents[1])
+	}
+	if !strings.Contains(prompts[0], "## Documentation: HR: shifts & attendance") {
+		t.Fatalf("first prompt missing the shifts page:\n%s", prompts[0])
+	}
+	if !strings.Contains(prompts[1], "## Documentation: HR: shifts & attendance") {
+		t.Fatalf("follow-up prompt lost the previous topic:\n%s", prompts[1])
+	}
+	if strings.Contains(prompts[1], "Contact support here.") {
+		t.Fatal("follow-up prompt routed to the Help Center page instead of carrying the topic forward")
+	}
+}
+
+func TestStreamDoesNotCarryForwardWhenNotFollowUp(t *testing.T) {
+	prompts, _ := twoTurnPrompts(t, false)
+
+	if !strings.Contains(prompts[1], "Contact support here.") {
+		t.Fatal("non-follow-up turn lost its explicit Help Center selection")
+	}
+	if strings.Contains(prompts[1], "## Documentation: HR: shifts & attendance") {
+		t.Fatal("non-follow-up turn wrongly carried the previous topic forward")
+	}
+}
+
+func TestCarryForwardHelpers(t *testing.T) {
+	deflection := []struct {
+		entries []CatalogEntry
+		want    bool
+	}{
+		{nil, false},
+		{[]CatalogEntry{{ID: "system-help-center"}}, true},
+		{[]CatalogEntry{{ID: "system-help-center"}, {ID: "system-faq"}}, true},
+		{[]CatalogEntry{{ID: "system-help-center"}, {ID: "a-page"}}, false},
+		{[]CatalogEntry{{ID: "a-page"}}, false},
+	}
+	for _, tc := range deflection {
+		if got := isDeflectionSelection(tc.entries); got != tc.want {
+			t.Errorf("isDeflectionSelection(%v) = %v, want %v", selectedIDs(tc.entries), got, tc.want)
+		}
+	}
+
+	if hasAssistantTurn([]Message{{Role: "user", Content: "Hi"}}) {
+		t.Error("hasAssistantTurn true for a first exchange")
+	}
+	if !hasAssistantTurn([]Message{{Role: "user", Content: "Hi"}, {Role: "assistant", Content: "Hello"}}) {
+		t.Error("hasAssistantTurn false after an assistant turn")
+	}
+}

@@ -26,8 +26,9 @@ const replyRules = `## Reply rules
   System > Help Center instead of guessing.`
 
 const noMatchNote = `## No matching page
-No product page was selected for this question. If the assistant rules and navigation map above do not
-answer it, say you do not have that information and point to System > Help Center. Do not guess.`
+No product page was selected for this question. If this is a follow-up to a topic already answered above,
+continue that explanation simply instead of deflecting. Otherwise, if the assistant rules and navigation
+map above do not answer it, say you do not have that information and point to System > Help Center. Do not guess.`
 
 const truncationOmission = "\n\n[Context shortened. Ask about one screen at a time.]"
 

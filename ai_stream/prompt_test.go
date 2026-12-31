@@ -90,6 +90,18 @@ func TestPromptAddsNoMatchNoteOnlyForQuestions(t *testing.T) {
 	}
 }
 
+func TestNoMatchNoteContinuesFollowUps(t *testing.T) {
+	corpus := catalogCorpus(t)
+	text := BuildPrompt(corpus, nil, true)
+
+	if !strings.Contains(text, "already answered above") {
+		t.Fatalf("no-match note does not continue follow-ups:\n%s", text)
+	}
+	if !strings.Contains(text, "continue that explanation") {
+		t.Fatalf("no-match note does not continue follow-ups:\n%s", text)
+	}
+}
+
 func TestPromptTruncatesAtMaxChars(t *testing.T) {
 	original := maxPromptChars
 	maxPromptChars = 300

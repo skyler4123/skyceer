@@ -30,7 +30,7 @@ func geminiTextResponse(text string) string {
 	return string(encoded)
 }
 
-func TestSelectorSendsRecentTurnsAndCatalog(t *testing.T) {
+func TestSelectorSendsWholeConversationAndCatalog(t *testing.T) {
 	var prompt string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -70,16 +70,29 @@ func TestSelectorSendsRecentTurnsAndCatalog(t *testing.T) {
 		{Role: "user", Content: "How do I start?"},
 	}
 
-	ids := selector.Select(context.Background(), messages, selectorCatalog(t))
+	selection := selector.Select(context.Background(), messages, selectorCatalog(t))
+	ids := selection.IDs
 
 	if len(ids) != 2 || ids[0] != "a-page" || ids[1] != "faq-start" {
 		t.Fatalf("ids = %v", ids)
 	}
-	if strings.Contains(prompt, "old question") {
-		t.Fatal("selector sent more than the last four turns")
+	if selection.FollowUp {
+		t.Fatal("follow_up parsed true from a response without the flag")
+	}
+	if !strings.Contains(prompt, "user: old question that should not travel") {
+		t.Fatal("selector dropped the earliest user question from the transcript")
 	}
 	if !strings.Contains(prompt, "user: How do I start?") {
 		t.Fatalf("prompt is missing the latest turn:\n%s", prompt)
+	}
+	if !strings.Contains(prompt, "earliest user question") {
+		t.Fatal("prompt is missing the pronoun-resolution rule")
+	}
+	if !strings.Contains(prompt, "only when the user asks for support") {
+		t.Fatal("prompt is missing the Help Center routing rule")
+	}
+	if !strings.Contains(prompt, `Set "follow_up" to true`) {
+		t.Fatal("prompt is missing the follow_up flag instruction")
 	}
 	if !strings.Contains(prompt, "[page] a-page | Alpha Page") {
 		t.Fatal("prompt is missing the catalog")
@@ -103,10 +116,13 @@ func TestSelectorTruncatesLongMessages(t *testing.T) {
 	defer server.Close()
 
 	selector := &Selector{Client: server.Client(), Model: "gemini-test", BaseURL: server.URL}
-	selector.Select(context.Background(), []Message{{Role: "user", Content: strings.Repeat("x", 600)}}, selectorCatalog(t))
+	selector.Select(context.Background(), []Message{{Role: "user", Content: strings.Repeat("x", 1100)}}, selectorCatalog(t))
 
-	if strings.Contains(prompt, strings.Repeat("x", 501)) {
-		t.Fatal("a long message was not truncated")
+	if strings.Contains(prompt, strings.Repeat("x", 1001)) {
+		t.Fatal("a long message was not truncated at 1,000 chars")
+	}
+	if !strings.Contains(prompt, strings.Repeat("x", 900)) {
+		t.Fatal("a long message was truncated below 1,000 chars")
 	}
 	if !strings.Contains(prompt, "...") {
 		t.Fatal("truncated message has no omission marker")
@@ -120,7 +136,7 @@ func TestSelectorDropsUnknownAndDuplicates(t *testing.T) {
 	defer server.Close()
 
 	selector := &Selector{Client: server.Client(), Model: "gemini-test", BaseURL: server.URL}
-	ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t))
+	ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t)).IDs
 
 	if len(ids) != 4 {
 		t.Fatalf("ids = %v, want the four known ids", ids)
@@ -134,8 +150,8 @@ func TestSelectorReturnsEmptyOnInvalidJSON(t *testing.T) {
 	defer server.Close()
 
 	selector := &Selector{Client: server.Client(), Model: "gemini-test", BaseURL: server.URL}
-	if ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t)); len(ids) != 0 {
-		t.Fatalf("ids = %v, want empty", ids)
+	if selection := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t)); len(selection.IDs) != 0 || selection.FollowUp {
+		t.Fatalf("selection = %+v, want empty", selection)
 	}
 }
 
@@ -146,8 +162,8 @@ func TestSelectorReturnsEmptyOnHTTPError(t *testing.T) {
 	defer server.Close()
 
 	selector := &Selector{Client: server.Client(), Model: "gemini-test", BaseURL: server.URL}
-	if ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t)); len(ids) != 0 {
-		t.Fatalf("ids = %v, want empty", ids)
+	if selection := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t)); len(selection.IDs) != 0 || selection.FollowUp {
+		t.Fatalf("selection = %+v, want empty", selection)
 	}
 }
 
@@ -158,7 +174,7 @@ func TestSelectorAcceptsAlternateKeys(t *testing.T) {
 	defer server.Close()
 
 	selector := &Selector{Client: server.Client(), Model: "gemini-test", BaseURL: server.URL}
-	ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t))
+	ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t)).IDs
 
 	if len(ids) != 1 || ids[0] != "z-page" {
 		t.Fatalf("ids = %v", ids)
@@ -172,9 +188,42 @@ func TestSelectorReadsTheWholeTextBody(t *testing.T) {
 	defer server.Close()
 
 	selector := &Selector{Client: server.Client(), Model: "gemini-test", BaseURL: server.URL}
-	ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t))
+	ids := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t)).IDs
 
 	if len(ids) != 1 || ids[0] != "a-page" {
 		t.Fatalf("ids = %v", ids)
+	}
+}
+
+func TestSelectorParsesFollowUpFlag(t *testing.T) {
+	cases := []struct {
+		name     string
+		response string
+		want     bool
+	}{
+		{"true", `{"ids":["a-page"],"follow_up":true}`, true},
+		{"false", `{"ids":["a-page"],"follow_up":false}`, false},
+		{"absent", `{"ids":["a-page"]}`, false},
+		{"non-boolean", `{"ids":["a-page"],"follow_up":"yes"}`, false},
+		{"alternate key with flag", `{"pages":["a-page"],"follow_up":true}`, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(geminiTextResponse(tc.response)))
+			}))
+			defer server.Close()
+
+			selector := &Selector{Client: server.Client(), Model: "gemini-test", BaseURL: server.URL}
+			selection := selector.Select(context.Background(), []Message{{Role: "user", Content: "hi"}}, selectorCatalog(t))
+
+			if selection.FollowUp != tc.want {
+				t.Fatalf("follow_up = %v, want %v", selection.FollowUp, tc.want)
+			}
+			if len(selection.IDs) != 1 || selection.IDs[0] != "a-page" {
+				t.Fatalf("ids = %v, want [a-page]", selection.IDs)
+			}
+		})
 	}
 }

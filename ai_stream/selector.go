@@ -15,17 +15,17 @@ import (
 )
 
 const (
-	selectorTimeout        = 4 * time.Second
-	selectorRecentMessages = 4
-	selectorMessageChars   = 500
-	selectorMaxTokens      = 256
+	selectorTimeout      = 4 * time.Second
+	selectorMessageChars = 1000
+	selectorMaxTokens    = 256
 )
 
 // Selector picks the documentation entries that answer the current
 // conversation. This is a routing call, not the answer: it sends a compact
-// catalog plus the last few turns to the chat model and expects JSON ids. It
-// never fails the stream — an empty list makes the prompt fall back to the base
-// rules and navigation map, which is a safe answer rather than an error.
+// catalog plus the whole session transcript (bounded by the stream request
+// caps) to the chat model and expects JSON ids plus a follow_up flag. It
+// never fails the stream — an empty list makes the prompt fall back to the
+// base rules and navigation map, which is a safe answer rather than an error.
 type Selector struct {
 	Client  *http.Client
 	Model   string
@@ -34,10 +34,19 @@ type Selector struct {
 	Timeout time.Duration
 }
 
-func (s *Selector) Select(ctx context.Context, messages []Message, catalog *Catalog) []string {
+// Selection is one routing result: the validated catalog ids, and whether
+// the latest user message continues an earlier topic in the conversation
+// (the model decides, in whatever language the user wrote — Go never
+// pattern-matches user text to detect follow-ups).
+type Selection struct {
+	IDs      []string
+	FollowUp bool
+}
+
+func (s *Selector) Select(ctx context.Context, messages []Message, catalog *Catalog) Selection {
 	conversation := selectorConversation(messages)
 	if !hasUserMessage(conversation) {
-		return nil
+		return Selection{}
 	}
 
 	timeout := s.Timeout
@@ -49,17 +58,17 @@ func (s *Selector) Select(ctx context.Context, messages []Message, catalog *Cata
 	defer cancel()
 
 	started := time.Now()
-	ids, err := s.selectIDs(requestContext, conversation, catalog)
+	selection, err := s.selectIDs(requestContext, conversation, catalog)
 	if err != nil {
 		log.Printf("[chatbot] selector failed: %v", err)
-		return nil
+		return Selection{}
 	}
 
-	log.Printf("[chatbot] selector ids=%s elapsed_ms=%d", strings.Join(ids, ","), time.Since(started).Milliseconds())
-	return ids
+	log.Printf("[chatbot] selector ids=%s follow_up=%t elapsed_ms=%d", strings.Join(selection.IDs, ","), selection.FollowUp, time.Since(started).Milliseconds())
+	return selection
 }
 
-func (s *Selector) selectIDs(ctx context.Context, conversation []Message, catalog *Catalog) ([]string, error) {
+func (s *Selector) selectIDs(ctx context.Context, conversation []Message, catalog *Catalog) (Selection, error) {
 	body, err := json.Marshal(geminiRequest{
 		Contents: []geminiContent{{
 			Role:  "user",
@@ -71,7 +80,7 @@ func (s *Selector) selectIDs(ctx context.Context, conversation []Message, catalo
 		},
 	})
 	if err != nil {
-		return nil, errors.New("could not prepare the routing request")
+		return Selection{}, errors.New("could not prepare the routing request")
 	}
 
 	endpoint := strings.TrimRight(s.BaseURL, "/") +
@@ -79,7 +88,7 @@ func (s *Selector) selectIDs(ctx context.Context, conversation []Message, catalo
 
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
-		return nil, errors.New("could not prepare the routing request")
+		return Selection{}, errors.New("could not prepare the routing request")
 	}
 
 	request.Header.Set("Content-Type", "application/json")
@@ -93,46 +102,45 @@ func (s *Selector) selectIDs(ctx context.Context, conversation []Message, catalo
 
 	response, err := client.Do(request)
 	if err != nil {
-		return nil, err
+		return Selection{}, err
 	}
 	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 64<<10))
-		return nil, fmt.Errorf("routing call failed (HTTP %d)", response.StatusCode)
+		return Selection{}, fmt.Errorf("routing call failed (HTTP %d)", response.StatusCode)
 	}
 
 	raw, err := io.ReadAll(io.LimitReader(response.Body, 1<<20))
 	if err != nil {
-		return nil, err
+		return Selection{}, err
 	}
 
 	var chunk geminiChunk
 	if err := json.Unmarshal(raw, &chunk); err != nil {
-		return nil, err
+		return Selection{}, err
 	}
 
-	return catalogIDs(chunkText(chunk), catalog), nil
+	return parseSelection(chunkText(chunk), catalog), nil
 }
 
 func selectorPrompt(conversation []Message, catalog *Catalog) string {
-	transcript := make([]string, 0, selectorRecentMessages)
-	recent := conversation
-	if len(recent) > selectorRecentMessages {
-		recent = recent[len(recent)-selectorRecentMessages:]
-	}
-	for _, message := range recent {
+	transcript := make([]string, 0, len(conversation))
+	for _, message := range conversation {
 		transcript = append(transcript, message.Role+": "+truncateRunes(message.Content, selectorMessageChars))
 	}
 
 	return fmt.Sprintf(`You route questions to the app product documentation.
 Choose at most %d catalog ids that answer the user's question, including every part of it.
 Use the recent conversation to resolve follow-ups such as "and how?" or "what about mobile?".
+Resolve pronouns such as "it" and "that", and requests like "tell me more about it", against the earliest user question in the conversation, not against the assistant's last message (especially not a deflection to Help Center).
+Route to a Help Center or FAQ page only when the user asks for support or contact help.
+Set "follow_up" to true when the latest user message continues an earlier topic (pronouns, "more", "and how?", short fragments — in any language the user writes) and that topic's pages are the ones needed; set it to false for a new topic and for explicit support/contact/FAQ requests.
 For how-to, set-up, or use questions that span several screens, include the concept or task entry and every related page needed to answer the whole workflow, up to the five-id limit.
 The user may write in Vietnamese; match meaning, not words.
 If the user writes in Vietnamese or asks for a label/translation, include ui-labels so screen, button, and status names use the official translations.
 If no product page is relevant, return an empty list.
-Return strict JSON only: {"ids":["..."]}
+Return strict JSON only: {"ids":["..."],"follow_up":true}
 Do not explain, do not use markdown, and never invent an id.
 
 Catalog:
@@ -142,19 +150,23 @@ Recent conversation:
 %s`, maxSelected, catalog.PromptText(), strings.Join(transcript, "\n"))
 }
 
-// catalogIDs extracts the JSON object from the model text, accepts the id keys
-// the model has used over time, and validates them against the catalog.
-func catalogIDs(text string, catalog *Catalog) []string {
+// parseSelection extracts the JSON object from the model text, accepts the id
+// keys the model has used over time, validates ids against the catalog, and
+// reads the follow_up flag (absent or non-boolean means false, so a model
+// that ignores the flag simply never triggers carry-forward).
+func parseSelection(text string, catalog *Catalog) Selection {
 	start := strings.Index(text, "{")
 	end := strings.LastIndex(text, "}")
 	if start < 0 || end <= start {
-		return []string{}
+		return Selection{}
 	}
 
 	var payload map[string]any
 	if err := json.Unmarshal([]byte(text[start:end+1]), &payload); err != nil {
-		return []string{}
+		return Selection{}
 	}
+
+	followUp, _ := payload["follow_up"].(bool)
 
 	var raw []any
 	for _, key := range []string{"ids", "pages", "entries"} {
@@ -171,7 +183,7 @@ func catalogIDs(text string, catalog *Catalog) []string {
 	}
 
 	if raw == nil {
-		return []string{}
+		return Selection{FollowUp: followUp}
 	}
 
 	ids := make([]string, 0, len(raw))
@@ -185,7 +197,7 @@ func catalogIDs(text string, catalog *Catalog) []string {
 		result = append(result, entry.ID)
 	}
 
-	return result
+	return Selection{IDs: result, FollowUp: followUp}
 }
 
 func selectorConversation(messages []Message) []Message {
