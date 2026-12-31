@@ -217,6 +217,8 @@ development:
 | `MISSION_CONTROL_USER` | `MISSION_CONTROL_USER` | `mission_control_user` | `dev` | `mission_control.rb` |
 | `MISSION_CONTROL_PASSWORD` | `MISSION_CONTROL_PASSWORD` | `mission_control_password` | `secret` | `mission_control.rb` |
 | `SMTP_ADDRESS` | `SMTP_ADDRESS` | `smtp_address` | `localhost` | `config/environments/development.rb` (dev mail → Mailpit service in Docker) |
+| `RESEND_API_KEY` | `RESEND_API_KEY` | `resend_api_key` | none — credential only (production real key; empty/nil in development and test) | `config/initializers/mailer.rb` (production Resend SMTP password; unused in dev/test) |
+| `MAIL_FROM_ADDRESS` | `MAIL_FROM_ADDRESS` | `mail_from_address` | `no-reply@skyceer.com` | `app/mailers/application_mailer.rb` (system sender in every environment) |
 | `TEST_ENV_NUMBER` | `TEST_ENV_NUMBER` | — | `""` | `meilisearch.rb`, `config/redis/shared.yml`, `spec/retry_helper.rb` (set per parallel worker) |
 
 `CANONICAL_BASE_URL`, `JOB_CONCURRENCY`, and `TEST_ENV_NUMBER` are deliberately **not**

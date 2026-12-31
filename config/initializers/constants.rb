@@ -166,6 +166,20 @@ MISSION_CONTROL_PASSWORD = resolve_env.("MISSION_CONTROL_PASSWORD", "secret")
 # the localhost default only applies outside Docker.
 SMTP_ADDRESS = resolve_env.("SMTP_ADDRESS", "localhost")
 
+# --- Transactional email (config/initializers/mailer.rb) ---
+# Resend API key (SMTP password). No coded default: production credentials
+# hold the real key; development/test credentials carry resend_api_key
+# empty, so the constant resolves nil there and no real mail is ever sent
+# from those environments (dev uses Mailpit, test uses :test delivery).
+RESEND_API_KEY = resolve_env.("RESEND_API_KEY")
+
+# System sender address shown on every transactional mail
+# (ApplicationMailer formats it with SYSTEM_NAME as the display name).
+# Provider-neutral on purpose: the same default applies in production
+# (Resend) and locally (Mailpit/test capture), nothing leaves the machine
+# outside production.
+MAIL_FROM_ADDRESS = resolve_env.("MAIL_FROM_ADDRESS", "no-reply@skyceer.com")
+
 # --- Test harness / runtime flags ---
 # Parallel worker isolation: the Redis DB, the Meilisearch index suffix,
 # and the retry hooks all derive from this id (set per worker by

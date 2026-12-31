@@ -129,7 +129,10 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   & tenant export).
 - [ ] **PDP-7 · Sub-processor register** — maintained register (vendor,
   region, data classes, DPA/no-training status, transfer mechanism, change
-  notifications) instead of the prose list in the policy; fonts are already
+  notifications) instead of the prose list in the policy. Resend is the
+  production transactional-email sub-processor (added 2026-12-31; receives
+  recipient addresses and token-link mail content) and is pending its
+  register entry here; fonts are already
   self-hosted (2026-12-10) — subset the 4 MB Material Symbols file to used
   glyphs only if repo/perf demands it. The future Email
   Marketing feature must check `ConsentRecord.granted?(user, "marketing")`
@@ -156,8 +159,7 @@ chatbot corpus v14. Everything below is **not** implemented yet.
   unpublish infra ports (5432/7700/6379/8000), protect/remove Traefik dashboard,
   real TLS certs; declare droplet legs (Meilisearch/Valkey/Centrifugo/SQLite
   cable-cache volumes) in the data-flow map; verify managed-backup retention
-  days + SG region against the published 90-day policy wording; configure
-  production SMTP (currently unset). Update `config/legal/*.md` provider wording
+  days + SG region against the published 90-day policy wording. Update `config/legal/*.md` provider wording
   + policy versions (and the matching Ruby version constants), PDP doc §§4.3/5, STORAGE/deployment docs, chatbot privacy
   page (corpus bump). Cross-ref PDP-3 (dossiers) and PDP-7 (register).
 

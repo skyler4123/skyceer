@@ -34,6 +34,13 @@ RSpec.describe UserMailer, type: :mailer do
   end
 
   describe "#password_reset" do
+    it "sends from the system no-reply address" do
+      mail = described_class.with(user: user).password_reset
+
+      expect(mail.from).to eq([ "no-reply@skyceer.com" ])
+      expect(mail[:from].decoded).to include("Skyceer <no-reply@skyceer.com>")
+    end
+
     it "quotes the same 15-minute expiry without hardcoding 20 minutes" do
       mail = described_class.with(user: user).password_reset
 

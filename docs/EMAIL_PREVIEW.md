@@ -1,9 +1,11 @@
 # Dev email preview — Mailpit inbox + Rails mail previews
 
 > **Scope**: local development only. Nothing here runs in production or test:
-> `config/environments/production.rb` and `test.rb` keep their own delivery
-> settings, and the `mailpit` service exists only in `docker-compose.yml`
-> (never `docker-compose.production.yml`).
+> production delivers through Resend SMTP (`config/initializers/mailer.rb`),
+> test uses `:test` capture, and the `mailpit` service exists only in
+> `docker-compose.yml` (never `docker-compose.production.yml`). Every
+> environment renders the same system from-address (`MAIL_FROM_ADDRESS`,
+> `no-reply@skyceer.com`); only production leaves the machine.
 
 Two complementary ways to see the email the app sends, without a real mailbox:
 
@@ -65,6 +67,8 @@ addresses, and never copy production data into the dev database to preview it.
 
 ## Not covered here
 
-Production SMTP is a separate, still-open item (`docs/TODO.md`): production
-delivery settings remain commented out in `config/environments/production.rb`.
-This doc only makes *development* mail visible.
+Production delivery is Resend SMTP, configured in
+`config/initializers/mailer.rb` from the production `resend_api_key`
+credential (development/test credentials carry it empty, so no real mail
+can be sent from those environments). This doc only makes *development*
+mail visible; never point a preview or a dev flow at the production key.

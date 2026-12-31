@@ -134,7 +134,8 @@ slot attributes; existing documents are rebuilt with the transform).
 
 Hosting or tooling outside Vietnam **is** a cross-border transfer (brief):
 non-VN application/database hosting, object storage (e.g. Cloudflare R2 —
-see `docs/STORAGE.md`), email providers, payment gateways, and AI providers
+see `docs/STORAGE.md`), email providers (production: Resend, since
+2026-12-31), payment gateways, and AI providers
 (see `docs/AI_PROVIDERS.md`, `docs/AI_CHAT.md`).
 
 - Any new recipient of personal data triggers the STOP gate (§6): purpose,

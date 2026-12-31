@@ -23,6 +23,7 @@ RSpec.describe "Environment-backed constants" do
     RUSTFS_ACCESS_KEY_ID RUSTFS_SECRET_ACCESS_KEY RUSTFS_ENDPOINT_URL
     RUSTFS_PUBLIC_ENDPOINT_URL
     MISSION_CONTROL_USER MISSION_CONTROL_PASSWORD SMTP_ADDRESS
+    RESEND_API_KEY MAIL_FROM_ADDRESS
     TEST_ENV_NUMBER
   ].freeze
 
@@ -119,6 +120,37 @@ RSpec.describe "Environment-backed constants" do
           "RUSTFS_PUBLIC_ENDPOINT_URL" => nil
         )
       ).to eq("http://storage:9000")
+    end
+  end
+
+  describe "RESEND_API_KEY" do
+    # Credential-only (production holds the real key; test credentials
+    # carry resend_api_key empty), so an unset ENV resolves to nil and
+    # test delivery stays :test — no real mail from the suite.
+    it "resolves to nil when ENV is unset and the test credential is empty" do
+      expect(
+        constant_from_runner("print RESEND_API_KEY.inspect", "RESEND_API_KEY" => nil)
+      ).to eq("nil")
+    end
+
+    it "prefers ENV over the credential" do
+      expect(
+        constant_from_runner("print RESEND_API_KEY", "RESEND_API_KEY" => "env-key")
+      ).to eq("env-key")
+    end
+  end
+
+  describe "MAIL_FROM_ADDRESS" do
+    it "defaults to the system no-reply address when ENV and credential are unset" do
+      expect(
+        constant_from_runner("print MAIL_FROM_ADDRESS", "MAIL_FROM_ADDRESS" => nil)
+      ).to eq("no-reply@skyceer.com")
+    end
+
+    it "prefers ENV over the default" do
+      expect(
+        constant_from_runner("print MAIL_FROM_ADDRESS", "MAIL_FROM_ADDRESS" => "mail@env.test")
+      ).to eq("mail@env.test")
     end
   end
 
