@@ -38,6 +38,8 @@ SHELL_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY="${CENTRIFUGO_TOKEN_HMAC_SECRET_KEY:-}"
 SHELL_CENTRIFUGO_ADMIN_PASSWORD="${CENTRIFUGO_ADMIN_PASSWORD:-}"
 SHELL_CENTRIFUGO_ADMIN_SECRET="${CENTRIFUGO_ADMIN_SECRET:-}"
 SHELL_MEILISEARCH_API_KEY="${MEILISEARCH_API_KEY:-}"
+SHELL_RUSTFS_ACCESS_KEY_ID="${RUSTFS_ACCESS_KEY_ID:-}"
+SHELL_RUSTFS_SECRET_ACCESS_KEY="${RUSTFS_SECRET_ACCESS_KEY:-}"
 
 DRY_RUN=0
 SEEN_SEPARATOR=0
@@ -87,6 +89,15 @@ See .env.example placeholders. Every missing key is listed before exit:
   CENTRIFUGO_ADMIN_SECRET             Centrifugo dashboard only
   MEILISEARCH_API_KEY                 meilisearch container
                                       (MEILI_MASTER_KEY)
+  RUSTFS_ACCESS_KEY_ID                storage container (RUSTFS_ROOT_USER;
+                                      must match the rustfs_access_key_id
+                                      production credential and the
+                                      already-initialized volume)
+  RUSTFS_SECRET_ACCESS_KEY            storage container
+                                      (RUSTFS_ROOT_PASSWORD; must match the
+                                      rustfs_secret_access_key production
+                                      credential and the already-initialized
+                                      volume)
 
 Options:
   --dry-run  Print the compose command (all secrets redacted); run none of it.
@@ -129,6 +140,8 @@ DOTENV_CENTRIFUGO_TOKEN_HMAC_SECRET_KEY=""
 DOTENV_CENTRIFUGO_ADMIN_PASSWORD=""
 DOTENV_CENTRIFUGO_ADMIN_SECRET=""
 DOTENV_MEILISEARCH_API_KEY=""
+DOTENV_RUSTFS_ACCESS_KEY_ID=""
+DOTENV_RUSTFS_SECRET_ACCESS_KEY=""
 
 strip_quotes() {
   local value="$1"
@@ -180,6 +193,12 @@ if [[ -f "$ENV_FILE" ]]; then
       MEILISEARCH_API_KEY=*|export\ MEILISEARCH_API_KEY=*)
         DOTENV_MEILISEARCH_API_KEY="$(strip_quotes "${line#*=}")"
         ;;
+      RUSTFS_ACCESS_KEY_ID=*|export\ RUSTFS_ACCESS_KEY_ID=*)
+        DOTENV_RUSTFS_ACCESS_KEY_ID="$(strip_quotes "${line#*=}")"
+        ;;
+      RUSTFS_SECRET_ACCESS_KEY=*|export\ RUSTFS_SECRET_ACCESS_KEY=*)
+        DOTENV_RUSTFS_SECRET_ACCESS_KEY="$(strip_quotes "${line#*=}")"
+        ;;
     esac
   done < "$ENV_FILE"
 else
@@ -205,6 +224,8 @@ CENTRIFUGO_TOKEN_HMAC_SECRET_KEY="$(pick_env "$SHELL_CENTRIFUGO_TOKEN_HMAC_SECRE
 CENTRIFUGO_ADMIN_PASSWORD="$(pick_env "$SHELL_CENTRIFUGO_ADMIN_PASSWORD" "$DOTENV_CENTRIFUGO_ADMIN_PASSWORD")"
 CENTRIFUGO_ADMIN_SECRET="$(pick_env "$SHELL_CENTRIFUGO_ADMIN_SECRET" "$DOTENV_CENTRIFUGO_ADMIN_SECRET")"
 MEILISEARCH_API_KEY="$(pick_env "$SHELL_MEILISEARCH_API_KEY" "$DOTENV_MEILISEARCH_API_KEY")"
+RUSTFS_ACCESS_KEY_ID="$(pick_env "$SHELL_RUSTFS_ACCESS_KEY_ID" "$DOTENV_RUSTFS_ACCESS_KEY_ID")"
+RUSTFS_SECRET_ACCESS_KEY="$(pick_env "$SHELL_RUSTFS_SECRET_ACCESS_KEY" "$DOTENV_RUSTFS_SECRET_ACCESS_KEY")"
 
 # --------------------------------------------------------------------------
 # Required-ENV checker: one canonical list drives the gate and the log.
@@ -224,6 +245,8 @@ REQUIRED_ENV=(
   CENTRIFUGO_ADMIN_PASSWORD
   CENTRIFUGO_ADMIN_SECRET
   MEILISEARCH_API_KEY
+  RUSTFS_ACCESS_KEY_ID
+  RUSTFS_SECRET_ACCESS_KEY
 )
 
 echo "Checking required ENV in .env..."
@@ -255,7 +278,7 @@ echo "Compose: $COMPOSE_FILE"
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo ""
   echo "Dry run — would run:"
-  echo "  WEB_JOB_IMAGE_NAME='$WEB_JOB_IMAGE_NAME' RAILS_MASTER_KEY='********' POSTGRES_USER='********' POSTGRES_PASSWORD='********' POSTGRES_QUEUE_USER='********' POSTGRES_QUEUE_PASSWORD='********' CENTRIFUGO_API_KEY='********' CENTRIFUGO_TOKEN_HMAC_SECRET_KEY='********' CENTRIFUGO_ADMIN_PASSWORD='********' CENTRIFUGO_ADMIN_SECRET='********' MEILISEARCH_API_KEY='********' docker compose -f docker-compose.production.yml up -d --force-recreate ${UP_ARGS[*]:-}"
+  echo "  WEB_JOB_IMAGE_NAME='$WEB_JOB_IMAGE_NAME' RAILS_MASTER_KEY='********' POSTGRES_USER='********' POSTGRES_PASSWORD='********' POSTGRES_QUEUE_USER='********' POSTGRES_QUEUE_PASSWORD='********' CENTRIFUGO_API_KEY='********' CENTRIFUGO_TOKEN_HMAC_SECRET_KEY='********' CENTRIFUGO_ADMIN_PASSWORD='********' CENTRIFUGO_ADMIN_SECRET='********' MEILISEARCH_API_KEY='********' RUSTFS_ACCESS_KEY_ID='********' RUSTFS_SECRET_ACCESS_KEY='********' docker compose -f docker-compose.production.yml up -d --force-recreate ${UP_ARGS[*]:-}"
   echo "Dry run complete — nothing was started."
   exit 0
 fi
@@ -277,7 +300,9 @@ export WEB_JOB_IMAGE_NAME \
   CENTRIFUGO_TOKEN_HMAC_SECRET_KEY \
   CENTRIFUGO_ADMIN_PASSWORD \
   CENTRIFUGO_ADMIN_SECRET \
-  MEILISEARCH_API_KEY
+  MEILISEARCH_API_KEY \
+  RUSTFS_ACCESS_KEY_ID \
+  RUSTFS_SECRET_ACCESS_KEY
 
 echo ""
 echo "Starting production compose stack (local dev)..."

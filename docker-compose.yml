@@ -57,7 +57,7 @@ services:
  
   # RustFS Service
   storage:
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     ports:
       # RustFS S3 API port
       - "9000:9000" 
@@ -71,7 +71,7 @@ services:
       # Data persistence
       - rustfs_data:/data 
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/healthz"]
+      test: ["CMD", "curl", "-f", "http://localhost:9000/health"]
       interval: 30s
       timeout: 20s
       retries: 3
