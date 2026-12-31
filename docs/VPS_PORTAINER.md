@@ -9,9 +9,10 @@ Docker, initialises Docker Swarm (autolocked), and deploys Portainer from
 > (`ID=ubuntu`) over SSH and exits **before** installing anything on a
 > non-Ubuntu system. Ubuntu 22.04 / 24.04 are the tested targets.
 
-Non-goals: deploying the Skyceer app stack, joining worker nodes, opening
-firewall rules for you, or putting a real TLS certificate/domain in front of
-Portainer (self-signed on `:9443` for now).
+Non-goals: joining worker nodes, opening firewall rules for you, or putting
+a real TLS certificate/domain in front of Portainer (self-signed on
+`:9443` for now). Deploying the Skyceer app stack is covered separately:
+[Deploy the Skyceer stack in Portainer](#deploy-the-skyceer-stack-in-portainer-1-cpu--2-gb).
 
 ## Prerequisites
 
@@ -207,6 +208,104 @@ sudo docker swarm unlock   # then paste the saved unlock key
 Certificates expire after the `--cert-expiry 8760h0m0s` window (1 year);
 rotate with `docker swarm ca rotate` before then if you keep the node.
 
+## Deploy the Skyceer stack in Portainer (1 CPU / 2 GB)
+
+`docker-compose.production.yml` is a single self-contained Swarm stack
+file — no override file, no pre-created networks/volumes/secrets. It
+attaches every service to the stack's default overlay network (whose
+service DNS, e.g. `postgres`, the app already uses) and carries its own
+`deploy:` replicas, restart/update policies, placement, log rotation,
+and resource limits.
+
+### VPS prerequisite: swap
+
+On a 2 GB box, add a 1–2 GB swap file **before** the first deploy
+(check `free -h` first; skip this if swap already exists). Swap is what
+turns a transient memory spike into "slow" instead of an OOM kill:
+
+```bash
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile
+sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+sudo sysctl vm.swappiness=10   # optional: prefer RAM, keep swap as headroom
+```
+
+### Create the stack
+
+1. In Portainer: **Stacks → Add stack**. Name it `skyceer` and paste the
+   whole `docker-compose.production.yml` into the web editor (uploading
+   the file or pointing a Git stack at it works the same).
+   **Never rename the stack after the first deploy** — volume names are
+   derived from the stack name (`skyceer_postgres_data`, …), so a rename
+   silently orphans the existing data volumes.
+2. In the stack's **Environment** tab, set the 13 variables listed in
+   [Production stack secrets](#production-stack-secrets-stack-env-must-match-rails-credentials)
+   above (values there are placeholders — use real ones; the paired
+   Rails-credential copies must match).
+3. **Deploy.** CLI equivalent on the VPS:
+   `docker stack deploy -c docker-compose.production.yml skyceer`.
+
+First deploy pulls 8 images (check `df -h` — several GB) and web's boot
+waits up to ~60 s per Postgres instance, then runs migrations on
+1 CPU, so allow several minutes before judging the stack: services
+reach `1/1` progressively. All published ports are exactly as in the
+file today (web `3000`, Traefik `80/443/8080`, Postgres `5432`/`5433`,
+Centrifugo `8000`, Meilisearch `7700`, RustFS `9002`/`9003`) — except
+Redis, which publishes no port at all and is reachable only inside the
+stack network. Deciding which of the published ports stay public is a
+separate, later hardening step — until then, restrict at least the
+database ports at your firewall before putting real data behind them.
+
+### Resource budget (whole VPS = OS + Docker + Portainer + this stack)
+
+`limits` are hard per-service caps; `reservations` are scheduling
+guarantees and sum to ~960 MB / 0.32 CPU so the Swarm scheduler cannot
+leave tasks Pending on a 2 GB node:
+
+| Service | Memory limit | Memory reservation | CPU limit |
+|---|---|---|---|
+| web | 512M | 256M | 0.60 |
+| postgres | 256M | 128M | 0.25 |
+| postgres-queue | 192M | 96M | 0.15 |
+| meilisearch | 384M | 192M | 0.30 |
+| storage (RustFS) | 256M | 128M | 0.20 |
+| redis (Valkey) | 128M | 64M | 0.10 |
+| websocket | 128M | 48M | 0.10 |
+| traefik | 96M | 48M | 0.10 |
+
+App-level tuning inside the same file: Postgres
+`shared_buffers=64MB/48MB`, `work_mem=4MB`, capped
+`max_connections` (30/20); Valkey `--maxmemory 96mb` with
+`noeviction` (Kredis counters must never be evicted — see
+`docs/CACHE.md`); Meilisearch indexing capped at 128 MiB
+(stock default is ⅔ of host RAM); web pinned to one Puma worker /
+3 threads with Solid Queue in-process. Every service runs exactly
+1 replica (named volumes are node-local) and updates are stop-first,
+so a deploy never runs two copies at once on 2 GB.
+
+### Verify, update, roll back
+
+```bash
+docker stack services skyceer          # expect 8 services at 1/1, none Pending
+docker stats --no-stream               # idle total should stay well under 2 GB
+curl -k https://127.0.0.1/up           # through Traefik to Rails (self-signed cert)
+docker service logs -f skyceer_web     # first boot includes migrations; be patient
+docker exec $(docker ps -q -f name=skyceer_redis | head -1) valkey-cli INFO memory | grep used_memory_human
+```
+
+If `used_memory_human` approaches the 96 MB Valkey ceiling, raise
+`--maxmemory` and the redis deploy memory limit together — never
+switch to an evicting policy. If Traefik returns 404s while web itself
+is healthy (check the dashboard on `:8080`), the Swarm provider could
+not pick the network automatically: add `traefik.swarm.network=<stackname>_default`
+to web's `deploy.labels` and redeploy.
+
+Updates: push a new image (`bin/docker_push`, immutable per-commit
+tag), set `WEB_JOB_IMAGE_NAME` in the Portainer stack env to the new
+tag, and redeploy. A failed update rolls the service back to the
+previous image (`rollback_config`) — but **database migrations are not
+reversed for you**; check migration compatibility before relying on a
+code rollback.
+
 ## Re-run / update
 
 Running `bin/setup_portainer` again is the update path: it re-checks the
@@ -232,12 +331,16 @@ Optionally delete `~/docker-compose.portainer.yml` on the box afterwards.
 | `swarm init` advertise error | `VPS_PRIVATE_IP` is not an address owned by the box. Re-check with `ip -4 addr` on the box. |
 | Verify step times out | Stack may still be pulling images, or the firewall is blocking `9443`. Check on the box: `docker stack services portainer`, `docker service logs portainer_portainer`. |
 | Swarm locked after reboot | Expected with `--autolock`; run `docker swarm unlock` with the saved key (see above). |
+| App-stack tasks stuck at `0/1` Pending | Reservations exceed what the node reports free. Check `docker node inspect self` and `docker service ps skyceer_<svc>`; the shipped reservations sum to ~960 MB on a 2 GB node — if the VPS reports less, lower reservations in the compose file. |
+| `skyceer_web` restarting during first deploy | Expected while Postgres comes up and migrations run on 1 CPU (allow several minutes). Check `docker service logs skyceer_web`; the bounded `pg_isready` wait escalates to a restart-policy retry rather than a hang. |
+| App returns Traefik 404 but web container is healthy | Swarm provider did not auto-select the stack network. See the `traefik.swarm.network` fallback under [Verify, update, roll back](#verify-update-roll-back). |
 
 ## Related
 
 - `bin/docker_push` — the established pattern this script mirrors (`.env`
   parsing, hidden secrets, `--dry-run`, step logging), for pushing the
   Skyceer production image.
-- `docker-compose.production.yml` — the application stack; note it already
-  uses host port `8000`, which is why the Portainer stack does not publish
-  `8000`.
+- `docker-compose.production.yml` — the application stack (deploy it as
+  described in [Deploy the Skyceer stack in Portainer](#deploy-the-skyceer-stack-in-portainer-1-cpu--2-gb));
+  note it already uses host port `8000`, which is why the Portainer stack
+  does not publish `8000`.
