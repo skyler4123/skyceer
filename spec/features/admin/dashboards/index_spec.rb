@@ -23,7 +23,7 @@ RSpec.feature "Admin::Dashboard", type: :feature, js: true do
     expect(page).to have_content("Customers")
     expect(page).to have_content("Waiting on you")
     expect(page).to have_content(/open tickets/i)
-    expect(page).to have_content(/unreviewed ai questions/i)
+    expect(page).to have_content(/unreviewed ai conversations/i)
     expect(page).to have_link("Dashboard", href: admin_dashboard_path)
   end
 
