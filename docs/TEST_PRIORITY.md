@@ -36,6 +36,44 @@ When running tests to verify work, run in priority order and stop on the first f
 
 A green lower tier never overrides a red higher tier.
 
+### 4.1 The verification recipe
+
+Run each tier as its own `bin/parallel_rspec` invocation (never host `rspec` — see `docs/PARALLEL_TESTS.md` for runner mechanics), in this order, stopping on the first failure. Separate invocations per tier are what make "stop on first failure" and per-tier evidence real; one mixed mega-command loses both.
+
+```bash
+# 0. Only on migration/schema drift — otherwise skip:
+bin/parallel_reset
+# 1. Feature — stop here on first failure:
+bin/parallel_rspec spec/features/<touched-area>
+# 2. Model + job + service for touched code:
+bin/parallel_rspec spec/models/<...> spec/jobs/<...> spec/services/<...>
+# 3. Request specs for touched endpoints:
+bin/parallel_rspec spec/requests/<...>
+# 4. Always:
+bin/rubocop
+bin/brakeman
+# 5. Conditional gates (only what your change touches):
+bin/check_colors --strict   # UI/Tailwind    bin/check_env   # env/credentials
+bin/check_time              # time display   bin/check_chatbot_docs --strict --verify-index  # user-visible
+```
+
+- **Scope:** touched-area paths normally. Run the bare full suite (`bin/parallel_rspec` with no paths) when shared code changes — models/concerns/helpers/constants/migrations.
+- **Evidence:** record the exact commands run and their example counts in the plan/PR. A tier is claimed green only with its output; never declare done on a lower tier while a higher tier is red or unrun.
+- **Step 0 is conditional:** `bin/parallel_reset` drops and recreates the test databases; run it only on migration/schema drift (see `docs/PARALLEL_TESTS.md` §3.2), never as a routine first step.
+
+**Worked example** — AI chat standards refactor, 2026-12-31 (step 0 ran because the change included a rename migration; the actual request invocation also included `spec/requests/admin/ai_providers_controller_spec.rb`, `spec/requests/internal/ai/chat_authorizations_controller_spec.rb`, and `spec/services/ai/chat/token_spec.rb`):
+
+```bash
+bin/parallel_reset
+bin/parallel_rspec spec/features/companies/chats/show_spec.rb spec/features/admin/ai_chat_conversations
+bin/parallel_rspec spec/models/ai_chat_conversation_spec.rb spec/models/ai_chat_message_spec.rb spec/jobs/ai_chat_messages/record_job_spec.rb spec/jobs/ai_chat_conversations/prune_empty_job_spec.rb spec/services/admin/dashboard_service_spec.rb spec/services/seed/ai_chat_message_service_spec.rb
+bin/parallel_rspec spec/requests/admin/ai_chat_conversations_controller_spec.rb spec/requests/internal/ai/chat_messages_controller_spec.rb spec/requests/companies/chats_controller_spec.rb
+bin/rubocop
+bin/brakeman
+```
+
+Result: feature 19 examples, model/job/service 50, request 71 — all 0 failures; rubocop no offenses; brakeman no warnings.
+
 ---
 
 *See also: `docs/PARALLEL_TESTS.md` (how to run), `docs/FLAKY_TESTS.md` (feature-test flake patterns).*
