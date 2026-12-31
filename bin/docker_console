@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Open an interactive rails console in an ephemeral dev `web` container
+# (docker-compose.yml). Type Ruby/Rails code at the prompt, e.g.
+# User.all.count. Works while the web service is stopped/broken
+# (run --rm, not exec), but needs an interactive terminal.
+#   bin/docker_console
+# For one-off code snippets use:
+#   bin/docker_shell bundle exec rails runner 'User.all.count'
+# Assumes the web image is built (`docker compose build web` after
+# Gemfile.lock changes). See docs/PARALLEL_TESTS.md §4.2.
+
+set -euo pipefail
+
+cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [ "$#" -ne 0 ]; then
+  echo "usage: bin/docker_console   (no arguments; one-offs: bin/docker_shell bundle exec rails runner '<code>')" >&2
+  exit 1
+fi
+
+if [ ! -t 0 ]; then
+  echo "bin/docker_console needs an interactive terminal (stdin is not a TTY)" >&2
+  exit 1
+fi
+
+export RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-$(cat config/credentials/development.key)}"
+
+docker compose up -d postgres postgres-queue redis meilisearch websocket storage mailpit >/dev/null
+
+# Wait for the queue Postgres (fresh volume initdb is slow); web's depends_on
+# does not include postgres-queue, hence the explicit `up` above.
+for _ in $(seq 1 30); do
+  if docker compose exec -T postgres-queue pg_isready -U postgres_queue >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+
+exec docker compose run --rm web bundle exec rails console

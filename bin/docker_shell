@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 # Run a one-off command in an ephemeral dev `web` container (docker-compose.yml).
-#   bin/dev_web bundle exec rails db:create:queue
-#   bin/dev_web bundle exec rails db:schema:load:queue
-#   bin/dev_web bin/rails runner '...'
+#   bin/docker_shell bundle exec rails db:create:queue
+#   bin/docker_shell bundle exec rails db:schema:load:queue
+#   bin/docker_shell bundle exec rails runner 'User.all.count'
 # Works while the web service is stopped/broken (run --rm, not exec).
-# Non-interactive (-T): for rails console use
-# `docker compose exec web bin/rails console` with the stack up.
+# Non-interactive (-T): for an interactive rails console use bin/docker_console.
 # Assumes the web image is built (`docker compose build web` after
 # Gemfile.lock changes). See docs/PARALLEL_TESTS.md §4.2.
 
 set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [ "$#" -eq 0 ]; then
+  echo "usage: bin/docker_shell <command...>   e.g. bin/docker_shell bundle exec rails db:create:queue" >&2
+  exit 1
+fi
 
 export RAILS_MASTER_KEY="${RAILS_MASTER_KEY:-$(cat config/credentials/development.key)}"
 
@@ -25,10 +29,5 @@ for _ in $(seq 1 30); do
   fi
   sleep 2
 done
-
-if [ "$#" -eq 0 ]; then
-  echo "usage: bin/dev_web <command...>   e.g. bin/dev_web bundle exec rails db:create:queue" >&2
-  exit 1
-fi
 
 exec docker compose run --rm -T web "$@"
