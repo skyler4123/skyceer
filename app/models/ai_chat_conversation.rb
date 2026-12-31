@@ -11,7 +11,7 @@
 # answers are never stored. Triage (status/labels/notes/review) lives here.
 # Company/employee names are snapshotted so the row survives staff deletion.
 # Main associations: belongs_to :company; belongs_to :employee (optional);
-# belongs_to :reviewed_by (system employee, optional); has_many :messages.
+# belongs_to :reviewed_by (system employee, optional); has_many :ai_chat_messages.
 class AiChatConversation < ApplicationRecord
   # --- Constants ---
   MAX_LABELS = 12
@@ -33,11 +33,10 @@ class AiChatConversation < ApplicationRecord
   belongs_to :company
   belongs_to :employee, optional: true
   belongs_to :reviewed_by, class_name: "Employee", optional: true
-  has_many :messages, -> { order(created_at: :asc) },
-           class_name: "AiChatMessage", foreign_key: :conversation_id, inverse_of: :conversation, dependent: :destroy
+  has_many :ai_chat_messages, -> { order(created_at: :asc) }, dependent: :destroy
 
   # --- Scopes ---
-  scope :with_messages, -> { joins(:messages).distinct }
+  scope :with_ai_chat_messages, -> { joins(:ai_chat_messages).distinct }
 
   # --- Validations ---
   validates :language, inclusion: { in: PUBLISHED_LOCALES.map(&:to_s) }, on: :create
@@ -53,19 +52,14 @@ class AiChatConversation < ApplicationRecord
       value.to_s.strip.downcase[0, MAX_LABEL_LENGTH].to_s
     end
 
-    # Top labels across all conversations. PostgreSQL is used for the jsonb
-    # aggregation; this is not text search.
+    # Top labels across all conversations, tallied in Ruby from the labels
+    # arrays — no database-specific SQL. This is not text search.
     def label_counts(limit: 8)
-      sql = <<~SQL.squish
-        SELECT label_value, COUNT(*)
-        FROM ai_chat_conversations, jsonb_array_elements_text(labels) AS label_value
-        GROUP BY label_value
-        ORDER BY COUNT(*) DESC, label_value ASC
-        LIMIT $1
-      SQL
+      counts = pluck(:labels).flatten.tally
 
-      rows = connection.select_rows(sql, "ai_chat_conversation_label_counts", [ Integer(limit) ])
-      rows.map { |label, count| { label: label, count: count.to_i } }
+      counts.sort_by { |label, count| [ -count, label ] }
+        .first(Integer(limit))
+        .map { |label, count| { label: label, count: count } }
     end
   end
 

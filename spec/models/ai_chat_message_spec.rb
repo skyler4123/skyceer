@@ -11,7 +11,7 @@ RSpec.describe AiChatMessage, type: :model do
       company: company,
       employee: employee,
       content: "How do I add a branch?",
-      conversation: conversation
+      ai_chat_conversation: conversation
     }
   end
 

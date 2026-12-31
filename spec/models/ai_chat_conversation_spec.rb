@@ -70,14 +70,25 @@ RSpec.describe AiChatConversation, type: :model do
     ])
   end
 
+  it "breaks label-count ties alphabetically" do
+    described_class.create!(attrs.merge(labels: %w[zebra apple]))
+    described_class.create!(attrs.merge(labels: %w[apple zebra mango]))
+
+    expect(described_class.label_counts).to eq([
+      { label: "apple", count: 2 },
+      { label: "zebra", count: 2 },
+      { label: "mango", count: 1 }
+    ])
+  end
+
   it "fails without a message when destroyed" do
     conversation = described_class.create!(attrs)
     message = AiChatMessage.create!(
-      company: company, employee: employee, content: "How do I add a branch?", conversation: conversation
+      company: company, employee: employee, content: "How do I add a branch?", ai_chat_conversation: conversation
     )
 
-    expect(conversation.messages).to eq([ message ])
-    expect(message.conversation).to eq(conversation)
+    expect(conversation.ai_chat_messages).to eq([ message ])
+    expect(message.ai_chat_conversation).to eq(conversation)
 
     expect { conversation.destroy! }.to change(AiChatMessage, :count).by(-1)
   end
@@ -86,13 +97,13 @@ RSpec.describe AiChatConversation, type: :model do
     message = AiChatMessage.new(company: company, employee: employee, content: "How do I add a branch?")
 
     expect(message).not_to be_valid
-    expect(message.errors[:conversation]).to be_present
+    expect(message.errors[:ai_chat_conversation]).to be_present
   end
 
   it "is dependent-destroyed from company" do
     # A factory company cannot be destroyed wholesale (unrelated restrict
     # dependents), so pin the cascade contract on the association itself;
-    # the conversation -> messages cascade is proven behaviorally above.
+    # the ai_chat_conversation -> ai_chat_messages cascade is proven above.
     association = Company.reflect_on_association(:ai_chat_conversations)
 
     expect(association.options[:dependent]).to eq(:destroy)

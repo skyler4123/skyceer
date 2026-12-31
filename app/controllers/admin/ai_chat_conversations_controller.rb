@@ -42,7 +42,7 @@ class Admin::AiChatConversationsController < Admin::ApplicationController
       format.html { render html: "", layout: true }
       format.json do
         row = AiChatConversation.includes(:company, :employee, :reviewed_by).find(params[:id])
-        messages = row.messages.to_a
+        messages = row.ai_chat_messages.to_a
 
         render json: {
           ai_chat_conversation: serialize(row, first_question: messages.first&.content, message_count: messages.size),
@@ -66,7 +66,7 @@ class Admin::AiChatConversationsController < Admin::ApplicationController
     conversation.reviewed_at = Time.current
 
     if conversation.save
-      render json: { message: "Conversation updated.", ai_chat_conversation: serialize(conversation, first_question: conversation.messages.first&.content) }
+      render json: { message: "Conversation updated.", ai_chat_conversation: serialize(conversation, first_question: conversation.ai_chat_messages.first&.content) }
     else
       render json: { errors: conversation.errors.full_messages }, status: :unprocessable_content
     end
@@ -89,7 +89,7 @@ class Admin::AiChatConversationsController < Admin::ApplicationController
 
   def filtered_scope
     scope = AiChatConversation
-      .with_messages
+      .with_ai_chat_messages
       .includes(:company, :employee, :reviewed_by)
       .order(Arel.sql("ai_chat_conversations.last_message_at DESC NULLS LAST, ai_chat_conversations.created_at DESC"))
     scope = scope.where(company_id: params[:company_id]) if params[:company_id].present?
@@ -147,7 +147,7 @@ class Admin::AiChatConversationsController < Admin::ApplicationController
   end
 
   def stats
-    scoped = AiChatConversation.with_messages
+    scoped = AiChatConversation.with_ai_chat_messages
     {
       total: scoped.count,
       unreviewed: scoped.triage_status_unreviewed.count,
@@ -160,11 +160,11 @@ class Admin::AiChatConversationsController < Admin::ApplicationController
   def serialize_rows(rows)
     ids = rows.map(&:id)
     first_questions = AiChatMessage
-      .select("DISTINCT ON (conversation_id) conversation_id, content, created_at")
-      .where(conversation_id: ids)
-      .order(:conversation_id, :created_at)
-      .to_h { |message| [ message.conversation_id, message.content ] }
-    counts = AiChatMessage.where(conversation_id: ids).group(:conversation_id).count
+      .select("DISTINCT ON (ai_chat_conversation_id) ai_chat_conversation_id, content, created_at")
+      .where(ai_chat_conversation_id: ids)
+      .order(:ai_chat_conversation_id, :created_at)
+      .to_h { |message| [ message.ai_chat_conversation_id, message.content ] }
+    counts = AiChatMessage.where(ai_chat_conversation_id: ids).group(:ai_chat_conversation_id).count
 
     rows.map { |row| serialize(row, first_question: first_questions[row.id], message_count: counts[row.id] || 0) }
   end
@@ -178,7 +178,7 @@ class Admin::AiChatConversationsController < Admin::ApplicationController
       triage_status: conversation.triage_status,
       labels: conversation.labels,
       notes: conversation.notes,
-      message_count: message_count.nil? ? conversation.messages.size : message_count,
+      message_count: message_count.nil? ? conversation.ai_chat_messages.size : message_count,
       first_question: first_question,
       model: conversation.metadata["model"],
       company: conversation.company && { id: conversation.company.id, name: conversation.company.name },

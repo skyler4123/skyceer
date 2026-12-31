@@ -8,7 +8,7 @@ RSpec.describe AiChatMessages::RecordJob, type: :job do
   let!(:conversation) { AiChatConversation.create!(company: company, employee: employee, language: "en") }
   let(:args) do
     {
-      conversation_id: conversation.id,
+      ai_chat_conversation_id: conversation.id,
       company_id: company.id,
       employee_id: employee.id,
       content: "How do I add a branch?",
@@ -23,7 +23,7 @@ RSpec.describe AiChatMessages::RecordJob, type: :job do
     expect { described_class.perform_now(**args) }.to change(AiChatMessage, :count).by(1)
 
     message = AiChatMessage.last
-    expect(message.conversation).to eq(conversation)
+    expect(message.ai_chat_conversation).to eq(conversation)
     expect(message.company).to eq(company)
     expect(message.employee).to eq(employee)
     expect(message.content).to eq("How do I add a branch?")
@@ -47,7 +47,7 @@ RSpec.describe AiChatMessages::RecordJob, type: :job do
   end
 
   it "discards silently when the conversation is gone" do
-    expect { described_class.perform_now(**args.merge(conversation_id: SecureRandom.uuid)) }
+    expect { described_class.perform_now(**args.merge(ai_chat_conversation_id: SecureRandom.uuid)) }
       .not_to change(AiChatMessage, :count)
   end
 

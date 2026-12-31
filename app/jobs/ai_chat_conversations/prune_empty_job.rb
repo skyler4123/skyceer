@@ -18,7 +18,7 @@ module AiChatConversations
         ids = AiChatConversation
           .where(created_at: ...RETENTION.ago)
           .where
-          .missing(:messages)
+          .missing(:ai_chat_messages)
           .limit(1000)
           .ids
         break if ids.empty?

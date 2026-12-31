@@ -113,7 +113,7 @@ module Admin
         open_tickets: open_tickets,
         unassigned_tickets: CompanyTicket.open_tickets.where(assigned_user_id: nil).count,
         urgent_tickets: CompanyTicket.open_tickets.where(priority: :urgent).count,
-        unreviewed_ai_conversations: AiChatConversation.with_messages.triage_status_unreviewed.count,
+        unreviewed_ai_conversations: AiChatConversation.with_ai_chat_messages.triage_status_unreviewed.count,
         companies_zero_credits: CompanyWallet.where(
           "main_credit_balance + promo_credit_balance + subscription_credit_balance <= 0"
         ).count
