@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -331,6 +331,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.string "content_fingerprint", null: false
     t.string "language", default: "en", null: false
     t.integer "role", default: 0, null: false
+    t.string "source_token_jti"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
     t.integer "business_type"
@@ -340,7 +341,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "source_token_jti"
     t.index ["ai_chat_conversation_id", "created_at"], name: "idx_ai_chat_messages_on_ai_chat_conversation_and_created_at"
     t.index ["ai_chat_conversation_id", "source_token_jti"], name: "idx_ai_chat_messages_on_ai_chat_conversation_and_jti", unique: true, where: "(source_token_jti IS NOT NULL)"
     t.index ["company_id", "created_at"], name: "index_ai_chat_messages_on_company_id_and_created_at"
@@ -757,6 +757,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.datetime "started_at"
     t.datetime "finished_at"
     t.text "last_error"
+    t.string "environment", null: false
+    t.integer "runner_type", default: 0, null: false
     t.integer "lifecycle_status"
     t.integer "workflow_status"
     t.integer "business_type"
@@ -766,8 +768,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "environment", null: false
-    t.integer "runner_type", default: 0, null: false
     t.index ["business_type"], name: "index_boot_tasks_on_business_type"
     t.index ["discarded_at"], name: "index_boot_tasks_on_discarded_at"
     t.index ["lifecycle_status"], name: "index_boot_tasks_on_lifecycle_status"
@@ -1664,6 +1664,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.bigint "money_amount_cents", null: false
     t.bigint "credit_amount", null: false
     t.integer "currency", null: false
+    t.integer "kind", default: 0, null: false
+    t.integer "plan_code"
+    t.integer "duration_days"
+    t.integer "discount_basis_points"
+    t.bigint "base_money_amount_cents"
+    t.bigint "base_credit_amount"
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -1674,12 +1680,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "kind", default: 0, null: false
-    t.integer "plan_code"
-    t.integer "duration_days"
-    t.integer "discount_basis_points"
-    t.bigint "base_money_amount_cents"
-    t.bigint "base_credit_amount"
     t.index ["company_id", "created_at"], name: "index_company_orders_on_company_id_and_created_at"
     t.index ["company_id"], name: "index_company_orders_on_company_id"
     t.index ["discarded_at"], name: "index_company_orders_on_discarded_at"
@@ -2056,6 +2056,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.uuid "walletable_id", null: false
     t.bigint "main_credit_balance", default: 0, null: false
     t.bigint "promo_credit_balance", default: 0, null: false
+    t.bigint "subscription_credit_balance", default: 0, null: false
     t.string "external_id"
     t.integer "lifecycle_status"
     t.integer "workflow_status"
@@ -2066,7 +2067,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_000001) do
     t.string "permission_resource_name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "subscription_credit_balance", default: 0, null: false
     t.index ["company_id"], name: "index_company_wallets_on_company_id", unique: true
     t.index ["discarded_at"], name: "index_company_wallets_on_discarded_at"
     t.index ["external_id"], name: "index_company_wallets_on_external_id"

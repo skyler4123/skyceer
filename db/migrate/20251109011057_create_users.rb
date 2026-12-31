@@ -11,13 +11,6 @@ class CreateUsers < ActiveRecord::Migration[8.0]
 
       t.references :parent_user, null: true, foreign_key: { to_table: :users }, type: :uuid
       t.integer :system_role
-      t.string :username
-      t.string :name
-      t.string :first_name
-      t.string :last_name
-      t.string :avatar
-      t.string :phone_number
-      t.integer :country
       t.string :single_access_token
 
       t.string :external_id, index: true
@@ -33,7 +26,6 @@ class CreateUsers < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
-    add_index :users, :username, unique: true
     add_index :users, :uid, unique: true
     add_index :users, :single_access_token, unique: true
   end

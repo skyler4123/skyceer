@@ -1,14 +1,5 @@
 class CreateCompanySubscriptions < ActiveRecord::Migration[8.1]
   def change
-    add_column :company_wallets, :subscription_credit_balance, :bigint, default: 0, null: false
-
-    add_column :company_orders, :kind, :integer, default: 0, null: false
-    add_column :company_orders, :plan_code, :integer
-    add_column :company_orders, :duration_days, :integer
-    add_column :company_orders, :discount_basis_points, :integer
-    add_column :company_orders, :base_money_amount_cents, :bigint
-    add_column :company_orders, :base_credit_amount, :bigint
-
     create_table :company_subscriptions, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.uuid :company_id, null: false
       t.uuid :company_order_id, null: false
