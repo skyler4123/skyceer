@@ -21,6 +21,23 @@ RSpec.feature "Homepage locales", type: :feature do
     expect(page).to have_content("Run Any Business.")
   end
 
+  it "switches from English to Spanish and back with crawlable links" do
+    visit root_path
+
+    click_link "Español", match: :first
+
+    expect(page).to have_current_path("/es")
+    expect(page.find("html")["lang"]).to eq("es")
+    expect(page).to have_content("Dirige cualquier negocio.")
+    expect(page).not_to have_content("Run Any Business.")
+
+    click_link "English", match: :first
+
+    expect(page).to have_current_path("/")
+    expect(page.find("html")["lang"]).to eq("en")
+    expect(page).to have_content("Run Any Business.")
+  end
+
   it "links the logo to the current locale homepage" do
     visit "/vi"
 

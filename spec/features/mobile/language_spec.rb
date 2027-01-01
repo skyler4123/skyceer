@@ -45,6 +45,21 @@ RSpec.feature "Mobile language switch", type: :feature, js: true do
     expect(find("button[aria-label='Đổi ngôn ngữ']")).to be_present
   end
 
+  scenario "switches to Spanish from the shared menu" do
+    visit mobile_company_home_path(company)
+
+    switch_language("es")
+
+    expect(page).to have_css("header h1", text: "Inicio", wait: 10)
+    expect(page).to have_content("Operaciones rápidas")
+    expect(page).to have_content("Actividad de hoy")
+    expect(page.evaluate_script("localStorage.getItem('languageCode')")).to eq("es")
+    expect(page.evaluate_script("document.cookie")).to include("language_code=es")
+    expect(page.find("html")["lang"]).to eq("es")
+    expect(find("[data-language-switch]").text).to eq("ES")
+    expect(find("button[aria-label='Cambiar idioma']")).to be_present
+  end
+
   scenario "keeps Vietnamese after a full reload and on another page" do
     page.execute_script("localStorage.setItem('languageCode', 'vi')")
     visit mobile_company_home_path(company)

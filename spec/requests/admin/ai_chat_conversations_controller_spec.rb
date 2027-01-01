@@ -73,7 +73,8 @@ RSpec.describe "Admin::AiChatConversations", type: :request do
         expect(body["filters"]["statuses"].map { |option| option["value"] })
           .to match_array(%w[unreviewed reviewing planned resolved dismissed])
         expect(body["filters"]["labels"]).to contain_exactly("bug", "docs-gap")
-        expect(body["filters"]["languages"].map { |option| option["value"] }).to match_array(%w[en vi])
+        expect(body["filters"]["languages"].map { |option| option["value"] }).to match_array(%w[en vi es])
+        expect(body["filters"]["languages"].map { |option| option["name"] }).to match_array([ "English", "Tiếng Việt", "Español" ])
       end
 
       it "filters by company, status, label, and language" do

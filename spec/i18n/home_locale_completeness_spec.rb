@@ -14,20 +14,25 @@ RSpec.describe "Homepage locale completeness" do
     expect(OG_LOCALES.keys).to match_array(PUBLISHED_LOCALES)
   end
 
-  it "has the same homepage keys in English and Vietnamese" do
+  it "has the same homepage keys in every published locale" do
     english = I18n.t("home", locale: :en)
-    vietnamese = I18n.t("home", locale: :vi)
 
-    expect(leaf_keys(vietnamese)).to match_array(leaf_keys(english))
+    (PUBLISHED_LOCALES - [ :en ]).each do |locale|
+      localized = I18n.t("home", locale: locale)
+
+      expect(leaf_keys(localized)).to match_array(leaf_keys(english))
+    end
   end
 
-  it "has a non-blank Vietnamese value for every homepage key" do
-    vietnamese = I18n.t("home", locale: :vi)
+  it "has a non-blank value for every homepage key in every published locale" do
+    PUBLISHED_LOCALES.each do |locale|
+      localized = I18n.t("home", locale: locale)
 
-    leaf_keys(vietnamese).each do |key|
-      value = key.split(".").reduce(vietnamese) { |node, segment| node.fetch(segment.to_sym) }
+      leaf_keys(localized).each do |key|
+        value = key.split(".").reduce(localized) { |node, segment| node.fetch(segment.to_sym) }
 
-      expect(value.to_s.strip).not_to be_empty, "expected home.#{key} to be present"
+        expect(value.to_s.strip).not_to be_empty, "expected home.#{key} to be present for #{locale}"
+      end
     end
   end
 end

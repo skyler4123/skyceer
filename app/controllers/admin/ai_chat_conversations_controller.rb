@@ -141,7 +141,7 @@ class Admin::AiChatConversationsController < Admin::ApplicationController
       end,
       labels: AiChatConversation.label_counts(limit: LABEL_FILTER_LIMIT).map { |entry| entry[:label] },
       languages: PUBLISHED_LOCALES.map do |locale|
-        { value: locale.to_s, name: locale.to_s == "vi" ? "Vietnamese" : "English" }
+        { value: locale.to_s, name: LANGUAGE_NAMES.fetch(locale) }
       end
     }
   end

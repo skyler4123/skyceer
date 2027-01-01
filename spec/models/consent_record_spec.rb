@@ -77,7 +77,7 @@ RSpec.describe ConsentRecord, type: :model do
     end
 
     it "matches the version published in every Markdown legal document" do
-      %w[en vi].each do |locale|
+      PUBLISHED_LOCALES.map(&:to_s).each do |locale|
         privacy = legal_front_matter(locale, "privacy")
         terms = legal_front_matter(locale, "terms")
 

@@ -709,7 +709,8 @@ export const languageOptionsHTML = () => `
   <div class="flex min-w-[140px] flex-col py-1">
     ${[
       { code: "en", name: "English" },
-      { code: "vi", name: "Tiếng Việt" }
+      { code: "vi", name: "Tiếng Việt" },
+      { code: "es", name: "Español" }
     ].map(({ code, name }) => `
       <a data-language-code-param="${code}"
         data-action="click->language#changeLanguage"
