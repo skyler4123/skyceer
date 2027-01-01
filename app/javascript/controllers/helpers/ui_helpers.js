@@ -710,7 +710,8 @@ export const languageOptionsHTML = () => `
     ${[
       { code: "en", name: "English" },
       { code: "vi", name: "Tiếng Việt" },
-      { code: "es", name: "Español" }
+      { code: "es", name: "Español" },
+      { code: "fr", name: "Français" }
     ].map(({ code, name }) => `
       <a data-language-code-param="${code}"
         data-action="click->language#changeLanguage"

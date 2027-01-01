@@ -7,7 +7,7 @@
 // Docs: docs/LANGUAGE.md §2.1
 export const LANGUAGE_COOKIE = "language_code"
 export const LANGUAGE_STORAGE_KEY = "languageCode"
-export const LANGUAGE_CODES = ["en", "vi", "es"]
+export const LANGUAGE_CODES = ["en", "vi", "es", "fr"]
 
 const normalizeLanguageCode = (code) => {
   const value = String(code || "").toLowerCase()
