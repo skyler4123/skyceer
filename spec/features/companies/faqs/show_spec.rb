@@ -88,6 +88,18 @@ RSpec.feature "Companies::Faqs Show", type: :feature, js: true do
     expect(page).to have_content("Quel est le rôle du propriétaire et la propriété peut-elle être transférée ?", wait: 10)
   end
 
+  scenario "searches Indonesian questions and answers" do
+    page.execute_script("localStorage.setItem('languageCode', 'id')")
+    page.execute_script("document.cookie = 'language_code=id; path=/'")
+    visit company_faq_path(company)
+
+    expect(page).to have_content("Pertanyaan yang sering ditanyakan", wait: 10)
+
+    fill_in "faq-search", with: "dialihkan"
+
+    expect(page).to have_content("Apa peran Owner, dan bisakah kepemilikannya dialihkan?", wait: 10)
+  end
+
   scenario "opens a question from a deep link" do
     visit "#{company_faq_path(company)}#faq-what-is-the-app"
 
