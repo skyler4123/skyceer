@@ -360,8 +360,10 @@ expect(page).to have_content("11.0", wait: 10)  # now queries show page after St
 - Edit controllers (`app/javascript/controllers/companies/*/edit_controller.js`) submit via standard HTML `form` (`data-turbo="false"`), not `fetchJson`. The server does `redirect_to company_*_path`.
 - Show controllers load data via `fetchJson(...json)` + `poll(() => hasContentTarget)`. Content appears *after* navigation, so asserting `have_current_path` first gates the content check until the new Stimulus controller has mounted.
 
+**Same-path redirect variant**: when the POST redirects back to the *same* URL (mobile check-in: native POST → `redirect_to mobile_company_home_path`), `have_current_path` passes instantly on the old page and cannot gate the content query. Wait instead for a node that exists only in the new document — the server-rendered flash (`spec/features/mobile/check_in_spec.rb` `await_check_in_flash`: `have_selector("[data-controller='mobile--flash']", text: ..., wait: 10)` before any `have_content`). If the same flash text is reused for a second submit on the same page (multiple check-ins), clear the first flash before the second click, or the wait matches the stale flash instantly and the race returns.
+
 **Prevention Checklist for every edit/update feature spec**:
-- After `click_button "Save Changes"` / `click_button "Update"`, the **very next** expectation must be `have_current_path` (the redirect target) with `wait: 10`.
+- After `click_button "Save Changes"` / `click_button "Update"`, the **very next** expectation must be `have_current_path` (the redirect target) with `wait: 10` — or, for a same-path redirect, a `have_selector(..., wait: 10)` for a new-document-only node (flash).
 - Only then assert `have_content` / `have_selector` for the updated value.
 - Never assert content on the show page before asserting the URL — it re-introduces the stale-DOM race.
 - Same rule applies to `create` flows (`have_current_path(new → show)`).

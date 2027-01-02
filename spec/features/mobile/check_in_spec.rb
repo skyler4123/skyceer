@@ -21,6 +21,14 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
     )
   end
 
+  # The native check-in POST redirects back to this same path, so the
+  # FLAKY_TESTS §8 "assert have_current_path first" gate cannot tell the
+  # documents apart. The server-rendered flash exists only in the new
+  # document: wait for it before any have_content on the settled page.
+  def await_check_in_flash(message)
+    expect(page).to have_selector("[data-controller='mobile--flash']", text: message, wait: 10)
+  end
+
   scenario "creates attendance log and shows success notice" do
     geofence!
     sign_in(user)
@@ -28,6 +36,7 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
     expect(AttendanceLog.count).to eq(1)
   end
@@ -39,6 +48,7 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
 
     log = AttendanceLog.last
@@ -54,11 +64,16 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
     expect(page).to have_button("Check In Again")
 
+    # Clear the first flash so the wait below can only match the
+    # post-redirect flash from this second submit.
+    page.execute_script("document.querySelectorAll('[data-controller=\"mobile--flash\"]').forEach((el) => el.remove())")
     click_button "Check In Again"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
     expect(page).to have_button("Check In Again")
     expect(page).to have_content(/today's check-ins/i)
@@ -73,6 +88,7 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
     log = AttendanceLog.last
     expect(log.latitude).to be_within(0.000001).of(10.773)
@@ -89,6 +105,7 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("You are outside the allowed check-in area.")
     expect(page).to have_content("You are outside the allowed check-in area.")
     expect(AttendanceLog.count).to eq(0)
   end
@@ -111,6 +128,7 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
     expect(AttendanceLog.last.latitude).to be_present
   end
@@ -122,6 +140,7 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
     expect(AttendanceLog.last.latitude).to be_nil
   end
@@ -154,6 +173,7 @@ RSpec.feature "Mobile Check In", type: :feature, js: true do
 
     click_button "Clock In"
 
+    await_check_in_flash("Checked in successfully")
     expect(page).to have_content("Checked in successfully")
     expect(AttendanceLog.last.employee).to eq(member)
     expect(AttendanceLog.last.company).to eq(company)

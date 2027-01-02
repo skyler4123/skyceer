@@ -54,8 +54,12 @@ class Seed::LeaveService
   end
 
   def request_date(offset)
+    # Anchor inside the current year without clamping future anchors to
+    # yesterday: in early January every offset lands after Date.current,
+    # so the old clamp collapsed approved+pending onto one start_date and
+    # they overwrote each other. Seed rows may sit later in the year
+    # (pending is upcoming by design); balances count by year.
     date = Date.current.beginning_of_year + (offset % 300).days
-    date = Date.current - 1.day if date >= Date.current
     date += 1.day while date.saturday? || date.sunday?
     date
   end

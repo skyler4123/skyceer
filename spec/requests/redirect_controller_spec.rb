@@ -31,7 +31,7 @@ RSpec.describe "RedirectController#companies", type: :request do
   end
 
   it "falls back to English for an unsupported language cookie" do
-    cookies[:language_code] = "fr"
+    cookies[:language_code] = "xx"
 
     get companies_redirect_index_path
 
