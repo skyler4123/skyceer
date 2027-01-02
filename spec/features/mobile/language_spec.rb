@@ -3,8 +3,9 @@
 require "rails_helper"
 
 # Mobile screens are Shell-First, so the shared client-side translate() layer
-# applies exactly as it does on web. The signed-in header owns the EN/VI switch;
-# every other screen reads localStorage.languageCode on hydration.
+# applies exactly as it does on web. The signed-in header owns the language
+# switch (en, es, fr, id, vi last); every other screen reads
+# localStorage.languageCode on hydration.
 RSpec.feature "Mobile language switch", type: :feature, js: true do
   let(:company) { create(:company) }
   let(:user) { company.user }
@@ -25,6 +26,15 @@ RSpec.feature "Mobile language switch", type: :feature, js: true do
   def switch_language(code)
     find("[data-language-switch]", wait: 10).click
     find("[data-language-code-param='#{code}']", wait: 10).click
+  end
+
+  scenario "lists Vietnamese last in the shared language menu" do
+    visit mobile_company_home_path(company)
+
+    find("[data-language-switch]", wait: 10).click
+
+    codes = page.all("[data-language-code-param]", wait: 10).map { |el| el["data-language-code-param"] }
+    expect(codes).to eq(%w[en es fr id vi])
   end
 
   scenario "shows the switch before the dark-mode button and switches to Vietnamese" do

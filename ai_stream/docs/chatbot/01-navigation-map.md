@@ -4,7 +4,7 @@ title: Navigation map
 kind: root
 source: Sidebar registry
 screens: 95
-last_verified: 2027-01-01
+last_verified: 2027-01-02
 ---
 
 # Navigation map

@@ -2,13 +2,13 @@
 
 > **Status**: Live (2026-11-24). Static SEO marketing page + live multi-tenant
 > demo console. Brand is **"The app"** (not "ERP"). English at `/`,
-> Vietnamese at `/vi`, Spanish at `/es`, French at `/fr`, Indonesian at `/id`; all are server-rendered.
+> Spanish at `/es`, French at `/fr`, Indonesian at `/id`, Vietnamese at `/vi` (last); all are server-rendered.
 
 ---
 
 ## 1. Overview
 
-The homepage (`/` for English, `/vi` for Vietnamese, `/es` for Spanish, `/fr` for French, `/id` for Indonesian, `HomeController#index`) is
+The homepage (`/` for English, `/es` for Spanish, `/fr` for French, `/id` for Indonesian, `/vi` for Vietnamese, `HomeController#index`) is
 the public marketing face: a condensed landing page (hero, one interactive
 console deck, five console cards, three pricing-benefit cards, industry bento,
 final CTA, slim footer). It is intentionally the only page built this way:
@@ -43,8 +43,8 @@ Browser
   └── ClientCacheController syncs client_cache_data in the background
 ```
 
-Locale routing is constrained to `PUBLISHED_LOCALES` (`en`, `vi`, `es`, `fr`, `id`). `/en`,
-`/vi/`, `/es/`, `/fr/`, and `/id/` 301 to their canonical forms; any other locale segment is a 404. There is
+Locale routing is constrained to `PUBLISHED_LOCALES` (`en`, `es`, `fr`, `id`, `vi` — Vietnamese last). `/en`,
+`/es/`, `/fr/`, `/id/`, and `/vi/` 301 to their canonical forms; any other locale segment is a 404. There is
 no IP or `Accept-Language` redirect. Auth pages remain English in this scope;
 the homepage switcher writes `localStorage.languageCode` and the shared
 `language_code` cookie so the signed-in app UI and server-rendered copy follow an
@@ -80,8 +80,8 @@ Rules:
 Header nav links: Solutions → `#consoles`, Pricing → `#pricing` (labels
 localized). Sections carrying anchors use `scroll-mt-*` for the sticky header
 offset. The footer links to the JS-rendered Privacy Policy (`/privacy`) and
-Terms of Service (`/terms`) pages (EN/VI/ES/FR/ID per the current language, Markdown in
-`config/legal/{en,vi,es,fr,id}/*.md` served by `LegalController` JSON); there are no Docs links.
+Terms of Service (`/terms`) pages (EN/ES/FR/ID/VI per the current language, Markdown in
+`config/legal/{en,es,fr,id,vi}/*.md` served by `LegalController` JSON); there are no Docs links.
 
 ---
 
@@ -317,12 +317,12 @@ container and break `position: sticky`).
 |------|----------|
 | `spec/features/homepage_spec.rb` | Static header links + `href`s, swap to signed-in header, avatar, sign-out, dashboard nav (with a company, and the no-company alert in English and Vietnamese), company page flows (owner reveal + manager-employee gating; flash pushes the header down, header stays pinned on scroll), fresh account at the owner cap keeps New Company and sees the closed flash with no form, sales tick (Capybara-waited, never `sleep`), panel switch, five console cards, three benefit cards, four industry cards, visible demo label |
 | `spec/requests/redirect_controller_spec.rb` | Go to Dashboard redirect: company → `company_dashboards_path`; no company → `/` + English alert; vi cookie → `/vi` + Vietnamese alert; unsupported cookie → English fallback; closed first-company door → closed alert |
-| `spec/features/homepage_locales_spec.rb` | English↔Vietnamese↔Spanish↔French↔Indonesian switcher, `/vi`, `/es`, `/fr`, and `/id` HTML lang, localized hero, logo locale, `languageCode` + `language_code` cookie sync, localized demo labels |
+| `spec/features/homepage_locales_spec.rb` | English↔Spanish↔French↔Indonesian↔Vietnamese switcher, `/es`, `/fr`, `/id`, and `/vi` HTML lang, localized hero, logo locale, `languageCode` + `language_code` cookie sync, localized demo labels |
 | `spec/features/authentication_spec.rb` | Signup/signin submit via pages, email prefill, signed-in redirects away |
 | `spec/features/sign_in_flash_spec.rb` / `sign_up_flash_spec.rb` | Success flashes, failure stays on auth page with alert, session persists across reload |
 | `spec/features/global_session_cache_spec.rb` / `omniauth_spec.rb` | Session lifecycle + Google OAuth, starting at `/sign_in` |
 | `spec/requests/home_spec.rb` | `private` + `max-age=3600` + `Vary: Cookie` on clean GET, static-markup anchors, no unbuilt certification/API claims, non-cacheable flash response, sign-up still succeeds at the owner cap (POSTs use the forgery-disable wrapper — CSRF is on in test env) |
-| `spec/requests/home_locales_spec.rb` | `/`, `/vi`, `/es`, `/fr`, and `/id` canonical/hreflang/Content-Language, private cache, `/en` + trailing-slash redirects, invalid locale 404, sitemap, robots, JSON-LD |
+| `spec/requests/home_locales_spec.rb` | `/`, `/es`, `/fr`, `/id`, and `/vi` canonical/hreflang/Content-Language, private cache, `/en` + trailing-slash redirects, invalid locale 404, sitemap, robots, JSON-LD |
 | `spec/i18n/home_locale_completeness_spec.rb` | `home.*` key parity and non-blank values in every published locale |
 | `spec/requests/companies_controller_spec.rb` | `GET /companies/new` shell for owners/new accounts, redirect + JSON 403 for company members, redirect for guests; `POST /companies` guard blocks members (no self-promotion); owner cap blocks a fresh account (HTML + vi redirect + JSON 403) without promoting it, while an existing owner still creates |
 

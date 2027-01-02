@@ -15,11 +15,11 @@ module Skyceer
     # their locale from the language_code cookie. Missing non-homepage copy
     # (validation messages, helpers) falls back to English instead of rendering
     # "translation missing". The homepage stays complete by spec:
-    # spec/i18n/home_locale_completeness_spec.rb enforces home.* parity, so /vi
+    # spec/i18n/home_locale_completeness_spec.rb enforces home.* parity, so /es
     # never silently mixes English content in CI.
-    # Keep this list in sync with PUBLISHED_LOCALES
+    # Keep this list in sync with PUBLISHED_LOCALES, in the same order
     # (spec/i18n/home_locale_completeness_spec.rb guards the duplicate).
-    config.i18n.available_locales = %i[en vi es fr id]
+    config.i18n.available_locales = %i[en es fr id vi]
     config.i18n.default_locale = :en
     config.i18n.fallbacks = [ :en ]
 
