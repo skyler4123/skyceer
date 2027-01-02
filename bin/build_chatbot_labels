@@ -65,9 +65,49 @@ block = block.gsub("${SYSTEM_NAME_UPCASE}", system_name.upcase)
              .gsub("[SYSTEM_NAME]:", "#{system_name.inspect}:")
              .gsub(/vi:\s*SYSTEM_NAME\b/, "vi: #{system_name.inspect}")
 
+# String-aware entry scan: `vi` may sit anywhere inside an entry object
+# (canonical order is es, fr, id, then vi last), and values may contain
+# commas, escaped quotes, or {days}-style braces inside strings — so neither
+# a vi-first regex nor a naive `[^}]*` slice is safe. Walk each entry object
+# to its matching `}` (tracking string/template state), then read `vi:`.
+def entry_objects(source)
+  objects = []
+  index = 0
+  while (match = source.match(/"((?:[^"\\]|\\.)*)":\s*\{/, index))
+    depth = 1
+    pos = match.end(0)
+    in_string = nil
+    escaped = false
+    while pos < source.length && depth.positive?
+      char = source[pos]
+      if in_string
+        if escaped
+          escaped = false
+        elsif char == "\\"
+          escaped = true
+        elsif char == in_string
+          in_string = nil
+        end
+      else
+        case char
+        when '"', '`' then in_string = char
+        when "{" then depth += 1
+        when "}"
+          depth -= 1
+          objects << [ match[1], source[match.end(0)...pos] ] if depth.zero?
+        end
+      end
+      pos += 1
+    end
+    index = pos
+  end
+  objects
+end
+
 entries = {}
-block.scan(/"((?:[^"\\]|\\.)*)":\s*\{\s*vi:\s*"((?:[^"\\]|\\.)*)"/) do |english, vietnamese|
-  entries[unescape(english)] = unescape(vietnamese)
+entry_objects(block).each do |english, body|
+  vietnamese = body[/\bvi:\s*"((?:[^"\\]|\\.)*)"/, 1]
+  entries[unescape(english)] = unescape(vietnamese) if vietnamese
 end
 
 if entries.empty?
