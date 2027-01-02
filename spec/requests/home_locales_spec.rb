@@ -20,6 +20,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(alternate_links(response.body)).to eq(
         "en" => "https://skyceer.com/",
         "vi" => "https://skyceer.com/vi",
+        "es" => "https://skyceer.com/es",
         "x-default" => "https://skyceer.com/"
       )
       expect(response.body).to include("Run Any Business.")
@@ -63,6 +64,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(alternate_links(response.body)).to eq(
         "en" => "https://skyceer.com/",
         "vi" => "https://skyceer.com/vi",
+        "es" => "https://skyceer.com/es",
         "x-default" => "https://skyceer.com/"
       )
       expect(response.body).to include("Vận hành mọi doanh nghiệp.")
@@ -71,6 +73,36 @@ RSpec.describe "Homepage locales and SEO", type: :request do
 
     it "keeps the existing private browser cache contract" do
       get "/vi"
+
+      expect(response.headers["Cache-Control"]).to include("private")
+      expect(response.headers["Cache-Control"]).to include("max-age=3600")
+      expect(response.headers["Cache-Control"]).not_to include("public")
+      expect(response.headers["Vary"]).to include("Cookie")
+    end
+  end
+
+  describe "GET /es" do
+    it "renders Spanish with self-canonical and reciprocal hreflang" do
+      get "/es"
+
+      expect(response).to have_http_status(:ok)
+      document = Nokogiri::HTML(response.body)
+
+      expect(document.at_css("html")["lang"]).to eq("es")
+      expect(response.headers["Content-Language"]).to eq("es")
+      expect(document.at_css('link[rel="canonical"]')["href"]).to eq("https://skyceer.com/es")
+      expect(alternate_links(response.body)).to eq(
+        "en" => "https://skyceer.com/",
+        "vi" => "https://skyceer.com/vi",
+        "es" => "https://skyceer.com/es",
+        "x-default" => "https://skyceer.com/"
+      )
+      expect(response.body).to include("Dirige cualquier negocio.")
+      expect(response.body).not_to include("Run Any Business.")
+    end
+
+    it "keeps the existing private browser cache contract" do
+      get "/es"
 
       expect(response.headers["Cache-Control"]).to include("private")
       expect(response.headers["Cache-Control"]).to include("max-age=3600")
@@ -101,6 +133,13 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.location).to end_with("/vi")
     end
 
+    it "redirects /es/ to the canonical locale path" do
+      get "/es/"
+
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response.location).to end_with("/es")
+    end
+
     it "returns 404 for an unpublished locale" do
       get "/xx"
 
@@ -116,8 +155,10 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.media_type).to eq("application/xml")
       expect(response.body).to include("<loc>https://skyceer.com/</loc>")
       expect(response.body).to include("<loc>https://skyceer.com/vi</loc>")
+      expect(response.body).to include("<loc>https://skyceer.com/es</loc>")
       expect(response.body).to include('hreflang="en"')
       expect(response.body).to include('hreflang="vi"')
+      expect(response.body).to include('hreflang="es"')
       expect(response.body).to include('hreflang="x-default"')
       expect(response.body).not_to include("/xx")
     end
@@ -131,6 +172,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.media_type).to eq("text/plain")
       expect(response.body).to include("Sitemap: https://skyceer.com/sitemap.xml")
       expect(response.body).not_to include("Disallow: /vi")
+      expect(response.body).not_to include("Disallow: /es")
     end
   end
 end

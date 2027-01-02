@@ -439,12 +439,12 @@ Rails.application.routes.draw do
   end
   resource :invitation, only: [ :new, :create ]
 
-  # Public marketing pages. The default locale lives at `/`; Vietnamese is
-  # path-prefixed. Unsupported locale segments fall through to a 404.
+  # Public marketing pages. The default locale lives at `/`; Vietnamese and
+  # Spanish are path-prefixed. Unsupported locale segments fall through to a 404.
   get "sitemap.xml", to: "home#sitemap", as: :sitemap, defaults: { format: :xml }
   get "robots.txt", to: "home#robots", as: :robots, defaults: { format: :text }
   get "en", to: redirect("/")
-  get ":locale", to: "home#index", as: :localized_home, constraints: { locale: /vi/ }
+  get ":locale", to: "home#index", as: :localized_home, constraints: { locale: /(vi|es)/ }
 
   root "home#index"
 

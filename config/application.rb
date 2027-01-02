@@ -19,7 +19,7 @@ module Skyceer
     # never silently mixes English content in CI.
     # Keep this list in sync with PUBLISHED_LOCALES
     # (spec/i18n/home_locale_completeness_spec.rb guards the duplicate).
-    config.i18n.available_locales = %i[en vi]
+    config.i18n.available_locales = %i[en vi es]
     config.i18n.default_locale = :en
     config.i18n.fallbacks = [ :en ]
 

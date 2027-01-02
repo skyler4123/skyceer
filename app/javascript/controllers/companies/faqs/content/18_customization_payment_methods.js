@@ -3,21 +3,24 @@ export default {
   icon: "tune",
   title: {
     en: "Customization & payment methods",
-    vi: "Tùy chỉnh & phương thức thanh toán"
+    vi: "Tùy chỉnh & phương thức thanh toán",
+    es: "Personalización y métodos de pago"
   },
   questions: [
     {
       slug: "categories-properties-tables",
       question: {
         en: "How do categories, dynamic properties, and dynamic tables work together?",
-        vi: "Danh mục, thuộc tính động và bảng động phối hợp thế nào?"
+        vi: "Danh mục, thuộc tính động và bảng động phối hợp thế nào?",
+        es: "¿Cómo funcionan juntas las categorías, las propiedades dinámicas y las tablas dinámicas?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "One category owns three related pieces: the record's classification, its property mapping (what the extra fields mean), and its table configuration (which columns and filters the list shows). A record is created under a category, so its fields and list layout follow that category. The index opens on the first category for the resource unless you switch, which is why the first category should have data. These three pieces are edited on Categories, Dynamic Properties, and Dynamic Tables, not on the record form.",
-            vi: "Một danh mục sở hữu ba phần liên quan: phân loại bản ghi, ánh xạ thuộc tính (trường phụ có ý nghĩa gì) và cấu hình bảng (cột và bộ lọc danh sách hiển thị). Bản ghi được tạo dưới một danh mục, nên trường và bố cục danh sách theo danh mục đó. Danh sách mở ở danh mục đầu tiên của tài nguyên trừ khi bạn chuyển, vì vậy danh mục đầu tiên nên có dữ liệu. Ba phần này được sửa ở Danh mục, Thuộc tính động và Bảng động, không phải trên biểu mẫu bản ghi."
+            vi: "Một danh mục sở hữu ba phần liên quan: phân loại bản ghi, ánh xạ thuộc tính (trường phụ có ý nghĩa gì) và cấu hình bảng (cột và bộ lọc danh sách hiển thị). Bản ghi được tạo dưới một danh mục, nên trường và bố cục danh sách theo danh mục đó. Danh sách mở ở danh mục đầu tiên của tài nguyên trừ khi bạn chuyển, vì vậy danh mục đầu tiên nên có dữ liệu. Ba phần này được sửa ở Danh mục, Thuộc tính động và Bảng động, không phải trên biểu mẫu bản ghi.",
+            es: "Una categoría posee tres piezas relacionadas: la clasificación del registro, su asignación de propiedades (qué significan los campos adicionales) y su configuración de tabla (qué columnas y filtros muestra la lista). Un registro se crea bajo una categoría, por lo que sus campos y el diseño de la lista siguen esa categoría. El índice se abre en la primera categoría del recurso a menos que cambie, razón por la cual la primera categoría debe tener datos. Estas tres piezas se editan en Categorías, Propiedades dinámicas y Tablas dinámicas, no en el formulario de registro."
           }
         },
         {
@@ -34,14 +37,16 @@ export default {
       slug: "property-types-and-slots",
       question: {
         en: "What field types can I add, and how many?",
-        vi: "Có thể thêm những loại trường nào và bao nhiêu?"
+        vi: "Có thể thêm những loại trường nào và bao nhiêu?",
+        es: "¿Qué tipos de campos puedo agregar y cuántos?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "You can map five types: text, whole number, decimal (up to four decimal places), yes/no, and date and time. The app assigns the field automatically; you choose the label and type, not a column name. The available fields per type are finite and shared by the resource, so a category can only use the fields that exist. Blank values are allowed, and the type rule is enforced on save; custom validation rules are not supported.",
-            vi: "Bạn có thể ánh xạ năm loại: văn bản, số nguyên, số thập phân (tối đa bốn chữ số thập phân), có/không, và ngày giờ. Ứng dụng tự gán trường; bạn chọn nhãn và kiểu, không chọn tên cột. Số trường khả dụng theo từng kiểu có giới hạn và dùng chung cho tài nguyên, nên một danh mục chỉ dùng được các trường đang có. Giá trị trống được phép, quy tắc kiểu được kiểm tra khi lưu; không hỗ trợ quy tắc kiểm tra tùy chỉnh."
+            vi: "Bạn có thể ánh xạ năm loại: văn bản, số nguyên, số thập phân (tối đa bốn chữ số thập phân), có/không, và ngày giờ. Ứng dụng tự gán trường; bạn chọn nhãn và kiểu, không chọn tên cột. Số trường khả dụng theo từng kiểu có giới hạn và dùng chung cho tài nguyên, nên một danh mục chỉ dùng được các trường đang có. Giá trị trống được phép, quy tắc kiểu được kiểm tra khi lưu; không hỗ trợ quy tắc kiểm tra tùy chỉnh.",
+            es: "Puede asignar cinco tipos: texto, número entero, decimal (hasta cuatro decimales), sí/no y fecha y hora. La aplicación asigna el campo automáticamente; usted elige la etiqueta y el tipo, no el nombre de una columna. Los campos disponibles por tipo son finitos y compartidos por el recurso, por lo que una categoría sólo puede utilizar los campos que existen. Se permiten valores en blanco y la regla de tipo se aplica al guardar; No se admiten reglas de validación personalizadas."
           }
         }
       ]
@@ -50,14 +55,16 @@ export default {
       slug: "sensitive-personal-data-fields",
       question: {
         en: "How do I store sensitive personal data in a custom field safely?",
-        vi: "Làm sao lưu dữ liệu cá nhân nhạy cảm trong trường tùy chỉnh an toàn?"
+        vi: "Làm sao lưu dữ liệu cá nhân nhạy cảm trong trường tùy chỉnh an toàn?",
+        es: "¿Cómo almaceno datos personales confidenciales en un campo personalizado de forma segura?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Open Dynamic Properties, open the field's Configure panel, and label it under Personal data: choose Sensitive personal data for bank details, health information, identity numbers, or salary, and add a short Purpose such as Payroll payout. Choose Personal data (basic) for contact details and Not personal data (the default) for fields like shoe size. Save with Save Changes. Fields you leave unlabelled are treated as not personal data, so they show and search normally — label a field sensitive before putting bank, health, ID or salary data in it.",
-            vi: "Mở Thuộc tính động, mở bảng Configure của trường và gắn nhãn trong mục Dữ liệu cá nhân: chọn Dữ liệu cá nhân nhạy cảm cho thông tin ngân hàng, sức khỏe, số định danh hoặc lương, và thêm Mục đích ngắn gọn như Chi lương. Chọn Dữ liệu cá nhân (cơ bản) cho thông tin liên hệ và Không phải dữ liệu cá nhân (mặc định) cho trường như cỡ giày. Lưu bằng Lưu thay đổi. Trường chưa gắn nhãn được coi là không phải dữ liệu cá nhân nên hiển thị và tìm kiếm bình thường — hãy gắn nhãn nhạy cảm trước khi đưa dữ liệu ngân hàng, sức khỏe, định danh hoặc lương vào trường."
+            vi: "Mở Thuộc tính động, mở bảng Configure của trường và gắn nhãn trong mục Dữ liệu cá nhân: chọn Dữ liệu cá nhân nhạy cảm cho thông tin ngân hàng, sức khỏe, số định danh hoặc lương, và thêm Mục đích ngắn gọn như Chi lương. Chọn Dữ liệu cá nhân (cơ bản) cho thông tin liên hệ và Không phải dữ liệu cá nhân (mặc định) cho trường như cỡ giày. Lưu bằng Lưu thay đổi. Trường chưa gắn nhãn được coi là không phải dữ liệu cá nhân nên hiển thị và tìm kiếm bình thường — hãy gắn nhãn nhạy cảm trước khi đưa dữ liệu ngân hàng, sức khỏe, định danh hoặc lương vào trường.",
+            es: "Abra Propiedades dinámicas, abra el panel Configurar del campo y etiquételo en Datos personales: elija Datos personales confidenciales para detalles bancarios, información de salud, números de identidad o salario, y agregue un Propósito breve, como pago de nómina. Elija Datos personales (básicos) para los detalles de contacto y No datos personales (valor predeterminado) para campos como la talla de zapato. Guardar con Guardar cambios. Los campos que deja sin etiquetar no se tratan como datos personales, por lo que se muestran y buscan normalmente: etiquete un campo como confidencial antes de incluir datos bancarios, de salud, de identificación o salariales."
           }
         },
         {
@@ -72,14 +79,16 @@ export default {
       slug: "who-sees-sensitive-values",
       question: {
         en: "Who can see sensitive field values?",
-        vi: "Ai có thể xem giá trị trường nhạy cảm?"
+        vi: "Ai có thể xem giá trị trường nhạy cảm?",
+        es: "¿Quién puede ver los valores de los campos confidenciales?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Sensitive fields start hidden in dynamic tables. In employee and customer lists and details, their values show as dots for most people; the company owner, platform staff, and the person the record belongs to see the real values. People who can edit the record see the real values in the edit form, so only give edit access to people who should see them.",
-            vi: "Trường nhạy cảm mặc định ẩn trong bảng động. Trong danh sách và chi tiết nhân viên, khách hàng, giá trị của chúng hiển thị dưới dạng dấu chấm với hầu hết mọi người; chủ công ty, nhân viên nền tảng và chính người trong hồ sơ sẽ thấy giá trị thật. Người có quyền sửa hồ sơ sẽ thấy giá trị thật trong biểu mẫu sửa, vì vậy chỉ cấp quyền sửa cho người nên xem chúng."
+            vi: "Trường nhạy cảm mặc định ẩn trong bảng động. Trong danh sách và chi tiết nhân viên, khách hàng, giá trị của chúng hiển thị dưới dạng dấu chấm với hầu hết mọi người; chủ công ty, nhân viên nền tảng và chính người trong hồ sơ sẽ thấy giá trị thật. Người có quyền sửa hồ sơ sẽ thấy giá trị thật trong biểu mẫu sửa, vì vậy chỉ cấp quyền sửa cho người nên xem chúng.",
+            es: "Los campos confidenciales comienzan ocultos en las tablas dinámicas. En las listas y detalles de empleados y clientes, sus valores se muestran como puntos para la mayoría de las personas; el propietario de la empresa, el personal de la plataforma y la persona a la que pertenece el registro pueden ver los valores reales. Las personas que pueden editar el registro ven los valores reales en el formulario de edición, por lo que solo conceda acceso de edición a las personas que deberían verlos."
           }
         }
       ]
@@ -88,14 +97,16 @@ export default {
       slug: "sensitive-search-export",
       question: {
         en: "Can I search, filter, or export sensitive field values?",
-        vi: "Tôi có thể tìm kiếm, lọc hoặc xuất giá trị trường nhạy cảm không?"
+        vi: "Tôi có thể tìm kiếm, lọc hoặc xuất giá trị trường nhạy cảm không?",
+        es: "¿Puedo buscar, filtrar o exportar valores de campos confidenciales?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Fields labelled sensitive are kept out of search and filters, so you cannot find a record by a bank account number stored in a sensitive field; search by name, code, or the standard columns instead. Fields labelled not personal data or basic — including unlabelled fields — search and filter normally. Exports skip hidden columns, and sensitive values are masked for everyone except the company owner, platform staff, and the person themselves.",
-            vi: "Trường gắn nhãn nhạy cảm bị loại khỏi tìm kiếm và bộ lọc, nên bạn không thể tìm hồ sơ bằng số tài khoản ngân hàng lưu trong trường nhạy cảm; hãy tìm theo tên, mã hoặc các cột tiêu chuẩn. Trường gắn nhãn không phải dữ liệu cá nhân hoặc cơ bản — kể cả trường chưa gắn nhãn — tìm kiếm và lọc bình thường. File xuất bỏ qua cột đang ẩn, và giá trị nhạy cảm bị che với mọi người trừ chủ công ty, nhân viên nền tảng và chính người trong hồ sơ."
+            vi: "Trường gắn nhãn nhạy cảm bị loại khỏi tìm kiếm và bộ lọc, nên bạn không thể tìm hồ sơ bằng số tài khoản ngân hàng lưu trong trường nhạy cảm; hãy tìm theo tên, mã hoặc các cột tiêu chuẩn. Trường gắn nhãn không phải dữ liệu cá nhân hoặc cơ bản — kể cả trường chưa gắn nhãn — tìm kiếm và lọc bình thường. File xuất bỏ qua cột đang ẩn, và giá trị nhạy cảm bị che với mọi người trừ chủ công ty, nhân viên nền tảng và chính người trong hồ sơ.",
+            es: "Los campos etiquetados como confidenciales se mantienen fuera de la búsqueda y los filtros, por lo que no puede encontrar un registro mediante un número de cuenta bancaria almacenado en un campo confidencial; busque por nombre, código o las columnas estándar. Los campos etiquetados como datos no personales o básicos, incluidos los campos sin etiquetar, se buscan y filtran normalmente. Las exportaciones omiten columnas ocultas y los valores confidenciales están enmascarados para todos excepto para el propietario de la empresa, el personal de la plataforma y la propia persona."
           }
         }
       ]
@@ -104,14 +115,16 @@ export default {
       slug: "columns-order-filters",
       question: {
         en: "How do I hide, reorder, or filter columns?",
-        vi: "Làm sao ẩn, sắp xếp lại hoặc lọc cột?"
+        vi: "Làm sao ẩn, sắp xếp lại hoặc lọc cột?",
+        es: "¿Cómo oculto, reordeno o filtro columnas?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Open Dynamic Tables, choose the category, and edit its table configuration. Each column can be visible or hidden, has an order, and can opt into search or a filter; a filter can be a range or a set of buckets for numbers and dates. The record form still shows the fields for that category, so hiding a column only changes the list, not the stored value. The first column is typically the record name and should stay visible.",
-            vi: "Mở Bảng động, chọn danh mục và sửa cấu hình bảng. Mỗi cột có thể hiện hoặc ẩn, có thứ tự, và có thể bật tìm kiếm hoặc bộ lọc; bộ lọc có thể là khoảng hoặc các nhóm cho số và ngày. Biểu mẫu bản ghi vẫn hiện trường của danh mục đó, nên ẩn cột chỉ đổi danh sách, không đổi giá trị đã lưu. Cột đầu thường là tên bản ghi và nên giữ hiển thị."
+            vi: "Mở Bảng động, chọn danh mục và sửa cấu hình bảng. Mỗi cột có thể hiện hoặc ẩn, có thứ tự, và có thể bật tìm kiếm hoặc bộ lọc; bộ lọc có thể là khoảng hoặc các nhóm cho số và ngày. Biểu mẫu bản ghi vẫn hiện trường của danh mục đó, nên ẩn cột chỉ đổi danh sách, không đổi giá trị đã lưu. Cột đầu thường là tên bản ghi và nên giữ hiển thị.",
+            es: "Abra Tablas dinámicas, elija la categoría y edite la configuración de su tabla. Cada columna puede estar visible u oculta, tiene un orden y puede optar por una búsqueda o un filtro; un filtro puede ser un rango o un conjunto de depósitos para números y fechas. El formulario de registro todavía muestra los campos para esa categoría, por lo que ocultar una columna solo cambia la lista, no el valor almacenado. La primera columna suele ser el nombre del registro y debe permanecer visible."
           }
         }
       ]
@@ -120,14 +133,16 @@ export default {
       slug: "table-config-logs",
       question: {
         en: "What are table config logs for?",
-        vi: "Nhật ký cấu hình bảng dùng để làm gì?"
+        vi: "Nhật ký cấu hình bảng dùng để làm gì?",
+        es: "¿Para qué sirven los registros de configuración de tablas?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Table Config Logs record changes to a table configuration: who changed it, when, and what changed. Use them when a column disappears, a filter behaves differently, or two administrators disagree about the layout. The log is an audit trail, not an undo button; to restore a layout, edit the table configuration back to the intended columns. Similar logs exist for attendance, event, and workflow configuration changes.",
-            vi: "Nhật ký cấu hình bảng ghi lại thay đổi của một cấu hình bảng: ai đổi, khi nào và đổi gì. Dùng khi một cột biến mất, bộ lọc chạy khác hoặc hai quản trị viên không thống nhất về bố cục. Nhật ký là dấu vết kiểm tra, không phải nút hoàn tác; muốn khôi phục bố cục, hãy sửa cấu hình bảng về các cột mong muốn. Các nhật ký tương tự tồn tại cho thay đổi cấu hình chấm công, sự kiện và quy trình."
+            vi: "Nhật ký cấu hình bảng ghi lại thay đổi của một cấu hình bảng: ai đổi, khi nào và đổi gì. Dùng khi một cột biến mất, bộ lọc chạy khác hoặc hai quản trị viên không thống nhất về bố cục. Nhật ký là dấu vết kiểm tra, không phải nút hoàn tác; muốn khôi phục bố cục, hãy sửa cấu hình bảng về các cột mong muốn. Các nhật ký tương tự tồn tại cho thay đổi cấu hình chấm công, sự kiện và quy trình.",
+            es: "Los registros de configuración de tabla registran los cambios en la configuración de una tabla: quién la cambió, cuándo y qué cambió. Utilícelos cuando una columna desaparezca, un filtro se comporte de manera diferente o dos administradores no estén de acuerdo con el diseño. El registro es un registro de auditoría, no un botón para deshacer; para restaurar un diseño, edite la configuración de la tabla nuevamente a las columnas deseadas. Existen registros similares para cambios de configuración de asistencia, eventos y flujo de trabajo."
           }
         },
         {
@@ -142,14 +157,16 @@ export default {
       slug: "company-versus-branch-payment-methods",
       question: {
         en: "How do company-level and branch-level payment methods differ?",
-        vi: "Phương thức thanh toán cấp công ty và cấp chi nhánh khác nhau thế nào?"
+        vi: "Phương thức thanh toán cấp công ty và cấp chi nhánh khác nhau thế nào?",
+        es: "¿En qué se diferencian los métodos de pago a nivel de empresa y a nivel de sucursal?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "The payment method catalog is global, but a link connects a method to your company or one branch. Company-level links are the defaults and the only ones listed on the Payments dashboard. Branch links are copied from active company methods when the branch is created and can hold their own merchant account details, so different branches can collect into different bank accounts. A branch method stays inactive until the company-level method is active.",
-            vi: "Danh mục phương thức thanh toán là toàn cầu, nhưng một liên kết nối phương thức với công ty hoặc một chi nhánh. Liên kết cấp công ty là mặc định và là loại duy nhất hiện trên bảng Thanh toán. Liên kết cấp chi nhánh được sao từ các phương thức công ty đang hoạt động khi tạo chi nhánh và có thể giữ thông tin tài khoản merchant riêng, nên các chi nhánh có thể thu vào tài khoản ngân hàng khác nhau. Phương thức chi nhánh vẫn tắt cho đến khi phương thức cấp công ty hoạt động."
+            vi: "Danh mục phương thức thanh toán là toàn cầu, nhưng một liên kết nối phương thức với công ty hoặc một chi nhánh. Liên kết cấp công ty là mặc định và là loại duy nhất hiện trên bảng Thanh toán. Liên kết cấp chi nhánh được sao từ các phương thức công ty đang hoạt động khi tạo chi nhánh và có thể giữ thông tin tài khoản merchant riêng, nên các chi nhánh có thể thu vào tài khoản ngân hàng khác nhau. Phương thức chi nhánh vẫn tắt cho đến khi phương thức cấp công ty hoạt động.",
+            es: "El catálogo de métodos de pago es global, pero un enlace conecta un método con su empresa o una sucursal. Los enlaces a nivel de empresa son los predeterminados y los únicos que aparecen en el panel de Pagos. Los enlaces de sucursales se copian de los métodos activos de la empresa cuando se crea la sucursal y pueden contener sus propios detalles de cuenta comercial, por lo que diferentes sucursales pueden realizar cobros en diferentes cuentas bancarias. Un método de sucursal permanece inactivo hasta que el método a nivel de empresa esté activo."
           }
         },
         {
@@ -164,14 +181,16 @@ export default {
       slug: "branch-payment-activation",
       question: {
         en: "Why can’t I activate a branch payment method, and do branch methods follow later company changes?",
-        vi: "Vì sao không bật được phương thức chi nhánh và phương thức chi nhánh có theo thay đổi công ty sau này không?"
+        vi: "Vì sao không bật được phương thức chi nhánh và phương thức chi nhánh có theo thay đổi công ty sau này không?",
+        es: "¿Por qué no puedo activar un método de pago en sucursal y los métodos de sucursal siguen cambios posteriores de la empresa?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "A branch method can only be active while the same method is active at the company level; the toggle is disabled with an “enable at company level first” hint. Disabling a method at company level cascades the lifecycle status to every branch. Other changes do not cascade: branch links are copied when the branch is created, so a method activated later for the company does not automatically appear on existing branches; create it for those branches explicitly.",
-            vi: "Phương thức chi nhánh chỉ hoạt động được khi cùng phương thức đó đang hoạt động ở cấp công ty; nút bật bị vô hiệu kèm gợi ý “bật ở cấp công ty trước”. Tắt một phương thức ở cấp công ty sẽ lan trạng thái vòng đời xuống mọi chi nhánh. Các thay đổi khác không lan: liên kết chi nhánh được sao khi tạo chi nhánh, nên phương thức bật sau đó cho công ty không tự xuất hiện ở chi nhánh cũ; hãy tạo riêng cho các chi nhánh đó."
+            vi: "Phương thức chi nhánh chỉ hoạt động được khi cùng phương thức đó đang hoạt động ở cấp công ty; nút bật bị vô hiệu kèm gợi ý “bật ở cấp công ty trước”. Tắt một phương thức ở cấp công ty sẽ lan trạng thái vòng đời xuống mọi chi nhánh. Các thay đổi khác không lan: liên kết chi nhánh được sao khi tạo chi nhánh, nên phương thức bật sau đó cho công ty không tự xuất hiện ở chi nhánh cũ; hãy tạo riêng cho các chi nhánh đó.",
+            es: "Un método de sucursal sólo puede estar activo mientras el mismo método esté activo a nivel de empresa; la palanca está deshabilitada con una sugerencia de \"habilitar primero a nivel de empresa\". Al deshabilitar un método a nivel de empresa, el estado del ciclo de vida se transmite en cascada a cada sucursal. Otros cambios no se aplican en cascada: los enlaces de las sucursales se copian cuando se crea la sucursal, por lo que un método activado posteriormente para la empresa no aparece automáticamente en las sucursales existentes; créelo para esas ramas explícitamente."
           }
         }
       ]
@@ -180,14 +199,16 @@ export default {
       slug: "customize-sidebar",
       question: {
         en: "How do I customize the sidebar with quick links?",
-        vi: "Làm sao tùy chỉnh thanh bên bằng liên kết nhanh?"
+        vi: "Làm sao tùy chỉnh thanh bên bằng liên kết nhanh?",
+        es: "¿Cómo personalizo la barra lateral con enlaces rápidos?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Open Settings → Quick Links. The editor lets the owner create Quick Links groups and items with a name and a URL; Quick Links groups render between Operations and My Profile in the built-in sidebar for the whole company. Use an in-app path such as a filtered order list or a dashboard, not an external script. Saving refreshes the browser data and reloads the sidebar; only the owner can update this configuration.",
-            vi: "Mở Settings → Quick Links. Trình sửa cho chủ sở hữu tạo nhóm và mục Liên Kết Nhanh với tên và URL; nhóm Liên Kết Nhanh hiện giữa Operations và My Profile trong thanh bên mặc định cho cả công ty. Dùng đường dẫn trong ứng dụng như danh sách đơn đã lọc hoặc bảng điều khiển, không dùng script bên ngoài. Lưu sẽ làm mới dữ liệu trình duyệt và tải lại thanh bên; chỉ chủ sở hữu cập nhật được cấu hình này."
+            vi: "Mở Settings → Quick Links. Trình sửa cho chủ sở hữu tạo nhóm và mục Liên Kết Nhanh với tên và URL; nhóm Liên Kết Nhanh hiện giữa Operations và My Profile trong thanh bên mặc định cho cả công ty. Dùng đường dẫn trong ứng dụng như danh sách đơn đã lọc hoặc bảng điều khiển, không dùng script bên ngoài. Lưu sẽ làm mới dữ liệu trình duyệt và tải lại thanh bên; chỉ chủ sở hữu cập nhật được cấu hình này.",
+            es: "Abra Configuración → Enlaces rápidos. El editor permite al propietario crear grupos y elementos de vínculos rápidos con un nombre y una URL; Los grupos de vínculos rápidos se muestran entre Operaciones y Mi perfil en la barra lateral integrada para toda la empresa. Utilice una ruta dentro de la aplicación, como una lista de pedidos filtrados o un panel, no un script externo. Al guardar se actualizan los datos del navegador y se recarga la barra lateral; Sólo el propietario puede actualizar esta configuración."
           }
         },
         {

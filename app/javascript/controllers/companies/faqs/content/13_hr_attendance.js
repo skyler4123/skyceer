@@ -3,21 +3,24 @@ export default {
   icon: "schedule",
   title: {
     en: "HR: shifts & attendance",
-    vi: "Nhân sự: ca làm & chấm công"
+    vi: "Nhân sự: ca làm & chấm công",
+    es: "RRHH: turnos y asistencia"
   },
   questions: [
     {
       slug: "shift-template-versus-scheduled-shift",
       question: {
         en: "What is a shift template vs a scheduled shift?",
-        vi: "Mẫu ca và ca đã lên lịch khác nhau thế nào?"
+        vi: "Mẫu ca và ca đã lên lịch khác nhau thế nào?",
+        es: "¿Qué es una plantilla de turno frente a un turno programado?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "A shift template is a reusable definition: a name, start and end time, grace period, and unpaid break. A scheduled shift applies that template to one employee on one work date, with expected start and end times and a status. Templates let you change the shape of a shift once; scheduled shifts are the actual roster the attendance engine compares against. Editing a template does not rewrite past attendance days.",
-            vi: "Mẫu ca là định nghĩa dùng lại: tên, giờ bắt đầu và kết thúc, thời gian ân hạn và nghỉ không lương. Ca đã lên lịch áp mẫu đó cho một nhân viên vào một ngày làm việc, với giờ bắt đầu và kết thúc dự kiến cùng trạng thái. Mẫu giúp đổi hình dạng ca một lần; ca đã lên lịch là lịch thực tế mà bộ máy chấm công so sánh. Sửa mẫu không viết lại các ngày chấm công đã qua."
+            vi: "Mẫu ca là định nghĩa dùng lại: tên, giờ bắt đầu và kết thúc, thời gian ân hạn và nghỉ không lương. Ca đã lên lịch áp mẫu đó cho một nhân viên vào một ngày làm việc, với giờ bắt đầu và kết thúc dự kiến cùng trạng thái. Mẫu giúp đổi hình dạng ca một lần; ca đã lên lịch là lịch thực tế mà bộ máy chấm công so sánh. Sửa mẫu không viết lại các ngày chấm công đã qua.",
+            es: "Una plantilla de turno es una definición reutilizable: un nombre, hora de inicio y finalización, período de gracia y descanso no remunerado. Un turno programado aplica esa plantilla a un empleado en una fecha de trabajo, con horas de inicio y finalización previstas y un estado. Las plantillas te permiten cambiar la forma de un turno una vez; Los turnos programados son la lista real con la que se compara el motor de asistencia. Editar una plantilla no reescribe los días de asistencia pasados."
           }
         },
         {
@@ -33,14 +36,16 @@ export default {
       slug: "employee-check-in-out",
       question: {
         en: "How do employees check in and out?",
-        vi: "Nhân viên chấm công vào và ra thế nào?"
+        vi: "Nhân viên chấm công vào và ra thế nào?",
+        es: "¿Cómo hacen el check-in y el check-out de los empleados?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Employees check in from the mobile app's Home screen; the action creates a permanent attendance record with the time, GPS position, and device context. The check-out service exists in the platform, but the mobile screen currently exposes check-in only, so a missing check-out becomes a manager follow-up or an attendance request. Web dashboards show the resulting days and months; they are not the clock-in surface.",
-            vi: "Nhân viên chấm công vào từ màn hình Home của ứng dụng di động; thao tác tạo một bản ghi chấm công cố định với thời gian, vị trí GPS và ngữ cảnh thiết bị. Dịch vụ chấm công ra đã có trong nền tảng, nhưng màn hình di động hiện chỉ mở chức năng vào, nên thiếu giờ ra sẽ do quản lý xử lý hoặc tạo yêu cầu chấm công. Bảng trên web hiển thị ngày và tháng kết quả; đó không phải nơi chấm công."
+            vi: "Nhân viên chấm công vào từ màn hình Home của ứng dụng di động; thao tác tạo một bản ghi chấm công cố định với thời gian, vị trí GPS và ngữ cảnh thiết bị. Dịch vụ chấm công ra đã có trong nền tảng, nhưng màn hình di động hiện chỉ mở chức năng vào, nên thiếu giờ ra sẽ do quản lý xử lý hoặc tạo yêu cầu chấm công. Bảng trên web hiển thị ngày và tháng kết quả; đó không phải nơi chấm công.",
+            es: "Los empleados se registran desde la pantalla de inicio de la aplicación móvil; la acción crea un registro de asistencia permanente con la hora, la posición GPS y el contexto del dispositivo. El servicio de salida existe en la plataforma, pero la pantalla del móvil actualmente solo muestra la entrada, por lo que una salida faltante se convierte en un seguimiento del gerente o una solicitud de asistencia. Los paneles web muestran los días y meses resultantes; no son la superficie de entrada."
           }
         }
       ]
@@ -49,14 +54,16 @@ export default {
       slug: "check-in-gps-shift",
       question: {
         en: "Does check-in require GPS or a scheduled shift?",
-        vi: "Chấm công có cần GPS hoặc ca đã lên lịch không?"
+        vi: "Chấm công có cần GPS hoặc ca đã lên lịch không?",
+        es: "¿El check-in requiere GPS o un turno programado?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "It depends on the branch's attendance configuration. When the geofence is enforced, a missing position fails with a location-required message, and a point outside the allowed radius fails with an outside-area message; a matching WiFi SSID can satisfy the same rule. Mobile check-in does not require a scheduled shift, so an employee without a roster row can still clock in. The web simulator uses stricter defaults and does require a shift.",
-            vi: "Tùy cấu hình chấm công của chi nhánh. Khi hàng rào địa lý được bật, thiếu vị trí sẽ báo cần vị trí, và điểm ngoài bán kính cho phép sẽ báo ngoài khu vực; SSID WiFi khớp có thể thỏa cùng quy tắc. Chấm công di động không bắt buộc có ca đã lên lịch, nên nhân viên chưa có dòng lịch vẫn chấm được. Bộ mô phỏng trên web dùng mặc định chặt hơn và có yêu cầu ca."
+            vi: "Tùy cấu hình chấm công của chi nhánh. Khi hàng rào địa lý được bật, thiếu vị trí sẽ báo cần vị trí, và điểm ngoài bán kính cho phép sẽ báo ngoài khu vực; SSID WiFi khớp có thể thỏa cùng quy tắc. Chấm công di động không bắt buộc có ca đã lên lịch, nên nhân viên chưa có dòng lịch vẫn chấm được. Bộ mô phỏng trên web dùng mặc định chặt hơn và có yêu cầu ca.",
+            es: "Depende de la configuración de asistencia de la sucursal. Cuando se aplica la geocerca, una posición faltante falla con un mensaje de ubicación requerida y un punto fuera del radio permitido falla con un mensaje de área exterior; un SSID WiFi coincidente puede satisfacer la misma regla. El registro móvil no requiere un turno programado, por lo que un empleado sin una fila en la lista aún puede registrar su entrada. El simulador web utiliza valores predeterminados más estrictos y requiere un turno."
           }
         }
       ]
@@ -65,14 +72,16 @@ export default {
       slug: "configure-geofence",
       question: {
         en: "What is a geofence, and how do I configure it?",
-        vi: "Hàng rào địa lý là gì và làm sao cấu hình?"
+        vi: "Hàng rào địa lý là gì và làm sao cấu hình?",
+        es: "¿Qué es una geocerca y cómo la configuro?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "A geofence is a latitude, longitude, and allowed radius attached to a branch's attendance configuration; a check-in must be inside it or match the configured WiFi network. Open Attendance Configs, choose the branch, and set the coordinates, radius, WiFi option, and resolution strategy. The config log keeps a history of changes, which matters when an employee disputes a rejected check-in. Without a config, the branch has no geofence to enforce.",
-            vi: "Hàng rào địa lý là vĩ độ, kinh độ và bán kính cho phép gắn với cấu hình chấm công của chi nhánh; lần chấm công phải nằm trong đó hoặc khớp mạng WiFi đã cấu hình. Mở Cấu hình chấm công, chọn chi nhánh, rồi đặt tọa độ, bán kính, tùy chọn WiFi và chiến lược phân giải. Nhật ký cấu hình giữ lịch sử thay đổi, rất quan trọng khi nhân viên khiếu nại một lần chấm bị từ chối. Không có cấu hình thì chi nhánh không có hàng rào để thực thi."
+            vi: "Hàng rào địa lý là vĩ độ, kinh độ và bán kính cho phép gắn với cấu hình chấm công của chi nhánh; lần chấm công phải nằm trong đó hoặc khớp mạng WiFi đã cấu hình. Mở Cấu hình chấm công, chọn chi nhánh, rồi đặt tọa độ, bán kính, tùy chọn WiFi và chiến lược phân giải. Nhật ký cấu hình giữ lịch sử thay đổi, rất quan trọng khi nhân viên khiếu nại một lần chấm bị từ chối. Không có cấu hình thì chi nhánh không có hàng rào để thực thi.",
+            es: "Una geocerca es una latitud, longitud y radio permitido adjuntos a la configuración de asistencia de una sucursal; un check-in debe estar dentro del mismo o coincidir con la red WiFi configurada. Abra Configuraciones de asistencia, elija la sucursal y establezca las coordenadas, el radio, la opción de WiFi y la estrategia de resolución. El registro de configuración mantiene un historial de cambios, lo cual es importante cuando un empleado impugna un check-in rechazado. Sin una configuración, la sucursal no tiene una geocerca que aplicar."
           }
         },
         {
@@ -87,14 +96,16 @@ export default {
       slug: "attendance-calculations",
       question: {
         en: "How are late, overtime, half-day, absent, and missing-checkout calculated?",
-        vi: "Đi muộn, tăng ca, nửa ngày, vắng và thiếu giờ ra được tính thế nào?"
+        vi: "Đi muộn, tăng ca, nửa ngày, vắng và thiếu giờ ra được tính thế nào?",
+        es: "¿Cómo se calculan los retrasos, las horas extra, las medias jornadas, las ausencias y las salidas faltantes?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "The daily attendance process pairs attendance records into work segments, deducts breaks according to the branch strategy, and compares the net minutes with the scheduled shift. It stores late minutes, overtime minutes, and a status such as present, late, half day, absent, or missing checkout. A segment with an unmatched check-in is flagged for review rather than guessed. Night shifts crossing midnight are not fully modelled yet, so keep a crossover shift's check-ins on one calendar day or resolve them manually.",
-            vi: "Quy trình chấm công hằng ngày ghép các bản ghi chấm công thành đoạn làm việc, trừ giờ nghỉ theo chiến lược của chi nhánh, rồi so số phút thực với ca đã lên lịch. Hệ thống lưu số phút đi muộn, tăng ca và trạng thái như có mặt, đi muộn, nửa ngày, vắng hoặc thiếu giờ ra. Đoạn có lần vào không khớp giờ ra sẽ bị đánh dấu để xem lại thay vì đoán. Ca qua nửa đêm chưa được mô hình hóa đầy đủ, nên hãy giữ các lần chấm của ca đó trong một ngày lịch hoặc xử lý tay."
+            vi: "Quy trình chấm công hằng ngày ghép các bản ghi chấm công thành đoạn làm việc, trừ giờ nghỉ theo chiến lược của chi nhánh, rồi so số phút thực với ca đã lên lịch. Hệ thống lưu số phút đi muộn, tăng ca và trạng thái như có mặt, đi muộn, nửa ngày, vắng hoặc thiếu giờ ra. Đoạn có lần vào không khớp giờ ra sẽ bị đánh dấu để xem lại thay vì đoán. Ca qua nửa đêm chưa được mô hình hóa đầy đủ, nên hãy giữ các lần chấm của ca đó trong một ngày lịch hoặc xử lý tay.",
+            es: "El proceso de asistencia diaria empareja los registros de asistencia en segmentos de trabajo, deduce los descansos según la estrategia de la sucursal y compara los minutos netos con el turno programado. Almacena minutos de retraso, minutos de horas extra y un estado como presente, tarde, medio día, ausente o faltante de pago. Un segmento con un check-in no coincidente se marca para revisión en lugar de adivinarse. Los turnos de noche que cruzan la medianoche aún no están completamente modelados, por lo tanto, mantenga los registros de un turno cruzado en un día calendario o resuélvalos manualmente."
           }
         }
       ]
@@ -103,14 +114,16 @@ export default {
       slug: "attendance-requests",
       question: {
         en: "What are attendance requests, and who approves them?",
-        vi: "Yêu cầu chấm công là gì và ai duyệt?"
+        vi: "Yêu cầu chấm công là gì và ai duyệt?",
+        es: "¿Qué son las solicitudes de asistencia y quién las aprueba?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "An attendance request is a manual correction: an employee states the date, check-in, check-out, and reason when the clock did not capture the day correctly. A manager or administrator with attendance permission reviews it; approving creates or updates the attendance day, and rejecting leaves the original record alone. The request keeps the requester, reason, and decision, so the correction is auditable. Employees can file one from the mobile Requests screen.",
-            vi: "Yêu cầu chấm công là chỉnh sửa thủ công: nhân viên nêu ngày, giờ vào, giờ ra và lý do khi đồng hồ không ghi đúng ngày đó. Quản lý hoặc quản trị viên có quyền chấm công xem xét; duyệt sẽ tạo hoặc cập nhật ngày chấm công, từ chối sẽ giữ nguyên bản ghi gốc. Yêu cầu lưu người gửi, lý do và quyết định, nên việc sửa có thể kiểm tra. Nhân viên có thể gửi từ màn hình Yêu cầu trên di động."
+            vi: "Yêu cầu chấm công là chỉnh sửa thủ công: nhân viên nêu ngày, giờ vào, giờ ra và lý do khi đồng hồ không ghi đúng ngày đó. Quản lý hoặc quản trị viên có quyền chấm công xem xét; duyệt sẽ tạo hoặc cập nhật ngày chấm công, từ chối sẽ giữ nguyên bản ghi gốc. Yêu cầu lưu người gửi, lý do và quyết định, nên việc sửa có thể kiểm tra. Nhân viên có thể gửi từ màn hình Yêu cầu trên di động.",
+            es: "Una solicitud de asistencia es una corrección manual: un empleado indica la fecha, el check-in, el check-out y el motivo por el cual el reloj no capturó el día correctamente. Un gerente o administrador con permiso de asistencia lo revisa; aprobar crea o actualiza el día de asistencia y rechazar deja el registro original intacto. La solicitud mantiene al solicitante, el motivo y la decisión, por lo que la corrección es auditable. Los empleados pueden presentar una desde la pantalla de Solicitudes del móvil."
           }
         },
         {
@@ -125,14 +138,16 @@ export default {
       slug: "paid-leave-tracking",
       question: {
         en: "How is paid leave tracked?",
-        vi: "Nghỉ phép có lương được theo dõi thế nào?"
+        vi: "Nghỉ phép có lương được theo dõi thế nào?",
+        es: "¿Cómo se realiza el seguimiento de las vacaciones remuneradas?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Each employee has a yearly leave balance with entitled days, and leave requests store the type, status, date range, and number of days. Approved leave is excluded from the on-duty roster, and the employee's mobile Home shows the remaining balance and pending days. The balance and request rows are real records; they are not derived from attendance hours. A leave request workflow for employees to file and managers to approve from the app is still a follow-up.",
-            vi: "Mỗi nhân viên có số ngày phép năm với số ngày được hưởng, và các yêu cầu nghỉ lưu loại, trạng thái, khoảng ngày và số ngày. Nghỉ đã duyệt được loại khỏi danh sách đang trực, và Home trên di động của nhân viên hiện số ngày còn lại cùng số ngày đang chờ. Số dư và các dòng yêu cầu là bản ghi thật, không được suy ra từ giờ chấm công. Quy trình để nhân viên gửi và quản lý duyệt nghỉ ngay trong ứng dụng vẫn là việc tiếp theo."
+            vi: "Mỗi nhân viên có số ngày phép năm với số ngày được hưởng, và các yêu cầu nghỉ lưu loại, trạng thái, khoảng ngày và số ngày. Nghỉ đã duyệt được loại khỏi danh sách đang trực, và Home trên di động của nhân viên hiện số ngày còn lại cùng số ngày đang chờ. Số dư và các dòng yêu cầu là bản ghi thật, không được suy ra từ giờ chấm công. Quy trình để nhân viên gửi và quản lý duyệt nghỉ ngay trong ứng dụng vẫn là việc tiếp theo.",
+            es: "Cada empleado tiene un saldo de licencia anual con los días a los que tiene derecho y las solicitudes de licencia almacenan el tipo, el estado, el rango de fechas y la cantidad de días. Las licencias aprobadas se excluyen de la lista de turnos y la casa móvil del empleado muestra el saldo restante y los días pendientes. Las filas de saldo y solicitud son registros reales; no se derivan de horas de asistencia. Un flujo de trabajo de solicitud de licencia para que los empleados lo presenten y los gerentes lo aprueben desde la aplicación sigue siendo un seguimiento."
           }
         }
       ]
@@ -142,14 +157,16 @@ export default {
       status: "planned",
       question: {
         en: "Can employees request leave in the app?",
-        vi: "Nhân viên có thể xin nghỉ phép trong ứng dụng không?"
+        vi: "Nhân viên có thể xin nghỉ phép trong ứng dụng không?",
+        es: "¿Pueden los empleados solicitar vacaciones en la aplicación?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Not through a leave form yet. Employees can see their paid-leave balance and pending days on mobile, and the underlying leave records exist, but there is no screen to file a new leave request or an approval inbox for managers. Until that ships, handle leave requests through your normal HR channel and keep the balance data aligned. The leave request workflow is tracked in the backlog.",
-            vi: "Chưa có biểu mẫu xin nghỉ. Nhân viên xem được số ngày phép còn lại và số ngày đang chờ trên di động, và các bản ghi nghỉ phép đã tồn tại, nhưng chưa có màn hình gửi yêu cầu nghỉ mới hay hộp thư duyệt cho quản lý. Trong thời gian đó, hãy xử lý yêu cầu nghỉ qua kênh nhân sự thông thường và giữ dữ liệu số dư khớp. Quy trình xin nghỉ đang được ghi trong backlog."
+            vi: "Chưa có biểu mẫu xin nghỉ. Nhân viên xem được số ngày phép còn lại và số ngày đang chờ trên di động, và các bản ghi nghỉ phép đã tồn tại, nhưng chưa có màn hình gửi yêu cầu nghỉ mới hay hộp thư duyệt cho quản lý. Trong thời gian đó, hãy xử lý yêu cầu nghỉ qua kênh nhân sự thông thường và giữ dữ liệu số dư khớp. Quy trình xin nghỉ đang được ghi trong backlog.",
+            es: "Todavía no a través de un formulario de licencia. Los empleados pueden ver su saldo de licencia paga y los días pendientes en el móvil, y los registros de licencia subyacentes existen, pero no hay una pantalla para presentar una nueva solicitud de licencia o una bandeja de entrada de aprobación para los gerentes. Hasta que se envíe, maneje las solicitudes de licencia a través de su canal normal de Recursos Humanos y mantenga alineados los datos del saldo. El flujo de trabajo de solicitud de licencia se rastrea en el trabajo pendiente."
           }
         }
       ]
@@ -158,14 +175,16 @@ export default {
       slug: "employee-see-attendance",
       question: {
         en: "Where do employees see their own attendance?",
-        vi: "Nhân viên xem chấm công của mình ở đâu?"
+        vi: "Nhân viên xem chấm công của mình ở đâu?",
+        es: "¿Dónde ven los empleados su propia asistencia?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "On web, use My Profile → Attendance to open the employee's own attendance month and daily rows. On mobile, the Attendance tab shows the same month summary and daily rows read-only, with month navigation. Payroll is a separate surface behind a password gate. Managers see the company-wide Attendance Days and Attendance Months lists, which include every employee they are allowed to read.",
-            vi: "Trên web, dùng My Profile → Attendance để mở tháng chấm công và các dòng ngày của chính nhân viên. Trên di động, tab Attendance hiển thị cùng tóm tắt tháng và dòng ngày ở chế độ chỉ đọc, có chuyển tháng. Bảng lương là bề mặt riêng sau cổng mật khẩu. Quản lý thấy danh sách Ngày chấm công và Tháng chấm công toàn công ty, gồm mọi nhân viên họ được phép xem."
+            vi: "Trên web, dùng My Profile → Attendance để mở tháng chấm công và các dòng ngày của chính nhân viên. Trên di động, tab Attendance hiển thị cùng tóm tắt tháng và dòng ngày ở chế độ chỉ đọc, có chuyển tháng. Bảng lương là bề mặt riêng sau cổng mật khẩu. Quản lý thấy danh sách Ngày chấm công và Tháng chấm công toàn công ty, gồm mọi nhân viên họ được phép xem.",
+            es: "En la web, utilice Mi perfil → Asistencia para abrir el mes de asistencia y las filas diarias del propio empleado. En dispositivos móviles, la pestaña Asistencia muestra el mismo resumen del mes y filas diarias de solo lectura, con navegación mensual. La nómina es una superficie separada detrás de una puerta con contraseña. Los gerentes ven las listas de Días de asistencia y Meses de asistencia de toda la empresa, que incluyen a todos los empleados que pueden leer."
           }
         }
       ]
@@ -175,14 +194,16 @@ export default {
       status: "planned",
       question: {
         en: "Why is my attendance month out of date?",
-        vi: "Vì sao tháng chấm công của tôi bị cũ?"
+        vi: "Vì sao tháng chấm công của tôi bị cũ?",
+        es: "¿Por qué mi mes de asistencia está desactualizado?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Attendance months are summaries of attendance days, and the production scheduled refresh is still a gap: days can be processed, but the monthly totals are not guaranteed to be rebuilt by a nightly refresh. A new check-in or an approved request may therefore show on the day before the month catches up. The platform can be re-run to process the month, but there is no self-service refresh button. The scheduled sync is tracked in the backlog.",
-            vi: "Tháng chấm công là bản tổng hợp của các ngày chấm công, và việc làm mới theo lịch trong môi trường thật vẫn còn thiếu: ngày có thể được xử lý, nhưng tổng tháng chưa chắc được xây lại bởi lần làm mới hằng đêm. Vì vậy một lần chấm mới hoặc yêu cầu đã duyệt có thể hiện ở ngày trước khi tháng cập nhật. Nền tảng có thể chạy lại để xử lý tháng, nhưng chưa có nút tự làm mới. Việc đồng bộ theo lịch đang được ghi trong backlog."
+            vi: "Tháng chấm công là bản tổng hợp của các ngày chấm công, và việc làm mới theo lịch trong môi trường thật vẫn còn thiếu: ngày có thể được xử lý, nhưng tổng tháng chưa chắc được xây lại bởi lần làm mới hằng đêm. Vì vậy một lần chấm mới hoặc yêu cầu đã duyệt có thể hiện ở ngày trước khi tháng cập nhật. Nền tảng có thể chạy lại để xử lý tháng, nhưng chưa có nút tự làm mới. Việc đồng bộ theo lịch đang được ghi trong backlog.",
+            es: "Los meses de asistencia son resúmenes de los días de asistencia y la actualización programada de producción todavía es un intervalo: se pueden procesar los días, pero no se garantiza que los totales mensuales se reconstruyan mediante una actualización nocturna. Por lo tanto, es posible que se muestre un nuevo check-in o una solicitud aprobada el día antes de que se ponga al día el mes. La plataforma se puede volver a ejecutar para procesar el mes, pero no hay un botón de actualización de autoservicio. La sincronización programada se rastrea en el trabajo pendiente."
           }
         }
       ]
@@ -192,14 +213,16 @@ export default {
       status: "planned",
       question: {
         en: "Can employees check out on mobile?",
-        vi: "Nhân viên có thể chấm công ra trên di động không?"
+        vi: "Nhân viên có thể chấm công ra trên di động không?",
+        es: "¿Pueden los empleados realizar el pago desde el móvil?"
       },
       answer: [
         {
           type: "p",
           text: {
             en: "Not yet. The mobile Home exposes check-in, but it does not expose check-out or a break action, even though the platform has a check-out service. A missing check-out therefore becomes an attendance request or a manager correction. This is a mobile parity gap, not a deliberate policy; it is tracked in the backlog alongside the attendance month refresh.",
-            vi: "Chưa hỗ trợ. Home trên di động có chấm công vào nhưng chưa có chấm công ra hay nghỉ giữa ca, dù nền tảng đã có dịch vụ chấm công ra. Vì vậy thiếu giờ ra sẽ thành yêu cầu chấm công hoặc quản lý sửa tay. Đây là khoảng trống đồng bộ di động, không phải chính sách có chủ đích; đang được ghi trong backlog cùng việc làm mới tháng chấm công."
+            vi: "Chưa hỗ trợ. Home trên di động có chấm công vào nhưng chưa có chấm công ra hay nghỉ giữa ca, dù nền tảng đã có dịch vụ chấm công ra. Vì vậy thiếu giờ ra sẽ thành yêu cầu chấm công hoặc quản lý sửa tay. Đây là khoảng trống đồng bộ di động, không phải chính sách có chủ đích; đang được ghi trong backlog cùng việc làm mới tháng chấm công.",
+            es: "Todavía no. La Casa Móvil expone el check-in, pero no expone el check-out o una acción de pausa, aunque la plataforma tenga un servicio de check-out. Por lo tanto, una salida faltante se convierte en una solicitud de asistencia o una corrección del gerente. Se trata de una brecha de paridad móvil, no de una política deliberada; se realiza un seguimiento en el trabajo pendiente junto con la actualización del mes de asistencia."
           }
         }
       ]

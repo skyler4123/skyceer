@@ -1,0 +1,8 @@
+es:
+  companies:
+    creation_closed: "La creación de empresas nuevas está cerrada temporalmente mientras mejoramos la aplicación. Pronto volveremos a abrirla: sentimos las molestias y gracias por tu paciencia."
+    creation_limit_reached: "Has alcanzado el máximo de %{count} empresas para una cuenta. La creación de empresas nuevas no está disponible ahora mismo."
+  redirect:
+    companies:
+      no_company: "Todavía no tienes una empresa. Crea tu primera empresa para abrir tu panel."
+      no_company_closed: "Todavía no tienes una empresa. La creación de empresas nuevas está cerrada temporalmente mientras mejoramos la aplicación: pronto volveremos a abrirla."

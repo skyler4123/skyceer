@@ -35,16 +35,18 @@ ASSUME_SSL = true
 # The order is the language-switcher order. The default locale is served at `/`;
 # every other published locale is path-prefixed.
 DEFAULT_LOCALE = :en
-PUBLISHED_LOCALES = %i[en vi].freeze
+PUBLISHED_LOCALES = %i[en vi es].freeze
 LANGUAGE_NAMES = {
   en: "English",
-  vi: "Tiếng Việt"
+  vi: "Tiếng Việt",
+  es: "Español"
 }.freeze
 
 # Open Graph uses language_TERRITORY while hreflang/html lang use BCP 47.
 OG_LOCALES = {
   en: "en_US",
-  vi: "vi_VN"
+  vi: "vi_VN",
+  es: "es_ES"
 }.freeze
 
 # --- Meilisearch ---

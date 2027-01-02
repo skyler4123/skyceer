@@ -64,6 +64,18 @@ RSpec.feature "Companies::Faqs Show", type: :feature, js: true do
     expect(page).to have_content("Vai trò Owner là gì và có thể chuyển quyền sở hữu không?", wait: 10)
   end
 
+  scenario "searches Spanish questions and answers" do
+    page.execute_script("localStorage.setItem('languageCode', 'es')")
+    page.execute_script("document.cookie = 'language_code=es; path=/'")
+    visit company_faq_path(company)
+
+    expect(page).to have_content("Preguntas frecuentes", wait: 10)
+
+    fill_in "faq-search", with: "transferir la propiedad"
+
+    expect(page).to have_content("¿Cuál es la función del propietario? ¿Se puede transferir la propiedad?", wait: 10)
+  end
+
   scenario "opens a question from a deep link" do
     visit "#{company_faq_path(company)}#faq-what-is-the-app"
 
