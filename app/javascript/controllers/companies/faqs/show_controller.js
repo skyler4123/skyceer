@@ -471,7 +471,7 @@ export default class Companies_Faqs_ShowController extends Companies_LayoutContr
   rawText(value) {
     if (!value) return ""
     if (typeof value === "string") return value
-    return [value.en, value.vi, value.es].filter(Boolean).join(" ")
+    return [value.en, value.vi, value.es, value.fr].filter(Boolean).join(" ")
   }
 
   rawAnswerTexts(question) {

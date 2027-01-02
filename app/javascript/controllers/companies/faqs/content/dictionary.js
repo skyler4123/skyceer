@@ -1,7 +1,7 @@
 /**
  * Builds the page-scoped translation map for the FAQ content.
  *
- * Every content string is authored with `{ en, vi, es }`. The page controller
+ * Every content string is authored with `{ en, vi, es, fr }`. The page controller
  * registers this map with `registerDictionary()` so the renderer can keep using
  * `translate()` while the FAQ corpus stays out of the global dictionary payload.
  */
@@ -10,7 +10,7 @@ export const buildFaqDictionary = (groups) => {
 
   const add = (value) => {
     if (!value?.en) return
-    entries[value.en] = { vi: value.vi || value.en, es: value.es || value.en }
+    entries[value.en] = { vi: value.vi || value.en, es: value.es || value.en, fr: value.fr || value.en }
   }
 
   groups.forEach((group) => {

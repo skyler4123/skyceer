@@ -41,4 +41,15 @@ RSpec.feature "Header language switch", type: :feature, js: true do
     expect(page.evaluate_script("localStorage.getItem('languageCode')")).to eq("es")
     expect(find("[data-language-switch]").text.strip).to eq("ES")
   end
+
+  scenario "switches the signed-in app to French from the shared menu" do
+    visit company_dashboards_path(company)
+
+    find("[data-language-switch]", wait: 10).click
+    find("[data-language-code-param='fr']", wait: 10).click
+
+    expect(page).to have_content("Santé des entreprises", wait: 10)
+    expect(page.evaluate_script("localStorage.getItem('languageCode')")).to eq("fr")
+    expect(find("[data-language-switch]").text.strip).to eq("FR")
+  end
 end

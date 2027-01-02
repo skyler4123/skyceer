@@ -6,7 +6,7 @@ The app has **two localization layers plus a shared language cookie**:
 
 1. **Public homepage (SEO): server-side Rails `I18n`.** The URL is the source
    of truth: `/` is English (`en`), `/vi` is Vietnamese (`vi`), `/es` is
-   Spanish (`es`). Every crawled
+   Spanish (`es`), `/fr` is French (`fr`). Every crawled
    string, meta tag, and JSON-LD value is rendered in the server response from
    `config/locales/home.en.yml` / `home.vi.yml`. Do **not** use the client-side
    `translate()` helper for homepage copy.
@@ -24,8 +24,8 @@ The app has **two localization layers plus a shared language cookie**:
 
 | Property | Value |
 |----------|-------|
-| Homepage locales | `en` at `/`, `vi` at `/vi`, `es` at `/es` (`PUBLISHED_LOCALES`) |
-| Homepage translation files | `config/locales/home.en.yml`, `config/locales/home.vi.yml`, `config/locales/home.es.yml` |
+| Homepage locales | `en` at `/`, `vi` at `/vi`, `es` at `/es`, `fr` at `/fr` (`PUBLISHED_LOCALES`) |
+| Homepage translation files | `config/locales/home.en.yml`, `config/locales/home.vi.yml`, `config/locales/home.es.yml`, `config/locales/home.fr.yml` |
 | App storage key | `languageCode` (localStorage) + `language_code` (cookie) |
 | App default language | `en` (English) |
 | App storage location | Cookie is canonical; localStorage is the legacy fallback/mirror |
@@ -80,6 +80,7 @@ signed-in app UI and server-rendered copy.
 | `en` | English | `/` | `languageCode=en` |
 | `vi` | Tiếng Việt | `/vi` | `languageCode=vi` |
 | `es` | Español | `/es` | `languageCode=es` |
+| `fr` | Français | `/fr` | `languageCode=fr` |
 
 The homepage allowlist is `PUBLISHED_LOCALES` in
 `config/initializers/constants.rb`. Only published locales get routes, switcher
@@ -90,7 +91,7 @@ path `/`). The server validates it against `PUBLISHED_LOCALES` and falls back to
 `DEFAULT_LOCALE` for anything else. The homepage ignores the cookie for content
 because its locale must stay URL-driven for SEO and caching.
 
-Server-rendered app copy falls back to English when a Vietnamese or Spanish key is missing
+Server-rendered app copy falls back to English when a Vietnamese, Spanish, or French key is missing
 (`config.i18n.fallbacks = [ :en ]`) so validation messages and helpers never show
 "translation missing". The homepage still must be complete:
 `spec/i18n/home_locale_completeness_spec.rb` enforces `home.*` key parity, so the
@@ -102,8 +103,8 @@ fallback never hides a missing homepage key in CI.
 
 The dictionary is a JavaScript object where:
 - **Keys** are the English strings (used as the master key and fallback value)
-- **Values** are objects containing Vietnamese (`vi`) and Spanish (`es`)
-  translations
+- **Values** are objects containing Vietnamese (`vi`), Spanish (`es`), and
+  French (`fr`) translations
 
 ```javascript
 // app/javascript/controllers/helpers/dictionary.js
@@ -112,6 +113,7 @@ export const dictionary = () => {
     "Dashboard": {
       vi: "Bảng điều khiển",
       es: "Panel de control",
+      fr: "Tableau de bord",
     },
     "New Company": {
       vi: "Công Ty Mới",
@@ -150,6 +152,7 @@ export const translate = (key) => {
 |----------|-----------|
 | Key exists in dictionary for `vi` and language is Vietnamese | Vietnamese translation |
 | Key exists in dictionary for `es` and language is Spanish | Spanish translation |
+| Key exists in dictionary for `fr` and language is French | French translation |
 | Key missing in dictionary or language is English | Returns the English key itself (no translation object needed) |
 | `language_code` cookie and `localStorage.languageCode` disagree | The cookie wins, matching what the server used for the response |
 
@@ -286,7 +289,7 @@ render the switch.
 
 ## 9. Adding a New Language
 
-The project currently supports English, Vietnamese, and Spanish. A new locale is a
+The project currently supports English, Vietnamese, Spanish, and French. A new locale is a
 deliberate multi-layer change:
 
 1. **Homepage (SEO):** add the locale to `PUBLISHED_LOCALES`, add
@@ -319,8 +322,8 @@ locale files.
 
 | File | Description |
 |------|-----------|
-| `config/locales/home.en.yml` / `home.vi.yml` / `home.es.yml` | Server-rendered homepage copy |
-| `config/locales/en.yml` / `vi.yml` / `es.yml` | Server-rendered app copy (flashes, `<html lang>`) |
+| `config/locales/home.en.yml` / `home.vi.yml` / `home.es.yml` / `home.fr.yml` | Server-rendered homepage copy |
+| `config/locales/en.yml` / `vi.yml` / `es.yml` / `fr.yml` | Server-rendered app copy (flashes, `<html lang>`) |
 | `app/helpers/home_helper.rb` | Homepage canonical/hreflang/OG/JSON-LD helpers |
 | `app/views/home/index.html.erb` | Homepage using `home.*` Rails i18n keys |
 | `app/views/home/sitemap.xml.erb` / `robots.text.erb` | Localized sitemap and robots |
