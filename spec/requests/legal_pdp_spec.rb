@@ -54,7 +54,7 @@ RSpec.describe "Legal pages and privacy center", type: :request do
     end
 
     it "falls back to the English document for an unsupported locale" do
-      get privacy_path(format: :json), params: { locale: "fr" }
+      get privacy_path(format: :json), params: { locale: "xx" }
 
       body = JSON.parse(response.body)
       expect(response).to have_http_status(:ok)

@@ -12,7 +12,7 @@ RSpec.describe Legal::ContentService do
   end
 
   it "falls back to English for an unsupported locale" do
-    doc = described_class.call(locale: "fr", policy_key: "terms_of_service")
+    doc = described_class.call(locale: "xx", policy_key: "terms_of_service")
 
     expect(doc[:locale]).to eq("en")
     expect(doc[:title]).to eq("Terms of Service")

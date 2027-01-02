@@ -54,7 +54,7 @@ RSpec.describe AiChatMessage, type: :model do
   end
 
   it "rejects a language outside PUBLISHED_LOCALES on create" do
-    message = described_class.new(attrs.merge(language: "fr"))
+    message = described_class.new(attrs.merge(language: "xx"))
 
     expect(message).not_to be_valid
     expect(message.errors[:language]).to be_present

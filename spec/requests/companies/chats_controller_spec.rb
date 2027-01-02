@@ -102,7 +102,7 @@ RSpec.describe "Companies::Chats", type: :request do
       end
 
       it "falls back to the default language for an unpublished cookie" do
-        cookies[:language_code] = "fr"
+        cookies[:language_code] = "xx"
         post company_chat_token_path(company), headers: json_headers
 
         claims = Ai::Chat::Token.verify(response.parsed_body["token"])
