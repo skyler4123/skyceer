@@ -1,0 +1,8 @@
+id:
+  companies:
+    creation_closed: "Pembuatan perusahaan baru untuk sementara ditutup selagi kami meningkatkan aplikasi. Kami akan segera membukanya kembali — mohon maaf atas ketidaknyamanannya, dan terima kasih atas kesabarannya!"
+    creation_limit_reached: "Anda telah mencapai maksimum %{count} perusahaan untuk satu akun. Pembuatan perusahaan baru saat ini tidak tersedia."
+  redirect:
+    companies:
+      no_company: "Anda belum memiliki perusahaan. Buat perusahaan pertama Anda untuk membuka dasbor Anda."
+      no_company_closed: "Anda belum memiliki perusahaan. Pembuatan perusahaan baru untuk sementara ditutup selagi kami meningkatkan aplikasi — kami akan segera membukanya kembali."

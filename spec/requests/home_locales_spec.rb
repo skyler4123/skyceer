@@ -22,6 +22,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
         "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
+        "id" => "https://skyceer.com/id",
         "x-default" => "https://skyceer.com/"
       )
       expect(response.body).to include("Run Any Business.")
@@ -67,6 +68,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
         "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
+        "id" => "https://skyceer.com/id",
         "x-default" => "https://skyceer.com/"
       )
       expect(response.body).to include("Vận hành mọi doanh nghiệp.")
@@ -98,6 +100,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
         "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
+        "id" => "https://skyceer.com/id",
         "x-default" => "https://skyceer.com/"
       )
       expect(response.body).to include("Dirige cualquier negocio.")
@@ -129,6 +132,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
         "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
+        "id" => "https://skyceer.com/id",
         "x-default" => "https://skyceer.com/"
       )
       expect(document.text).to include("Gérez n'importe quelle entreprise.")
@@ -137,6 +141,38 @@ RSpec.describe "Homepage locales and SEO", type: :request do
 
     it "keeps the existing private browser cache contract" do
       get "/fr"
+
+      expect(response.headers["Cache-Control"]).to include("private")
+      expect(response.headers["Cache-Control"]).to include("max-age=3600")
+      expect(response.headers["Cache-Control"]).not_to include("public")
+      expect(response.headers["Vary"]).to include("Cookie")
+    end
+  end
+
+  describe "GET /id" do
+    it "renders Indonesian with self-canonical and reciprocal hreflang" do
+      get "/id"
+
+      expect(response).to have_http_status(:ok)
+      document = Nokogiri::HTML(response.body)
+
+      expect(document.at_css("html")["lang"]).to eq("id")
+      expect(response.headers["Content-Language"]).to eq("id")
+      expect(document.at_css('link[rel="canonical"]')["href"]).to eq("https://skyceer.com/id")
+      expect(alternate_links(response.body)).to eq(
+        "en" => "https://skyceer.com/",
+        "vi" => "https://skyceer.com/vi",
+        "es" => "https://skyceer.com/es",
+        "fr" => "https://skyceer.com/fr",
+        "id" => "https://skyceer.com/id",
+        "x-default" => "https://skyceer.com/"
+      )
+      expect(document.text).to include("Kelola Bisnis Apa Pun.")
+      expect(response.body).not_to include("Run Any Business.")
+    end
+
+    it "keeps the existing private browser cache contract" do
+      get "/id"
 
       expect(response.headers["Cache-Control"]).to include("private")
       expect(response.headers["Cache-Control"]).to include("max-age=3600")
@@ -181,6 +217,13 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.location).to end_with("/fr")
     end
 
+    it "redirects /id/ to the canonical locale path" do
+      get "/id/"
+
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response.location).to end_with("/id")
+    end
+
     it "returns 404 for an unpublished locale" do
       get "/xx"
 
@@ -198,10 +241,12 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.body).to include("<loc>https://skyceer.com/vi</loc>")
       expect(response.body).to include("<loc>https://skyceer.com/es</loc>")
       expect(response.body).to include("<loc>https://skyceer.com/fr</loc>")
+      expect(response.body).to include("<loc>https://skyceer.com/id</loc>")
       expect(response.body).to include('hreflang="en"')
       expect(response.body).to include('hreflang="vi"')
       expect(response.body).to include('hreflang="es"')
       expect(response.body).to include('hreflang="fr"')
+      expect(response.body).to include('hreflang="id"')
       expect(response.body).to include('hreflang="x-default"')
       expect(response.body).not_to include("/xx")
     end
@@ -217,6 +262,7 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.body).not_to include("Disallow: /vi")
       expect(response.body).not_to include("Disallow: /es")
       expect(response.body).not_to include("Disallow: /fr")
+      expect(response.body).not_to include("Disallow: /id")
     end
   end
 end
