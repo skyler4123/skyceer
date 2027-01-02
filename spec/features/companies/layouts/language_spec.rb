@@ -20,6 +20,15 @@ RSpec.feature "Header language switch", type: :feature, js: true do
     end
   end
 
+  scenario "lists Vietnamese last in the shared language menu" do
+    visit company_dashboards_path(company)
+
+    find("[data-language-switch]", wait: 10).click
+
+    codes = page.all("[data-language-code-param]", wait: 10).map { |el| el["data-language-code-param"] }
+    expect(codes).to eq(%w[en es fr id vi])
+  end
+
   scenario "switches the signed-in app to Vietnamese from the shared menu" do
     visit company_dashboards_path(company)
 

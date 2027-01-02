@@ -72,6 +72,15 @@ RSpec.feature "Homepage locales", type: :feature do
     expect(page).to have_content("Run Any Business.")
   end
 
+  it "lists the homepage language switcher with Vietnamese last" do
+    visit root_path
+
+    switcher = find("[data-controller='home--language']")
+    hrefs = switcher.all("a").map { |link| link["href"].sub(%r{\Ahttps?://[^/]+}, "") }
+
+    expect(hrefs).to eq([ "/", "/es", "/fr", "/id", "/vi" ])
+  end
+
   it "links the logo to the current locale homepage" do
     visit "/vi"
 

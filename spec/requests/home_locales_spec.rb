@@ -19,12 +19,13 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(document.at_css('link[rel="canonical"]')["href"]).to eq("https://skyceer.com/")
       expect(alternate_links(response.body)).to eq(
         "en" => "https://skyceer.com/",
-        "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
         "id" => "https://skyceer.com/id",
+        "vi" => "https://skyceer.com/vi",
         "x-default" => "https://skyceer.com/"
       )
+      expect(document.css('link[rel="alternate"][hreflang]').map { |link| link["hreflang"] }).to eq(%w[en es fr id vi x-default])
       expect(response.body).to include("Run Any Business.")
 
       json_ld = JSON.parse(document.at_css('script[type="application/ld+json"]').text)
@@ -65,10 +66,10 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(document.at_css('link[rel="canonical"]')["href"]).to eq("https://skyceer.com/vi")
       expect(alternate_links(response.body)).to eq(
         "en" => "https://skyceer.com/",
-        "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
         "id" => "https://skyceer.com/id",
+        "vi" => "https://skyceer.com/vi",
         "x-default" => "https://skyceer.com/"
       )
       expect(response.body).to include("Vận hành mọi doanh nghiệp.")
@@ -97,10 +98,10 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(document.at_css('link[rel="canonical"]')["href"]).to eq("https://skyceer.com/es")
       expect(alternate_links(response.body)).to eq(
         "en" => "https://skyceer.com/",
-        "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
         "id" => "https://skyceer.com/id",
+        "vi" => "https://skyceer.com/vi",
         "x-default" => "https://skyceer.com/"
       )
       expect(response.body).to include("Dirige cualquier negocio.")
@@ -129,10 +130,10 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(document.at_css('link[rel="canonical"]')["href"]).to eq("https://skyceer.com/fr")
       expect(alternate_links(response.body)).to eq(
         "en" => "https://skyceer.com/",
-        "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
         "id" => "https://skyceer.com/id",
+        "vi" => "https://skyceer.com/vi",
         "x-default" => "https://skyceer.com/"
       )
       expect(document.text).to include("Gérez n'importe quelle entreprise.")
@@ -161,10 +162,10 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(document.at_css('link[rel="canonical"]')["href"]).to eq("https://skyceer.com/id")
       expect(alternate_links(response.body)).to eq(
         "en" => "https://skyceer.com/",
-        "vi" => "https://skyceer.com/vi",
         "es" => "https://skyceer.com/es",
         "fr" => "https://skyceer.com/fr",
         "id" => "https://skyceer.com/id",
+        "vi" => "https://skyceer.com/vi",
         "x-default" => "https://skyceer.com/"
       )
       expect(document.text).to include("Kelola Bisnis Apa Pun.")
@@ -248,6 +249,13 @@ RSpec.describe "Homepage locales and SEO", type: :request do
       expect(response.body).to include('hreflang="fr"')
       expect(response.body).to include('hreflang="id"')
       expect(response.body).to include('hreflang="x-default"')
+      expect(response.body.scan(%r{<loc>([^<]+)</loc>}).map(&:first)).to eq([
+        "https://skyceer.com/",
+        "https://skyceer.com/es",
+        "https://skyceer.com/fr",
+        "https://skyceer.com/id",
+        "https://skyceer.com/vi"
+      ])
       expect(response.body).not_to include("/xx")
     end
   end

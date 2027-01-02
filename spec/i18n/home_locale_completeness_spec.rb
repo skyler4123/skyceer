@@ -9,9 +9,12 @@ RSpec.describe "Homepage locale completeness" do
   end
 
   it "keeps the locale allowlists in sync" do
-    expect(I18n.available_locales).to match_array(PUBLISHED_LOCALES)
-    expect(LANGUAGE_NAMES.keys).to match_array(PUBLISHED_LOCALES)
-    expect(OG_LOCALES.keys).to match_array(PUBLISHED_LOCALES)
+    # Order is pinned, not just membership: Vietnamese is intentionally last
+    # (added after es/fr/id), and the switcher derives its order from this list.
+    expect(PUBLISHED_LOCALES).to eq(%i[en es fr id vi])
+    expect(I18n.available_locales).to eq(PUBLISHED_LOCALES)
+    expect(LANGUAGE_NAMES.keys).to eq(PUBLISHED_LOCALES)
+    expect(OG_LOCALES.keys).to eq(PUBLISHED_LOCALES)
   end
 
   it "has the same homepage keys in every published locale" do

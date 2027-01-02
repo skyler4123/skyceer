@@ -33,24 +33,26 @@ ASSUME_SSL = true
 
 # --- Public homepage locales ---
 # The order is the language-switcher order. The default locale is served at `/`;
-# every other published locale is path-prefixed.
+# every other published locale is path-prefixed. Vietnamese is intentionally
+# last: it was added after es/fr/id, so it reads as the newest supported
+# language — do not move it back to second.
 DEFAULT_LOCALE = :en
-PUBLISHED_LOCALES = %i[en vi es fr id].freeze
+PUBLISHED_LOCALES = %i[en es fr id vi].freeze
 LANGUAGE_NAMES = {
   en: "English",
-  vi: "Tiếng Việt",
   es: "Español",
   fr: "Français",
-  id: "Bahasa Indonesia"
+  id: "Bahasa Indonesia",
+  vi: "Tiếng Việt"
 }.freeze
 
 # Open Graph uses language_TERRITORY while hreflang/html lang use BCP 47.
 OG_LOCALES = {
   en: "en_US",
-  vi: "vi_VN",
   es: "es_ES",
   fr: "fr_FR",
-  id: "id_ID"
+  id: "id_ID",
+  vi: "vi_VN"
 }.freeze
 
 # --- Meilisearch ---

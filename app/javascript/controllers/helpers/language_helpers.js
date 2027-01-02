@@ -7,7 +7,10 @@
 // Docs: docs/LANGUAGE.md §2.1
 export const LANGUAGE_COOKIE = "language_code"
 export const LANGUAGE_STORAGE_KEY = "languageCode"
-export const LANGUAGE_CODES = ["en", "vi", "es", "fr", "id"]
+// Canonical language order, mirroring PUBLISHED_LOCALES on the server:
+// Vietnamese is intentionally last (added after es/fr/id) — do not move it
+// back to second. The order doubles as the language-switcher order.
+export const LANGUAGE_CODES = ["en", "es", "fr", "id", "vi"]
 
 const normalizeLanguageCode = (code) => {
   const value = String(code || "").toLowerCase()
@@ -39,7 +42,7 @@ const readStorage = () => {
 /**
  * The active language code. The cookie wins because the server reads the same
  * cookie; localStorage only supplies a pre-cookie preference.
- * @returns {string} `en` or `vi` in normal use.
+ * @returns {string} `en` (default), `es`, `fr`, `id`, or `vi` (last).
  */
 export const currentLanguageCode = () => {
   return normalizeLanguageCode(readCookie(LANGUAGE_COOKIE) || readStorage() || "en")

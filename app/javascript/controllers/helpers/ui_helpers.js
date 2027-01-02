@@ -703,16 +703,17 @@ export const popover = (options) => {
 /**
  * Language menu entries shared by the desktop and mobile headers.
  * Names are autonyms, so they are never passed through translate().
+ * Order mirrors LANGUAGE_CODES (Vietnamese last) — see language_helpers.js.
  * @returns {string} HTML for the popover menu
  */
 export const languageOptionsHTML = () => `
   <div class="flex min-w-[140px] flex-col py-1">
     ${[
       { code: "en", name: "English" },
-      { code: "vi", name: "Tiếng Việt" },
       { code: "es", name: "Español" },
       { code: "fr", name: "Français" },
-      { code: "id", name: "Bahasa Indonesia" }
+      { code: "id", name: "Bahasa Indonesia" },
+      { code: "vi", name: "Tiếng Việt" }
     ].map(({ code, name }) => `
       <a data-language-code-param="${code}"
         data-action="click->language#changeLanguage"
