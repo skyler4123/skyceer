@@ -5,8 +5,8 @@
 The app has **two localization layers plus a shared language cookie**:
 
 1. **Public homepage (SEO): server-side Rails `I18n`.** The URL is the source
-   of truth: `/` is English (`en`), `/vi` is Vietnamese (`vi`), `/es` is
-   Spanish (`es`), `/fr` is French (`fr`), `/id` is Indonesian (`id`). Every crawled
+   of truth: `/` is English (`en`), `/es` is Spanish (`es`), `/fr` is French
+   (`fr`), `/id` is Indonesian (`id`), and `/vi` is Vietnamese (`vi`, last). Every crawled
    string, meta tag, and JSON-LD value is rendered in the server response from
    `config/locales/home.en.yml` / `home.vi.yml`. Do **not** use the client-side
    `translate()` helper for homepage copy.
@@ -24,8 +24,8 @@ The app has **two localization layers plus a shared language cookie**:
 
 | Property | Value |
 |----------|-------|
-| Homepage locales | `en` at `/`, `vi` at `/vi`, `es` at `/es`, `fr` at `/fr`, `id` at `/id` (`PUBLISHED_LOCALES`) |
-| Homepage translation files | `config/locales/home.en.yml`, `config/locales/home.vi.yml`, `config/locales/home.es.yml`, `config/locales/home.fr.yml`, `config/locales/home.id.yml` |
+| Homepage locales | `en` at `/`, `es` at `/es`, `fr` at `/fr`, `id` at `/id`, `vi` at `/vi` (`PUBLISHED_LOCALES`, in that order — Vietnamese last) |
+| Homepage translation files | `config/locales/home.en.yml`, `config/locales/home.es.yml`, `config/locales/home.fr.yml`, `config/locales/home.id.yml`, `config/locales/home.vi.yml` |
 | App storage key | `languageCode` (localStorage) + `language_code` (cookie) |
 | App default language | `en` (English) |
 | App storage location | Cookie is canonical; localStorage is the legacy fallback/mirror |
@@ -78,10 +78,14 @@ signed-in app UI and server-rendered copy.
 | Code | Language | Homepage | App UI |
 |------|----------|----------|--------|
 | `en` | English | `/` | `languageCode=en` |
-| `vi` | Tiếng Việt | `/vi` | `languageCode=vi` |
 | `es` | Español | `/es` | `languageCode=es` |
 | `fr` | Français | `/fr` | `languageCode=fr` |
 | `id` | Bahasa Indonesia | `/id` | `languageCode=id` |
+| `vi` | Tiếng Việt | `/vi` | `languageCode=vi` |
+
+Vietnamese is intentionally last in every list in this document and in code:
+it was added after Spanish, French, and Indonesian, so it reads as the newest
+supported language. Do not move it back to second.
 
 The homepage allowlist is `PUBLISHED_LOCALES` in
 `config/initializers/constants.rb`. Only published locales get routes, switcher
@@ -92,7 +96,7 @@ path `/`). The server validates it against `PUBLISHED_LOCALES` and falls back to
 `DEFAULT_LOCALE` for anything else. The homepage ignores the cookie for content
 because its locale must stay URL-driven for SEO and caching.
 
-Server-rendered app copy falls back to English when a Vietnamese, Spanish, French, or Indonesian key is missing
+Server-rendered app copy falls back to English when a Spanish, French, Indonesian, or Vietnamese key is missing
 (`config.i18n.fallbacks = [ :en ]`) so validation messages and helpers never show
 "translation missing". The homepage still must be complete:
 `spec/i18n/home_locale_completeness_spec.rb` enforces `home.*` key parity, so the
@@ -104,18 +108,19 @@ fallback never hides a missing homepage key in CI.
 
 The dictionary is a JavaScript object where:
 - **Keys** are the English strings (used as the master key and fallback value)
-- **Values** are objects containing Vietnamese (`vi`), Spanish (`es`),
-  French (`fr`), and Indonesian (`id`) translations
+- **Values** are objects containing Spanish (`es`), French (`fr`),
+  Indonesian (`id`), and Vietnamese (`vi`) translations — always in that
+  order, Vietnamese last (see §3)
 
 ```javascript
 // app/javascript/controllers/helpers/dictionary.js
 export const dictionary = () => {
   return {
     "Dashboard": {
-      vi: "Bảng điều khiển",
       es: "Panel de control",
       fr: "Tableau de bord",
       id: "Dasbor",
+      vi: "Bảng điều khiển",
     },
     "New Company": {
       vi: "Công Ty Mới",
@@ -152,10 +157,10 @@ export const translate = (key) => {
 
 | Scenario | Return Value |
 |----------|-----------|
-| Key exists in dictionary for `vi` and language is Vietnamese | Vietnamese translation |
 | Key exists in dictionary for `es` and language is Spanish | Spanish translation |
 | Key exists in dictionary for `fr` and language is French | French translation |
 | Key exists in dictionary for `id` and language is Indonesian | Indonesian translation |
+| Key exists in dictionary for `vi` and language is Vietnamese | Vietnamese translation |
 | Key missing in dictionary or language is English | Returns the English key itself (no translation object needed) |
 | `language_code` cookie and `localStorage.languageCode` disagree | The cookie wins, matching what the server used for the response |
 
@@ -178,8 +183,8 @@ preference is migrated into the cookie once).
 > `dictionary.js`.
 >
 > **Server-rendered app copy (flashes, `<html lang>`):** use `t("...")` in the
-> controller/view and add the key to `config/locales/en.yml` and
-> `config/locales/vi.yml`. The request locale comes from the `language_code`
+> controller/view and add the key to `config/locales/en.yml` and the matching
+> locale file for each language (`es.yml`, `fr.yml`, `id.yml`, `vi.yml` — vi last). The request locale comes from the `language_code`
 > cookie, so the server output matches the client dictionary.
 >
 > **Page-scoped editorial content exception:** long-form content that would bloat
@@ -213,9 +218,12 @@ ${"Click to edit"}
 
 1. Use `translate("Your New String")` in your template
 2. Run the app - it will display "Your New String" (fallback to key)
-3. Add the translation to `dictionary.js`:
+3. Add the translations to `dictionary.js` (canonical order: `es`, `fr`, `id`, `vi` last):
    ```javascript
    "Your New String": {
+     es: "Tu nueva cadena",
+     fr: "Votre nouvelle chaîne",
+     id: "String baru Anda",
      vi: "Chuỗi mới của bạn",
    },
    ```
@@ -224,11 +232,17 @@ ${"Click to edit"}
 
 If you need to add a word/phrase that **doesn't exist in dictionary.js yet**, follow this rule:
 
-> **The key is the English value** (source of truth). Only add a `vi` entry with the Vietnamese translation.
+> **The key is the English value** (source of truth). Add an `es`, `fr`, `id`,
+> and `vi` entry for every new string, in canonical order with Vietnamese last
+> (see §3) — a dictionary entry that carries only `vi` is legacy shape, not the
+> pattern for new strings.
 
 **Example - Adding "System Design":**
 ```javascript
 "System Design": {
+  es: "Diseño del sistema",
+  fr: "Conception du système",
+  id: "Desain Sistem",
   vi: "Thiết Kế Hệ Thống",
 },
 ```
@@ -236,11 +250,14 @@ If you need to add a word/phrase that **doesn't exist in dictionary.js yet**, fo
 **Example - Adding "Employee Management":**
 ```javascript
 "Employee Management": {
+  es: "Gestión de empleados",
+  fr: "Gestion des employés",
+  id: "Manajemen Karyawan",
   vi: "Quản Lý Nhân Viên",
 },
 ```
 
-This ensures the fallback works correctly: when Vietnamese translation is missing, users will see the English key instead of a blank or broken display.
+This ensures the fallback works correctly: when a translation is missing, users will see the English key instead of a blank or broken display.
 
 ---
 
@@ -260,7 +277,7 @@ However, this is a practical rule, not an absolute one. Some words are globally 
 
 **Rule of thumb**: If a word looks awkward or unrecognizable when translated, leave it in English. The `translate()` fallback guarantees English display when no translation exists, so it's always safe to start without a dictionary entry **for app UI**. This does not apply to the homepage: `home.*` must be complete for every published locale.
 
-**Do NOT skip `translate()` for**: labels, section headings, button text, navigation items, error messages, status labels, empty-state messages, or tooltip text. These should always have a Vietnamese entry in `dictionary.js`.
+**Do NOT skip `translate()` for**: labels, section headings, button text, navigation items, error messages, status labels, empty-state messages, or tooltip text. These should always have an entry for every supported language in `dictionary.js` (`es`, `fr`, `id`, `vi` last).
 
 ---
 
@@ -292,7 +309,7 @@ render the switch.
 
 ## 9. Adding a New Language
 
-The project currently supports English, Vietnamese, Spanish, French, and Indonesian. A new locale is a
+The project currently supports English, Spanish, French, Indonesian, and Vietnamese (added last, in that order). A new locale is a
 deliberate multi-layer change:
 
 1. **Homepage (SEO):** add the locale to `PUBLISHED_LOCALES`, add
@@ -306,13 +323,17 @@ deliberate multi-layer change:
    and mobile headers) and add translations to `dictionary.js` for every key:
    ```javascript
    "Save": {
+     es: "Guardar",
+     fr: "Enregistrer",
+     id: "Simpan",
      vi: "Lưu",
      ja: "保存",
    },
    ```
+   (a newly added language goes after the current last one, `vi`)
 3. **Server-rendered app copy:** add the flash/`<html lang>` keys to
-   `config/locales/en.yml` and `config/locales/vi.yml` (or the matching locale
-   file). `ApplicationController` reads the `language_code` cookie; the server
+   `config/locales/en.yml` and the matching locale file for each language
+   (`es.yml`, `fr.yml`, `id.yml`, `vi.yml` — vi last). `ApplicationController` reads the `language_code` cookie; the server
    must not render English while the client dictionary renders the new language.
 
 Do not mix the layers: homepage copy belongs in the Rails `home.*` files, app UI
@@ -325,8 +346,8 @@ locale files.
 
 | File | Description |
 |------|-----------|
-| `config/locales/home.en.yml` / `home.vi.yml` / `home.es.yml` / `home.fr.yml` / `home.id.yml` | Server-rendered homepage copy |
-| `config/locales/en.yml` / `vi.yml` / `es.yml` / `fr.yml` / `id.yml` | Server-rendered app copy (flashes, `<html lang>`) |
+| `config/locales/home.en.yml` / `home.es.yml` / `home.fr.yml` / `home.id.yml` / `home.vi.yml` | Server-rendered homepage copy |
+| `config/locales/en.yml` / `es.yml` / `fr.yml` / `id.yml` / `vi.yml` | Server-rendered app copy (flashes, `<html lang>`) |
 | `app/helpers/home_helper.rb` | Homepage canonical/hreflang/OG/JSON-LD helpers |
 | `app/views/home/index.html.erb` | Homepage using `home.*` Rails i18n keys |
 | `app/views/home/sitemap.xml.erb` / `robots.text.erb` | Localized sitemap and robots |
@@ -347,7 +368,7 @@ locale files.
 1. **App UI: always use translate()** - Never hardcode display strings.
 2. **Homepage: always use Rails `t("home.*")`** - It must be in the server HTML for SEO; client-side `translate()` is too late.
 3. **Keep app dictionary keys in English** - The key is the English source of truth.
-4. **Update translations in the same PR** - App UI in `dictionary.js`; homepage in `home.<locale>.yml`; server-only copy in `en.yml` / `vi.yml`.
+4. **Update translations in the same PR** - App UI in `dictionary.js`; homepage in `home.<locale>.yml`; server-only copy in `en.yml` / `es.yml` / `fr.yml` / `id.yml` / `vi.yml` (canonical order, vi last).
 5. **Homepage parity is spec-enforced** - Missing `home.*` keys fail tests; do not rely on the English fallback for homepage copy. Non-homepage app copy falls back to English so validation messages never show "translation missing".
 6. **Change language through `setLanguageCode()`** - It writes the cookie and localStorage together; never update one store directly, or BE and FE will disagree.
 
